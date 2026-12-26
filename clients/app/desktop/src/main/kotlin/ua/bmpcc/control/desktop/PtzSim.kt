@@ -265,9 +265,9 @@ private fun partA() {
     // пульт, що постійно питає (KC608), і той, що мовчить
     var now = 1_000_000L
     val pulse = PtzPulse { now }
-    pulse.packet("192.168.1.75", false)
+    pulse.packet("192.168.1.60", false)
     check("пульс: пульт лише командує — не судимо", pulse.beats == -1L)
-    repeat(20) { pulse.packet("192.168.1.75", true); now += 254 }
+    repeat(20) { pulse.packet("192.168.1.60", true); now += 254 }
     val beat = pulse.beats
     check("пульс: питає щочверть секунди — видно", beat >= 20, "$beat")
     now += 3000; check("пульс: замовк — лічильник стоїть", pulse.beats == beat)
@@ -376,12 +376,12 @@ private fun partOnvif() {
     val probe = """<?xml version="1.0" encoding="UTF-8"?><e:Envelope xmlns:e="http://www.w3.org/2003/05/soap-envelope" xmlns:w="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:d="http://schemas.xmlsoap.org/ws/2005/04/discovery" xmlns:dn="http://www.onvif.org/ver10/network/wsdl">""" +
         """<e:Header><w:MessageID>uuid:11112222-3333-4444-5555-666677778888</w:MessageID><w:To e:mustUnderstand="true">urn:schemas-xmlsoap-org:ws:2005:04:discovery</w:To><w:Action e:mustUnderstand="true">http://schemas.xmlsoap.org/ws/2005/04/discovery/Probe</w:Action></e:Header>""" +
         """<e:Body><d:Probe><d:Types>dn:NetworkVideoTransmitter</d:Types></d:Probe></e:Body></e:Envelope>"""
-    val pm = srv.probeReply(probe, "192.168.1.70")
-    check("Probe камер → ProbeMatches з нашою адресою й тим самим номером запиту", pm != null && pm.contains("ProbeMatches") && pm.contains("http://192.168.1.70:48899/onvif/device_service") &&
+    val pm = srv.probeReply(probe, "192.168.1.50")
+    check("Probe камер → ProbeMatches з нашою адресою й тим самим номером запиту", pm != null && pm.contains("ProbeMatches") && pm.contains("http://192.168.1.50:48899/onvif/device_service") &&
         pm.contains("uuid:11112222-3333-4444-5555-666677778888") && pm.contains("onvif://www.onvif.org/name/BMPCC_Control") && MiniXml.parse(pm) != null, pm?.take(200) ?: "null")
-    check("Probe без типів (шукають усе) → відповідаємо", srv.probeReply(probe.replace("<d:Types>dn:NetworkVideoTransmitter</d:Types>", ""), "192.168.1.70") != null)
-    check("Probe принтерів / Windows → мовчимо", srv.probeReply(probe.replace("dn:NetworkVideoTransmitter", "wsdp:Device").replace("http://www.onvif.org/ver10/network/wsdl", "http://schemas.xmlsoap.org/ws/2006/02/devprof"), "192.168.1.70") == null)
-    check("сміття замість XML → мовчимо", srv.probeReply("Probe <<<<", "192.168.1.70") == null)
+    check("Probe без типів (шукають усе) → відповідаємо", srv.probeReply(probe.replace("<d:Types>dn:NetworkVideoTransmitter</d:Types>", ""), "192.168.1.50") != null)
+    check("Probe принтерів / Windows → мовчимо", srv.probeReply(probe.replace("dn:NetworkVideoTransmitter", "wsdp:Device").replace("http://www.onvif.org/ver10/network/wsdl", "http://schemas.xmlsoap.org/ws/2006/02/devprof"), "192.168.1.50") == null)
+    check("сміття замість XML → мовчимо", srv.probeReply("Probe <<<<", "192.168.1.50") == null)
 
     var r = post(48899, "/onvif/device_service", soap(NS_DEV, "<x:GetSystemDateAndTime/>"))
     check("GetSystemDateAndTime → 200, дата UTC", r.first == 200 && r.second.contains("<tt:UTCDateTime>"), r.second.take(120))

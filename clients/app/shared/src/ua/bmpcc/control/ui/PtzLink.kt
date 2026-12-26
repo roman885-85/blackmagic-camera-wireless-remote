@@ -298,14 +298,14 @@ class PtzLink(private val st: AppState) : PtzSink {
         on = true; received = 214
         onvifOn = true; videoOn = true; onvifOpened = listOf("HTTP 8899", "HTTP 80", "UDP 3702"); onvifFailed = emptyList()
         val fresh = prefs.get("ptzDemo") == "2"                 // "2" — пульт ще не під’єднаний: видно інструкцію
-        rtspPort = RtspHost.PORT; rtspViewers = if (fresh) 0 else 1; rtspEncoder = "hw"; rtspError = ""; ctrlAt = if (fresh) 0L else now; ctrlFrom = if (fresh) "" else "192.168.1.75"
+        rtspPort = RtspHost.PORT; rtspViewers = if (fresh) 0 else 1; rtspEncoder = "hw"; rtspError = ""; ctrlAt = if (fresh) 0L else now; ctrlFrom = if (fresh) "" else "192.168.1.60"
         events.clear()
         events += listOf(
-            PtzEvent(now, "UDP 52381", "192.168.1.75:60214", "01 00 00 09 00 00 00 5A 81 01 06 01 0A 08 02 01 FF", PtzCmd.Drive(0.42f, 0.4f).text(), true, n = 37),
-            PtzEvent(now - 900, "UDP 52381", "192.168.1.75:60214", "01 00 00 06 00 00 00 59 81 01 04 07 25 FF", PtzCmd.Zoom(0.75f).text(), true),
-            PtzEvent(now - 4200, "UDP 52381", "192.168.1.75:60214", "01 10 00 05 00 00 00 58 81 09 06 12 FF", tr(T("запит: положення голови", "asks: head position", "запрос: положение головы")), true, true, 12),
-            PtzEvent(now - 7000, "UDP 52381", "192.168.1.75:60214", "01 00 00 09 00 00 00 57 81 01 06 02 18 14 00 00 00 00 00 00 FF", tr(T("абсолютне наведення голови", "absolute head position", "абсолютное наведение головы")) + " → " + s("ptz_unsupported"), false),
-            PtzEvent(now - 9000, "UDP 52381", "192.168.1.75:60214", "01 00 00 07 00 00 00 56 81 01 04 3F 02 02 FF", PtzCmd.PresetRecall(2).text(), true),
+            PtzEvent(now, "UDP 52381", "192.168.1.60:60214", "01 00 00 09 00 00 00 5A 81 01 06 01 0A 08 02 01 FF", PtzCmd.Drive(0.42f, 0.4f).text(), true, n = 37),
+            PtzEvent(now - 900, "UDP 52381", "192.168.1.60:60214", "01 00 00 06 00 00 00 59 81 01 04 07 25 FF", PtzCmd.Zoom(0.75f).text(), true),
+            PtzEvent(now - 4200, "UDP 52381", "192.168.1.60:60214", "01 10 00 05 00 00 00 58 81 09 06 12 FF", tr(T("запит: положення голови", "asks: head position", "запрос: положение головы")), true, true, 12),
+            PtzEvent(now - 7000, "UDP 52381", "192.168.1.60:60214", "01 00 00 09 00 00 00 57 81 01 06 02 18 14 00 00 00 00 00 00 FF", tr(T("абсолютне наведення голови", "absolute head position", "абсолютное наведение головы")) + " → " + s("ptz_unsupported"), false),
+            PtzEvent(now - 9000, "UDP 52381", "192.168.1.60:60214", "01 00 00 07 00 00 00 56 81 01 04 3F 02 02 FF", PtzCmd.PresetRecall(2).text(), true),
         )
     }
 
