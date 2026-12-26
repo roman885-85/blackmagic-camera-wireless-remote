@@ -1,0 +1,216 @@
+// Перевірка самої задачі голови з моста — src/ptz.cpp цілком, разом із двигуном (motion.cpp) і протоколом — на комп’ютері:
+// віртуальний час, модель голови (head.h), радіо із втратами. sim.cpp перевіряє лише двигун; обидві помилки 24.12.2026
+// (хибний «no_head» після 3 с переїзду й зайві «стоп» посеред руху) сиділи саме в задачі, тож стенд двигуна їх не бачив.
+//   c++ -std=c++17 -O2 -I tools/motion/stub -I src -o /tmp/bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp && /tmp/bridge-test
+// Інший варіант файла (порівняти зі старим): додати -DPTZ_FILE='"/шлях/ptz.cpp"'
+#include <stdarg.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <map>
+#include <vector>
+
+#include "Arduino.h"
+#include "head.h"
+#ifndef PTZ_FILE
+#define PTZ_FILE "../../src/ptz.cpp"
+#endif
+#include PTZ_FILE
+
+// ---- світ: час, голова, ефір
+static uint64_t g_us = 0, g_headUs = 0, g_pktUs = 0;
+static Real g_real;
+static int g_cmd[2] = {0, 0};
+static bool g_headOn = true, g_module = true;
+static float g_loss = 0;
+static long g_packets = 0, g_breaks = 0;           // breaks — «стоп», після якого за < 60 мс знову рух (ривок посеред ходу)
+static uint64_t g_stopUs = 0;
+static bool g_wasMove = false;
+SerialStub Serial;
+static void world() {
+  while (g_headUs + 1000 <= g_us) {
+    g_headUs += 1000;
+    if (g_headUs > g_pktUs + 120000) g_cmd[0] = g_cmd[1] = 0;      // голова без пакетів стає сама
+    g_real.step(g_headOn ? g_cmd[0] : 0, g_headOn ? g_cmd[1] : 0, 0.001f);
+  }
+}
+static void spend(uint32_t us) { g_us += us; world(); }
+// На мосту ядро ділять веб-сервер, екран, Bluetooth: у 2 % випадків між двома рядками коду минає 0,3–3 мс.
+uint32_t millis() { spend(20 + rng() % 61); if (rng() % 100 < 2) spend(300 + rng() % 2700); return (uint32_t)(g_us / 1000); }
+
+namespace nrf {
+const char* txName(Tx r) { return r == Tx::Ok ? "ok" : r == Tx::NoAck ? "noack" : r == Tx::Timeout ? "timeout" : "no_module"; }
+bool begin(int, int, int, int, int, int) { return g_module; }
+bool present() { return g_module; }
+bool recheck() { return g_module; }
+void configure(const Radio&) {}
+Tx send(const uint8_t* d, uint8_t n) {
+  if (!g_headOn || uni(0, 1) < g_loss) { spend(2600); return Tx::NoAck; }
+  spend(1000 + rng() % 400);
+  g_packets++; g_pktUs = g_us;
+  int c[2] = {0, 0};
+  if (n >= 5 && d[1] == 0x3F) {
+    const int h = d[2] >> 4, v = d[3] >> 4;
+    if (h == 5) c[0] = d[2] & 15; else if (h == 3) c[0] = -(d[2] & 15);
+    if (v == 11) c[1] = d[3] & 15; else if (v == 9) c[1] = -(d[3] & 15);
+  }
+  const bool move = c[0] || c[1];
+  if (!move && g_wasMove) g_stopUs = g_us;
+  if (move && !g_wasMove && g_stopUs && g_us - g_stopUs < 60000) g_breaks++;
+  g_wasMove = move; g_cmd[0] = c[0]; g_cmd[1] = c[1];
+  return Tx::Ok;
+}
+Tx sendTo(const uint8_t*, const uint8_t*, uint8_t) { spend(2600); return Tx::NoAck; }
+Tx sendDpl(const uint8_t*, const uint8_t*, uint8_t, uint8_t*, uint8_t& n) { n = 0; spend(2600); return Tx::NoAck; }
+void listen(bool) {}
+bool listening() { return false; }
+int receive(uint8_t*, uint8_t) { return -1; }
+void scan(uint8_t c[126], int) { memset(c, 0, 126); }
+uint8_t reg(uint8_t) { return 0; }
+}  // namespace nrf
+
+// ---- FreeRTOS: задача ptz — єдина; події сценарію виконуються, коли вона спить
+struct Done {};
+static void (*g_task)(void*) = nullptr;
+static std::function<bool(uint32_t)> g_hook;       // мс від початку сценарію; false — кінець
+static uint64_t g_t0 = 0;
+SemaphoreHandle_t xSemaphoreCreateMutex() { return (void*)1; }
+static int g_locked = 0;
+void xSemaphoreTake(SemaphoreHandle_t, uint32_t) { if (g_locked++) { printf("✗ подвійне блокування\n"); _exit(3); } }
+void xSemaphoreGive(SemaphoreHandle_t) { g_locked--; }
+int xTaskCreatePinnedToCore(void (*f)(void*), const char*, uint32_t, void*, int, TaskHandle_t*, int) { g_task = f; return 1; }
+void vTaskDelay(uint32_t ms) {
+  const uint64_t to = (g_us / 1000 + ms) * 1000;   // прокидається на межі такту, як FreeRTOS
+  spend((uint32_t)(to - g_us));
+  if (!g_hook((uint32_t)((g_us - g_t0) / 1000))) throw Done();
+}
+
+// ---- помічники сценаріїв
+typedef std::map<std::string, std::string> Args;
+static String add(int bank, Args a) {
+  return ptzPointOp(bank, "add", -1, [&](const char* k) { return String(a[k]); }, [&](const char* k) { return a.count(k) > 0; });
+}
+static std::string num(float v) { char b[32]; snprintf(b, sizeof b, "%.3f", v); return b; }
+static void point(int bank, float p, float t, int speed, float hold) { add(bank, {{"pan", num(p)}, {"tilt", num(t)}, {"speed", num((float)speed)}, {"accel", "1"}, {"smooth", "70"}, {"hold", num(hold)}}); }
+static void boot(uint64_t startMs = 1000, bool rough = false) {
+  g_us = g_headUs = startMs * 1000; g_real.rough = rough;
+  if (rough) g_real.spoil(.10f, .06f);
+  Preferences p; p.begin("ptz"); p.putString("proto", "zifon-yt1500"); p.end();
+  ptzBegin();
+}
+static void play(std::function<bool(uint32_t)> h) { g_hook = h; g_t0 = g_us; try { g_task(nullptr); } catch (Done&) {} g_locked = 0; }
+
+// Спостерігач програми: справжня похибка в кожній точці, найдовший переїзд; картинка (якщо ввімкнена) підказує положення
+struct Watch {
+  std::vector<std::pair<float, float>> pts; std::vector<float> err; int ph = -1, at = -1; uint32_t moveAt = 0; float longest = 0; bool picture = false;
+  struct Shot { uint32_t due; float p, t; }; std::deque<Shot> eye; uint32_t shotAt = 0;
+  void look(uint32_t ms) {
+    const int p = s_runBank >= 0 ? s_prog.phase() : 0, i = s_prog.at();
+    if (p == Program::Moving && ph != p && ph != Program::Aligning) moveAt = ms;
+    if (p != Program::Moving && ph == Program::Moving) longest = fmaxf(longest, (ms - moveAt) / 1000.0f);
+    // у «паузі» похибка міряється, коли голова вже докотилась: під кінець паузи точку ще не змінено
+    if (p != Program::Holding && ph == Program::Holding && at >= 0 && at < (int)pts.size()) err.push_back(hypotf(g_real.cam[0] - pts[at].first, g_real.cam[1] - pts[at].second));
+    ph = p; at = i;
+    if (!picture) return;
+    if (ms >= shotAt) { shotAt = ms + 120; eye.push_back({ms + (uint32_t)uni(170, 230), g_real.cam[0] + uni(-.02f, .02f), g_real.cam[1] + uni(-.02f, .02f)}); }
+    if (!eye.empty() && ms >= eye.front().due) { ptzSee(eye.front().p, eye.front().t, 200); eye.pop_front(); }
+  }
+  float worst() const { float m = 0; for (float e : err) m = fmaxf(m, e); return m; }
+};
+static int g_bad = 0;
+static void check(bool ok, const char* fmt, ...) {
+  char b[400]; va_list l; va_start(l, fmt); vsnprintf(b, sizeof b, fmt, l); va_end(l);
+  printf("  %s %s\n", ok ? "✓" : "✗", b); if (!ok) g_bad++;
+}
+static int g_all = 0, g_failed = 0;
+static void scene(const char* name, std::function<void()> f) {     // кожен сценарій — в окремому процесі: у ptz.cpp стан статичний
+  printf("%s\n", name); fflush(stdout); g_all++;
+  const pid_t p = fork();
+  if (!p) { f(); fflush(stdout); _exit(g_bad ? 1 : 0); }
+  int st = 0; waitpid(p, &st, 0);
+  if (!WIFEXITED(st) || WEXITSTATUS(st)) { g_failed++; if (!WIFEXITED(st)) printf("  ✗ процес упав\n"); }
+}
+static uint32_t rnd(uint32_t a, uint32_t b) { return a + rng() % (b - a + 1); }
+
+int main() {
+  scene("1. Програма з довгим переїздом (дві точки, 30° і 8°, три пуски)", [] {
+    boot(); Watch w; w.pts = {{0, 0}, {30, 8}}; point(8, 0, 0, 60, 1); point(8, 30, 8, 60, 1);
+    int runs = 0; std::string err; uint32_t next = 200;
+    play([&](uint32_t ms) { w.look(ms); if (s_runBank < 0 && ms >= next) { if (*s_progErr) { err = s_progErr; return false; } if (runs == 3) return false; ptzRun(8, 0, false, false); runs++; next = ms + 1500; } else if (s_runBank >= 0) next = ms + 1500; return ms < 120000; });
+    check(err.empty() && runs == 3, "програма дійшла до кінця всі три рази%s%s", err.empty() ? "" : " — ні, зупинка: ", err.c_str());
+    check(w.longest > 3, "переїзд справді довший за 3 с (%.1f с)", w.longest);
+    check(!s_nDeadman && !g_breaks, "зайвих «стоп» посеред руху немає (мертва рука %u, ривків %ld)", s_nDeadman, g_breaks);
+    check(w.worst() < .3f, "похибка в точках за розрахунком — до %.2f°", w.worst());
+  });
+  scene("2. Програма по колу хвилину, чотири точки, голова «шорстка», картинка підказує", [] {
+    boot(1000, true); Watch w; w.picture = true; w.pts = {{0, 0}, {22, -4}, {5, 9}, {-18, -3}};
+    for (auto& q : w.pts) point(8, q.first, q.second, (int)rnd(30, 90), .8f);
+    ptzSetLoop(true); bool on = false, broke = false;
+    play([&](uint32_t ms) { w.look(ms); if (!on && ms > 200) { on = true; ptzRun(8, 0, false, true); } if (on && s_runBank < 0) { broke = true; return false; } return ms < 60000; });
+    check(!broke, "жодної зупинки за хвилину%s%s", broke ? " — ні: " : "", broke ? s_progErr : "");
+    check(!s_nDeadman && !g_breaks, "зайвих «стоп» немає (мертва рука %u, ривків %ld)", s_nDeadman, g_breaks);
+    check(w.err.size() >= 5 && w.worst() < .4f, "похибка в точках із картинкою — до %.2f° (точок %d)", w.worst(), (int)w.err.size());
+  });
+  scene("3. Ефір губить кожен сьомий пакет", [] {
+    boot(); g_loss = .15f; Watch w; w.pts = {{0, 0}, {30, 8}}; point(8, 0, 0, 60, 1); point(8, 30, 8, 60, 1); bool on = false, end = false;
+    play([&](uint32_t ms) { w.look(ms); if (!on && ms > 200) { on = true; ptzRun(8, 0, false, false); } if (on && s_runBank < 0) { end = true; return false; } return ms < 60000; });
+    check(end && !*s_progErr, "програма дійшла до кінця%s%s", *s_progErr ? " — ні: " : "", s_progErr);
+    check(!s_nDeadman && !g_breaks, "зайвих «стоп» немає (мертва рука %u, ривків %ld)", s_nDeadman, g_breaks);
+    check(w.worst() < .5f, "похибка — до %.2f°", w.worst());
+  });
+  scene("4. Клієнт замовк (HTTP — 1 с, програма — 0,4 с): голова стає сама", [] {
+    boot();
+    for (int dl : {1000, 400}) {
+      uint32_t last = 0, stop = 0; const uint32_t b = s_nDeadman; g_wasMove = false;
+      play([&](uint32_t ms) { if (ms < 2000 && ms - last >= 100) { last = ms; ptzMove(.6f, .3f, 0, 0, (uint16_t)dl); } if (!stop && ms > 2000 && !g_wasMove) stop = ms - last; return ms < 5000; });
+      check(stop > (uint32_t)dl - 5 && stop < (uint32_t)dl + 60, "без команд %d мс — «стоп» голові через %u мс", dl, stop);
+      check(s_nDeadman == b + 1 && !g_cmd[0] && !g_cmd[1], "спрацювала рівно раз, голова стоїть");
+    }
+  });
+  scene("5. Ручний рух по 12 команд на секунду, хвилину: жодного зайвого «стоп»", [] {
+    boot(); uint32_t last = 0; g_breaks = 0;
+    play([&](uint32_t ms) { if (ms - last >= 80) { last = ms; ptzMove(.5f * sinf(ms / 3000.0f) + .6f * (ms % 8000 < 4000 ? 1 : -1), .4f, 0, ms, 400, 7); } return ms < 60000; });
+    check(!s_nDeadman && !g_breaks, "мертва рука %u, ривків %ld", s_nDeadman, g_breaks);
+  });
+  scene("6. Голова вимкнена: програма зупиняється з «no_head», положення не «їде»", [] {
+    boot(); g_headOn = false; point(8, 0, 0, 60, 1); point(8, 30, 8, 60, 1); uint32_t on = 0, off = 0;
+    play([&](uint32_t ms) { if (!on && ms > 200) { on = ms; ptzRun(8, 1, false, false); } if (on && !off && s_runBank < 0) off = ms - on; return ms < 9000; });
+    check(!strcmp(s_progErr, "no_head") && off > 2900 && off < 3600, "причина «%s» через %.1f с", s_progErr, off / 1000.0f);
+    check(fabsf(s_head.pos(0)) < .3f && fabsf(s_head.pos(1)) < .3f, "розрахунок лишився на місці: %.2f°, %.2f°", s_head.pos(0), s_head.pos(1));
+  });
+  scene("7. Голова зникла посеред переїзду й повернулась через 2 с", [] {
+    boot(); point(8, 40, 0, 40, 1); uint32_t on = 0;
+    play([&](uint32_t ms) { if (!on && ms > 200) { on = ms; ptzRun(8, 0, false, false); } g_headOn = !(on && ms - on > 2500 && ms - on < 4500); return ms < 40000 && !(on && ms > 1000 && s_runBank < 0); });
+    check(!*s_progErr, "програма доїхала%s%s", *s_progErr ? " — ні: " : "", s_progErr);
+    check(fabsf(g_real.cam[0] - 40) < 1.0f, "голова в точці: %.2f° із 40°", g_real.cam[0]);
+  });
+  scene("8. Рука перебиває програму, «стоп» зупиняє (50 випадків)", [] {
+    boot(); int badHand = 0, badStop = 0; point(8, -25, 5, 60, 1); point(8, 25, -5, 60, 1);
+    for (int i = 0; i < 50; i++) {
+      const uint32_t t1 = rnd(300, 4500), t2 = t1 + rnd(200, 1500); uint32_t last = 0; bool on = false, st = false;
+      play([&](uint32_t ms) {
+        if (!on && ms > 50) { on = true; ptzRun(8, i & 1, false, false); }
+        if (i % 2 && ms > t1 && ms < t2 && ms - last >= 80) { last = ms; ptzMove(.5f, 0, 0, 0, 400); }
+        if (i % 2 && ms > t1 + 60 && ms < t2 - 60 && (s_runBank >= 0 || g_cmd[0] != 4)) badHand++;
+        if (ms > t2 && !st) { st = true; ptzStop(); }
+        if (ms > t2 + 60 && (s_runBank >= 0 || g_cmd[0] || g_cmd[1])) badStop++;
+        return ms < t2 + 900; });
+    }
+    check(!badHand, "під рукою голова їде за рукою (порушень %d мс)", badHand);
+    check(!badStop, "після «стоп» стоїть (порушень %d мс)", badStop);
+  });
+  scene("9. Лічильник часу моста переходить через нуль (49,7 доби) посеред програми й ручного руху", [] {
+    boot(4294967296ull - 4000); Watch w; w.pts = {{0, 0}, {30, 8}}; point(8, 0, 0, 60, 1); point(8, 30, 8, 60, 1); bool on = false, end = false;
+    play([&](uint32_t ms) { w.look(ms); if (!on && ms > 200) { on = true; ptzRun(8, 0, false, false); } if (on && s_runBank < 0) { end = true; return false; } return ms < 60000; });
+    check(end && !*s_progErr && w.worst() < .3f, "програма через «нуль» дійшла до кінця, похибка до %.2f°%s%s", w.worst(), *s_progErr ? " — ні: " : "", s_progErr);
+    check(!s_nDeadman && !g_breaks, "зайвих «стоп» немає (мертва рука %u, ривків %ld)", s_nDeadman, g_breaks);
+  });
+  scene("10. Міст працює 30 діб без голови, тоді пуск програми: «no_head», а не їзда навмання", [] {
+    boot(); bool first = false; point(8, 30, 8, 60, 1); uint32_t on = 0, off = 0;
+    play([&](uint32_t ms) { if (!first && ms > 100) { first = true; ptzMove(.3f, 0, 0, 0, 400); } return ms < 3000; });      // голова колись відповіла
+    g_headOn = false; const uint64_t skip = 30ull * 86400 * 1000000; g_us += skip; g_headUs += skip; g_pktUs += 0;
+    play([&](uint32_t ms) { if (!on && ms > 200) { on = ms; ptzRun(8, 0, false, false); } if (on && !off && s_runBank < 0) off = ms - on; return ms < 9000; });
+    check(!strcmp(s_progErr, "no_head") && off > 2900 && off < 3600, "причина «%s» через %.1f с, розрахунок від’їхав на %.1f°", s_progErr, off / 1000.0f, s_head.pos(0));
+  });
+  printf("\n%d сценаріїв, із них із помилками: %d\n", g_all, g_failed);
+  return g_failed ? 1 : 0;
+}

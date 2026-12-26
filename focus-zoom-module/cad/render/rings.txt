@@ -1,0 +1,6 @@
+ring_nz|72.5|7|NIKON · ЗУМ · Ø72.5 · Z111
+ring_nf|72.5|3|NIKON · ФОКУС · Ø72.5 · Z101
+ring_lz|56|7|LUMIX · ЗУМ · Ø56 · Z90
+ring_lf|56|3|LUMIX · ФОКУС · Ø56 · Z80
+ring_oz|72|3|OLYMPUS · ЗУМ · Ø72 · Z100
+ring_of|71.5|7.5|OLYMPUS · ФОКУС · Ø71.5 · Z111

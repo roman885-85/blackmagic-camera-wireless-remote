@@ -1,0 +1,50 @@
+{
+ "private": false,
+ "sheet": 44,
+ "pic": "pic.jpg",
+ "picH": 461,
+ "esptool": "esptool-js/bundle.js",
+ "box": [
+  {
+   "file": "../../focus-zoom-module/firmware/release/FZ1-fw2-2026-12-25.hex",
+   "sha256": "e2888d66b6027a003f70a2837ea687ad2edb85609e1058b969cc5edaa1f6c37e",
+   "fw": 2,
+   "title": ["Записати прошивку 2", "Write firmware 2"],
+   "about": ["Нова, від 25.12.2026: меню українською та англійською.", "The new one of 25 Dec 2026: menu in Ukrainian and English."],
+   "note": ["Прошивку 2 перевірено тільки на комп’ютері, у самому Nano вона ще не працювала. Якщо щось не так, поверніть прошивку 1.", "Firmware 2 has only been checked on a computer and has never run in the Nano itself. If anything is wrong, go back to firmware 1."]
+  },
+  {
+   "file": "../../focus-zoom-module/firmware/release/FZ1-fw1-2026-12-08.hex",
+   "sha256": "117524d2d57a8a35d4dbad303c549fbc2fa5641871f5e0130b6495f9ae9abf35",
+   "fw": 1,
+   "title": ["Повернути прошивку 1", "Go back to firmware 1"],
+   "about": ["Від 08.12.2026, меню російською.", "Of 8 Dec 2026, menu in Russian."]
+  }
+ ],
+ "bridge": {
+  "host": "bmpcc.local",
+  "fw": [
+   {
+    "file": "../../.pio/build/esp32-32e/firmware.bin",
+    "title": ["2.2.12 — остання", "2.2.12, the latest"],
+    "about": ["Пароль точки доступу BMPCC-Bridge і прошивання по Wi-Fi: bmpcc-bridge. Свій пароль задають у src/config.h перед збиранням.", "Password of the BMPCC-Bridge access point and of Wi-Fi flashing: bmpcc-bridge. Set your own in src/config.h before building."],
+    "name": "bmpcc-bridge-2.2.12.bin"
+   }
+  ],
+  "usb": [
+   {
+    "file": "../../.pio/build/esp32-32e/bootloader.bin",
+    "at": 4096
+   },
+   {
+    "file": "../../.pio/build/esp32-32e/partitions.bin",
+    "at": 32768
+   },
+   {
+    "file": "boot_app0.bin",
+    "at": 57344
+   }
+  ],
+  "defaultKey": "bmpcc-bridge"
+ }
+}

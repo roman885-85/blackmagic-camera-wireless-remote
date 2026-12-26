@@ -1,0 +1,3 @@
+import sys, os; sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from chrome import *
+out, cols, w = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); f = sys.argv[4:]; h = "<body style='margin:0;background:#888;display:grid;grid-template-columns:repeat(%d,%dpx);gap:8px;padding:8px;align-items:start'>" % (cols, w) + "".join("<img src='file://%s' style='width:%dpx;display:block'>" % (os.path.abspath(x), w) for x in f)
+t = os.path.join(os.environ["CHROME_TMP"], "sheet-%d.html" % os.getpid()); open(t, "w").write(h); c = Chrome("--allow-file-access-from-files"); p = Page(c, w=cols * (w + 8) + 8, h=900); p.go("file://" + t); p.wait("[...document.images].every(i => i.complete)"); p.shot(out); c.close()

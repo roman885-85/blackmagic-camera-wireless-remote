@@ -1,0 +1,107 @@
+# FZ-1 — printing the parts
+
+How to place them on the bed, settings, inserts and fasteners. As of 26 Dec 2026.
+
+The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
+
+All the STL files are already turned the way they go on the bed: the first face on the bed is the one in the table. **No part needs supports** (overhangs are 45° slopes). Plastic: PETG (graphite and orange), 0.4 mm nozzle. Any slicer will do (PrusaSlicer, Orca, Cura). Why each part lies the way it does: {L}.
+
+The file names here are those of the print kit: the ending says how many to print (`_x2` — two). In the folder of the models, `cad/stl/`, the same parts have no quantity in the name: `box-base.stl`, `motor-body.stl`. One exception: `box-knob-lyska_x1` is `box-knob.stl` there.
+
+## Order
+
+1. **Three test pieces** — about 60 g of plastic and 4–5 hours of printing in all (estimate); how to try them on: {A}, sheet {@print_set}. Until they are checked, do not print the motor pinions, the ring gears, the rail or the motor housings:
+   - `test-mesh-kit` — the mesh of the module 0.8 teeth and the fit of the motor pinion on the shaft;
+   - `rail-test-flange` — the flange of the rail with a short guide: hold it against the front face of the cage bottom; the M4 and/or 1/4″ screws must reach the threads through the slots. An M4 nut {#nm4} must drop into pocket no. 1 by itself and take an M4 × 20 screw {#m4x20} from the side;
+   - `motor-test-slice` (once you have the motors) — the front 12 mm of the motor housing: the fit of the motor, its ears, the inserts, the shaft passage.
+2. **Box lid {#lid}** (≈ 1.5 h) — try it on the OLED module {#oled}: the encoder bushing goes through its hole, the plungers move freely, the posts match the holes in the board of the module, the window matches the screen. The module was measured from a photo (±0.3–0.5 mm). If it does not match, correct `enc_c`, `btns`, `mod_holes`, `aa_c` in `cad/control_box.scad` and export the STL again.
+3. **One ring gear as a trial** (for example the Nikon zoom) — check how it sits on the rubber (see “Ring gears” below), then the rest. With UNI rings, one band: cut it, fasten it on the lens, turn it ({A}, sheet {@uni}).
+4. **The rest:** box base, encoder knob, button plungers, clamp or shoe, rail, brackets, motor housings and covers, motor pinions, rings.
+
+## Parts and settings
+
+{kit *}
+
+**Test pieces** are in the folder “Пробні деталі” (test pieces); they are not part of the drive, so they have no numbers:
+
+| File | Qty | On the bed | Colour | Layer, mm | Walls | Infill |
+|---|---|---|---|---|---|---|
+| `test-mesh-kit` | 1 | as it is | any | 0.16 | 3 | 100 % |
+| `rail-test-flange` | 1 | as it is | any | 0.2 | 4 | 30 % |
+| `motor-test-slice` | 1 | face down | any | 0.2 | 4 | 40 % |
+
+- **The encoder knob {#knob} depends on the shaft of your OLED module:** small ridges all round (knurled) — `box-knob-nakatka_x1`, one flat side (flatted) — `box-knob-lyska_x1`. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the box lid: the knob is also pressed. The fit is not verified: if it is tight or loose, correct the Ø over the ribs (`control_box.scad`, `knob()`).
+- **Bracket R {#armr} and bracket L {#arml}** — one of each is enough for all three lenses (which goes where: {R}, “Layout for each lens”). The back must be engraved with “R 9” and “L 10”. Without the engraving they are old files and do not fit the new rail.
+- **UNI rings for one lens** — two UNI bands {#band} and one UNI spacer {#spacer}. That lens then does not need the ring gears. The folder of the models also has `uni-plate.stl`: a band and a spacer on one bed, the same thing.
+- **Mounting the control box:** on a stand leg, the clamp, that is the clamp base and jaw {#cbase}, {#cjaw}; on the cage handle, the shoe {#shoe} or a bought ball head.
+- **Spares, if you like:** one more button plunger {#button} and one more motor pinion {#pinion}.
+- **Seam:** “aligned” or “nearest”, not “random”. On pinions and rings the slicer hides it in a tooth gap: check in the preview that the seam is not on a tip.
+
+**Common for PETG:** nozzle 240–250 °C (better layer bonding), bed 75–85 °C, fan 20–40 % (small parts — plungers, pinions, the encoder knob — with a minimum layer time of 8–10 s). Line width 0.45 mm, walls at 40–50 mm/s. Dry the filament for 4–6 h at 65 °C before printing. Elephant’s foot compensation 0.1–0.15 mm: on pinions and rings the teeth are on the bed, on the lid and covers it is the face.
+
+## Shoe (`handle-mount_x1`)
+
+The shoe {#shoe} is printed **standing**: the axis along which it slides into the receiver of the cage handle is vertical; the 26 × 4 mm end of the pad is on the bed. This way the whole T-profile (neck and sole) lies in every layer, and the lips of the sole do not split off along the layers. The part is tall and narrow: **5 mm brim**, PETG, 4 walls, 60 %, layer 0.15–0.2 mm. The 45° nose is at the bottom: it lets the lower end of the sole print without supports.
+
+After printing, remove the brim; if needed, file the sole until it slides easily in the receiver.
+
+## Ring gears (folder `5-lens-rings`)
+
+File name: `lens-ring-id<hole Ø>-z<teeth>`; for example, `nikon-zoom-id72.5-z111_x1` is the zoom ring gear {#ringz} for the Nikon. The kit has 6 ring gears with the calculated hole Ø (calculated from an estimated diameter). The same rings with the hole at −1, +1 and +2 mm are in the folder “Інші діаметри кілець” (other ring sizes), in the models `cad/stl/rings/`: 4 variants for each of the six, 24 files in all.
+
+A ring gear is one solid piece: it goes on from the front of the lens and holds on sheet rubber {#rub} glued inside (self-adhesive rubber 0.5–2 mm or a strip of bicycle inner tube ~0.8–1 mm).
+
+**How to choose a variant:** measure the Ø of the lens ring over its rubber with calipers (in two places, take the smaller). Thickness of the rubber inside = (hole Ø − Ø over the lens rubber) / 2 + 0.2 mm (squeeze). Take the variant that needs the rubber you have (0.5–2 mm). **Both rings of one lens get the same shift** (both −1, both 0, both +1 or both +2): otherwise the motor unit that passes over the neighbouring ring may lose its clearance. If none fits, export your own Ø:
+
+```
+openscad --backend=manifold -D 'part="ring"' -D lens_i=0 -D drv=1 -D ring_id=71 -o ring.stl rail.scad
+```
+
+(`lens_i`: 0 Nikon, 1 Lumix, 2 Olympus; `drv`: 0 zoom, 1 focus). The teeth and the lettering are recalculated automatically; then run the checks `part="check"`, `chk` 3 and 4 with this Ø in `lenses[]`.
+
+Print it flat: the tooth profile lies in the plane of the layer, which makes it more accurate and stronger. The tooth tips have a 0.4 mm chamfer at both ends and the hole has 0.6 mm chamfers, so elephant’s foot affects neither the mesh nor the fit.
+
+## UNI rings (folder `6-uni-rings`)
+
+Print them flat, as an open arc. The UNI band {#band} is printed with a radius larger than in use: on the lens it only bends a little further (strain ≤ 0.8 %), and the teeth, the pads and the lock teeth lie in the layer. Neither supports nor a brim are needed (if the ends lift, add a 3 mm brim and then remove it carefully from the teeth). The walls are thin: with 100 % and 4 walls the parts come out solid.
+
+- The slots between the pads (1.3 mm in the band, 0.8 mm in the UNI spacer {#spacer}) must stay open on the first layer: elephant’s foot compensation 0.1–0.15 mm. If they fuse, cut them open with a knife.
+- Seam: on the ends of the band (tongue or tail), not on the tooth tips.
+- The numbers on the band are engraved 0.4 mm deep on top; to make them readable, rub in white paint, as with the labels on the control box.
+- Cut the band with side cutters at a slot (only the 1.2 mm back is left there) and file the cut.
+
+## Two colours with one nozzle
+
+- **Box lid {#lid}:** start in **graphite** and change the filament to **orange** at **0.6 mm**. The face is graphite; the engraved letters (“FZ-1”, “НАЗАД”, “ОК”, “BMPCC”) and the edge are orange.
+- **Motor covers {#capz}, {#capf}:** start in **orange** and change to **graphite** at 0.6 mm: the letters “ЗУМ” (zoom) / “ФОКУС” (focus) come out black on orange.
+- In the slicer: “Add colour change” / M600 on the layer that starts at 0.6 mm; with 0.2 mm layers, after the third layer (PrusaSlicer and Orca label this layer 0.80). The parts are usable without the colour change too: the letters stay as engraving.
+- The labels on the ends of the box base {#base} (“9–12 V”, “USB”, “ЗУМ”, “ФОКУС”) are engraved: rub in white acrylic paint or a paint marker and wipe off the excess with alcohol.
+
+## Inserts and fasteners
+
+**M3 inserts {#ins} — brass, heat-set, 17 pcs.** The hole for them is Ø4.0 × 6 mm: it suits inserts with an outer Ø of 4.6–5.0 and a length of up to 5.7 mm. If yours are different, change `ins_d` and `ins_depth` in `cad/lib/style.scad` and export the STL again. Melt them in with a soldering iron at 220–240 °C, straight, without force; all insert holes run along the Z axis of the part.
+
+- box base {#base} — 9: 4 in the corner posts (from above), 3 in the board posts, 2 in the bottom (from below);
+- each motor housing {#mbody} — 4: 2 in the front wall from inside (for the motor ears), 2 in the ends of the rear posts.
+
+**All the fasteners** (the same table as in {A}, sheet {@screws}):
+
+{fast}
+
+**Rubber, tape, connectors and cables:**
+
+| No. | What | Qty | Where |
+|---|---|---|---|
+| {#rubw} | **{=rubw}** Ø24 × 1 mm, required | 1 | between the control box and the clamp: without it the 1/4″ screw reaches the board |
+| {#rub} | **{=rub}** self-adhesive, 1–2 mm | strips | in the V-grooves of the clamp; inside the ring gears — thickness by the calculation above |
+| {#rub} | **Rubber 1 mm** without glue, preferably cellular (neoprene, EVA), a strip ~7 mm wide | to suit the UNI ring | under the UNI band or spacer |
+| — | Electrical tape | as needed | under the UNI band, if it is loose on one slot and does not close on the next |
+| {#foam} | **{=foam}** double-sided, 1 mm | 22 × 17 mm | the MP1584 module on the bottom of the control box |
+| {#gx}, {#plug} | **{=gx} and GX12-4 plug** | 2 pairs | sockets ЗУМ (zoom) and ФОКУС (focus): right end of the control box; plugs: on the motor cables |
+| {#dc} | **{=dc}** 5.5 × 2.1, DC-099, M8 thread (if M11: `dc_d = 11.2` in `control_box.scad`) | 1 | left end of the control box: 9–12 V, centre positive |
+| {#czoom}, {#cfoc} | **{=czoom} and FOCUS cable** 4 × 0.2 mm² | 2 × ~1.5 m (box on the cage handle: 2 × ~0.5 m) | from the motor units to the control box |
+| {#tie} | **{=tie}** | 2 + ~10 | 2 on the cables inside the motor housings; the rest for the cables along the rig and the stand leg |
+
+**Tightening:** screws into inserts — to the stop plus ~¼ turn; screws straight into plastic (the OLED module) — by hand until they just seat. PETG settles during the first days (it loses 30–50 % of the tension): retighten the clamp, the rail flange and the brackets after a day or two.
+
+**Step-by-step assembly with pictures** — {A}: order of work — sheet {@order}, board — {@board_top:wiring}, control box — {@box_sb:box_st3}, motor units — {@conn:motor_st}, rail and rings — {@rail_sb:uni}, clamp and shoe — {@clamp:shoe}.

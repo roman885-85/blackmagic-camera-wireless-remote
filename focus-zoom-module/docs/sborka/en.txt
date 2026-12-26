@@ -1,0 +1,3808 @@
+# Англійський текст аркушів. Пари рядків: що написано в *.py (українською) → англійською; рядок — як у Python, у лапках.
+# Новий або змінений український рядок у *.py треба повторити тут, інакше складання англійського випуску зупиниться й назве його.
+
+"Загальне"
+"General"
+
+"Привід фокуса й зуму<br>для камери BMPCC 4K"
+"Focus and zoom drive<br>for the BMPCC 4K camera"
+
+"Складання, креслення<br>і робота з пристроєм"
+"Assembly, drawings<br>and use of the device"
+
+"Документація FZ-1"
+"FZ-1 documentation"
+
+"Випуск 3 від 26.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
+"Issue 3 of 26 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
+
+"Титул"
+"Title page"
+
+"Що перевірено"
+"What has been checked"
+
+"Моделі деталей і гвинтів складено на комп’ютері: ніщо не зачіпає, ключ дістає до гвинтів, кронштейни тримаються на планці."
+"The models of the parts and screws were assembled on a computer: nothing touches, a key reaches the screws, the brackets stay on the rail."
+
+"Прошивку 1 (меню російською) записано в справжній Nano, від USB працює. Прошивку 2 — українською й англійською — перевірено тільки на комп’ютері, аркуш {@on}."
+"Firmware 1 (menu in Russian) was written into a real Nano and runs on USB power. Firmware 2, in Ukrainian and English, was only checked on a computer, sheet {@on}."
+
+"Міст і BMPCC Control 2.2.2+ керують FZ-1."
+"The bridge and BMPCC Control 2.2.2+ control the FZ-1."
+
+"<h2>⚠ Що ще не перевірено</h2>"
+"<h2>⚠ What has not been checked yet</h2>"
+
+"**Планку й кронштейни на камері ще не приміряно.** Розміри кілець, клітки, ручки клітки й модуля OLED — з фото та паспортів."
+"**The rail and brackets have not been tried on the camera yet.** The sizes of the rings, cage, cage handle and OLED module come from photos and data sheets."
+
+"**Посадки** — шестерня на вал, ручка енкодера, вставки, кільця-шестерні — перевіряють пробними деталями, аркуш {@print_set}."
+"**Fits** (pinion on the shaft, encoder knob, inserts, ring gears) are checked with the test pieces, sheet {@print_set}."
+
+"**Електроніка** — радіо, екран і живлення 12 В до Nano ще не під’єднували."
+"**Electronics** — the radio, the screen and the 12 V supply have not been connected to the Nano yet."
+
+"**Увесь привід** — сила мотора на справжніх кільцях, точність, шум."
+"**The whole drive** — motor force on the real rings, accuracy, noise."
+
+"З чого почати"
+"Where to start"
+
+"Зробити заміри, аркуш {@measure}."
+"Take the measurements, sheet {@measure}."
+
+"Надрукувати пробні деталі й приміряти їх, аркуш {@print_set}."
+"Print the test pieces and try them, sheet {@print_set}."
+
+"Надрукувати решту, аркуш {@print_tab}; докупити електроніку й кріплення, аркуші {@buy:screws}."
+"Print the rest, sheet {@print_tab}; buy the electronics and fasteners, sheets {@buy:screws}."
+
+"Складати за етапами, аркуш {@order}."
+"Assemble stage by stage, sheet {@order}."
+
+"Де файли — сторінка релізів проєкту на GitHub"
+"Where the files are: the releases page of the project on GitHub"
+
+"`FZ-1-models/2-test-pieces`"
+"`FZ-1-models/2-test-pieces`"
+
+"Три пробні деталі, друкувати першими"
+"Three test pieces, print them first"
+
+"`FZ-1-models/1-kit`"
+"`FZ-1-models/1-kit`"
+
+"Деталі для друку; у кінці назви файлу — скільки штук"
+"Parts to print; the end of the file name tells how many"
+
+"`FZ-1-models/3-other-ring-sizes`"
+"`FZ-1-models/3-other-ring-sizes`"
+
+"Кільця-шестерні на інші Ø, аркуш {@rings}"
+"Ring gears for other diameters, sheet {@rings}"
+
+"`flashing-wizard.html`"
+"`flashing-wizard.html`"
+
+"Майстер: записує прошивку з браузера, аркуш {@on}"
+"The wizard: writes the firmware from a browser, sheet {@on}"
+
+"`FZ-1-3d-models`"
+"`FZ-1-3d-models`"
+
+"Моделі, які можна крутити: на Mac — пробіл у Finder"
+"Models you can turn around: on a Mac press the space bar in Finder"
+
+"`docs/sborka/snimki`"
+"`docs/sborka/snimki`"
+
+"Усі зображення окремими файлами — у репозиторії"
+"All pictures as separate files, in the repository"
+
+"Зміст і стан проєкту"
+"Contents and state of the project"
+
+"Рядки змісту й номери аркушів у тексті натискаються — відкривають потрібний аркуш"
+"Contents lines and sheet numbers in the text are links: click one to open that sheet"
+
+"блок керування"
+"control box"
+
+"на валу енкодера; один із двох файлів — за валом"
+"on the encoder shaft; pick one of two files"
+
+"у кришці блока: НАЗАД і ОК"
+"in the box lid: BACK and OK"
+
+"хомут на ніжку стійки"
+"clamp for the stand leg"
+
+"на дні блока, якщо він стоїть на ручці клітки"
+"under the box, for the cage handle"
+
+"на клітці, під об’єктивом"
+"on the cage, under the lens"
+
+"тримає мотор ЗУМ, на Lumix — мотор ФОКУС"
+"ZOOM motor; on the Lumix, the FOCUS motor"
+
+"тримає мотор ФОКУС, на Lumix — мотор ЗУМ"
+"FOCUS motor; on the Lumix, the ZOOM motor"
+
+"по одному на мотор"
+"one per motor"
+
+"ззаду на корпусі мотора ЗУМ"
+"at the rear of the ZOOM motor housing"
+
+"ззаду на корпусі мотора ФОКУС"
+"at the rear of the FOCUS motor housing"
+
+"на валах моторів"
+"on the motor shafts"
+
+"на об’єктиві; для кожного об’єктива — свій файл"
+"on the lens; each lens has its own file"
+
+"UNI — замість двох кілець-шестерень"
+"UNI: instead of the two ring gears"
+
+"UNI — під товсте кільце"
+"UNI: under a thick ring"
+
+"у блоці, на трьох стовпчиках"
+"in the box, on three posts"
+
+"на платі"
+"on the board"
+
+"на платі: ЗУМ і ФОКУС"
+"on the board: ZOOM and FOCUS"
+
+"на дні блока, під платою"
+"on the bottom of the box, under the board"
+
+"у блоці, біля задньої стінки"
+"in the box, at the rear wall"
+
+"у кришці блока: екран, енкодер, дві кнопки"
+"in the box lid: screen, encoder, two buttons"
+
+"лівий торець блока"
+"left end of the box"
+
+"правий торець блока: ЗУМ і ФОКУС"
+"right end of the box: ZOOM and FOCUS"
+
+"на кабелях моторів"
+"on the motor cables"
+
+"ЗУМ і ФОКУС"
+"ZOOM and FOCUS"
+
+"блок — 9, кожен корпус мотора — 4"
+"box: 9, each motor housing: 4"
+
+"плата → основа блока"
+"board → box base"
+
+"модуль OLED — 4, мотори — по 2"
+"OLED module: 4, motors: 2 each"
+
+"кришка блока — 4; з башмаком — ще 2"
+"box lid: 4; with the shoe, 2 more"
+
+"кришки моторів — по 2, хомут — 1"
+"motor covers: 2 each, clamp: 1"
+
+"кронштейни → блоки моторів, по 2"
+"brackets → motor units, 2 each"
+
+"планка → клітка, посередині"
+"rail → cage, in the middle"
+
+"кронштейни → планка, по 2"
+"brackets → rail, 2 each"
+
+"у гніздах планки, по 2 на бік"
+"in the pockets of the rail, 2 per side"
+
+"притиск → основа хомута; довжина — за ніжкою"
+"clamp jaw → clamp base; length to suit the leg"
+
+"в основі хомута"
+"in the clamp base"
+
+"планка → клітка, по краях"
+"rail → cage, at the sides"
+
+"під гвинтами 1/4″ планки"
+"under the 1/4″ rail screws"
+
+"основа хомута → дно блока"
+"clamp base → box bottom"
+
+"у дні блока, зсередини"
+"in the box bottom, from inside"
+
+"≈ 1,5 м; блок на ручці клітки — ≈ 0,5 м"
+"≈ 1.5 m; box on the cage handle: ≈ 0.5 m"
+
+"такий самий"
+"the same"
+
+"штекер 5,5 × 2,1 мм, плюс — у центрі"
+"5.5 × 2.1 mm plug, plus in the centre"
+
+"у моторах — по 1, решта — на кабелях"
+"1 in each motor unit, the rest on the cables"
+
+"спаї в моторах, резистори R6–R9"
+"joints in the motor units, resistors R6–R9"
+
+"22 × 17 × 1 мм, під модулем MP1584"
+"22 × 17 × 1 mm, under the MP1584 module"
+
+"у хомуті — 4 смужки 1–2 мм; у кільцях — 0,5–1 мм"
+"clamp: 4 strips, 1–2 mm; ring gears: 0.5–1 mm"
+
+"між блоком і хомутом"
+"between the box and the clamp"
+
+"Запобіжник MF-R050, 0,5 А"
+"MF-R050 fuse, 0.5 A"
+
+"Резистор 47 кОм"
+"Resistor 47 kΩ"
+
+"Діод SS34"
+"SS34 diode"
+
+"Резистор 10 кОм"
+"Resistor 10 kΩ"
+
+"Конденсатор 100 мкФ 25 В"
+"Capacitor 100 µF 25 V"
+
+"Резистор 1 кОм"
+"Resistor 1 kΩ"
+
+"Конденсатори 10 мкФ і 100 нФ"
+"Capacitors 10 µF and 100 nF"
+
+"Резистор 1 кОм (nRF24)"
+"Resistor 1 kΩ (nRF24)"
+
+"№"
+"No."
+
+"Назва"
+"Name"
+
+"К-сть"
+"Qty"
+
+"Де стоїть"
+"Where it goes"
+
+"Усі деталі: номери й назви"
+"All parts: numbers and names"
+
+"— **номер деталі**, один на весь документ. {!1} — **крок або етап** роботи."
+"is a **part number**, one for the whole document. {!1} is a **step or stage** of the work."
+
+"Без номера — готові вузли, ваша техніка й дрібні деталі плати (R1, C1, F1)."
+"No number: finished units, your equipment and small board parts (R1, C1, F1)."
+
+"Дрібні деталі плати"
+"Small parts on the board"
+
+"Кількість — на весь FZ-1. Файли для друку — аркуш {@print_tab}, що купити — аркуші {@buy:screws}"
+"Quantities are for the whole FZ-1. Files to print: sheet {@print_tab}; what to buy: sheets {@buy:screws}"
+
+"**Блок керування**"
+"**Control box**"
+
+"**Блок мотора ЗУМ**"
+"**ZOOM motor unit**"
+
+"**Блок мотора ФОКУС**"
+"**FOCUS motor unit**"
+
+"**Планка з кронштейнами**"
+"**Rail with brackets**"
+
+"**Кільця на об’єктив**"
+"**Rings on the lens**"
+
+" або UNI "
+" or UNI "
+
+"**Хомут** — блок на ніжці стійки"
+"**Clamp**: the box on a stand leg"
+
+"**Башмак** — блок на ручці клітки, замість хомута"
+"**Shoe**: the box on the cage handle, instead of the clamp"
+
+"**Кабелі**"
+"**Cables**"
+
+"Загальний вигляд"
+"General view"
+
+"З яких вузлів складається FZ-1"
+"The units that make up the FZ-1"
+
+"Вузол"
+"Unit"
+
+"Номери деталей"
+"Part numbers"
+
+"Аркуш"
+"Sheet"
+
+"Номери — ті самі, що на аркуші {@all}. Блоки моторів однакові, різняться кришкою й кабелем. Кронштейн L {#arml} стоїть з іншого боку планки, його тут не видно."
+"The numbers are the same as on sheet {@all}. The motor units are alike and differ in the cover and the cable. Bracket L {#arml} is on the other side of the rail and cannot be seen here."
+
+"Блок керування — на ніжці стійки, об’єктив Nikon 16-85. Вигляд спереду"
+"Control box on a stand leg, Nikon 16-85 lens. Front view"
+
+"Блок керування на ніжці стійки"
+"Control box on a stand leg"
+
+"Чому так"
+"Why there"
+
+"Екран і ручка енкодера — під рукою оператора, на голові немає зайвої ваги: у Zifon YT-1500 Pro межа всього 2–2,2 кг."
+"The screen and the encoder knob are at the operator’s hand and there is no extra weight on the head: the limit of the Zifon YT-1500 Pro is only 2–2.2 kg."
+
+"Верх клітки зайнятий ручкою клітки і тримачем SSD, праворуч стоїть міст, ліворуч — роз’єми камери: мотори й планка йдуть **вниз і вперед**, під об’єктив."
+"The top of the cage is taken by the cage handle and the SSD holder, the bridge is on the right and the camera sockets on the left, so the motors and the rail go **down and forward**, under the lens."
+
+"Як поставити"
+"How to mount"
+
+"Хомут — на ніжку Ø16–35 мм, на висоті руки, аркуш {@clamp}. Лицем блок — до оператора."
+"The clamp goes on a leg Ø16–35 mm, at hand height, sheet {@clamp}. The box faces the operator."
+
+"Блок керування — довгою стороною **впоперек ніжки**, гніздами моторів угору або до голови — як зручніше кабелям."
+"Control box with its long side **across the leg**, motor sockets up or towards the head, whichever suits the cables."
+
+"Кабель ЗУМ {#czoom} і кабель ФОКУС {#cfoc} — від голови вниз по ніжці. Біля голови залишити **вільну петлю**: голова крутиться на ±180°, і петля не повинна натягуватися в крайніх положеннях."
+"ZOOM cable {#czoom} and FOCUS cable {#cfoc} run from the head down the leg. Leave a **free loop** at the head: it turns ±180° and the loop must not pull tight at either end."
+
+"Стяжки {#tie} — кожні 15–20 см. Першу — поруч із блоком: ривок прийме ніжка, а не вилка."
+"Cable ties {#tie} every 15–20 cm. The first one goes next to the box: the leg takes a pull, not the plug."
+
+"Кабель живлення {#cpwr} — вниз по тій самій ніжці."
+"Power cable {#cpwr} runs down the same leg."
+
+"⚠ **Мотори під’єднувати й від’єднувати тільки без живлення.** Вилка, вийнята під напругою, може вбити драйвер TMC2209."
+"⚠ **Connect and disconnect the motors only with the power off.** A plug pulled out under power can kill the TMC2209 driver."
+
+"Перевірка перед зйомкою"
+"Check before filming"
+
+"Повернути голову рукою до упорів: петля вільна, кабелі не чіпляють ніжки."
+"Turn the head by hand to its stops: the loop is free, the cables do not catch the legs."
+
+"Нахилити камеру: планка й мотори не зачіпають голову."
+"Tilt the camera: the rail and motors do not touch the head."
+
+"Потягнути за кабель: блок і вилки нерухомі."
+"Pull on the cable: the box and the plugs do not move."
+
+"Перший спосіб: блок тримає хомут. Вигляд з боку оператора"
+"First way: the clamp holds the box. View from the operator’s side"
+
+"Блок керування на ручці клітки"
+"Control box on the cage handle"
+
+"Вигляд з боку оператора"
+"View from the operator’s side"
+
+"Вигляд спереду"
+"Front view"
+
+"Башмак {#shoe} пригвинтити до дна блока двома гвинтами M3 × 8 потайними {#m3x8c}, аркуш {@shoe}."
+"Screw the shoe {#shoe} to the bottom of the box with two M3 × 8 countersunk screws {#m3x8c}, sheet {@shoe}."
+
+"Засунути башмак у приймач ручки клітки TA-QRTH до упору, лицем блок — до оператора."
+"Slide the shoe into the receiver of the TA-QRTH cage handle as far as it goes, the box facing the operator."
+
+"Є люфт — смужка ізоленти на підошву башмака."
+"If there is play, stick a strip of tape on the sole of the shoe."
+
+"Кабелі й живлення"
+"Cables and power"
+
+"Кабелі моторів {#czoom} {#cfoc} — короткі, ≈ 0,5 м: вниз по задньому стояку клітки під стяжками {#tie}, далі під кліткою до моторів. Руків’я вільне."
+"Motor cables {#czoom} {#cfoc} are short, ≈ 0.5 m: down the rear post of the cage under cable ties {#tie}, then under the cage to the motors. The camera grip stays free."
+
+"Кабель живлення {#cpwr} — по іншому стояку: від акумулятора на ризі або від повербанка через USB-C PD-тригер на 9 чи 12 В."
+"Power cable {#cpwr} goes along the other post: from a battery on the rig, or from a power bank through a 9 or 12 V USB-C PD trigger."
+
+"Коли обирати"
+"When to choose it"
+
+"Зйомка з рук або без стійки."
+"Handheld shooting or no stand."
+
+"Голову не перевантажено: блок із кабелями додає ≈ 150–200 г (оцінка)."
+"The head is not overloaded: the box with cables adds ≈ 150–200 g (estimate)."
+
+"Верх ручки клітки вільний. Зайнятий — невелика кульова головка з башмаком або шпилька 1/4″."
+"The top of the cage handle has to be free. If it is taken, use a small ball head with a cold shoe or a 1/4″ stud."
+
+"Другий спосіб: блок тримає башмак, хомут не потрібен"
+"Second way: the shoe holds the box, no clamp needed"
+
+"Пульт Fomako KC608 Pro"
+"Fomako KC608 Pro controller"
+
+"важіль зуму, кнопки фокуса"
+"zoom lever, focus buttons"
+
+"програма: Mac, Windows, Android.\nКнопки зуму й фокуса, колесо фокуса"
+"app: Mac, Windows, Android.\nZoom and focus buttons, focus wheel"
+
+"Сторінка моста"
+"Bridge web page"
+
+"ті самі кнопки в браузері телефона"
+"the same buttons in a phone browser"
+
+"Міст"
+"Bridge"
+
+"на клітці камери,\nплата ESP32"
+"on the camera cage,\nESP32 board"
+
+"Блок керування FZ-1"
+"FZ-1 control box"
+
+"Nano, драйвери, екран"
+"Nano, drivers, screen"
+
+"Ручка енкодера, НАЗАД, ОК"
+"Encoder knob, BACK, OK"
+
+"просто на блоці"
+"right on the box"
+
+"Живлення 9–12 В"
+"Power 9–12 V"
+
+"від 1 А"
+"1 A or more"
+
+"Блок мотора ЗУМ"
+"ZOOM motor unit"
+
+"крутить кільце зуму"
+"turns the zoom ring"
+
+"Блок мотора ФОКУС"
+"FOCUS motor unit"
+
+"крутить кільце фокуса"
+"turns the focus ring"
+
+"мережею (VISCA)"
+"network (VISCA)"
+
+"мережею"
+"network"
+
+"радіо 2,4 ГГц"
+"2.4 GHz radio"
+
+"кабель"
+"cable"
+
+"4 проводи"
+"4 wires"
+
+"**Руками на блоці**"
+"**By hand on the box**"
+
+"Ручка енкодера крутить вибране кільце; натискання — вибір «фокус ↔ зум»; утримання 0,7 с — розмір кроку; НАЗАД — стоп обох."
+"The encoder knob turns the selected ring; a press switches focus ↔ zoom; holding it for 0.7 s changes the step; BACK stops both."
+
+"Працює без камери, моста й мережі. Поки крутять ручку, команди по радіо чекають 1 с."
+"Works without the camera, bridge or network. While the knob is being turned, radio commands wait for 1 s."
+
+"**Через BMPCC Control**"
+"**From BMPCC Control**"
+
+"Вкладка «Управління» і блок «Голова» на вкладці «Зйомка»: тримати «Зум W», «Зум T», «Фокус ближче», «Фокус далі». У рядку «FZ-1» — положення кілець у відсотках."
+"The “Control” tab and the “Head” block on the “Shoot” tab: hold “Zoom W”, “Zoom T”, “Focus nearer”, “Focus farther”. The “FZ-1” line shows the ring positions in percent."
+
+"Для об’єктива з електронікою є перемикач «FZ-1 / Камера»: кнопки, колесо фокуса, повзунок і пульт рухають те, що вибрано. Точки A/B/C і фокус за картинкою — тільки «Камера»."
+"For a lens with electronics there is an “FZ-1 / Camera” switch: the buttons, focus wheel, slider and controller move whichever is selected. Points A/B/C and focusing by the picture work only with “Camera”."
+
+"**З пульта KC608 Pro**"
+"**From the KC608 Pro controller**"
+
+"Зум — важелем зуму, фокус — кнопками «далі / ближче»."
+"Zoom with the zoom lever, focus with the far / near buttons."
+
+"Іде через BMPCC Control: програма має бути запущена, а FZ-1 — знайдений мостом. Пресети пульта запускають програми голови, кілець не рухають."
+"It goes through BMPCC Control: the app must be running and the bridge must have found the FZ-1. Controller presets start head programs; they do not move the rings."
+
+"Як усе пов’язано і як цим керувати"
+"How everything is connected and controlled"
+
+"Спосіб"
+"Way"
+
+"Що робити"
+"What to do"
+
+"Корисно знати"
+"Good to know"
+
+"Міст сам знаходить блок FZ-1 по радіо (канал 10, 250 кбіт/с). Якщо команди перестали надходити на 0,3 с, мотори зупиняються самі."
+"The bridge finds the FZ-1 box over the radio by itself (channel 10, 250 kbit/s). If commands stop for 0.3 s, the motors stop by themselves."
+
+"Три способи керування: руками, через програму і з пульта"
+"Three ways to control it: by hand, from the app and from the controller"
+
+"82 — між гвинтами"
+"82 — between screws"
+
+"Корпус блока"
+"Box body"
+
+"з ручкою енкодера — 50 за висотою; з гніздами моторів — 101 за довжиною"
+"with the encoder knob 50 high; with the motor sockets 101 long"
+
+"Стінки й дно / кришка блока"
+"Walls and bottom / box lid"
+
+"Кріплення до опори"
+"Mounting"
+
+"1/4″-20 у центрі дна"
+"1/4″-20 in the centre of the bottom"
+
+"і дві вставки M3 — ±13 мм упоперек блока"
+"and two M3 inserts, ±13 mm across the box"
+
+"Живлення"
+"Power"
+
+"9–12 В, від 1 А"
+"9–12 V, 1 A or more"
+
+"запобіжник 0,5 А, захист від переполюсування; гніздо 5,5 × 2,1, плюс — у центрі"
+"0.5 A fuse, reverse-polarity protection; 5.5 × 2.1 socket, plus in the centre"
+
+"Струм моторів"
+"Motor current"
+
+"124 мА"
+"124 mA"
+
+"задається в меню, від 31 до 496 мА; для 28BYJ-48 — 120–300 мА"
+"set in the menu, 31 to 496 mA; for the 28BYJ-48, 120–300 mA"
+
+"Радіо"
+"Radio"
+
+"2,4 ГГц, nRF24L01+"
+"2.4 GHz, nRF24L01+"
+
+"канал 10 (2410 МГц), 250 кбіт/с"
+"channel 10 (2410 MHz), 250 kbit/s"
+
+"Блок мотора"
+"Motor unit"
+
+"без шестерні; з нею 49 мм у довжину по осі"
+"without the pinion; with it, 49 mm along the axis"
+
+"Планка {#rail}"
+"Rail {#rail}"
+
+"виліт уперед — 110 мм від клітки"
+"reaches 110 mm forward from the cage"
+
+"Кронштейни R {#armr} і L {#arml}"
+"Brackets R {#armr} and L {#arml}"
+
+"Основа {#cbase} і притиск {#cjaw} хомута"
+"Clamp base {#cbase} and jaw {#cjaw}"
+
+"50 × 40 × 19 і 50 × 40 × 15"
+"50 × 40 × 19 and 50 × 40 × 15"
+
+"для ніжки Ø16–35 мм"
+"for a Ø16–35 mm leg"
+
+"Башмак {#shoe}"
+"Shoe {#shoe}"
+
+"підошва 18,0 × 1,9 мм"
+"sole 18.0 × 1.9 mm"
+
+"Маса (оцінка)"
+"Weight (estimate)"
+
+"блок ≈ 150–200 г, мотор ≈ 60 г"
+"box ≈ 150–200 g, motor unit ≈ 60 g"
+
+"зважити після складання: межа голови 2–2,2 кг"
+"weigh after assembly: the head’s limit is 2–2.2 kg"
+
+"Розміри блока керування"
+"Dimensions of the control box"
+
+"Вигляд зверху"
+"Top view"
+
+"Правий торець: гнізда моторів"
+"Right end: motor sockets"
+
+"Параметр"
+"Parameter"
+
+"Значення"
+"Value"
+
+"Пояснення"
+"Explanation"
+
+"Деталь або вузол"
+"Part or unit"
+
+"Розмір, мм"
+"Size, mm"
+
+"Розміри в міліметрах; під рисунками — загальні дані й розміри решти деталей"
+"Dimensions in millimetres; below the pictures: general data and sizes of the other parts"
+
+"110 — виліт планки"
+"110 — rail reach"
+
+"59,8 — кільце фокуса"
+"59.8 — focus ring"
+
+"96,3 — кільце зуму"
+"96.3 — zoom ring"
+
+"110 — фланець"
+"110 — flange"
+
+"обидва — шестернею вперед"
+"both — pinion forward"
+
+"обидва — шестернею до камери"
+"both — pinion towards the camera"
+
+"Розміри приводу на камері"
+"Dimensions of the drive on the camera"
+
+"Вигляд справа: камера ліворуч, об’єктив дивиться праворуч"
+"View from the right: camera on the left, lens pointing right"
+
+"Об’єктив"
+"Lens"
+
+"Кільця-шестерні від передньої грані клітки, зум / фокус"
+"Ring gears from the front face of the cage, zoom / focus"
+
+"Вісь мотора від осі об’єктива, зум / фокус"
+"Motor axis from the lens axis, zoom / focus"
+
+"Як стоять блоки моторів"
+"How the motor units sit"
+
+"Мотори стоять під об’єктивом під кутом 45° вниз: ЗУМ — праворуч, ФОКУС — ліворуч, якщо дивитися з-за камери."
+"The motors sit under the lens, 45° downwards: ZOOM on the right, FOCUS on the left, seen from behind the camera."
+
+"⚠ Положення кілець на об’єктивах і низ клітки знято з фото та паспортів. Перед друком кілець-шестерень зробіть заміри, аркуш {@measure}."
+"⚠ The ring positions on the lenses and the underside of the cage were taken from photos and data sheets. Measure before printing the ring gears, sheet {@measure}."
+
+"Розміри в міліметрах; на рисунку — об’єктив Nikon 16-85"
+"Dimensions in millimetres; the picture shows the Nikon 16-85 lens"
+
+"Заміряти"
+"Measure"
+
+"Кільця об’єктивів, ніжку стійки, клітку, ручку клітки — до друку."
+"Lens rings, stand leg, cage, cage handle: before printing."
+
+"Надрукувати пробні деталі"
+"Print the test pieces"
+
+"Три файли з папки `2-test-pieces`; прикласти до мотора й до клітки."
+"Three files from the folder `2-test-pieces`; try them on the motor and the cage."
+
+"Надрукувати комплект"
+"Print the kit"
+
+"Спочатку кришку блока {#lid} — приміряти модуль OLED {#oled}, потім решту."
+"Box lid {#lid} first, to try the OLED module {#oled} on it, then the rest."
+
+"Купити"
+"Buy the rest"
+
+"Електроніку, провід і кріплення — за двома списками."
+"Electronics, wire and fasteners, from the two lists."
+
+"Спаяти плату"
+"Solder the board"
+
+"Модуль MP1584 {#mp} на 5,0 В → деталі → живлення → сигнали → перевірка мультиметром."
+"MP1584 module {#mp} to 5.0 V → parts → power → signals → multimeter check."
+
+"Скласти блок керування"
+"Assemble the control box"
+
+"Вставки M3 {#ins} → модуль MP1584 і плата {#board} → радіомодуль {#nrf} → гнізда → кришка блока."
+"M3 inserts {#ins} → MP1584 module and board {#board} → radio module {#nrf} → sockets → box lid."
+
+"Увімкнути без моторів"
+"Switch on without motors"
+
+"Екран, 5,0 В, 3,3 В, обидва драйвери на зв’язку."
+"Screen, 5.0 V, 3.3 V, both drivers respond."
+
+"Переробити й скласти мотори"
+"Convert and assemble the motors"
+
+"Перерізати доріжку, зростити з кабелем, скласти два блоки моторів."
+"Cut the track, splice to the cable, assemble two motor units."
+
+"Поставити на камеру"
+"Mount on the camera"
+
+"Планка {#rail} → кільця-шестерні {#ringz} {#ringf} → блоки моторів на кронштейнах {#armr} {#arml}."
+"Rail {#rail} → ring gears {#ringz} {#ringf} → motor units on their brackets {#armr} {#arml}."
+
+"Закріпити блок керування"
+"Fix the control box"
+
+"На ніжку стійки або на ручку клітки; розвести кабелі."
+"On a stand leg or on the cage handle; route the cables."
+
+"{@clamp} або {@shoe}"
+"{@clamp} or {@shoe}"
+
+"Налаштувати"
+"Set up"
+
+"Напрямки, межі, перевірка з програмою й пультом."
+"Directions, limits, a check with the app and the controller."
+
+"Паяльник із регулюванням"
+"Temperature-controlled soldering iron"
+
+"вставки — 220–240 °C, паяння — 320–350 °C"
+"inserts 220–240 °C, soldering 320–350 °C"
+
+"Мультиметр"
+"Multimeter"
+
+"продзвонювання, 5,0 В на модулі MP1584"
+"continuity, 5.0 V on the MP1584 module"
+
+"Шестигранники 2 / 2,5 / 3 / 4 мм"
+"Hex keys 2 / 2.5 / 3 / 4 mm"
+
+"M3 потай і напівкруглі / M3, M4 потай / M4 — **Г-подібний** / M5"
+"M3 countersunk and button head / M3, M4 countersunk / M4: **L-shaped** / M5"
+
+"Ключі 7, 8, 11, 14 мм"
+"Spanners 7, 8, 11, 14 mm"
+
+"M4 / M5 / гніздо живлення, гайка 1/4″ / GX12"
+"M4 / M5 / power socket, 1/4″ nut / GX12"
+
+"Ключ або викрутка під гвинт 1/4″"
+"Key or screwdriver for the 1/4″ screw"
+
+"за головкою ваших гвинтів"
+"to suit the heads of your screws"
+
+"Свердло Ø3,2 мм"
+"Drill Ø3.2 mm"
+
+"три отвори в платі"
+"three holes in the board"
+
+"Кусачки, пінцет, ніж, знімач ізоляції"
+"Side cutters, tweezers, knife, stripper"
+
+"Надфіль, наждачка"
+"Needle file, sandpaper"
+
+"підошва башмака, кінці стрічки UNI"
+"sole of the shoe, ends of the UNI band"
+
+"Штангенциркуль"
+"Calipers"
+
+"заміри кілець і ніжки стійки"
+"measuring the rings and the stand leg"
+
+"Фен"
+"Hot-air gun"
+
+"термоусадка"
+"heat-shrink"
+
+"Припій із флюсом"
+"Flux-cored solder"
+
+"Термоусадка Ø1,5–2 і Ø6 мм"
+"Heat-shrink Ø1.5–2 and Ø6 mm"
+
+"проводи мотора, резистори R6–R9"
+"motor wires, resistors R6–R9"
+
+"Провід МГТФ 0,12 мм²"
+"Hook-up wire 0.12 mm² (MGTF)"
+
+"сигнали; підійде 28–30 AWG"
+"signals; 28–30 AWG will do"
+
+"Провід 0,35–0,5 мм²"
+"Wire 0.35–0.5 mm²"
+
+"+12 В і мінус"
+"+12 V and ground"
+
+"Спінений скотч 1 мм"
+"Foam tape 1 mm"
+
+"шматок 22 × 17 мм під модуль MP1584"
+"a 22 × 17 mm piece for under the MP1584 module"
+
+"Стяжки 2,5 мм"
+"Cable ties 2.5 mm"
+
+"2 всередині моторів + близько 10 на кабелі"
+"2 inside the motor units + about 10 for the cables"
+
+"Листова гума самоклейна"
+"Self-adhesive sheet rubber"
+
+"1–2 мм — у хомут; 0,5–1 мм — усередину кілець-шестерень"
+"1–2 mm for the clamp; 0.5–1 mm inside the ring gears"
+
+"Ізолента, біла акрилова фарба"
+"Electrical tape, white acrylic paint"
+
+"підгонка; написи на торцях"
+"fitting; lettering on the ends"
+
+"Спирт"
+"Alcohol"
+
+"зняти зайву фарбу, флюс"
+"removing extra paint and flux"
+
+"Порядок робіт"
+"Order of work"
+
+"Етап"
+"Stage"
+
+"Що"
+"What"
+
+"Як"
+"How"
+
+"Аркуші"
+"Sheets"
+
+"⚠ **Три правила, які бережуть електроніку.**\nМодуль MP1584 — виставити на 5,0 В **до** під’єднання до плати: із заводу на виході може бути й 12 В.\nМотори під’єднувати й від’єднувати **тільки без живлення**: інакше згорає драйвер.\nРадіомодуль nRF24 живити **тільки від 3,3 В**: від 5 В він згорає."
+"⚠ **Three rules that protect the electronics.**\nSet the MP1584 module to 5.0 V **before** connecting it to the board: from the factory the output may be as high as 12 V.\nConnect and disconnect the motors **only with the power off**: otherwise the driver burns out.\nFeed the nRF24 radio module **from 3.3 V only**: 5 V burns it out."
+
+"Інструмент"
+"Tools"
+
+"Витратні матеріали"
+"Consumables"
+
+"Етап 2"
+"Stage 2"
+
+"Пробні деталі"
+"Test pieces"
+
+"Етап 5"
+"Stage 5"
+
+"Плата"
+"Board"
+
+"Етап 6"
+"Stage 6"
+
+"Блок керування"
+"Control box"
+
+"Етап 8"
+"Stage 8"
+
+"Блоки моторів"
+"Motor units"
+
+"Етап 9"
+"Stage 9"
+
+"На камері"
+"On the camera"
+
+"Етап 11"
+"Stage 11"
+
+"Налаштування"
+"Settings"
+
+"Іти згори вниз: кожен етап перевіряється раніше, ніж його закриє наступний"
+"Go from top to bottom: each stage is checked before the next one covers it"
+
+"Кільця всіх об’єктивів"
+"Rings of all lenses"
+
+"Ø **по гумі**, у двох місцях; ширина рифленої частини; відстань від передньої грані дна клітки до середини кільця. Чи зсувається кільце вперед-назад під час обертання."
+"Ø **over the rubber**, in two places; width of the ribbed part; distance from the front face of the cage bottom to the middle of the ring. Whether the ring moves back and forth as it turns."
+
+"Ø отвору кілець-шестерень і товщину гуми — аркуш {@rings}"
+"Ø of the ring gear holes and thickness of the rubber: sheet {@rings}"
+
+"Зусилля на кільці"
+"Force on the ring"
+
+"Намотати на кільце нитку, підвісити пакет і доливати воду, доки кільце не зрушить. Записати вагу."
+"Wind a thread round the ring, hang a bag on it and add water until the ring starts to move. Write down the weight."
+
+"чи вистачить мотора (для кільця Ø72): до 0,5 кг — так, понад 1 кг — ні"
+"whether the motor is strong enough (for a Ø72 ring): up to 0.5 kg — yes, over 1 kg — no"
+
+"Передня грань дна клітки"
+"Front face of the cage bottom"
+
+"Чи є різьба M4 і якої вона глибини; відстань між двома отворами 1/4″ та їхня висота. Простіше — прикласти пробну деталь `rail-test-flange`."
+"Whether there is an M4 thread and how deep it is; the distance between the two 1/4″ holes and their height. The easy way is to hold the test piece `rail-test-flange` against them."
+
+"отвори фланця планки {#rail} — аркуш {@rail_fl}"
+"holes in the flange of the rail {#rail}: sheet {@rail_fl}"
+
+"Висота осі об’єктива"
+"Lens axis height"
+
+"Від нижньої площини клітки до середини об’єктива. У моделі — 54,9 мм."
+"From the underside of the cage to the middle of the lens. In the model, 54.9 mm."
+
+"висоту планки {#rail} і кронштейнів {#armr} {#arml}"
+"height of the rail {#rail} and of the brackets {#armr} {#arml}"
+
+"Ручка клітки TA-QRTH"
+"TA-QRTH cage handle"
+
+"Товщина губ її приймача, чи є стопорний штифт, чи є вільна різьба 1/4″."
+"Thickness of the lips of its receiver, whether there is a stop pin, whether there is a free 1/4″ thread."
+
+"шийку башмака {#shoe} (зараз 2,0 мм) — аркуш {@shoe}"
+"neck of the shoe {#shoe} (now 2.0 mm): sheet {@shoe}"
+
+"Ніжка стійки"
+"Stand leg"
+
+"Ø у місці, де буде блок."
+"Ø where the box will sit."
+
+"довжину гвинтів M5 {#m5} — аркуш {@clamp}"
+"length of the M5 screws {#m5}: sheet {@clamp}"
+
+"Модуль OLED"
+"OLED module"
+
+"Висота корпуса енкодера й кнопок над платою модуля; вал енкодера — із лискою чи з накаткою, його довжина. Простіше — надрукувати `box-lid_x1` і прикласти."
+"Height of the encoder body and the buttons above the module board; whether the encoder shaft has a flat or a knurl, and its length. The easy way is to print `box-lid_x1` and try it on."
+
+"кришку блока {#lid} і який із двох файлів ручки енкодера {#knob} друкувати"
+"box lid {#lid} and which of the two files of the encoder knob {#knob} to print"
+
+"Написи на модулях"
+"Markings on the modules"
+
+"Сфотографувати виводи Nano, TMC2209, nRF24 і OLED."
+"Photograph the pins of the Nano, TMC2209, nRF24 and OLED."
+
+"порядок виводів — аркуші {@board_top:wiring}"
+"pin order — sheets {@board_top:wiring}"
+
+"Дрібниці"
+"Small things"
+
+"Зовнішній Ø і довжина вставок M3; різьба гнізда живлення — M8 чи M11; сопло й пластики принтера."
+"Outer Ø and length of the M3 inserts; power socket thread, M8 or M11; nozzle and plastics of the printer."
+
+"отвори під вставки M3 {#ins} (Ø4,0 × 6) і гніздо живлення {#dc} (Ø8,2)"
+"holes for the M3 inserts {#ins} (Ø4.0 × 6) and the power socket {#dc} (Ø8.2)"
+
+"до середини кільця"
+"to the middle of the ring"
+
+"висота осі"
+"axis height"
+
+"Ø по гумі"
+"Ø over rubber"
+
+"Ø ніжки"
+"leg Ø"
+
+"між отворами"
+"between holes"
+
+"Що заміряти до друку"
+"What to measure before printing"
+
+"Що це вирішує"
+"What it decides"
+
+"⚠ Розміри камери, клітки, ручки клітки, об’єктивів і модуля OLED у цьому документі знято **з фотографій і паспортів**, а не з ваших речей. Заміри потрібні, щоб не друкувати двічі."
+"⚠ The sizes of the camera, cage, cage handle, lenses and OLED module in this document were taken **from photos and data sheets**, not from your own items. Measuring saves printing twice."
+
+"**Куди вписати.** Це параметри моделей у `focus-zoom-module/cad`; який де — в інструкції 4. Кільця-шестерні можна просто вибрати: у папці `3-other-ring-sizes` для кожного є чотири діаметри."
+"**Where to enter them.** They are parameters of the models in `focus-zoom-module/cad`; instruction 4 tells which is where. Ring gears can simply be chosen: the folder `3-other-ring-sizes` has four diameters for each."
+
+"Кільця й висота осі"
+"Rings and axis height"
+
+"Десять хвилин зі штангенциркулем і телефоном"
+"Ten minutes with calipers and a phone"
+
+"PETG, графіт"
+"PETG, graphite"
+
+"графіт, з висоти 0,6 мм — помаранчевий"
+"graphite, orange from 0.6 mm up"
+
+"друкувати один файл: `nakatka` — вал із накаткою, `lyska` — з лискою"
+"print one file: `nakatka` for a knurled shaft, `lyska` for a shaft with a flat"
+
+"помаранчевий; НАЗАД і ОК"
+"orange; BACK and OK"
+
+"макетка 73,3 × 34 мм із деталями, аркуш {@board_top}"
+"perfboard 73.3 × 34 mm with parts, sheet {@board_top}"
+
+"LGT8F328P, USB-C; на штирях"
+"LGT8F328P, USB-C; on pins"
+
+"V985; на штирях"
+"V985; on pins"
+
+"22 × 17 мм; 5,0 В виставити заздалегідь"
+"22 × 17 mm; set to 5.0 V beforehand"
+
+"nRF24L01+ mini, 12 × 18 мм; тільки 3,3 В"
+"nRF24L01+ mini, 12 × 18 mm; 3.3 V only"
+
+"РКС 210991: екран 1,3″, енкодер, дві кнопки"
+"RKS 210991: 1.3″ screen, encoder, two buttons"
+
+"5,5 × 2,1, різьба M8; у центрі — плюс"
+"5.5 × 2.1, M8 thread; plus in the centre"
+
+"з гайкою; ЗУМ і ФОКУС"
+"with nut; ZOOM and FOCUS"
+
+"4 — у кутах, 3 — під плату, 2 — знизу в дні"
+"4 in the corners, 3 under the board, 2 in the bottom from below"
+
+"ISO 7380; тримають плату"
+"ISO 7380; hold the board"
+
+"DIN 912; тримають модуль OLED"
+"DIN 912; hold the OLED module"
+
+"DIN 7991; тримають кришку блока"
+"DIN 7991; hold the box lid"
+
+"1/4″-20, у дні зсередини"
+"1/4″-20, in the bottom from inside"
+
+"на резисторах R6–R9; на рисунку не видно"
+"on resistors R6–R9; not visible in the picture"
+
+"двосторонній, 22 × 17 × 1 мм, під MP1584"
+"double-sided, 22 × 17 × 1 mm, under the MP1584"
+
+"Блок керування — складальне креслення"
+"Control box — assembly drawing"
+
+"Дрібні деталі плати номерів не мають: у них лише позначення, як-от C1. Де яка стоїть — аркуш {@board_top}, повний перелік — аркуш {@all}."
+"Small parts on the board have no numbers, only marks such as C1. Where each one sits: sheet {@board_top}; full list: sheet {@all}."
+
+"Деталі рознесено по вертикалі в тому порядку, у якому вони стають на місце: знизу основа, зверху ручка енкодера"
+"The parts are spread vertically in the order they go into place: the box base at the bottom, the encoder knob at the top"
+
+"ручка енкодера {#knob}; під нею зазор ≈ 1 мм — ручка натискається"
+"encoder knob {#knob}; a gap of ≈ 1 mm under it, so the knob can be pressed"
+
+"плита кришки блока {#lid}, на ній знизу — 4 стовпчики під модуль OLED"
+"plate of the box lid {#lid}, with 4 posts under it for the OLED module"
+
+"плата модуля OLED {#oled}; скло екрана — до 27, штирі з проводами — униз до ≈ 19"
+"board of the OLED module {#oled}; screen glass up to 27, pins with wires down to ≈ 19"
+
+"Nano {#nano} і драйвери {#tmc} — на пластику своїх штирів, 2,5 мм над платою"
+"Nano {#nano} and the drivers {#tmc} on the plastic of their pins, 2.5 mm above the board"
+
+"конденсатори C1, C2 — найвищі деталі плати: до модуля OLED лишається 1,3 мм"
+"capacitors C1, C2, the tallest parts on the board: 1.3 mm left to the OLED module"
+
+"плата {#board} на трьох стовпчиках; під нею F1 і D1, виводи — не довші за 1 мм"
+"board {#board} on three posts; F1 and D1 under it, leads no longer than 1 mm"
+
+"модуль MP1584 {#mp} на спіненому скотчі {#foam}, під правим кінцем плати"
+"MP1584 module {#mp} on foam tape {#foam}, under the right end of the board"
+
+"внутрішня поверхня дна. Радіомодуль {#nrf} — за конденсаторами, біля задньої стінки: на розрізі не видно"
+"inner surface of the bottom. The radio module {#nrf} is behind the capacitors at the rear wall: not visible in the section"
+
+"Блок керування — розріз і висоти"
+"Control box — section and heights"
+
+"Висота, мм"
+"Height, mm"
+
+"Що на цій висоті"
+"What is at this height"
+
+"⚠ **Найтісніші місця**\n• від плати до модуля MP1584 — 1,5 мм: хвости виводів відкусити до 1 мм;\n• конденсатори, вищі за 11 мм, упруться в модуль OLED: брати Ø6,3 × 11 або нижчі;\n• проводи до модуля OLED укладати над Nano, а не над конденсаторами."
+"⚠ **The tightest places**\n• from the board to the MP1584 module 1.5 mm: trim the lead tails to 1 mm;\n• capacitors taller than 11 mm hit the OLED module: take Ø6.3 × 11 or lower;\n• lay the wires to the OLED module above the Nano, not above the capacitors."
+
+"Розріз — уздовж блока, по середині: ліворуч — живлення і USB, праворуч — гнізда моторів. Висоти — від нижньої площини дна, мм"
+"Section along the box, through the middle: power and USB on the left, motor sockets on the right. Heights are from the underside of the bottom, mm"
+
+"**на дні**, біля правого торця; вхід IN — до середини блока, підстроювач угору"
+"**on the bottom**, at the right end; IN side towards the middle of the box, trimmer up"
+
+"спінений скотч {#foam}"
+"foam tape {#foam}"
+
+"**сторч** біля задньої стінки, лівіше середини: площадки вниз, антена вгору, деталі до середини блока"
+"**upright** at the rear wall, left of the middle: pads down, antenna up, components towards the middle of the box"
+
+"пази двох ребер"
+"slots of two ribs"
+
+"лівий торець, ближче до задньої стінки; поруч — вікно USB"
+"left end, nearer the rear wall; the USB window is next to it"
+
+"своя гайка"
+"its own nut"
+
+"правий торець: ФОКУС — ближче до задньої стінки, ЗУМ — до передньої"
+"right end: FOCUS nearer to the rear wall, ZOOM to the front one"
+
+"свої гайки"
+"their own nuts"
+
+"середина дна, під платою"
+"middle of the bottom, under the board"
+
+"шестигранне гніздо"
+"hexagonal pocket"
+
+"над дном, на трьох стовпчиках і одному упорі; край із USB — до лівого торця"
+"above the bottom, on three posts and one rest; the edge with USB towards the left end"
+
+"3 гвинти M3 × 6 напівкруглі {#m3x6b}"
+"3 M3 × 6 button-head screws {#m3x6b}"
+
+"ліва передня чверть плати, USB-C — у вікно лівого торця"
+"front left quarter of the board, USB-C in the window of the left end"
+
+"впаяно штирями"
+"soldered by its pins"
+
+"права половина: спереду ЗУМ, ззаду ФОКУС; **обидва повернуто однаково** — VM і EN до правого торця"
+"right half: ZOOM in front, FOCUS behind; **both turned the same way**, VM and EN towards the right end"
+
+"**у кришці блока**: екран над Nano, ручка енкодера — ближче до гнізд моторів"
+"**in the box lid**: screen above the Nano, encoder knob nearer to the motor sockets"
+
+"4 гвинти M3 × 6 циліндричні {#m3x6}"
+"4 M3 × 6 cap screws {#m3x6}"
+
+"за Nano; плюси — до лівого торця"
+"behind the Nano; plus leads towards the left end"
+
+"між Nano і задньою стінкою, лежма"
+"between the Nano and the rear wall, lying flat"
+
+"**під платою**, ліворуч ззаду"
+"**under the board**, at the rear left"
+
+"Деталь"
+"Part"
+
+"Де стоїть і куди повернута"
+"Where it sits and which way it faces"
+
+"Що тримає"
+"What holds it"
+
+"Де що стоїть усередині"
+"What goes where inside"
+
+"Нижній ярус — дно"
+"Lower level: the bottom"
+
+"Верхній ярус — плата"
+"Upper level: the board"
+
+"На дні й на стінках"
+"On the bottom and the walls"
+
+"Над дном"
+"Above the bottom"
+
+"⚠ **Щоб не переплутати сторони,** поставте основу так: «9–12 V» і «USB» — ліворуч, «ЗУМ» і «ФОКУС» — праворуч. Унизу рисунків — передня стінка, ближча до вас; радіомодуль — біля задньої."
+"⚠ **To keep the sides straight,** place the base like this: “9–12 V” and “USB” on the left, “ЗУМ” (zoom) and “ФОКУС” (focus) on the right. The front wall, nearer to you, is at the bottom of the pictures; the radio module is at the rear one."
+
+"Вигляд зверху, кришку блока знято"
+"Top view, box lid removed"
+
+"4 — у кутові стовпчики зверху; 3 — у стовпчики плати зверху; 2 — у дно знизу, ±13 мм від середини впоперек блока"
+"4 into the corner posts from above; 3 into the board posts from above; 2 into the bottom from below, ±13 mm from the middle across the box"
+
+"паяльник 220–240 °C, без натиску; утопити врівень"
+"soldering iron 220–240 °C, no pressure; sink flush"
+
+"у гніздо середини дна, зсередини"
+"in the pocket in the middle of the bottom, from inside"
+
+"вкласти рукою; гніздо не дає їй провернутися"
+"put in by hand; the pocket keeps it from turning"
+
+"дно, біля правого торця"
+"bottom, at the right end"
+
+"спінений скотч {#foam}, 22 × 17 мм; дно знежирити"
+"foam tape {#foam}, 22 × 17 mm; degrease the bottom"
+
+"3 стовпчики: два біля задньої стінки, один праворуч спереду; четверта точка — упор без гвинта"
+"3 posts: two at the rear wall, one at the front right; the fourth point is a rest without a screw"
+
+"3 гвинти M3 × 6 напівкруглі {#m3x6b}, шестигранник 2 мм; до упору і ще ¼ оберта"
+"3 M3 × 6 button-head screws {#m3x6b}, 2 mm hex key; to the stop plus ¼ turn"
+
+"пази двох ребер біля задньої стінки"
+"grooves of the two ribs at the rear wall"
+
+"без гвинтів: вставити зверху до дна пазів"
+"no screws: slide in from above to the bottom of the grooves"
+
+"правий торець, отвори Ø12,2"
+"right end, holes Ø12.2"
+
+"вставити **зовні**, гайку накрутити зсередини; тонкий ключ 14 мм"
+"insert **from outside**, put the nut on from inside; thin 14 mm spanner"
+
+"лівий торець, отвір Ø8,2"
+"left end, hole Ø8.2"
+
+"вставити **зовні**, гайку накрутити зсередини; ключ 11 мм"
+"insert **from outside**, put the nut on from inside; 11 mm spanner"
+
+"отвори кришки блока, зсередини, капелюшком до модуля OLED"
+"holes in the box lid, from inside, flange towards the OLED module"
+
+"без кріплення: їх тримає модуль OLED"
+"no fasteners: the OLED module holds them"
+
+"4 стовпчики кришки блока"
+"4 posts of the box lid"
+
+"4 гвинти M3 × 6 циліндричні {#m3x6} просто в пластик, шестигранник 2,5 мм; **рукою до легкого упору**"
+"4 M3 × 6 cap screws {#m3x6} straight into the plastic, 2.5 mm hex key; **by hand to a light stop**"
+
+"на основу блока, гвинти — у кутові вставки"
+"onto the box base, screws into the corner inserts"
+
+"4 гвинти M3 × 8 потайні {#m3x8c}, шестигранник 2 мм; навхрест"
+"4 M3 × 8 countersunk screws {#m3x8c}, 2 mm hex key; crosswise"
+
+"вал енкодера"
+"encoder shaft"
+
+"зусиллям руки, без ударів; лишити ≈ 1 мм до кришки блока"
+"by hand, no hammering; leave ≈ 1 mm to the box lid"
+
+"Лівий торець: живлення і USB"
+"Left end: power and USB"
+
+"Дно: гайка 1/4″ і дві вставки M3"
+"Bottom: 1/4″ nut and two M3 inserts"
+
+"Чим що кріпиться в блоці"
+"What fixes what in the box"
+
+"Крок"
+"Step"
+
+"Куди"
+"Where"
+
+"Чим і як"
+"With what and how"
+
+"Рядки — у порядку складання: крок — той самий, що на аркушах {@box_st1:box_st3}. Інструмент: шестигранники 2 і 2,5 мм, ключі 11 і 14 мм, паяльник"
+"Rows follow the order of assembly: the step is the one on sheets {@box_st1:box_st3}. Tools: 2 and 2.5 mm hex keys, 11 and 14 mm spanners, soldering iron"
+
+"кнопка ОК"
+"OK button"
+
+"помаранчевий"
+"orange"
+
+"екран, дані"
+"screen, data"
+
+"білий"
+"white"
+
+"екран, такт"
+"screen, clock"
+
+"фіолетовий"
+"violet"
+
+"натискання ручки"
+"knob press"
+
+"сірий"
+"grey"
+
+"обертання, A"
+"rotation, A"
+
+"зелений"
+"green"
+
+"обертання, B"
+"rotation, B"
+
+"синій"
+"blue"
+
+"кнопка НАЗАД"
+"BACK button"
+
+"жовтий"
+"yellow"
+
+"мінус"
+"ground"
+
+"чорний"
+"black"
+
+"+5 В"
+"+5 V"
+
+"червоний"
+"red"
+
+"Кришка блока з екраном, енкодером і кнопками"
+"Box lid with screen, encoder and buttons"
+
+"Кришка лежить лицем униз — так її й складають"
+"The lid lies face down — that is how it is assembled"
+
+"Кришку блока {#lid} покласти лицем униз на м’яке. Штовхачі кнопок {#button} вставити у два отвори капелюшком усередину: вони мають ходити вільно."
+"Lay the box lid {#lid} face down on something soft. Put the button plungers {#button} into the two holes, flange inside: they must move freely."
+
+"Модуль OLED {#oled} опустити на чотири стовпчики екраном униз: втулка енкодера входить у свій отвір, кнопки лягають на штовхачі."
+"Lower the OLED module {#oled} onto the four posts, screen down: the encoder bushing goes into its hole, the buttons rest on the plungers."
+
+"Чотири гвинти M3 × 6 циліндричні {#m3x6} — рукою до легкого упору: стовпчики пластикові, різьбу легко зірвати."
+"Four M3 × 6 cap screws {#m3x6}, by hand to a light stop: the posts are plastic and the thread strips easily."
+
+"Перевірити обидві кнопки: клацання є, штовхач повертається сам."
+"Check both buttons: they click and the plunger returns by itself."
+
+"Кришку складено, вигляд зсередини"
+"Lid assembled, view from inside"
+
+"Штир модуля"
+"Module pin"
+
+"Що це"
+"What it is"
+
+"Провід на рисунках"
+"Wire in the pictures"
+
+"Площадка плати"
+"Board pad"
+
+"ряд k12, "
+"row k12, "
+
+"Дев’ять проводів по ~7 см припаюють просто до штирів модуля OLED. Такої довжини досить, щоб відкинути кришку, не відпаюючи її. Кольори проводів — будь-які; важливі написи на модулі."
+"Nine wires of ~7 cm are soldered straight to the pins of the OLED module. That is long enough to fold the lid back without unsoldering it. Any wire colours will do; what matters is the marking on the module."
+
+"Це крок 6: кришка складається окремо, до встановлення на основу блока"
+"This is step 6: the lid is assembled separately, before it goes onto the box base"
+
+"Крок %s"
+"Step %s"
+
+"Складання блока керування: кроки 1–3"
+"Assembling the control box: steps 1–3"
+
+"Вставки й гайка — в основу"
+"Inserts and nut into the base"
+
+"Вставку M3 {#ins} поставити рівно, прогріти паяльником (220–240 °C) і дати їй опуститися без натиску. Торець — урівень із пластиком."
+"Set the M3 insert {#ins} straight, heat it with a soldering iron (220–240 °C) and let it sink in without pressing. Its face ends up level with the plastic."
+
+"Дев’ять вставок: 4 — у кутові стовпчики зверху, 3 — у стовпчики плати зверху, 2 — у дно **знизу**."
+"Nine inserts: 4 into the corner posts from above, 3 into the board posts from above, 2 into the bottom **from below**."
+
+"Гайку 1/4″ {#nq} вкласти в гніздо дна зсередини."
+"Put the 1/4″ nut {#nq} into its pocket in the bottom from inside."
+
+"Коли охолонуть — перевірити гвинтом M3: він іде від руки."
+"When they have cooled, check with an M3 screw: it goes in by hand."
+
+"Плата з проводами — окремо від блока"
+"Board with wires, apart from the box"
+
+"Спаяти плату {#board} за аркушами {@board_top:wiring} і перевірити мультиметром."
+"Solder the board {#board} following sheets {@board_top:wiring} and check it with a multimeter."
+
+"Модуль MP1584 {#mp} **заздалегідь** налаштувати на 5,0 В."
+"Set the MP1584 module {#mp} to 5.0 V **beforehand**."
+
+"Припаяти до плати проводи: 4 — до MP1584, по ~6 см; 7 — до радіомодуля {#nrf}, по ~5 см; 9 — до модуля OLED {#oled}, по ~7 см. Кінці біля модуля OLED паяють останніми — у кроці 6."
+"Solder the wires to the board: 4 to the MP1584, ~6 cm each; 7 to the radio module {#nrf}, ~5 cm each; 9 to the OLED module {#oled}, ~7 cm each. The ends at the OLED module are soldered last, in step 6."
+
+"Проводи гнізд — **не зараз**, а в кроці 5."
+"The wires of the sockets: **not now**, in step 5."
+
+"MP1584 і плата — в основу"
+"MP1584 and board into the base"
+
+"Спінений скотч {#foam} — на знежирене дно біля правого торця, на нього модуль MP1584 {#mp} входом до середини блока."
+"Foam tape {#foam} on the degreased bottom at the right end, the MP1584 module {#mp} on it, input towards the middle of the box."
+
+"Плату {#board} опустити зверху: USB-C Nano — у вікно лівого торця, кути — на три стовпчики й упор."
+"Lower the board {#board} from above: Nano USB-C into the window of the left end, corners onto the three posts and the rest."
+
+"3 гвинти M3 × 6 напівкруглі {#m3x6b}, шестигранник 2 мм: до упору і ще ¼ оберта."
+"3 M3 × 6 button-head screws {#m3x6b}, 2 mm hex key: to the stop plus ¼ turn."
+
+"Подивитися збоку: жоден провід не затиснуто, виводи знизу не торкаються гайки й MP1584."
+"Look from the side: no wire is pinched, the leads below do not touch the nut or the MP1584."
+
+"⚠ **Порядок важливий.** Спочатку плата та її гвинти, потім радіомодуль і гнізда: гніздо живлення і гнізда моторів заходять усередину й стають над краями плати — після них її вже не опустити й не вийняти."
+"⚠ **The order matters.** First the board and its screws, then the radio module and the sockets: the power socket and the motor sockets reach inside over the edges of the board, and after them it can no longer be put in or taken out."
+
+"Плата складається і перевіряється окремо, потім одним шматком стає в основу блока"
+"The board is assembled and tested separately, then goes into the box base in one piece"
+
+"Складання блока керування: кроки 4–6"
+"Assembling the control box: steps 4–6"
+
+"Радіомодуль — у пази"
+"Radio module into the slots"
+
+"Радіомодуль nRF24 {#nrf} вставити зверху між двома ребрами задньої стінки: площадками вниз, деталями до середини блока."
+"Slide the nRF24 radio module {#nrf} in from above between the two ribs of the rear wall: pads down, components towards the middle of the box."
+
+"Опустити до дна пазів. Гвинтів немає: модуль тримають пази, зверху його закриє кришка блока."
+"Lower it to the end of the slots. There are no screws: the slots hold the module and the box lid closes it from above."
+
+"Резистори R6–R9 (по 1 кОм) — у проводах CE, CSN, SCK і MOSI, біля самого модуля, під термоусадкою {#shrink}."
+"Resistors R6–R9 (1 kΩ each) are in the CE, CSN, SCK and MOSI wires right at the module, under heat-shrink tube {#shrink}."
+
+"Гнізда — у торці"
+"Sockets into the ends"
+
+"Гнізда GX12-4 {#gx}: вставити **зовні**, гайку накрутити зсередини, ключ 14 мм. ФОКУС — дальнє від вас, ЗУМ — ближнє."
+"GX12-4 sockets {#gx}: insert **from outside**, put the nut on from inside, 14 mm spanner. FOCUS is the farther one, ZOOM the nearer."
+
+"Гніздо живлення {#dc}: так само, ключ 11 мм; гайку зупинити **кутом до Nano**, а не гранню."
+"Power socket {#dc}: the same way, 11 mm spanner; stop the nut **with a corner towards the Nano**, not a flat."
+
+"Короткі проводи від виводів припаяти зверху до площадок біля країв плати, аркуш {@board_top}."
+"Solder short wires from the terminals to the pads at the edges of the board from above, sheet {@board_top}."
+
+"Модуль OLED — у кришку"
+"OLED module into the lid"
+
+"Скласти кришку блока {#lid} за аркушем {@box_lid}."
+"Assemble the box lid {#lid} following sheet {@box_lid}."
+
+"Поставити її на ребро поруч з основою і припаяти дев’ять проводів від ряду k12 плати до штирів модуля OLED {#oled}."
+"Stand it on its edge next to the base and solder the nine wires from row k12 of the board to the pins of the OLED module {#oled}."
+
+"**До закриття** — перше вмикання за аркушем {@on}: спочатку від USB, потім від 9–12 В без моторів."
+"**Before closing**, do the first switch-on from sheet {@on}: first from USB, then from 9–12 V without motors."
+
+"Радіомодуль у пазах між двома ребрами"
+"Radio module in the slots between the two ribs"
+
+"Гайки гнізд GX12 — зсередини, зовні тільки фланець"
+"GX12 socket nuts are inside; only the flange is outside"
+
+"Дев’ять проводів — до штирів модуля OLED"
+"Nine wires to the pins of the OLED module"
+
+"Гнізда ставлять зовні, гайки накручують зсередини"
+"Sockets go in from outside, nuts go on from inside"
+
+"Складання блока керування: крок 7"
+"Assembling the control box: step 7"
+
+"Крок 7"
+"Step 7"
+
+"Закрити блок"
+"Closing the box"
+
+"Проводи до модуля OLED скласти петлею **над Nano**, ближче до передньої стінки: над конденсаторами й драйверами місця немає."
+"Fold the OLED wires in a loop **above the Nano**, nearer the front wall: there is no room above the capacitors and drivers."
+
+"Опустити кришку блока {#lid} на основу блока {#base}. Щілини по периметру немає, кришка не пружинить. Якщо пружинить — провід потрапив на конденсатор або на стовпчик."
+"Lower the box lid {#lid} onto the box base {#base}. There is no gap around the edge and the lid does not spring back. If it does, a wire is caught on a capacitor or a post."
+
+"4 гвинти M3 × 8 потайні {#m3x8c}: наживити всі, потім затягнути навхрест шестигранником 2 мм — до упору і ще близько ¼ оберта."
+"4 M3 × 8 countersunk screws {#m3x8c}: start all of them, then tighten crosswise with a 2 mm hex key, to the stop plus about ¼ turn."
+
+"Ручку енкодера {#knob} надіти на вал рукою, без ударів, лишивши ≈ 1 мм до кришки. Натиснути: енкодер клацає, ручка відходить назад."
+"Push the encoder knob {#knob} onto the shaft by hand, no hammering, leaving ≈ 1 mm to the lid. Press it: the encoder clicks and the knob comes back."
+
+"Перевірка складеного блока"
+"Checking the assembled box"
+
+"Блок не торохтить, усередині нічого не бовтається."
+"The box does not rattle, nothing is loose inside."
+
+"Ручка енкодера крутиться вільно й натискається; НАЗАД і ОК клацають."
+"The encoder knob turns freely and can be pressed; BACK and OK click."
+
+"Кабель USB-C і штекер живлення входять до упору."
+"The USB-C cable and the power plug go all the way in."
+
+"Вилки GX12 накручуються до кінця, гнізда не провертаються."
+"The GX12 plugs screw on fully, the sockets do not turn."
+
+"Між плюсом і мінусом гнізда живлення немає короткого замикання (перевірити мультиметром)."
+"No short circuit between plus and minus of the power socket (multimeter)."
+
+"⚠ **Гайка гнізда живлення стоїть близько до Nano.** Затягнути й перевірити, що вона не торкається краю плати. Торкається — зупинити її кутом до Nano або підпиляти одну грань."
+"⚠ **The nut of the power socket is close to the Nano.** Tighten it and check that it does not touch the edge of the board. If it does, stop the nut with a corner towards the Nano or file down one of its flats."
+
+"Останній крок: кришка блока, чотири гвинти, ручка енкодера"
+"Last step: box lid, four screws, encoder knob"
+
+"Плата і схема"
+"Board and wiring"
+
+"ЗУМ"
+"ZOOM"
+
+"ФОКУС"
+"FOCUS"
+
+"гніздо"
+"socket"
+
+"анод"
+"anode"
+
+"TMC2209 · ЗУМ"
+"TMC2209 · ZOOM"
+
+"TMC2209 · ФОКУС"
+"TMC2209 · FOCUS"
+
+"впаяти на штирях, USB-C — ліворуч"
+"solder in on its pins, USB-C to the left"
+
+"Драйвер TMC2209 V985 ×2"
+"TMC2209 V985 driver ×2"
+
+"обидва однаково: EN і VM — до правого краю"
+"both the same way: EN and VM towards the right edge"
+
+"47 кОм 0,25 Вт"
+"47 kΩ 0.25 W"
+
+"між j3 і j7, ряд k11"
+"between j3 and j7, row k11"
+
+"10 кОм 0,25 Вт"
+"10 kΩ 0.25 W"
+
+"ряди k10, k10, k9"
+"rows k10, k10, k9"
+
+"1 кОм 0,25 Вт"
+"1 kΩ 0.25 W"
+
+"ряд k8"
+"row k8"
+
+"100 мкФ 25 В, Ø6,3 × 11"
+"100 µF 25 V, Ø6.3 × 11"
+
+"плюс — j7 і j10, ряд k8"
+"plus at j7 and j10, row k8"
+
+"MF-R050 (0,5 А)"
+"MF-R050 (0.5 A)"
+
+"**під платою**, лежма: j4 k8 і j4 k10"
+"**under the board**, flat: j4 k8 and j4 k10"
+
+"**під платою**, j5–j7 ряду k8; смужка (катод) — до j7"
+"**under the board**, j5–j7 of row k8; band (cathode) at j7"
+
+"10 мкФ і 100 нФ (SMD)"
+"10 µF and 100 nF (SMD)"
+
+"**під платою**, j9–j10 ряду k11"
+"**under the board**, j9–j10 of row k11"
+
+"1 кОм × 4"
+"1 kΩ × 4"
+
+"не на платі: у проводах CE, CSN, SCK, MOSI біля радіомодуля"
+"not on the board: in the CE, CSN, SCK, MOSI wires at the radio module"
+
+"Плата — вигляд зверху"
+"Board — top view"
+
+"Місце"
+"Place"
+
+"Плата {#board} — макетна, з кроком 2,54 мм, вирізати **73,3 × 34 мм** — 28 × 13 отворів; підійде і двостороння, і одностороння. Стовпці рахують зліва (j), ряди — знизу (k). Кружечки — площадки для проводів: помаранчеві — модуль OLED, радіомодуль і гніздо живлення, сині — модуль MP1584, зелені — гнізда моторів GX12 (1–4 — номери контактів)."
+"The board {#board} is perfboard with a 2.54 mm pitch, cut to **73.3 × 34 mm**, 28 × 13 holes; single- or double-sided will do. Columns are counted from the left (j), rows from the bottom (k). The circles are pads for wires: orange for the OLED module, radio module and power socket, blue for the MP1584 module, green for the GX12 motor sockets (1–4 are contact numbers)."
+
+"Так плата лягає в блок: ліворуч USB, праворуч гнізда моторів"
+"This is how the board lies in the box: USB on the left, motor sockets on the right"
+
+"під Nano"
+"under the Nano"
+
+"під драйвером ЗУМ"
+"under the ZOOM driver"
+
+"під драйвером ФОКУС"
+"under the FOCUS driver"
+
+"Плату перевернути **на себе**, через довгий край: лівий кінець лишається ліворуч, ряд k0 опиняється зверху"
+"Turn the board over **towards you**, about its long edge: the left end stays on the left, row k0 ends up at the top"
+
+"Плата знизу — живлення і мотори"
+"Board from below — power and motors"
+
+"⚠ **Провід:** «+12 В» і мінус — 0,35–0,5 мм², решта — МГТФ 0,12. Проводи до VM і C1, C2 — якомога коротші, до 4 см.\nВиводи відкусити до 1 мм: під платою всього 7 мм, там само гайка 1/4″ і модуль MP1584."
+"⚠ **Wire:** “+12 V” and ground 0.35–0.5 mm², the rest 0.12 mm². Keep the wires to VM and C1, C2 as short as possible, up to 4 cm.\nTrim the leads to 1 mm: there is only 7 mm under the board, shared with the 1/4″ nut and the MP1584 module."
+
+"Плата знизу — сигнали"
+"Board from below — signals"
+
+"⚠ Спочатку припаяти живлення, потім сигнали — вони лягають поверх. Провід — МГТФ 0,12.\n**Не під’єднувати:** виводи UART і CLK на драйверах, IRQ на радіомодулі, D0, D1, REF, RST і VIN на Nano."
+"⚠ Solder the power first, then the signals, which lie on top. Wire 0.12 mm².\n**Do not connect:** UART and CLK on the drivers, IRQ on the radio module, D0, D1, REF, RST and VIN on the Nano."
+
+"+12 В, вхід"
+"+12 V, input"
+
+"+12 В"
+"+12 V"
+
+"Мінус"
+"Ground"
+
+"+3,3 В"
+"+3.3 V"
+
+"Мотор ЗУМ"
+"ZOOM motor"
+
+"Мотор ФОКУС"
+"FOCUS motor"
+
+"STEP і DIR"
+"STEP and DIR"
+
+"Контроль живлення"
+"Supply monitor"
+
+"Таблиця всіх з’єднань плати"
+"Table of all board connections"
+
+"Кожен рядок — один провід знизу плати: звідки, отвір → куди, отвір. Припаяли — поставте позначку в квадратику"
+"Each row is one wire on the underside of the board: from, hole → to, hole. Tick the box once it is soldered"
+
+"**Модуль MP1584** {#mp}**.** Подати 9–12 В на вхід, підстроювачем виставити **5,0 В** за мультиметром. Робити до припаювання до плати."
+"**MP1584 module** {#mp}**.** Feed 9–12 V to the input and set **5.0 V** with the trimmer, using a multimeter. Do this before soldering it to the board."
+
+"**Заготовка.** Вирізати 28 × 13 отворів, розсвердлити три отвори до Ø3,2 (j0 k12, j26 k12, j26 k0), приміряти на стовпчики основи блока {#base}."
+"**Blank.** Cut 28 × 13 holes, drill three holes out to Ø3.2 (j0 k12, j26 k12, j26 k0), try it on the posts of the box base {#base}."
+
+"**Знизу.** Припаяти D1, C3 і C4. F1 покласти під плату, виводи вгору, паяти зверху."
+"**From below.** Solder D1, C3 and C4. Lay F1 under the board, leads up, and solder it from above."
+
+"**Зверху.** R1–R5, потім C1 і C2 — плюс до j7 і j10. Далі Nano {#nano} і обидва драйвери {#tmc} на своїх штирях, без гніздових планок."
+"**Top side.** R1–R5, then C1 and C2 with plus to j7 and j10. Next the Nano {#nano} and both drivers {#tmc} on their own pins, without socket strips."
+
+"**Проводи живлення** за аркушем {@board_pow}, потім **сигнали** за аркушем {@board_sig}. Виводи знизу — не довші за 1 мм."
+"**Power wires** from sheet {@board_pow}, then **signals** from sheet {@board_sig}. Leads below no longer than 1 mm."
+
+"**Проводи назовні:** до модуля MP1584 — 4 по ~6 см, до радіомодуля {#nrf} — 7 по ~5 см, до модуля OLED {#oled} — 9 по ~7 см. Резистори R6–R9 — у проводах CE, CSN, SCK, MOSI біля радіомодуля, під термоусадкою {#shrink}."
+"**Wires going out:** to the MP1584 module 4 of ~6 cm, to the radio module {#nrf} 7 of ~5 cm, to the OLED module {#oled} 9 of ~7 cm. Resistors R6–R9 are in the CE, CSN, SCK, MOSI wires at the radio module, under heat-shrink tube {#shrink}."
+
+"**Перевірка мультиметром без живлення:** між +12 В і мінусом, +5 В і мінусом, 3,3 В і мінусом немає короткого замикання; кожна перемичка продзвонюється, сусідні площадки — ні."
+"**Multimeter check without power:** no short between +12 V and ground, +5 V and ground, 3.3 V and ground; every link has continuity, neighbouring pads do not."
+
+"**Перше вмикання** — без моторів, аркуш {@on}: на виводі 5V Nano 5,0 В, на 3V3 — 3,2–3,4 В, екран світиться."
+"**First switch-on** without motors, sheet {@on}: 5.0 V on the Nano 5V pin, 3.2–3.4 V on 3V3, the screen lights up."
+
+"MS1 → +5 В, MS2 → мінус"
+"MS1 → +5 V, MS2 → ground"
+
+"MS1 і MS2 → мінус"
+"MS1 and MS2 → ground"
+
+"Порядок паяння"
+"Soldering order"
+
+"⚠ Підстроювачі VREF на драйверах не крутити: струм моторів задає прошивка через UART. Радіатори не потрібні — струм 0,12–0,3 А.\nНаписи на ваших модулях можуть відрізнятися від рисунка: під’єднуйте **за написом**, а не за місцем виводу."
+"⚠ Do not turn the VREF trimmers on the drivers: the firmware sets the motor current over UART. No heat sinks needed, the current is 0.12–0.3 A.\nThe markings on your modules may differ from the picture: connect **by the marking**, not by the position of the pin."
+
+"Готова плата зверху: Nano, два драйвери, C1, C2, R1–R5"
+"Finished board from above: Nano, two drivers, C1, C2, R1–R5"
+
+"Знизу під лівим кінцем: F1 (жовтий) і D1; проводів не показано"
+"Under the left end: F1 (yellow) and D1; wires not shown"
+
+"Драйвер"
+"Driver"
+
+"Перемички адреси UART"
+"UART address links"
+
+"Адреса"
+"Address"
+
+"Плата {#board} складається окремо, до встановлення в блок; усі карти паяння — на аркушах {@board_top:board_tab}"
+"The board {#board} is assembled separately, before it goes into the box; all soldering maps are on sheets {@board_top:board_tab}"
+
+"рожевий"
+"pink"
+
+"0,5 А"
+"0.5 A"
+
+"2 × 100 мкФ"
+"2 × 100 µF"
+
+"Гніздо живлення"
+"Power socket"
+
+"Модуль MP1584"
+"MP1584 module"
+
+"виставити 5,0 В до під’єднання до плати"
+"set to 5.0 V before connecting to the board"
+
+"3,3 В"
+"3.3 V"
+
+"Радіомодуль nRF24"
+"nRF24 radio module"
+
+"R6–R9 по 1 кОм — у проводах CE, CSN,"
+"R6–R9, 1 kΩ each, in the CE, CSN,"
+
+"SCK, MOSI, біля самого модуля"
+"SCK, MOSI wires, at the module"
+
+"C3, C4: 10 мкФ і 100 нФ — між 3V3 і GND"
+"C3, C4: 10 µF and 100 nF between 3V3 and GND"
+
+"IRQ не під’єднувати"
+"IRQ not connected"
+
+"екран, енкодер\nі дві кнопки"
+"screen, encoder\nand two buttons"
+
+"R4 10 кОм"
+"R4 10 kΩ"
+
+"R1 47 кОм"
+"R1 47 kΩ"
+
+"R2 10 кОм"
+"R2 10 kΩ"
+
+"адреса 1: MS1 → +5 В"
+"address 1: MS1 → +5 V"
+
+"адреса 0: MS1, MS2 → мінус"
+"address 0: MS1, MS2 → ground"
+
+"Драйвер TMC2209 · "
+"TMC2209 driver · "
+
+"R3 10 кОм"
+"R3 10 kΩ"
+
+"R5 1 кОм"
+"R5 1 kΩ"
+
+"Контроль 12 В"
+"12 V monitor"
+
+"**Прапорці** одного кольору і з однаковим написом з’єднані між собою: «−» — спільний мінус, «+5 В» — вихід модуля MP1584, «+12 В» — живлення після D1.\nПід’єднувати **за написом** на модулі, а не за місцем виводу.\nВільні й не під’єднуються: D0, D1, REF, RST, VIN; на драйверах — CLK і UART."
+"**Flags** of the same colour and text are connected together: “−” is the common ground, “+5 V” the output of the MP1584 module, “+12 V” the supply after D1.\nConnect **by the marking** on the module, not by the position of the pin.\nFree and not connected: D0, D1, REF, RST, VIN; on the drivers CLK and UART."
+
+"Схема з’єднань"
+"Wiring diagram"
+
+"Проводи приходять до справжніх виводів модулів; написи типові — звірте зі своїми"
+"The wires go to the real pins of the modules; the markings are typical, compare them with yours"
+
+"вивід %s драйвера"
+"driver pin %s"
+
+"червоний — спільний"
+"red — common"
+
+"доріжку перерізано"
+"track cut"
+
+"Кабель і переробка мотора"
+"Cable and motor conversion"
+
+"Роз’єм мотора GX12-4"
+"Motor connector GX12-4"
+
+"Гніздо GX12-4 у блоці. Номери контактів вибито біля штирів — паяти за ними"
+"GX12-4 socket in the box. The contact numbers are stamped next to the pins: solder by them"
+
+"Контакт"
+"Contact"
+
+"Обмотка"
+"Winding"
+
+"Провід мотора"
+"Motor wire"
+
+"Куди йде в блоці"
+"Goes to, in the box"
+
+"Кабель"
+"Cable"
+
+"Кабель ЗУМ {#czoom} і кабель ФОКУС {#cfoc} — однакові: сигнальний, 4 × 0,2 мм², по ≈ 1,5 м; для блока на ручці клітки — ≈ 0,5 м."
+"ZOOM cable {#czoom} and FOCUS cable {#cfoc} are identical: signal cable, 4 × 0.2 mm², ≈ 1.5 m each; for the box on the cage handle ≈ 0.5 m."
+
+"На кінці кабелю — вилка GX12-4 {#plug}, вона накручується на гніздо GX12-4 {#gx} блока."
+"The end of the cable has a GX12-4 plug {#plug}, which screws onto the GX12-4 socket {#gx} of the box."
+
+"Контакти вилки — ті самі: 1 — помаранчевий, 2 — рожевий, 3 — жовтий, 4 — синій."
+"The plug contacts are the same: 1 orange, 2 pink, 3 yellow, 4 blue."
+
+"На штирі вилки — термоусадку {#shrink}, оболонку кабелю затиснути хвостовиком."
+"Heat-shrink tube {#shrink} on the plug pins; clamp the cable jacket in the tail of the plug."
+
+"⚠ Не роз’єднувати під напругою: драйвер TMC2209 може згоріти."
+"⚠ Never disconnect under voltage: the TMC2209 driver can burn out."
+
+"Мотор 28BYJ-48: із п’яти проводів — чотири"
+"28BYJ-48 motor: four wires out of five"
+
+"Як із заводу: середини обох обмоток — на червоному"
+"As supplied: the middles of both windings are on the red wire"
+
+"Після переробки: дві окремі обмотки"
+"After conversion: two separate windings"
+
+"Зняти синю накладку мотора {#motor}: вона на засувках."
+"Take off the blue cap of the motor {#motor}: it is held by clips."
+
+"Під нею маленька друкована плата. Знайти доріжку, яка з’єднує **середні** виводи двох обмоток із червоним проводом, і перерізати її ножем."
+"Under it there is a small circuit board. Find the track that joins the **middle** leads of the two windings to the red wire and cut it with a knife."
+
+"Червоний провід відпаяти або відкусити — він більше не потрібен."
+"Unsolder or cut off the red wire: it is no longer needed."
+
+"Перевірити мультиметром: **помаранчевий–рожевий** і **жовтий–синій** — десятки ом; між парами — обрив."
+"Check with a multimeter: **orange–pink** and **yellow–blue** — tens of ohms; between the pairs — open."
+
+"Повернути синю накладку на місце. Проводи вкоротити до ~35 мм і зростити з кабелем (аркуш {@motor_cut})."
+"Put the blue cap back. Shorten the wires to ~35 mm and splice them to the cable (sheet {@motor_cut})."
+
+"Синя накладка — там, де виходять проводи"
+"The wires come out of the blue cap"
+
+"Якщо крутить не так"
+"If it turns the wrong way"
+
+"**Крутить у зворотний бік** — змінити напрямок у меню («ФОКУС НАПРЯМОК», «ЗУМ НАПРЯМОК»), перепаювати не потрібно."
+"**Turns in reverse** — change the direction in the menu (“FOCUS DIRECTION”, “ZOOM DIRECTION”), no resoldering needed."
+
+"**Смикається на місці** — переплутано пари: перевірте, що контакти 1 і 2 — це помаранчевий і рожевий, а 3 і 4 — жовтий і синій."
+"**Jerks in place**: the pairs are mixed up. Check that contacts 1 and 2 are orange and pink, and 3 and 4 yellow and blue."
+
+"**Не крутить, екран пише «ДРАЙВЕРИ БЕЗ ЗВ’ЯЗКУ»** — аркуш {@trouble}."
+"**Does not turn, the screen says “DRIVERS NOT FOUND”** — sheet {@trouble}."
+
+"Однаково для обох моторів, ЗУМ і ФОКУС"
+"The same for both motors, ZOOM and FOCUS"
+
+"графіт; однаковий для обох"
+"graphite; the same for both"
+
+"зовні помаранчева, усередині графіт"
+"orange outside, graphite inside"
+
+"така сама, інший напис; на рисунку — вона"
+"the same with other lettering; this one is in the picture"
+
+"18 зубів, модуль 0,8; заповнення 100 %"
+"18 teeth, module 0.8; 100 % infill"
+
+"на другому кінці кабелю; на рисунку не видно"
+"on the other end of the cable; not visible in the picture"
+
+"5 В, перероблений на 4 проводи, аркуш {@conn}"
+"5 V, converted to 4 wires, sheet {@conn}"
+
+"2 — у передній стінці, 2 — у задніх стовпчиках"
+"2 in the front wall, 2 in the rear posts"
+
+"DIN 912; крізь вушка мотора"
+"DIN 912; through the motor ears"
+
+"DIN 912; кришка мотора, доки блок не на кронштейні"
+"DIN 912; motor cover, until the unit is on the bracket"
+
+"4 × 0,2 мм², ≈ 1,5 м; аркуш {@motor_cut}"
+"4 × 0.2 mm², ≈ 1.5 m; sheet {@motor_cut}"
+
+"на оболонці кабелю, аркуш {@motor_cut}"
+"on the cable jacket, sheet {@motor_cut}"
+
+"на спаях, аркуш {@motor_cut}"
+"on the joints, sheet {@motor_cut}"
+
+"Разом"
+"Total"
+
+"Примітка"
+"Notes"
+
+"Блок мотора — складальне креслення"
+"Motor unit — assembly drawing"
+
+"Коли блок мотора ставлять на кронштейн, два гвинти M3 × 8 циліндричні {#m3x8} міняють на M3 × 16 потайні {#m3x16}, аркуш {@rail_jt}."
+"When the motor unit goes on its bracket, the two M3 × 8 cap screws {#m3x8} are replaced by M3 × 16 countersunk screws {#m3x16}, sheet {@rail_jt}."
+
+"Потрібні два блоки, ЗУМ і ФОКУС: вони різняться тільки кришкою мотора й написом на кабелі"
+"Two units are needed, ZOOM and FOCUS: they differ only in the motor cover and the label on the cable"
+
+"Кришка мотора"
+"Motor cover"
+
+"закриває корпус ззаду, написом назовні"
+"closes the housing from behind, lettering outside"
+
+"2 гвинти M3 × 8 циліндричні {#m3x8}; на кронштейні — 2 гвинти M3 × 16 потайні {#m3x16}"
+"2 M3 × 8 cap screws {#m3x8}; on the bracket 2 M3 × 16 countersunk screws {#m3x16}"
+
+"Шестерня мотора"
+"Motor pinion"
+
+"на валу до упору, лиски вала — по лисках отвору"
+"on the shaft to the stop, shaft flats to the flats of the hole"
+
+"щільна посадка; бовтається — крапля клею"
+"tight fit; if loose, a drop of glue"
+
+"Мотор 28BYJ-48"
+"28BYJ-48 motor"
+
+"валом у отвір передньої стінки, синьою накладкою **до виходу кабелю**; фланець притиснуто до стінки"
+"shaft into the hole of the front wall, blue cap **towards the cable exit**; flange pressed to the wall"
+
+"2 гвинти M3 × 6 циліндричні {#m3x6} крізь вушка, шестигранник 2,5 мм"
+"2 M3 × 6 cap screws {#m3x6} through the ears, 2.5 mm hex key"
+
+"Вставка M3"
+"M3 insert"
+
+"2 — у передній стінці зсередини, під вушка мотора; 2 — у задніх стовпчиках"
+"2 in the front wall from inside, under the motor ears; 2 in the rear posts"
+
+"паяльник 220–240 °C, урівень"
+"soldering iron 220–240 °C, flush"
+
+"входить збоку, у виріз біля самої кришки; оболонку знято на ~8 мм за стінкою"
+"enters from the side, through the notch right at the cover; jacket stripped ~8 mm past the wall"
+
+"притиснуто кришкою і стяжкою {#tie}"
+"pressed by the cover and a cable tie {#tie}"
+
+"Стяжка 2,5 мм"
+"Cable tie 2.5 mm"
+
+"на оболонці кабелю, впритул до стінки зсередини; замок — убік від кришки"
+"on the cable jacket, tight against the wall from inside; head facing away from the cover"
+
+"ривок кабелю приймає стінка, а не спаї"
+"the wall takes a tug on the cable, not the joints"
+
+"Термоусадка"
+"Heat-shrink tube"
+
+"на чотирьох спаях; вони лежать у кишені під синьою накладкою мотора"
+"on the four joints; they lie in the pocket under the blue cap of the motor"
+
+"просто укладено"
+"simply laid in"
+
+"Блок мотора — що всередині"
+"Motor unit — what is inside"
+
+"Розріз по осі мотора"
+"Section along the motor axis"
+
+"Те саме в об’ємі"
+"The same in 3D"
+
+"На що дивитися"
+"What to watch"
+
+"Проводи не потрапляють між фланцем мотора і стінкою: мотор сів би з перекосом."
+"No wires between the motor flange and the wall: the motor would sit crooked."
+
+"Вал проходить крізь отвір вільно, без дотику."
+"The shaft passes through the hole freely, without touching."
+
+"Кришка закривається без зусилля, кабель не перетиснуто."
+"The cover closes without force, the cable is not pinched."
+
+"Шестерня не треться об корпус: зазор близько 1 мм."
+"The pinion does not rub on the housing: about 1 mm clearance."
+
+"Де і як стоїть"
+"Where and how it sits"
+
+"⚠ **Фланець мотора має лягти на стінку корпуса мотора {#mbody} рівно.** Заклепки фланця ховаються у виїмку. Не прилягає — сточити їхні виступи напилком."
+"⚠ **The flange of the motor must sit flat against the wall of the motor housing {#mbody}.** Its rivets go into the recess. If it does not sit flat, file down the protruding rivets."
+
+"На рисунку — блок ФОКУС; у блоці ЗУМ усе так само"
+"The picture shows the FOCUS unit; the ZOOM unit is the same"
+
+"Вставки"
+"Inserts"
+
+"Дві вставки M3 {#ins} — у передню стінку, **зсередини**: довге жало або насадка M3."
+"Two M3 inserts {#ins} into the front wall, **from inside**: a long tip or an M3 insert tip."
+
+"Дві — у задні стовпчики."
+"Two into the rear posts."
+
+"220–240 °C, рівно, без натиску."
+"220–240 °C, straight, no pressure."
+
+"Кабель, мотор"
+"Cable, motor"
+
+"Мотор {#motor} перероблено за аркушем {@conn}, проводи — ~35 мм."
+"The motor {#motor} is converted as on sheet {@conn}, wires ~35 mm."
+
+"Зростити з кабелем за таблицею того ж аркуша, на кожен спай — термоусадку {#shrink}."
+"Splice to the cable by the table on that sheet, heat-shrink tube {#shrink} on every joint."
+
+"Стяжку {#tie} — на оболонку, замком від кришки."
+"Cable tie {#tie} on the jacket, its head away from the cover."
+
+"Опустити мотор валом униз, синьою накладкою до вирізу."
+"Lower the motor shaft down, blue cap towards the cut-out."
+
+"Гвинти мотора"
+"Motor screws"
+
+"2 гвинти M3 × 6 циліндричні {#m3x6} крізь вушка, шестигранник 2,5 мм."
+"2 M3 × 6 cap screws {#m3x6} through the ears, 2.5 mm hex key."
+
+"Наживити обидва, перевірити, що мотор сів рівно, затягнути."
+"Start both, check that the motor sits straight, tighten."
+
+"Спаї скласти в кишеню під синьою накладкою."
+"Fold the joints into the pocket under the blue cap."
+
+"Кришка"
+"Motor cover"
+
+"Кабель лежить у вирізі стінки."
+"The cable lies in the notch of the wall."
+
+"Кришка мотора ЗУМ {#capz} або ФОКУС {#capf}, 2 гвинти M3 × 8 циліндричні {#m3x8}."
+"Motor cover ЗУМ (zoom) {#capz} or ФОКУС (focus) {#capf}, 2 M3 × 8 cap screws {#m3x8}."
+
+"Підписати другий кінець кабелю: «ЗУМ» або «ФОКУС»."
+"Label the other end of the cable: ZOOM or FOCUS."
+
+"Шестерня"
+"Pinion"
+
+"Шестерню мотора {#pinion}: сумістити лиски, надіти до упору рукою."
+"Motor pinion {#pinion}: line up the flats and push it on by hand to the stop."
+
+"Туго — нагріти вал феном, не бити: редуктор мотора боїться ударів."
+"Too tight: warm the shaft with hot air, do not hammer; the gearbox does not like knocks."
+
+"Бовтається — крапля клею."
+"Loose: a drop of glue."
+
+"Блок мотора — складання за кроками"
+"Motor unit — assembly step by step"
+
+"Перевірка до встановлення на камеру"
+"Check before mounting on the camera"
+
+"Мультиметром на вилці GX12: між контактами 1 і 2, 3 і 4 — десятки ом; між парами й на корпус мотора — обрив."
+"Multimeter on the GX12 plug: tens of ohms between contacts 1 and 2, 3 and 4; open circuit between the pairs and to the motor case."
+
+"Вал без живлення рукою легко не провертається — це нормально: усередині редуктор 1 : 64. **Силою за шестерню не крутити**, зуби редуктора пластикові."
+"Without power the shaft does not turn easily by hand. That is normal: there is a 1 : 64 gearbox inside. **Do not force the pinion**: the gearbox teeth are plastic."
+
+"На кронштейн"
+"Onto the bracket"
+
+"Де саме поставити мотор і що далі — аркуш {@rail_jt}."
+"Where exactly the motor goes and what comes next: sheet {@rail_jt}."
+
+"Корпус мотора лежить лицем униз, відкритою стороною вгору. Скласти два блоки: ЗУМ і ФОКУС"
+"The motor housing lies face down, open side up. Assemble two units: ZOOM and FOCUS"
+
+"Планка і кільця"
+"Rail and rings"
+
+"фланцем — до передньої грані дна клітки"
+"flange against the front face of the cage bottom"
+
+"{@nikon}, {@lumix}, {@oly} — де який стоїть"
+"{@nikon}, {@lumix}, {@oly}: where each one goes"
+
+"дзеркальний до кронштейна R"
+"mirror image of bracket R"
+
+"під свій об’єктив, аркуш {@rings}"
+"for your lens, sheet {@rings}"
+
+"DIN 7991; по 2 на блок мотора, шестигранник 2 мм"
+"DIN 7991; 2 per motor unit, 2 mm hex key"
+
+"DIN 7991; планка → клітка, посередині"
+"DIN 7991; rail → cage, in the middle"
+
+"DIN 912; по 2 на кронштейн, Г-подібний шестигранник 3 мм"
+"DIN 912; 2 per bracket, L-shaped 3 mm hex key"
+
+"DIN 934; у гнізда планки, по 2 на бік"
+"DIN 934; in the pockets of the rail, 2 per side"
+
+"1/4″-20 × 1/2″, низька головка Ø11–12, заввишки до 3,5 мм"
+"1/4″-20 × 1/2″, low head Ø11–12, up to 3.5 mm high"
+
+"під гвинти 1/4″ планки"
+"under the 1/4″ rail screws"
+
+"де який кронштейн — аркуші {@nikon:oly}"
+"which bracket goes where: sheets {@nikon:oly}"
+
+"Планка і кронштейни — складальне креслення"
+"Rail and brackets — assembly drawing"
+
+"Бік ЗУМ рознесено, бік ФОКУС складено, гвинти, гайки й шайби в нього такі самі. Об’єктив не показано"
+"ZOOM side exploded, FOCUS side assembled with the same screws, nuts and washers. The lens is not shown"
+
+"Як відрізнити кронштейни"
+"Telling the brackets apart"
+
+"На тильному боці вигравірувано сторону й номер (на рисунку — білим): «R 9» — кронштейн R {#armr}, «L 10» — кронштейн L {#arml}. Поруч шкала: за нею ставлять мотор, аркуш {@rail_jt}."
+"The side and the number are engraved on the back (white in the picture): “R 9” is bracket R {#armr}, “L 10” is bracket L {#arml}. Next to them is the scale used to set the motor, sheet {@rail_jt}."
+
+"Як це складається"
+"How it goes together"
+
+"Пригвинтити планку {#rail} до клітки — аркуш {@rail_fl}."
+"Screw the rail {#rail} to the cage, sheet {@rail_fl}."
+
+"Надіти на об’єктив кільця-шестерні {#ringz} {#ringf} — аркуш {@rings}."
+"Put the ring gears {#ringz} {#ringf} on the lens, sheet {@rings}."
+
+"**На столі:** блоки моторів — на кронштейни {#armr} {#arml}, по два гвинти M3 × 16 потайні {#m3x16}. Відстань — за шкалою, аркуш {@rail_jt}."
+"**On the table:** motor units onto the brackets {#armr} {#arml}, two M3 × 16 countersunk screws {#m3x16} each. Distance by the scale, sheet {@rail_jt}."
+
+"Опустити чотири гайки M4 {#nm4} згори у гнізда планки, по дві на бік. Номери гнізд — аркуш {@rail_jt}."
+"Drop four M4 nuts {#nm4} from above into the pockets of the rail, two per side. Pocket numbers: sheet {@rail_jt}."
+
+"Кронштейни з моторами — збоку на планку: лапа до боковини, полиця на верх. По два гвинти M4 × 20 {#m4x20} із шайбами M4 {#w4} у гайки, поки **не до кінця**."
+"Brackets with the motors onto the rail from the side: foot against the side, lip on the top. Two M4 × 20 screws {#m4x20} with M4 washers {#w4} each into the nuts, **not tight yet**."
+
+"Поставити мотори навпроти кілець і затягнути — аркуш свого об’єктива, {@nikon:oly}."
+"Set the motors opposite the rings and tighten: see the sheet of your lens, {@nikon:oly}."
+
+"Для Nikon 16-85; на інших об’єктивах ті самі деталі стоять в інших місцях. Блоки моторів готові, з аркуша {@motor_st}"
+"For the Nikon 16-85; on the other lenses the same parts sit in other places. The motor units are ready, from sheet {@motor_st}"
+
+"Планка на клітці"
+"Rail on the cage"
+
+"Що куди вкручується"
+"What screws in where"
+
+"Планка на місці: номерами гнізд угору, напрямна дивиться вперед, під об’єктив"
+"Rail in place: pocket numbers up, guide pointing forward, under the lens"
+
+"Зняти камеру з голови: доступ потрібен спереду й знизу."
+"Take the camera off the head: you need access from the front and from below."
+
+"Прикласти фланець планки {#rail} до **передньої грані дна клітки**, напрямною вперед, номерами гнізд угору."
+"Hold the flange of the rail {#rail} against the **front face of the cage bottom**, guide forward, pocket numbers up."
+
+"Наживити два гвинти M4 × 10 {#m4x10} у середні отвори, потім два гвинти 1/4″ {#qlow} з шайбами {#w6} — у крайні."
+"Start two M4 × 10 screws {#m4x10} in the middle holes, then two 1/4″ screws {#qlow} with washers {#w6} in the outer ones."
+
+"Прорізи дають запас: ±2,5 мм у гвинтів M4, ±4 мм у гвинтів 1/4″. Поставити напрямну **по середині об’єктива**."
+"The slots give some room: ±2.5 mm at the M4 screws, ±4 mm at the 1/4″ screws. Set the guide **to the middle of the lens**."
+
+"Затягнути по черзі: M4, потім 1/4″, потім знову M4. Без важеля — навантаження тримають чотири гвинти."
+"Tighten in turn: M4, then 1/4″, then M4 again. No lever: the four screws share the load."
+
+"Через день-два підтягнути: пластик під гвинтами осідає."
+"Retighten after a day or two: plastic settles under screws."
+
+"⚠ **Перевірити до друку всієї планки:** надрукуйте пробну деталь `rail-test-flange` (аркуш {@print_set}) і прикладіть до клітки. Отвори взято з фото: різьба M4, її глибина, висота і крок отворів 1/4″ можуть відрізнятися."
+"⚠ **Check before printing the whole rail:** print the test piece `rail-test-flange` (sheet {@print_set}) and hold it against the cage. The holes were taken from photos: the M4 thread, its depth, the height and spacing of the 1/4″ holes may differ."
+
+"Чотири гвинти в різьбові отвори клітки Tilta TA-T01-B: два M4 посередині, два 1/4″ по краях"
+"Four screws into the threaded holes of the Tilta TA-T01-B cage: two M4 in the middle, two 1/4″ at the sides"
+
+"Праворуч і ліворуч — якщо дивитися з-за камери: праворуч її руків’я"
+"Right and left are as seen from behind the camera: its grip is on the right"
+
+"Вигляд справа; розміри — від передньої грані клітки, мм"
+"View from the right; dimensions from the front face of the cage, mm"
+
+"Порядок"
+"Order"
+
+"Кільце-шестерня"
+"Ring gear"
+
+"Середина кільця від клітки"
+"Middle of the ring from the cage"
+
+" мм"
+" mm"
+
+"Кронштейн"
+"Bracket"
+
+"Шестерня мотора дивиться"
+"Motor pinion faces"
+
+"%s — кільце зуму"
+"%s — zoom ring"
+
+"%s — кільце фокуса"
+"%s — focus ring"
+
+"Об’єктив Nikon 16-85"
+"Nikon 16-85 lens"
+
+"Вигляд знизу, об’єктив угорі"
+"View from below, lens at the top"
+
+"**До встановлення моторів** поставити на об’єктиві перемикачі M/A–M і VR, як потрібно: потім мотор ФОКУС закриє їх."
+"**Before fitting the motors** set the M/A–M and VR switches on the lens as you need them: the FOCUS motor covers them afterwards."
+
+"Надіти кільце-шестерню фокуса {#ringf} — вона ближче до камери, потім кільце-шестерню зуму {#ringz} — вона попереду."
+"Put on the focus ring gear {#ringf}, the one nearer to the camera, then the zoom ring gear {#ringz}, the one in front."
+
+"Кронштейн R {#armr} — праворуч, під мотор ЗУМ; кронштейн L {#arml} — ліворуч, під мотор ФОКУС. Обидва мотори — **шестернею вперед**, кронштейн позаду мотора."
+"Bracket R {#armr} on the right, for the ZOOM motor; bracket L {#arml} on the left, for the FOCUS motor. Both motors **pinion forward**, the bracket behind the motor."
+
+"Хід фокуса — близько 114°, без жорстких упорів: наприкінці кільце проковзує."
+"Focus travel is about 114° with no hard stops: at the end the ring slips."
+
+"У кільця фокуса є люфт: до точки підходити завжди з одного боку."
+"The focus ring has some play: always approach a point from the same side."
+
+"⚠ Зазор у зачепленні — на товщину аркуша паперу по всьому оберту. Без зазору мотор клинить, із великим — фокус «плаває»."
+"⚠ Mesh clearance is the thickness of a sheet of paper all the way round. With no clearance the motor jams, with too much the focus drifts."
+
+"R, праворуч"
+"R, right"
+
+"L, ліворуч"
+"L, left"
+
+"вперед"
+"forward"
+
+"Об’єктив Lumix 35-100"
+"Lumix 35-100 lens"
+
+"Вигляд спереду, з боку руків’я камери"
+"Front view, from the camera grip side"
+
+"Зняти бленду: з нею моторам немає місця. Камеру — у ручний фокус (MF)."
+"Take off the lens hood: with it there is no room for the motors. Set the camera to manual focus (MF)."
+
+"Надіти кільце-шестерню зуму {#ringz} — впритул до камери, потім кільце-шестерню фокуса {#ringf} — вона попереду."
+"Put on the zoom ring gear {#ringz}, right up to the camera, then the focus ring gear {#ringf}, the one in front."
+
+"Тут мотори стоять **шестернею до камери**, кронштейн — перед мотором. Тому кронштейни міняються місцями: кронштейн L {#arml} — праворуч, під мотор ЗУМ; кронштейн R {#armr} — ліворуч, під мотор ФОКУС."
+"Here the motors stand **pinion towards the camera**, the bracket in front of the motor. So the brackets change places: bracket L {#arml} on the right, for the ZOOM motor; bracket R {#armr} on the left, for the FOCUS motor."
+
+"Фокус «по проводу»: у кільця немає упорів, камера рахує його оберти. Щоб точки повторювалися, вести його повільно й з однією швидкістю."
+"Focus by wire: the ring has no stops, the camera counts its turns. For repeatable points move it slowly and at a constant speed."
+
+"⚠ За позначкою 35 мм кільце зуму йде ще на ~40° — у паркування. Межу зуму (аркуш {@limits}) ставте **на позначці 35 мм**, а не в крайньому положенні."
+"⚠ Past the 35 mm mark the zoom ring goes another ~40°, into parking. Set the zoom limit (sheet {@limits}) **at the 35 mm mark**, not at the end position."
+
+"L, праворуч"
+"L, right"
+
+"R, ліворуч"
+"R, left"
+
+"до камери"
+"towards the camera"
+
+"Об’єктив Olympus 14-45"
+"Olympus 14-45 lens"
+
+"Камеру — у ручний фокус (MF)."
+"Set the camera to manual focus (MF)."
+
+"Надіти кільце-шестерню зуму {#ringz} — вона ближче до камери, потім кільце-шестерню фокуса {#ringf} — вона попереду."
+"Put on the zoom ring gear {#ringz}, the one nearer to the camera, then the focus ring gear {#ringf}, the one in front."
+
+"Кронштейн R {#armr} — праворуч, **впритул до фланця планки**, під мотор ЗУМ; кронштейн L {#arml} — ліворуч, під мотор ФОКУС. Обидва мотори — шестернею вперед."
+"Bracket R {#armr} on the right, **right up to the rail flange**, for the ZOOM motor; bracket L {#arml} on the left, for the FOCUS motor. Both motors pinion forward."
+
+"Фокус «по проводу»: упорів немає. Для повторюваних точок — повільно й з однією швидкістю."
+"Focus by wire: no stops. For repeatable points go slowly and at a constant speed."
+
+"⚠ Мотор ФОКУС стоїть далі від осі об’єктива, ніж мотор ЗУМ: не ставте обидва на одну відстань. Зазор у зачепленні — на товщину аркуша паперу по всьому оберту."
+"⚠ The FOCUS motor sits farther from the lens axis than the ZOOM motor: do not set both at the same distance. Mesh clearance is the thickness of a sheet of paper all the way round."
+
+"Nikon, зум"
+"Nikon, zoom"
+
+"Lumix, зум"
+"Lumix, zoom"
+
+"Olympus, зум"
+"Olympus, zoom"
+
+"Nikon, фокус"
+"Nikon, focus"
+
+"Lumix, фокус"
+"Lumix, focus"
+
+"Olympus, фокус"
+"Olympus, focus"
+
+"Кільця-шестерні на об’єктиви"
+"Ring gears for the lenses"
+
+"На торці кожного — напис: об’єктив, кільце, Ø отвору, число зубів"
+"Lettering on the face of each one: lens, ring, hole Ø, number of teeth"
+
+"Зачеплення: між зубами лишається маленький зазор"
+"Mesh: a small gap stays between the teeth"
+
+"Файл у комплекті"
+"File in the kit"
+
+"Ø по гумі об’єктива (оцінка), мм"
+"Ø over the lens rubber (estimate), mm"
+
+"Ø отвору, мм"
+"Hole Ø, mm"
+
+"Зубів"
+"Teeth"
+
+"Передача"
+"Ratio"
+
+"Гума всередині, мм"
+"Rubber inside, mm"
+
+"Інші Ø отвору, мм"
+"Other hole Ø, mm"
+
+"зум"
+"zoom"
+
+"фокус"
+"focus"
+
+"Заміряти Ø кільця об’єктива **по гумі**, у двох місцях, узяти менший."
+"Measure the lens ring Ø **over the rubber** in two places, take the smaller."
+
+"Усередину кільця-шестерні наклеїти листову гуму {#rub}, кінці впритул. Товщина гуми = (Ø отвору − Ø по гумі) / 2 + 0,2 мм; у таблиці — розрахункова."
+"Stick sheet rubber {#rub} inside the ring gear, ends butted. Rubber thickness = (hole Ø − Ø over the lens rubber) / 2 + 0.2 mm; the table gives the calculated value."
+
+"Надіти з переднього боку об’єктива, написом уперед, рівно."
+"Put it on from the front of the lens, lettering forward, straight."
+
+"Якщо не підходить"
+"If it does not fit"
+
+"Замір інший більше ніж на 0,5 мм або гума є тільки 1 мм — узяти інший Ø отвору з папки `FZ-1-models/3-other-ring-sizes`. **В обох кілець одного об’єктива зсув однаковий:** обидва −1, +1 або +2 мм."
+"If your measurement is more than 0.5 mm off, or you only have 1 mm rubber, take another hole Ø from the folder `FZ-1-models/3-other-ring-sizes`. **Both rings of one lens get the same shift:** both −1, +1 or +2 mm."
+
+"Кільце проковзує — гума товща на 0,2–0,3 мм, **не клей**."
+"If the ring slips, use rubber 0.2–0.3 mm thicker, **not glue**."
+
+"Не хочеться підганяти — кільця UNI, аркуш {@uni}."
+"If you would rather not fit them, use the UNI rings, sheet {@uni}."
+
+"На кожен об’єктив — два: зум і фокус. Суцільні, модуль 0,8, ширина 6 мм, тримаються на гумі"
+"Two per lens, zoom and focus. Solid, module 0.8, 6 mm wide, held by rubber"
+
+"не різати"
+"do not cut"
+
+"товсте, 82 — не різати"
+"thick, 82 — do not cut"
+
+"тонке, 74 → 74"
+"thin, 74 → 74"
+
+"товсте, 65,5 → 65"
+"thick, 65.5 → 65"
+
+"тонке, 57,5 → 56"
+"thin, 57.5 → 56"
+
+"тонке, 73,2 → 74"
+"thin, 73.2 → 74"
+
+"товсте, 80,8 → 80"
+"thick, 80.8 → 80"
+
+"Стрічка UNI, хвіст"
+"UNI band, tail"
+
+"Стрічка UNI, язик"
+"UNI band, tongue"
+
+"Універсальні кільця UNI"
+"Universal UNI rings"
+
+"Ліворуч тонке кільце: стрічка. Праворуч товсте: стрічка на проставці «+4»"
+"Left, a thin ring: the band alone. Right, a thick ring: the band on the “+4” spacer"
+
+"Замок: хвіст стрічки лежить на її язику, зубці язика — у прорізах"
+"Lock: the tail of the band lies on its tongue, the teeth of the tongue are in the slots"
+
+"Ø під стрічкою, мм"
+"Ø under the band, mm"
+
+"Різати біля числа"
+"Cut at number"
+
+"Ø під стрічкою = Ø по гумі об’єктива + 2 (гума 1 мм); на проставці — ще + 8. Більше 83 мм — не можна."
+"Ø under the band = Ø over the lens rubber + 2 (1 mm rubber); on the spacer another + 8. No more than 83 mm."
+
+"Заміряти Ø кільця об’єктива по його гумі, вибрати число за таблицею."
+"Measure the lens ring Ø over its rubber and pick the number from the table."
+
+"Смужку м’якої гуми {#rub} 1 мм, завширшки ~7 мм, обгорнути навколо кільця об’єктива **без клею**, кінці впритул."
+"Wrap a strip of soft rubber {#rub}, 1 mm thick and ~7 mm wide, round the lens ring **without glue**, ends butted."
+
+"Товсте кільце: проставку UNI {#spacer} гладкою стороною назовні обгорнути поверх гуми, зайве відрізати по прорізу. Стик — там, де буде замок."
+"Thick ring: wrap the UNI spacer {#spacer} over the rubber, smooth side out, and cut off the rest at a slot. Put the joint where the lock will be."
+
+"Стрічку UNI {#band} відрізати кусачками по прорізу одразу **після** потрібного числа, зріз зачистити."
+"Cut the UNI band {#band} with side cutters at the slot right **after** the number you need, clean up the cut."
+
+"Язик стрічки — на об’єктив, зубцями замка назовні. Обгорнути, натягнути хвіст поверх язика й опустити зубці в прорізи."
+"Tongue of the band on the lens, lock teeth outwards. Wrap it round, pull the tail over the tongue and drop the teeth into the slots."
+
+"Натяг — легкий, рукою: стрічка не повинна проковзувати на упорі. Не влучили між прорізами — підмотати 1–2 шари ізоленти."
+"Light tension, by hand: the band must not slip at the stop. If you fall between slots, add 1–2 layers of electrical tape."
+
+"Повернути кільце так, щоб замок був **з протилежного від мотора боку**. Мотор на кронштейні — за шкалою: Ø по гумі / 2 + 12,2 мм для тонкого кільця, + 16,2 мм для товстого, аркуш {@rail_jt}."
+"Turn the ring so that the lock is **on the side away from the motor**. Set the motor on the bracket scale at Ø over the rubber / 2 + 12,2 mm for the thin ring, + 16,2 mm for the thick one, sheet {@rail_jt}."
+
+"⚠ Замок займає ~27 мм кола, шестерня його не проходить: хід кільця — до ~300°. Для фокуса «по проводу» у Lumix і Olympus краще суцільні кільця з аркуша {@rings}."
+"⚠ The lock takes up ~27 mm of the circumference and the pinion cannot pass it: ring travel is up to ~300°. For focus by wire on the Lumix and Olympus the one-piece rings on sheet {@rings} are better."
+
+"Що друкувати на один об’єктив"
+"What to print for one lens"
+
+"`uni-band_x2` — дві стрічки, `uni-spacer_x1` — одна проставка. Для ще одного об’єктива — ще один такий набір."
+"`uni-band_x2` is two bands, `uni-spacer_x1` one spacer. Another lens needs one more such set."
+
+"PETG, плазом, числами вгору, шар 0,12–0,16 мм, 4 стінки, 100 %."
+"PETG, flat, numbers up, 0.12–0.16 mm layers, 4 walls, 100 %."
+
+"Не перетягувати й не підчіплювати інструментом: пластик повзе під постійним навантаженням."
+"Do not overtighten or pry with a tool: plastic creeps under constant load."
+
+"Другий варіант, замість кілець-шестерень {#ringz} {#ringf}: стрічка застібається навколо об’єктива й ріжеться за числом"
+"Second option, instead of the ring gears {#ringz} {#ringf}: a band that fastens round the lens and is cut at a number"
+
+"Кріплення блока керування"
+"Mounting the control box"
+
+"V-пазом до ніжки"
+"V-groove towards the leg"
+
+"DIN 912; не дає блоку повернутися"
+"DIN 912; keeps the box from turning"
+
+"DIN 912; довжина — за таблицею"
+"DIN 912; length from the table"
+
+"DIN 934; у бічні пази основи хомута"
+"DIN 934; in the side slots of the clamp base"
+
+"1/4″-20 × 1/2″, головка до Ø15"
+"1/4″-20 × 1/2″, head up to Ø15"
+
+"смужки 1–2 мм, у V-пази"
+"strips 1–2 mm, in the V-grooves"
+
+"Ø24 × 1, **обов’язково**"
+"Ø24 × 1, **required**"
+
+"Хомут на ніжку стійки"
+"Stand-leg clamp"
+
+"Гвинт M3 × 8 циліндричний — за основою хомута, на рисунку його не видно: він іде поруч із гвинтом 1/4″"
+"The M3 × 8 cap screw is behind the clamp base and cannot be seen in the picture: it goes next to the 1/4″ screw"
+
+"Ø ніжки, мм"
+"Leg Ø, mm"
+
+"Довжина гвинтів M5, мм"
+"Length of the M5 screws, mm"
+
+"Готово: довгою стороною впоперек ніжки"
+"Done: long side across the leg"
+
+"Гайки M5 {#nm5} — у бічні пази основи хомута {#cbase}. Смужки листової гуми {#rub} — у V-пази основи й притиску."
+"M5 nuts {#nm5} into the side slots of the clamp base {#cbase}. Strips of sheet rubber {#rub} into the V-grooves of the base and the jaw."
+
+"Гвинт 1/4″ {#qcl} і гвинт M3 × 8 циліндричний {#m3x8} вставити в основу хомута **з боку V-паза** і пригвинтити її до дна блока керування, між ними гумова шайба {#rubw}. Блок — довгою стороною впоперек ніжки."
+"Put the 1/4″ screw {#qcl} and the M3 × 8 cap screw {#m3x8} into the clamp base **from the V-groove side** and screw it to the bottom of the control box, with the rubber washer {#rubw} in between. The long side of the box goes across the leg."
+
+"Прикласти основу до ніжки, накрити притиском хомута {#cjaw}, два гвинти M5 {#m5} — крізь притиск у гайки."
+"Hold the base against the leg, cover it with the clamp jaw {#cjaw}, two M5 screws {#m5} through the jaw into the nuts."
+
+"Затягувати по черзі, порівну, шестигранником 4 мм **без важеля** — доти, доки блок не перестане провертатися рукою."
+"Tighten in turn and evenly with a 4 mm hex key, **no lever**, until the box can no longer be turned by hand."
+
+"Через день-два підтягнути."
+"Retighten after a day or two."
+
+"⚠ **Гумову шайбу {#rubw} не пропускати:** без неї гвинт 1/4″ {#qcl} дістає до плати. Немає гумової — покласти шайбу M6 під головку цього гвинта.\n⚠ Не перетягувати: сильне затягування ламає притиск. Ковзає — перевірте гуму, а не тягніть сильніше."
+"⚠ **Do not leave out the rubber washer {#rubw}:** without it the 1/4″ screw {#qcl} reaches the board. If you have no rubber washer, put an M6 washer under the head of this screw.\n⚠ Do not overtighten: too much force breaks the jaw. If it slips, check the rubber instead of pulling harder."
+
+"Перший спосіб поставити блок керування. Ніжка — Ø16–35 мм"
+"First way of mounting the control box. Leg Ø16–35 mm"
+
+"DIN 7991; у дві вставки M3 дна блока, шестигранник 2 мм"
+"DIN 7991; into the two M3 inserts in the box bottom, 2 mm hex key"
+
+"Башмак на ручку клітки"
+"Cage-handle shoe"
+
+"Блок із башмаком засувається в приймач ручки клітки"
+"The box with the shoe slides into the receiver of the cage handle"
+
+"Башмак пригвинчено до дна блока, вигляд знизу"
+"Shoe screwed to the bottom of the box, view from below"
+
+"Прикласти башмак {#shoe} площадкою до дна блока, носиком **уперед** — туди, куди дивиться об’єктив."
+"Hold the pad of the shoe {#shoe} against the bottom of the box, nose **forward**, where the lens points."
+
+"Два гвинти M3 × 8 потайні {#m3x8c} — знизу у вставки дна: до упору і ще близько ¼ оберта. Головки — врівень; стирчать — поглибити зенківку свердлом 6–7 мм."
+"Two M3 × 8 countersunk screws {#m3x8c} from below into the bottom inserts: to the stop plus about ¼ turn. Heads flush; if they stick out, deepen the countersink with a 6–7 mm drill."
+
+"Засунути башмак у приймач ручки клітки до упору. Перевірити: блок не виїжджає й не хитається."
+"Slide the shoe into the receiver of the cage handle as far as it goes. Check that the box does not slide out or rock."
+
+"Якщо щось не так"
+"If something is wrong"
+
+"Люфт — смужка ізоленти на підошву башмака; туго — пройти підошву наждачкою."
+"Loose: a strip of tape on the sole of the shoe; tight: go over the sole with sandpaper."
+
+"Губи приймача TA-QRTH взято за стандартом ISO 518, не за заміром: шийка башмака 2,0 мм під них може виявитися тонкою або товстою."
+"The lips of the TA-QRTH receiver follow the ISO 518 standard here, they were not measured: the 2.0 mm neck of the shoe may turn out too thin or too thick for them."
+
+"Приймач зайнятий — маленька кульова головка з холодним башмаком і гвинтом 1/4″ у гайку дна блока {#nq} або шпилька 1/4″ у вільну різьбу ручки клітки."
+"Receiver taken: a small ball head with a cold shoe, fixed with a 1/4″ screw in the nut {#nq} of the box bottom, or a 1/4″ stud in a free thread of the cage handle."
+
+"Другий спосіб поставити блок керування, замість хомута"
+"Second way of mounting the control box, instead of the clamp"
+
+"графіт"
+"graphite"
+
+"Папка `1-control-box` — блок керування"
+"Folder `1-control-box`: control box"
+
+"дном"
+"bottom down"
+
+"40 % гіроїд"
+"40 % gyroid"
+
+"задній кут"
+"rear corner"
+
+"лицем"
+"face down"
+
+"графіт, з 0,6 мм — помаранчевий"
+"graphite, orange from 0.6 mm"
+
+"кут"
+"corner"
+
+"`box-knob-nakatka_x1` або `box-knob-lyska_x1`"
+"`box-knob-nakatka_x1` or `box-knob-lyska_x1`"
+
+"1 з двох"
+"1 of 2"
+
+"верхом"
+"top down"
+
+"у канавку"
+"in the groove"
+
+"капелюшком"
+"flange down"
+
+"Папка `2-box-mount` — кріплення блока керування: хомут **або** башмак"
+"Folder `2-box-mount`: mounting the control box, clamp **or** shoe"
+
+"плоскою спиною, V-пазом угору"
+"flat back down, V-groove up"
+
+"**сторч**, торцем площадки; кайма 5 мм"
+"**standing** on the end of the pad; 5 mm brim"
+
+"спина площадки"
+"back of the pad"
+
+"Папка `3-rail-and-arms` — планка і кронштейни"
+"Folder `3-rail-and-arms`: rail and brackets"
+
+"низом"
+"underside down"
+
+"зад фланця"
+"back of the flange"
+
+"пластиною, лапою вгору"
+"plate down, foot up"
+
+"виріз під об’єктив"
+"lens cut-out"
+
+"Папка `4-motor-units` — блоки моторів"
+"Folder `4-motor-units`: motor units"
+
+"бік планки"
+"rail side"
+
+"зовнішньою стороною"
+"outer side down"
+
+"помаранчевий, з 0,6 мм — графіт"
+"orange, graphite from 0.6 mm"
+
+"зубами"
+"teeth down"
+
+"помаранчевий або графіт"
+"orange or graphite"
+
+"западина зуба"
+"tooth gap"
+
+"Папка `5-lens-rings` — кільця-шестерні на свої об’єктиви, аркуш {@rings}"
+"Folder `5-lens-rings`: ring gears for your lenses, sheet {@rings}"
+
+"1 на об’єктив"
+"1 per lens"
+
+"плазом, написом угору"
+"flat, lettering up"
+
+"Папка `6-uni-rings` — UNI, замість кілець-шестерень, аркуш {@uni}"
+"Folder `6-uni-rings`: UNI, instead of the ring gears, sheet {@uni}"
+
+"2 на об’єктив"
+"2 per lens"
+
+"плазом, числами вгору"
+"flat, numbers up"
+
+"кінці стрічки"
+"ends of the band"
+
+"плазом, «+4» угору"
+"flat, “+4” up"
+
+"кінці"
+"ends"
+
+"Друк: таблиця деталей"
+"Printing: table of parts"
+
+"На стіл"
+"On the bed"
+
+"Колір"
+"Colour"
+
+"Шар, мм"
+"Layer, mm"
+
+"Стінки"
+"Walls"
+
+"Заповнення"
+"Infill"
+
+"Шов"
+"Seam"
+
+"PETG, сопло 0,4 мм, без підтримок. «_x2» у назві файлу — скільки штук. Увесь комплект — близько 300 г і 25–30 годин (оцінка)"
+"PETG, 0.4 mm nozzle, no supports. “_x2” in a file name is how many to print. The whole kit is about 300 g and 25–30 hours (estimate)"
+
+"Пластик"
+"Plastic"
+
+"PETG; сушити 4–6 год при 65 °C"
+"PETG; dry for 4–6 h at 65 °C"
+
+"Сопло / стіл"
+"Nozzle / bed"
+
+"Обдув"
+"Cooling"
+
+"Швидкість стінок"
+"Wall speed"
+
+"40–50 мм/с, ширина лінії 0,45 мм"
+"40–50 mm/s, line width 0.45 mm"
+
+"Дрібні деталі"
+"Small parts"
+
+"час шару — не менше 8–10 с"
+"layer time at least 8–10 s"
+
+"«Слоняча нога»"
+"Elephant’s foot"
+
+"компенсація 0,1–0,15 мм"
+"compensation 0.1–0.15 mm"
+
+"Спека, сонце"
+"Heat, sun"
+
+"ASA замість PETG: 250–260 °C"
+"ASA instead of PETG: 250–260 °C"
+
+"Друк: налаштування і пробні деталі"
+"Printing: settings and test pieces"
+
+"Два кольори одним соплом"
+"Two colours with one nozzle"
+
+"Кришка блока {#lid}: почати **графітом**, на висоті **0,6 мм** змінити пруток на **помаранчевий**."
+"Box lid {#lid}: start with **graphite**, at a height of **0.6 mm** change the filament to **orange**."
+
+"Кришки моторів {#capz} {#capf}: навпаки — почати помаранчевим, на 0,6 мм змінити на графіт."
+"Motor covers {#capz} {#capf}: the other way round, start with orange and change to graphite at 0.6 mm."
+
+"У слайсері — «Зміна кольору» (M600) на шарі, який починається на 0,6 мм: при шарі 0,2 — після третього."
+"In the slicer use “Change colour” (M600) on the layer that starts at 0.6 mm: with 0.2 mm layers, after the third."
+
+"Без зміни кольору теж можна: літери лишаться гравіюванням."
+"It also works without a colour change: the letters remain as an engraving."
+
+"Після друку"
+"After printing"
+
+"Написи на торцях блока затерти білою акриловою фарбою, зайве зняти спиртом."
+"Rub white acrylic paint into the lettering on the box ends, wipe off the rest with alcohol."
+
+"Вставки M3 {#ins} вплавляти паяльником 220–240 °C, **без натиску**, врівень."
+"M3 inserts {#ins}: sink them in with a soldering iron at 220–240 °C, **without pressing**, level with the surface."
+
+"Прорізи стрічки UNI {#band} злиплися на першому шарі — пройти ножем."
+"If the slots of the UNI band {#band} have fused on the first layer, go through them with a knife."
+
+"Про запас, за бажанням: ще один штовхач кнопки {#button} і одна шестерня мотора {#pinion}."
+"Spares, optional: one more button plunger {#button} and one more motor pinion {#pinion}."
+
+"Спочатку — три пробні деталі"
+"First — three test pieces"
+
+"Файли — у папці `FZ-1-models/2-test-pieces`. У сам привід вони не входять, тому номерів у них немає."
+"The files are in the folder `FZ-1-models/2-test-pieces`. They are not part of the drive, so they have no numbers."
+
+"`test-mesh-kit`: шар 0,16, 3 стінки, 100 %"
+"`test-mesh-kit`: layer 0.16, 3 walls, 100 %"
+
+"Приміряти посадку на вал мотора {#motor}: у плашці три отвори — **A, B, C**. Шестерню мотора {#pinion} зроблено під **B**."
+"Try the fit on the shaft of the motor {#motor}: the plate has three holes, **A, B, C**. The motor pinion {#pinion} is made to **B**."
+
+"Щільно сіло тільки A або C — змінити `shaft_d` і `shaft_flat` у `cad/pinion_28byj48.scad`."
+"If only A or C fits tightly, change `shaft_d` and `shaft_flat` in `cad/pinion_28byj48.scad`."
+
+"Поставити велике колесо на вісь, мале — на осі **+.15 / 0 / −.15**. Крутиться легко й без клацань на «0» — друкуйте кільця як є."
+"Put the big wheel on its axle, the small one on the axles **+.15 / 0 / −.15**. If it turns easily and without clicks at “0”, print the rings as they are."
+
+"`rail-test-flange`: шар 0,2, 4 стінки, 30 %"
+"`rail-test-flange`: layer 0.2, 4 walls, 30 %"
+
+"`motor-test-slice`: лицем, шар 0,2, 4 стінки, 40 %"
+"`motor-test-slice`: face down, 0.2, 4 walls, 40 %"
+
+"Перевіряє планку {#rail}: прикласти до передньої грані дна клітки — чи збіглися чотири отвори."
+"Checks the rail {#rail}: hold it against the front face of the cage bottom and see whether the four holes line up."
+
+"Гайка M4 {#nm4} має сама впасти у гніздо № 1, а гвинт M4 × 20 {#m4x20} збоку — вкрутитися в неї."
+"An M4 nut {#nm4} must drop into pocket no. 1 by itself and take an M4 × 20 screw {#m4x20} from the side."
+
+"Перевіряє корпус мотора {#mbody}: вставити мотор вушками у вирізи — фланець ліг на дно, вал — по центру отвору."
+"Checks the motor housing {#mbody}: put the motor with its ears into the cut-outs; the flange rests on the bottom, the shaft is in the centre of the hole."
+
+"Не лізе — заміряти мотор, корпуси поки не друкувати."
+"If it does not fit, measure the motor and do not print the housings yet."
+
+"⚠ Ще до основи блока {#base} надрукуйте **кришку блока** {#lid} і прикладіть модуль OLED {#oled}: чотири отвори, екран, енкодер і кнопки мають збігтися."
+"⚠ Before the box base {#base}, print the **box lid** {#lid} and try the OLED module {#oled} on it: four holes, the screen, the encoder and the buttons must line up."
+
+"Три пробні деталі — близько 60 г пластику і 4–5 годин друку (оцінка) — перевіряють усе найнеточніше"
+"Three test pieces, about 60 g of plastic and 4–5 hours of printing (estimate), check everything that is least certain"
+
+""
+""
+
+""
+""
+
+"про прошивку — аркуш {@on}"
+"firmware: sheet {@on}"
+
+"плата V985 з виведеним UART"
+"V985 board with UART brought out"
+
+"радіатори не потрібні; штирі зазвичай у комплекті"
+"no heat sinks needed; pins usually included"
+
+"понижувальний, 22 × 17 мм"
+"step-down, 22 × 17 mm"
+
+"виставити 5,0 В"
+"set to 5.0 V"
+
+"живлення 3,3 В"
+"3.3 V supply"
+
+"1,3″: екран, енкодер, дві кнопки"
+"1.3″: screen, encoder, two buttons"
+
+"Estardyn, РКС Компоненти 210991"
+"Estardyn, RKS Komponenty 210991"
+
+"5,5 × 2,1, DC-099, різьба M8"
+"5.5 × 2.1, DC-099, M8 thread"
+
+"центр — плюс; якщо різьба M11 — змінити отвір у моделі"
+"plus in the centre; if the thread is M11, change the hole in the model"
+
+"**Гніздо GX12-4 і вилка GX12-4**"
+"**GX12-4 socket and GX12-4 plug**"
+
+"2 пари"
+"2 pairs"
+
+"по 4 контакти"
+"4 contacts each"
+
+"5 В"
+"5 V"
+
+"краще три: на третьому потренуватися в переробці"
+"three are better: the third one to practise the conversion on"
+
+"Плата і дрібні деталі на ній"
+"Board and the small parts on it"
+
+"Плата: макетна 6 × 8 см, крок 2,54"
+"Board: perfboard 6 × 8 cm, 2.54 pitch"
+
+"вирізати 73,3 × 34 мм; 5 × 7 закоротка"
+"cut to 73.3 × 34 mm; 5 × 7 is too short"
+
+"самовідновний, вивідний"
+"resettable, leaded"
+
+"від переполюсування"
+"reverse-polarity protection"
+
+"Конденсатор 100 мкФ, 25–35 В"
+"Capacitor 100 µF, 25–35 V"
+
+"Ø до 6,3 мм, висота до 11 мм"
+"Ø up to 6.3 mm, height up to 11 mm"
+
+"SMD 1206 і 0805"
+"SMD 1206 and 0805"
+
+"Резистор 47 кОм, 0,25 Вт"
+"Resistor 47 kΩ, 0.25 W"
+
+"Резистор 10 кОм, 0,25 Вт"
+"Resistor 10 kΩ, 0.25 W"
+
+"Резистор 1 кОм, 0,25 Вт"
+"Resistor 1 kΩ, 0.25 W"
+
+"R6–R9 — у проводах радіо"
+"R6–R9 in the radio wires"
+
+"Кабелі й проводи"
+"Cables and wires"
+
+"Кабелі ЗУМ і ФОКУС: 4 × 0,2 мм²"
+"ZOOM and FOCUS cables: 4 × 0.2 mm²"
+
+"2 × 1,5 м"
+"2 × 1.5 m"
+
+""
+""
+
+"для блока на ручці клітки вистачить 1,5 м на обидва"
+"for the box on the cage handle 1.5 m is enough for both"
+
+"МГТФ 0,12 мм² або 28–30 AWG"
+"Hook-up wire 0.12 mm² or 28–30 AWG"
+
+"≈ 5 м"
+"≈ 5 m"
+
+"сигнали; краще 4–5 кольорів"
+"signals; 4–5 colours are better"
+
+"≈ 1 м"
+"≈ 1 m"
+
+"Кабель живлення — від чого, одне з двох"
+"Power cable: what it runs from, one of the two"
+
+"Блок живлення 9–12 В, від 1 А"
+"Power supply 9–12 V, 1 A or more"
+
+"штекер 5,5 × 2,1, плюс у центрі"
+"5.5 × 2.1 plug, centre positive"
+
+"Плата-тригер USB-C PD, 9 або 12 В"
+"USB-C PD trigger board, 9 or 12 V"
+
+"від повербанка, для блока на ручці клітки"
+"from a power bank, for the box on the cage handle"
+
+"Матеріали"
+"Materials"
+
+"PETG графіт і помаранчевий"
+"PETG graphite and orange"
+
+"по котушці"
+"a spool each"
+
+""
+""
+
+"аркуш A5"
+"A5 sheet"
+
+"1–2 мм — хомут, 0,5–1 мм — кільця; або велокамера"
+"1–2 mm for the clamp, 0.5–1 mm for the rings; or a bicycle tube"
+
+"Гума 1 мм без клею, пориста"
+"Cellular rubber 1 mm, no adhesive"
+
+"смужки 7 мм"
+"strips 7 mm"
+
+"тільки для UNI"
+"only for UNI"
+
+"Електроніка й матеріали"
+"Electronics and materials"
+
+"Стяжки, термоусадка, скотч — аркуш {@order}, гвинти — аркуш {@screws}."
+"Cable ties, heat-shrink tube, tape: sheet {@order}; screws: sheet {@screws}."
+
+"Що потрібно на один привід; усе вільно продається"
+"What one drive needs; everything is freely available"
+
+"латунна, Ø4,6–5,0 × до 5,7"
+"brass, Ø4.6–5.0 × up to 5.7"
+
+"основа блока — 9, корпуси моторів — по 4"
+"box base: 9, motor housings: 4 each"
+
+"паяльник"
+"soldering iron"
+
+"плата → стовпчики основи блока"
+"board → posts of the box base"
+
+"модуль OLED — 4 (у пластик), вушка моторів — по 2"
+"OLED module: 4 (into plastic), motor ears: 2 each"
+
+"кришка блока — 4; башмак — ще 2"
+"box lid — 4; shoe — 2 more"
+
+"головка до Ø6"
+"head up to Ø6"
+
+"кришки моторів — по 2 (тимчасово), хомут — 1"
+"motor covers: 2 each (temporary), clamp: 1"
+
+"кронштейн + кришка мотора → корпус мотора"
+"bracket + motor cover → motor housing"
+
+"кронштейни → гайки в гніздах планки"
+"brackets → nuts in the pockets of the rail"
+
+"у гнізда планки, по 2 на бік"
+"in the pockets of the rail, 2 per side"
+
+"довжина — за ніжкою"
+"length to suit the leg"
+
+"хомут: ніжка Ø16–19 → 30 мм · 20–23 → 35 · 24–27 → 40 · 28–32 → 45 · 33–35 → 50"
+"clamp: leg Ø16–19 → 30 mm · 20–23 → 35 · 24–27 → 40 · 28–32 → 45 · 33–35 → 50"
+
+"у бічні пази основи хомута"
+"in the side slots of the clamp base"
+
+"низька головка Ø11–12"
+"low head Ø11–12"
+
+"за гвинтом"
+"to suit the screw"
+
+"головка до Ø15"
+"head up to Ø15"
+
+"у дно основи блока, зсередини"
+"in the bottom of the box base, from inside"
+
+"Ключ, мм"
+"Key, mm"
+
+"Кріплення"
+"Fasteners"
+
+"Як затягувати"
+"How to tighten"
+
+"У вставки M3 — до упору і ще близько **¼ оберта**."
+"Into M3 inserts: to the stop plus about **¼ turn**."
+
+"Просто в пластик (модуль OLED) — рукою, до легкого упору: різьба в пластику одна."
+"Straight into plastic (OLED module): by hand, to a light stop; the plastic holds a thread only once."
+
+"Кронштейни на планці, хомут — без важеля, по черзі й порівну."
+"Brackets on the rail, clamp: no lever, in turn and evenly."
+
+"Через день-два підтягнути хомут, планку і кронштейни: PETG за перші дні втрачає 30–50 % натягу."
+"After a day or two retighten the clamp, rail and brackets: PETG loses 30–50 % of the tension in the first days."
+
+"Які гвинти брати"
+"Which screws to take"
+
+"Дивіться на головку: потайні (DIN 7991) і напівкруглі (ISO 7380) звичайними гвинтами не замінити — кришка блока, плата й кронштейни не сядуть."
+"Mind the heads: countersunk (DIN 7991) and button-head (ISO 7380) screws cannot be replaced by ordinary ones, or the box lid, the board and the brackets will not seat."
+
+"Шайби M4 і M6 не пропускати: без них головки гвинтів вдавлюються в пластик і затяжка слабшає."
+"Do not leave out the M4 and M6 washers: without them the screw heads sink into the plastic and the joint loosens."
+
+"На весь FZ-1: блок керування, два мотори, планка, хомут або башмак"
+"For the whole FZ-1: control box, two motors, rail, clamp or shoe"
+
+"Запуск і робота"
+"Start-up and use"
+
+"**Без моторів і без живлення 9–12 В.** Під’єднати USB-C блока до комп’ютера: екран світиться, праворуч угорі «USB», унизу «НЕМАЄ ЖИВЛЕННЯ 9-12 В» — так і має бути."
+"**Without motors and without the 9–12 V supply.** Connect the USB-C of the box to a computer: the screen lights up with “USB” at the top right and “NO 9-12 V POWER” at the bottom. That is how it should be."
+
+"На екрані «РАДІО» — радіомодуль {#nrf} відповідає. «БЕЗ РАДІО» — дивитися аркуш {@trouble}."
+"“RADIO” on the screen: the radio module {#nrf} responds. “NO RADIO”: see sheet {@trouble}."
+
+"USB від’єднати. Подати **9–12 В** у гніздо живлення {#dc}: плюс — у центрі. Замість «USB» з’явиться напруга, наприклад «12.1В»."
+"Unplug USB. Feed **9–12 V** to the power socket {#dc}, plus in the centre. The voltage appears instead of “USB”, for example “12.1V”."
+
+"Поміряти на Nano {#nano}: на виводі 5V — **5,0 В**, на 3V3 — **3,2–3,4 В**. Інше — одразу вимкнути."
+"Measure on the Nano {#nano}: **5.0 V** on pin 5V, **3.2–3.4 V** on 3V3. Anything else: switch off at once."
+
+"ОК → «ІНФО»: «ДРАЙВЕР ЗУМУ: ОК» і «ДРАЙВЕР ФОКУСА: ОК». Прошивка сама знайшла обидва через UART і задала струм."
+"OK → “INFO”: “ZOOM DRIVER: OK” and “FOCUS DRIVER: OK”. The firmware has found both over UART and set the current."
+
+"**Зняти живлення.** Під’єднати мотори: кабель ЗУМ {#czoom} — у гніздо «ЗУМ», кабель ФОКУС {#cfoc} — у гніздо «ФОКУС». Знову подати живлення."
+"**Remove the power.** Connect the motors: ZOOM cable {#czoom} to the socket “ЗУМ” (zoom), FOCUS cable {#cfoc} to the socket “ФОКУС” (focus). Power up again."
+
+"Повернути ручку енкодера {#knob}: вибраний мотор крутиться тихо й рівно. Натиснути на неї — вибрати другий."
+"Turn the encoder knob {#knob}: the selected motor runs quietly and evenly. Press the knob to select the other one."
+
+"Потримати мотор рукою за корпус: через хвилину він ледь теплий, не гарячий."
+"Hold the motor by its body: after a minute it is slightly warm, not hot."
+
+"Перше вмикання"
+"First switch-on"
+
+"Те саме з комп’ютера, якщо хочеться подробиць"
+"The same from a computer, if you want details"
+
+"Термінал порту: 115 200, рядок `?` і Enter. У відповіді важливі чотири числа:"
+"Serial terminal: 115 200, type `?` and Enter. Four numbers in the reply matter:"
+
+"`tmc=3` — на зв’язку обидва драйвери (1 — тільки ЗУМ, 2 — тільки ФОКУС, 0 — жодного);"
+"`tmc=3` — both drivers respond (1 — zoom only, 2 — focus only, 0 — none);"
+
+"`nrf=1` — радіо; `oled=1` — екран; `vin` — живлення моторів, мВ."
+"`nrf=1` — radio; `oled=1` — screen; `vin` — motor supply, mV."
+
+"`z 30` / `f 30` — повільно крутити зум / фокус, `x` — стоп."
+"`z 30` / `f 30` — turn zoom / focus slowly, `x` — stop."
+
+"Прошивка"
+"Firmware"
+
+"Цей документ описує **прошивку 2**: меню українською й англійською. У прошивці 1 меню російською, решта така сама. Записують її через USB майстром `flashing-wizard.html`, покроково — інструкція 5 «FZ-1 і міст — прошивання». ⚠ Не переплутати порт із мостом BMPCC: у моста така сама мікросхема USB."
+"This document describes **firmware 2**: menu in Ukrainian and English. Firmware 1 has a Russian menu, everything else is the same. It is written over USB with the wizard `flashing-wizard.html`; step by step: instruction 5, “FZ-1 and the bridge — flashing”. ⚠ Do not mix up its port with that of the BMPCC bridge: the bridge has the same USB chip."
+
+"Тільки USB: мотори без живлення"
+"USB only: motors without power"
+
+"Живлення є, межі ще не задано"
+"Power is on, limits not set yet"
+
+"«ІНФО»: обидва драйвери на зв’язку"
+"“INFO”: both drivers respond"
+
+"Спочатку електроніка без моторів, потім із моторами на столі й тільки потім — на камері"
+"First the electronics without motors, then with motors on the table, and only then on the camera"
+
+"МЕЖІ ФОКУСА, МЕЖІ ЗУМУ"
+"FOCUS LIMITS, ZOOM LIMITS"
+
+"два краї ходу кільця, аркуш {@limits}"
+"the two ends of ring travel, sheet {@limits}"
+
+"не задано"
+"not set"
+
+"ФОКУС НАПРЯМОК, ЗУМ НАПРЯМОК"
+"FOCUS DIRECTION, ZOOM DIRECTION"
+
+"у який бік їде кільце"
+"which way the ring moves"
+
+"ПРЯМ. / ЗВОР."
+"FWD / REV"
+
+"ПРЯМ."
+"FWD"
+
+"ФОКУС ШВИДКІСТЬ, ЗУМ ШВИДКІСТЬ"
+"FOCUS SPEED, ZOOM SPEED"
+
+"найбільша швидкість, кроків за секунду"
+"top speed, steps per second"
+
+"ФОКУС СТРУМ, ЗУМ СТРУМ"
+"FOCUS CURRENT, ZOOM CURRENT"
+
+"сила мотора; у спокої — половина"
+"motor force; half of it at rest"
+
+"31–496 мА"
+"31–496 mA"
+
+"РОЗГІН"
+"ACCELERATION"
+
+"наскільки плавно рушає"
+"how smoothly it starts"
+
+"КРОК РУЧКИ"
+"KNOB STEP"
+
+"скільки проходить кільце за одне клацання енкодера: 0,16° / 0,6° / 2,6°"
+"ring travel per encoder click: 0.16° / 0.6° / 2.6°"
+
+"ДРІБНИЙ / СЕРЕДНІЙ / ВЕЛИКИЙ"
+"FINE / MEDIUM / COARSE"
+
+"СЕРЕДНІЙ"
+"MEDIUM"
+
+"РУЧКА НАПРЯМОК"
+"KNOB DIRECTION"
+
+"якщо ручка енкодера крутить «навпаки»"
+"if the encoder knob turns things the wrong way"
+
+"РАДІО КАНАЛ, РАДІО ШВИДКІСТЬ"
+"RADIO CHANNEL, RADIO RATE"
+
+"мають збігатися з мостом — не змінювати"
+"must match the bridge — do not change"
+
+"0–125; 1М / 2М / 250К"
+"0–125; 1M / 2M / 250K"
+
+"10; 250К"
+"10; 250K"
+
+"ЯСКРАВІСТЬ, ЕКРАН ПОВОРОТ"
+"BRIGHTNESS, SCREEN ROTATION"
+
+"екран; поворот — якщо блок висить догори дном"
+"screen; rotation — if the box hangs upside down"
+
+"1–10; НІ / 180"
+"1–10; NO / 180"
+
+"7; НІ"
+"7; NO"
+
+"МОВА / LANGUAGE"
+"МОВА / LANGUAGE"
+
+"мова екрана: українська або англійська"
+"screen language: Ukrainian or English"
+
+"УКР / ENG"
+"УКР / ENG"
+
+"УКР"
+"УКР"
+
+"ПОЗИЦІЯ ПРАВИЛЬНА"
+"POSITION IS CORRECT"
+
+"підтвердити кільця після «ПЕРЕВІРТЕ ПОЗИЦІЮ»"
+"confirm the rings after “CHECK POSITION”"
+
+"ІНФО"
+"INFO"
+
+"прошивка, живлення, драйвери, радіо"
+"firmware, power, drivers, radio"
+
+"СКИНУТИ НАЛАШТУВАННЯ"
+"RESET SETTINGS"
+
+"повернути все до початкового, межі теж"
+"back to the initial values, limits too"
+
+"**Крутити ручку енкодера**"
+"**Turn the encoder knob**"
+
+"рухає вибране кільце; швидше крутите — більший крок"
+"moves the selected ring; turn faster for a bigger step"
+
+"**Натиснути на ручку**"
+"**Press the knob**"
+
+"вибрати інше кільце: ФОКУС ↔ ЗУМ"
+"select the other ring: FOCUS ↔ ZOOM"
+
+"**Тримати ручку натиснутою** 0,7 с"
+"**Hold the knob pressed** 0.7 s"
+
+"крок: дрібний → середній → великий"
+"step: fine → medium → coarse"
+
+"Кнопка **ОК**"
+"**OK** button"
+
+"меню"
+"menu"
+
+"Кнопка **НАЗАД**"
+"**BACK** button (НАЗАД)"
+
+"стоп обох моторів"
+"stops both motors"
+
+"**Тримати НАЗАД** 0,7 с"
+"**Hold BACK** 0.7 s"
+
+"вимкнути або ввімкнути команди програми й пульта"
+"turn commands from the app and controller off or on"
+
+"Екран, кнопки й меню"
+"Screen, buttons and menu"
+
+"Головний екран"
+"Main screen"
+
+"**РАДІО** світлим — міст на зв’язку."
+"**RADIO** highlighted: bridge found."
+
+"**12.1В** — живлення моторів."
+"**12.1V** — motor supply."
+
+"**►** — кільце, яке крутить ручка енкодера; **●** — їде."
+"**►** selected ring; **●** moving."
+
+"**%** і смужка — місце між межами."
+"**%** and bar — position within the limits."
+
+"Унизу — крок ручки або попередження."
+"At the bottom — knob step or a warning."
+
+"Ручка енкодера й кнопки"
+"Encoder knob and buttons"
+
+"Меню"
+"Menu"
+
+"Пункт"
+"Item"
+
+"Що робить"
+"What it does"
+
+"Спочатку"
+"Initially"
+
+"У меню: крутити ручку — вибирати, **ОК** або натискання на ручку — увійти й прийняти, **НАЗАД** — скасувати й вийти. Змінене записується при виході з меню і зберігається без живлення."
+"In the menu: turn the knob to select, **OK** or a knob press to enter and accept, **BACK** to cancel and leave. Changes are saved when you leave the menu and are kept without power."
+
+"Мова екрана — українська або англійська; на рисунках українська"
+"Screen language: Ukrainian or English; the pictures show English"
+
+"Напрямки, межі та керування з програми"
+"Directions, limits and control from the app"
+
+"Напрямки"
+"Directions"
+
+"У програмі натиснути **«Фокус далі»**: фокус має йти до нескінченності. Ні — «ФОКУС НАПРЯМОК» змінити на ЗВОР."
+"In the app press **“Focus farther”**: focus must move towards infinity. If not, change “FOCUS DIRECTION” to REV."
+
+"Натиснути **«Зум T · ближче»**: картинка має наближатися. Ні — змінити «ЗУМ НАПРЯМОК»."
+"Press **“Zoom T · closer”**: the picture must zoom in. If not, change “ZOOM DIRECTION”."
+
+"Межі — для кожного кільця окремо"
+"Limits: for each ring separately"
+
+"Перший край"
+"One end"
+
+"Другий край"
+"Other end"
+
+"ОК → «МЕЖІ ФОКУСА» → ОК."
+"OK → “FOCUS LIMITS” → OK."
+
+"Ручкою енкодера підвести кільце до одного краю, **не впритул** — трохи не доходячи. ОК."
+"Bring the ring to one end with the encoder knob, **not hard against it**, stopping just short. OK."
+
+"Підвести до іншого краю. ОК. На екрані — «МЕЖІ ЗАПИСАНО»."
+"Bring it to the other end. OK. The screen says “LIMITS SAVED”."
+
+"Те саме — «МЕЖІ ЗУМУ»."
+"The same for “ZOOM LIMITS”."
+
+"⚠ Без меж мотор може дотягти кільце до упору: воно проковзне або мотор пропустить кроки. **Lumix 35-100:** край зуму — на позначці 35 мм, далі починається паркування.\nПісля зміни об’єктива межі задати заново."
+"⚠ Without limits the motor may drive the ring into its stop: the ring slips or the motor loses steps. **Lumix 35-100:** the end of zoom is at the 35 mm mark, parking starts beyond it.\nAfter changing the lens, set the limits again."
+
+"Керування з програми й пульта"
+"Control from the app and the controller"
+
+"**BMPCC Control** (Mac, Windows, Android): «Управління» і блок «Голова» на «Зйомці» — кнопки **«Зум W · ширше», «Зум T · ближче», «Фокус ближче», «Фокус далі»**. Тримати — кільце їде, відпустити — стоїть. Поруч рядок «FZ-1 · зум % · фокус %»."
+"**BMPCC Control** (Mac, Windows, Android): the “Control” tab and the “Head” block on “Shoot” have the buttons **“Zoom W · wider”, “Zoom T · closer”, “Focus nearer”, “Focus farther”**. Hold and the ring moves, let go and it stops. The line “FZ-1 · zoom % · focus %” is next to them."
+
+"Якщо об’єктив з електронікою, поруч є перемикач **«FZ-1 / Камера»** — хто крутить. На «FZ-1» кільце рухають і колесо фокуса, і повзунок, і пульт. Точки A, B, C і фокус за картинкою — тільки на «Камера»."
+"If the lens has electronics, there is an **“FZ-1 / Camera”** switch that says who drives. With “FZ-1” the ring is moved by the focus wheel, the slider and the controller too. Points A, B, C and focusing by the picture work only with “Camera”."
+
+"«Радіо…» → «Блок FZ-1 знайдено…» — міст знайшов блок сам, налаштовувати нічого не потрібно."
+"“Radio…” → “FZ-1 unit found…”: the bridge has found the box by itself, there is nothing to set up."
+
+"**Вебсторінка моста** — «Управління»: W, T, «F · ближче», «F · далі»."
+"**Bridge web page**, “Control”: W, T, “F · near”, “F · far”."
+
+"**Пульт Fomako KC608 Pro** — через програму: важіль зуму крутить кільце зуму, FAR / NEAR — кільце фокуса. Пресети пульта запускають програми голови, кілець вони не рухають."
+"**Fomako KC608 Pro controller**, through the app: the zoom lever turns the zoom ring, FAR / NEAR the focus ring. Controller presets start head programs; they do not move the rings."
+
+"Хто головніший"
+"Who has priority"
+
+"Ручка енкодера — головна: ще секунду після останнього клацання програма й пульт це кільце не рухають."
+"The encoder knob has priority: for another second after the last click the app and the controller do not move that ring."
+
+"Тримати **НАЗАД** — вимкнути програму й пульт зовсім: унизу «ПУЛЬТ ВИМКНЕНО»."
+"Hold **BACK** to turn the app and controller off completely: “REMOTE OFF” at the bottom."
+
+"Зв’язок зник — кільце зупиняється саме через 0,3 с."
+"If contact is lost, the ring stops by itself after 0.3 s."
+
+"Перевірено й не перевірено"
+"Checked and not checked"
+
+"Програму, міст і прошивку блока складено й перевірено кожну окремо, на моделях. **На справжніх моторах і кільцях разом вони ще не працювали** — почніть із малої швидкості й рукою на вимикачі."
+"The app, the bridge and the box firmware were each built and checked separately, on models. **They have not yet worked together on real motors and rings**: start at low speed and with a hand on the switch."
+
+"Налаштувати один раз; межі — заново для кожного об’єктива"
+"Set up once; limits again for each lens"
+
+"Екран не світиться"
+"The screen is dark"
+
+"немає 5 В; переплутано SDA і SCL"
+"no 5 V; SDA and SCL swapped"
+
+"5V на Nano — 5,0 В? SDA → A4, SCL → A5, живлення модуля — від +5 В"
+"5.0 V on the Nano 5V pin? SDA → A4, SCL → A5, module supply from +5 V"
+
+"«БЕЗ РАДІО»"
+"“NO RADIO”"
+
+"немає 3,3 В або переплутано проводи"
+"no 3.3 V or wires mixed up"
+
+"3V3 — 3,2–3,4 В? CE → D9, CSN → D10, SCK → D13, MOSI → D11, MISO → D12; 10 мкФ біля самого модуля"
+"3.2–3.4 V on 3V3? CE → D9, CSN → D10, SCK → D13, MOSI → D11, MISO → D12; 10 µF right at the module"
+
+"«РАДІО» є, міст не бачить блок"
+"“RADIO” is there, the bridge does not see the box"
+
+"інший канал або швидкість; далеко"
+"another channel or rate; too far"
+
+"канал 10, швидкість 250К; піднести блок до моста на 1–2 м"
+"channel 10, rate 250K; bring the box within 1–2 m of the bridge"
+
+"«НЕМАЄ ЖИВЛЕННЯ 9-12 В»"
+"“NO 9-12 V POWER”"
+
+"немає 12 В; спрацював F1; нижче 6,8 В"
+"no 12 V; F1 has tripped; below 6.8 V"
+
+"полярність штекера; чи охолов F1; блок живлення — від 1 А"
+"plug polarity; has F1 cooled down; power supply 1 A or more"
+
+"«ДРАЙВЕРИ БЕЗ ЗВ’ЯЗКУ»"
+"“DRIVERS NOT FOUND”"
+
+"PDN обох — разом, A2 — прямо, A1 — через 1 кОм; VDD драйверів — +5 В"
+"PDN of both joined, A2 direct, A1 through 1 kΩ; driver VDD at +5 V"
+
+"«ДРАЙВЕР ЗУМУ: НЕМАЄ» / «ДРАЙВЕР ФОКУСА: НЕМАЄ»"
+"“NO ZOOM DRIVER” / “NO FOCUS DRIVER”"
+
+"перемичка адреси або спільний провід"
+"address link or common wire"
+
+"ЗУМ: MS1 → +5 В; ФОКУС: MS1 і MS2 → мінус"
+"ZOOM: MS1 → +5 V; FOCUS: MS1 and MS2 → ground"
+
+"«ПЕРЕВІРТЕ ПОЗИЦІЮ»"
+"“CHECK POSITION”"
+
+"живлення зникло на ходу"
+"power was lost while moving"
+
+"кільця на місці — меню «ПОЗИЦІЯ ПРАВИЛЬНА», інакше задати межі заново"
+"if the rings have not moved — menu “POSITION IS CORRECT”, otherwise set the limits again"
+
+"Мотор смикається на місці"
+"The motor jerks in place"
+
+"переплутано пари проводів"
+"wire pairs mixed up"
+
+"1–2 — помаранчевий і рожевий, 3–4 — жовтий і синій"
+"1–2 — orange and pink, 3–4 — yellow and blue"
+
+"Мотор пропускає кроки"
+"The motor loses steps"
+
+"туге кільце, немає зазору, малий струм"
+"stiff ring, no clearance, low current"
+
+"зазор у зубах; швидкість 300; струм 155–186 мА — стежити за нагріванням"
+"mesh clearance; speed 300; current 155–186 mA — watch the heating"
+
+"Кільце-шестерня ковзає на об’єктиві"
+"The ring gear slips on the lens"
+
+"тонка гума"
+"rubber too thin"
+
+"гума товща на 0,2–0,3 мм, не клей"
+"rubber 0.2–0.3 mm thicker, not glue"
+
+"Фокус «плаває» біля точки"
+"Focus drifts around the point"
+
+"люфт кільця об’єктива й зубів"
+"play in the lens ring and the teeth"
+
+"підходити до точки з одного боку; зменшити зазор"
+"approach the point from one side; reduce the clearance"
+
+"Кнопки й енкодер не відповідають"
+"The buttons and the encoder do not respond"
+
+"проводи модуля OLED"
+"wires of the OLED module"
+
+"TRA → D2, TRB → D3, PSH → A0, BAK → A3, CON → A7 і 10 кОм до +5 В"
+"TRA → D2, TRB → D3, PSH → A0, BAK → A3, CON → A7 and 10 kΩ to +5 V"
+
+"Не лишати в машині на сонці: PETG м’якшає при 75–80 °C, а повзе вже з 50–60 °C."
+"Do not leave it in a car in the sun: PETG softens at 75–80 °C and creeps already from 50–60 °C."
+
+"Раз на місяць: підтягнути хомут, планку, кронштейни; оглянути кабелі біля моторів."
+"Once a month: retighten the clamp, rail and brackets; look over the cables at the motors."
+
+"Шестерні не змащувати: пил прилипає. Пензликом — достатньо."
+"Do not grease the gears: dust sticks. A brush is enough."
+
+"Перевозити без моторів на планці або без об’єктива: удар припадає на зуби."
+"Transport it without the motors on the rail or without the lens: a knock goes into the teeth."
+
+"Мотор на кільці, більше не дасть"
+"Motor on the ring, cannot give more"
+
+"0,36–0,49 Н·м"
+"0.36–0.49 N·m"
+
+"Зуб шестерні мотора"
+"Pinion tooth"
+
+"запас понад 5"
+"safety factor over 5"
+
+"Планка і фланець"
+"Rail and flange"
+
+"запас понад 10"
+"safety factor over 10"
+
+"Лапа кронштейна при ударі 30 Н"
+"Bracket foot, 30 N knock"
+
+"запас близько 7"
+"safety factor about 7"
+
+"Притиск хомута"
+"Clamp jaw"
+
+"ламається близько 1 кН на гвинт — без важеля не досягти"
+"breaks at about 1 kN per screw — out of reach without a lever"
+
+"Маса: мотор / блок із кабелями"
+"Weight: motor unit / box with cables"
+
+"≈ 60 г / ≈ 150–200 г"
+"≈ 60 g / ≈ 150–200 g"
+
+"Якщо щось не так, догляд і міцність"
+"If something is wrong, care and strength"
+
+"Що видно"
+"What you see"
+
+"Чому"
+"Why"
+
+"Що перевірити"
+"What to check"
+
+"Догляд"
+"Care"
+
+"Навантаження — розрахунок, не випробування"
+"Loads are calculated, not tested"
+
+"Написи в лапках — ті, що на екрані блока"
+"Words in quotes are those on the screen of the box"
+
+"R1 47к"
+"R1 47k"
+
+"R2 10к"
+"R2 10k"
+
+"R3 10к"
+"R3 10k"
+
+"R4 10к"
+"R4 10k"
+
+"R5 1к"
+"R5 1k"
+
+"+12 В вхід: DC+ (від гнізда) → F1 → D1"
+"+12 V input: DC+ (from the socket) → F1 → D1"
+
+"+12 В: C1+, C2+, VM обох драйверів, IN+ MP1584, R1"
+"+12 V: C1+, C2+, VM of both drivers, IN+ MP1584, R1"
+
+"мінус: усі GND, MS2 ЗУМ, MS1 і MS2 ФОКУС"
+"ground: all GND, MS2 ZOOM, MS1 and MS2 FOCUS"
+
+"+5 В: OUT+ MP1584, 5V Nano, VDD, MS1 ЗУМ, OLED, R3, R4"
+"+5 V: OUT+ MP1584, 5V Nano, VDD, MS1 ZOOM, OLED, R3, R4"
+
+"+3,3 В: 3V3 Nano → радіо"
+"+3.3 V: 3V3 Nano → radio"
+
+"мотор ЗУМ: 1A→1, 1B→2, 2A→3, 2B→4"
+"ZOOM motor: 1A→1, 1B→2, 2A→3, 2B→4"
+
+"мотор ФОКУС: 1A→1, 1B→2, 2A→3, 2B→4"
+"FOCUS motor: 1A→1, 1B→2, 2A→3, 2B→4"
+
+"STEP/DIR: D6/D7 → ЗУМ, D4/D5 → ФОКУС"
+"STEP/DIR: D6/D7 → ZOOM, D4/D5 → FOCUS"
+
+"EN: D8 → R3 → EN обох"
+"EN: D8 → R3 → EN of both"
+
+"UART: A1 → R5 → PDN обох, A2 — прямо"
+"UART: A1 → R5 → PDN of both, A2 direct"
+
+"радіо: D9 CE, D10 CSN, D11 MOSI, D12 MISO, D13 SCK"
+"radio: D9 CE, D10 CSN, D11 MOSI, D12 MISO, D13 SCK"
+
+"контроль живлення: A6 ← R1/R2"
+"supply monitor: A6 ← R1/R2"
+
+# випуск 3, 26.12.2026: гнізда планки, шкала кронштейнів, шайби M4
+
+"під головками гвинтів M4 × 20"
+"under the heads of the M4 × 20 screws"
+
+"DIN 125, Ø9 × 0,8; під головки гвинтів M4 × 20, обов’язково"
+"DIN 125, Ø9 × 0,8; under the heads of the M4 × 20 screws, required"
+
+"**%s** і **%s**"
+"**%s** and **%s**"
+
+"кронштейн "
+"bracket "
+
+"Кронштейн на планці"
+"Bracket on the rail"
+
+"На кожен кронштейн — дві гайки, дві шайби, два гвинти. Помаранчеві лінії — куди що йде"
+"Each bracket takes two nuts, two washers and two screws. The orange lines show what goes where"
+
+"Те саме складене, розріз по гвинту: він стягує лапу зі стінкою планки"
+"The same assembled, cut through the screw: it clamps the foot to the wall of the rail"
+
+"**Мотор — на столі.** Блок мотора — кришкою до пластини кронштейна, два гвинти M3 × 16 потайні {#m3x16}. Середина головки — навпроти поділки з таблиці. Затягнути шестигранником 2 мм."
+"**Motor first, on the table.** Motor unit with its cover against the bracket plate, two M3 × 16 countersunk screws {#m3x16}. The middle of the screw head goes opposite the scale mark given in the table. Tighten with a 2 mm hex key."
+
+"**Гайки.** У два гнізда з таблиці опустити згори по гайці M4 {#nm4}, кутом униз. На дні її отвір стає навпроти отвору в боковині планки."
+"**Nuts.** Drop one M4 nut {#nm4} from above into each of the two pockets given in the table, corner down. At the bottom its hole lines up with the hole in the side of the rail."
+
+"**Кронштейн.** Прикласти збоку: лапа — до боковини планки, полиця лягає на її верх."
+"**Bracket.** Bring it in from the side: foot against the side of the rail, lip resting on its top."
+
+"**Гвинти.** M4 × 20 {#m4x20} із шайбою M4 {#w4} — крізь проріз лапи в гайку. Наживити обидва, зсунути кронштейн, щоб шестерня стала навпроти кільця."
+"**Screws.** M4 × 20 {#m4x20} with an M4 washer {#w4} through the slot of the foot into the nut. Start both, then slide the bracket until the pinion is opposite the ring."
+
+"**Затягнути** шестигранником 3 мм, **Г-подібним**, коротким плечем у головку: прямому заважає мотор. Двома пальцями, без подовжувача."
+"**Tighten** with an **L-shaped** 3 mm hex key, short arm in the screw head: the motor is in the way of a straight one. Two fingers, no extension on the key."
+
+"**Перевірити рукою:** кронштейн не хитається й не зсувається. Через день-два підтягнути."
+"**Check by hand:** the bracket does not wobble or slide. Tighten again after a day or two."
+
+"У які гнізда класти гайки, де ставити мотор"
+"Which pockets take the nuts, where the motor sits"
+
+"Праворуч, ЗУМ"
+"Right, ZOOM"
+
+"Гнізда"
+"Pockets"
+
+"Шкала"
+"Scale"
+
+"Ліворуч, ФОКУС"
+"Left, FOCUS"
+
+"**Шкала** на кронштейні — відстань від осі об’єктива до осі мотора: поділка 2 мм, підписано 42, 46, 50. Для кільця з іншим числом зубів Z: (Z + 18) × 0,4 мм."
+"**The scale** on the bracket is the distance from the lens axis to the motor axis: one mark is 2 mm, 42, 46 and 50 are numbered. For a ring with another number of teeth Z: (Z + 18) × 0,4 mm."
+
+"**Кільце стоїть інакше?** Кронштейн ходить на 10 мм; мало — переставити обидві гайки на одне гніздо."
+"**The ring sits elsewhere?** The bracket slides 10 mm; if that is not enough, move both nuts by one pocket."
+
+"**Зазор у зубах не такий?** До гвинтів M3 не підлізти — зняти кронштейн, зсунути мотор на 0,2–0,5 мм, поставити назад."
+"**Mesh clearance is wrong?** If you cannot reach the M3 screws, take the bracket off, move the motor by 0,2–0,5 mm and put it back."
+
+"⚠ **Кронштейн тримають два гвинти** M4 × 20 {#m4x20}, а губа зверху лише не дає йому повернутися. Поки не затягнуто обидва, блок мотора притримувати рукою."
+"⚠ **The bracket is held by the two screws** M4 × 20 {#m4x20}; the lip on top only keeps it from turning. Until both are tight, hold the motor unit with your hand."
+
+"Гайка стоїть у своєму гнізді, гвинт стягує лапу зі стінкою планки. На рисунках — кронштейн R на Nikon 16-85; номери й шкалу залито білим, щоб їх було видно"
+"The nut sits in its own pocket; the screw clamps the foot to the wall of the rail. The pictures show bracket R for the Nikon 16-85, with the engraving filled in white to make it visible"
+
+"Гнізда для гайок"
+"Pockets for the nuts"
+
+"Мотор за шкалою"
+"Motor on the scale"
+
+"На столі поставити мотори на кронштейни за шкалою з таблиці, гвинтами M3 × 16 {#m3x16}. Гайки M4 {#nm4} — у гнізда з таблиці, кронштейни — на планку гвинтами M4 × 20 {#m4x20}. Докладно — аркуш {@rail_jt}."
+"On the table, fix the motors to the brackets at the scale mark given in the table, with M3 × 16 screws {#m3x16}. M4 nuts {#nm4} go into the pockets given in the table, brackets onto the rail with M4 × 20 screws {#m4x20}. Details: sheet {@rail_jt}."
+
+"Зсунути кронштейни по планці, щоб шестерні моторів стали навпроти кілець, лишити в зубах маленький зазор і затягнути."
+"Slide the brackets along the rail until the motor pinions are opposite the rings, leave a small clearance in the teeth and tighten."
+
+"3, Г-подібний"
+"3, L-shaped"
+
+"під головки гвинтів M4 × 20"
+"under the heads of the M4 × 20 screws"
+
+"Викрутити два гвинти M3 × 8 циліндричні {#m3x8}. Замість них — два M3 × 16 потайні {#m3x16} наскрізь: кронштейн → кришка → стовпчики корпуса, шестигранник 2 мм."
+"Take out the two M3 × 8 cap screws {#m3x8}. In their place go two M3 × 16 countersunk screws {#m3x16}, right through: bracket → cover → posts of the housing, 2 mm hex key."
+
+"Блок мотора ЗУМ на Nikon: середина головок — на 51,6, трохи не доходячи до 52"
+"ZOOM motor unit for the Nikon: the middle of the screw heads is at 51,6, just short of 52"

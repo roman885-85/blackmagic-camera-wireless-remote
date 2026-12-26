@@ -1,0 +1,68 @@
+# Блок управления: расстановка деталей (координаты — из cad/control_box.scad)
+from fzlib import *
+GP, GX0, GY0 = 2.54, -38.59, -15.24
+gxy = lambda j, k: (GX0 + j * GP, GY0 + k * GP)
+PCB_Z, PCB_TOP, MOD_Z, SPLIT, H = 9.5, 11.1, 13.6, 31.5, 34.0
+POSTS = [(41, 21), (-41, 21), (41, -21), (-41, -21)]; SCR = [gxy(0, 12), gxy(26, 12), gxy(26, 0)]
+MX, MODT = -3.0, 25.0; MH = [(MX + sx * 29.5, sy * 14.5) for sx in (-1, 1) for sy in (-1, 1)]; BTN = [(MX + 21.2, 12.2), (MX + 21.2, -11.9)]
+FB = (0, 0, 1, .2); FT = (0, 0, -1, .2)
+
+
+def base(S, e=0): S.add("base", "base", fdm=FB)
+def lid(S, z=0, **o): S.add("lid", "lid", T(0, 0, z), fdm=FT, **o)
+def knob(S, z=0): S.add("knob", "knob_n", T(MX + 21.3, 0, H + 1 + z), mat="1d1f22", fdm=(0, 0, 1, .16))
+def buttons(S, z=0):
+    for i, b in enumerate(BTN): S.add("button%d" % (i + 1), "button", T(b[0], b[1], H + z), fdm=(0, 0, 1, .12))
+def oled(S, z=0, screen=None):
+    S.add("oled", "oled", T(MX, 0, MODT + z))
+    if screen is not None: S.image_plane("screen", 29.4, 14.7, T(MX - 10.9, 1.4, MODT + z + 2.135), screen)
+def perfboard(S, z=0):
+    Z = T(0, 0, z); S.add("perfboard", "perfboard", Z @ T(0, 0, PCB_TOP)); S.add("nano", "nano", Z @ T(GX0 - 3.81, GY0 + 7.62 - 8.9, MOD_Z))
+    for n, k in (("tmc_z", 0), ("tmc_f", 7)): S.add(n, "tmc", Z @ T(GX0 + 20.5 * GP, GY0 + (k + 2.5) * GP, MOD_Z))
+    for n, x in (("c1", -19.54), ("c2", -11.92)): S.add(n, "ecap", Z @ T(x, 5.08, PCB_TOP))
+    S.add("f1", "ptc", Z @ T(-38.6, 3.92, PCB_Z)); S.add("d1", "ss34", Z @ T(-23.35, 5.08, PCB_Z) @ Ry(180))
+    cx, cy = gxy(9.5, 11)
+    if os.path.exists(os.path.join(MESH, "c1206.off")): S.add("c3", "c1206", Z @ T(cx, cy + .55, PCB_Z) @ Rx(180)); S.add("c4", "c0805", Z @ T(cx, cy - 1.0, PCB_Z) @ Rx(180))
+    for n, m, j, k in (("r1", "r47k", 3, 11), ("r2", "r10k", 6, 10), ("r3", "r10k", 11, 10), ("r4", "r10k", 12, 9), ("r5", "r1k", 12, 8)): x, y = gxy(j, k); S.add(n, m, Z @ T(x, y, PCB_TOP))
+def mp1584(S, z=0, tape=True):
+    if tape: S.add("tape", "tape", T(21.4, -8.5, 2.4 + z * .5))
+    S.add("mp1584", "mp1584", T(21.4, -8.5, 3.4 + z))
+def nrf(S, z=0): S.add("nrf", "nrf24", T(-16, 21, 11.5 + z) @ Rx(90))
+def connectors(S, d=0, dn=0):
+    for n, y in (("gx_f", 9), ("gx_z", -9)): S.add(n, "gx12_socket", T(46 + d, y, 17) @ Ry(90)); S.add(n + "_nut", "gx12_nut", T(46 - 2.4 - 2.55 - dn, y, 17) @ Ry(90))
+    S.add("dc", "dc_jack", T(-46 - d, 7.0, 17.6) @ Ry(-90)); S.add("dc_nut", "dc_nut", T(-46 + 2.4 + .05 + dn, 7.0, 17.6) @ Ry(90))
+def plugs(S):
+    for n, y in (("plug_f", 9), ("plug_z", -9)): S.add(n, "gx12_plug", T(48.1, y, 17) @ Ry(90) @ Rz(90))
+    S.add("plug_dc", "dc_plug", T(-47.7, 7.0, 17.6) @ Ry(-90))
+def hardware(S, lidz=None, pcbz=0, post=0, bottom=0, modz=None, nut=0, ins=True):
+    if ins:
+        for i, p in enumerate(SCR): S.add("ins_pcb%d" % i, "insert_m3", T(p[0], p[1], PCB_Z - 5.9))
+        for i, p in enumerate(POSTS): S.add("ins_post%d" % i, "insert_m3", T(p[0], p[1], SPLIT - 5.9 + post))
+        for i, s in enumerate((-1, 1)): S.add("ins_bot%d" % i, "insert_m3", T(0, 13 * s, .2 - bottom))
+    S.add("nut_q", "nut_q", T(0, 0, 2.45 + nut) @ Rz(0))
+    if pcbz is not None:
+        for i, p in enumerate(SCR): S.add("scr_pcb%d" % i, "m3x6_btn", T(p[0], p[1], PCB_TOP + pcbz))
+    if lidz is not None:
+        for i, p in enumerate(POSTS): S.add("scr_lid%d" % i, "m3x8_csk", T(p[0], p[1], H + lidz))
+    if modz is not None:
+        for i, p in enumerate(MH): S.add("scr_mod%d" % i, "m3x6_cap", T(p[0], p[1], MODT - 1.6 + modz) @ Rx(180))
+
+
+OC = ["orange", "white", "violet", "grey", "green", "blue", "yellow", "black", "red"]        # CON SDA SCL PSH TRA TRB BAK GND VCC
+NC = ["red", "black", "white", "grey", "yellow", "blue", "green"]                             # 3V3 GND CE CSN SCK MOSI MISO
+def wires(S, lid_open=0, oledw=True):
+    zt = MODT - 1.6 - 2.5 - 2
+    if oledw:
+        for i in range(9):
+            x = MX - 19.9 + i * GP; j = round((x - GX0) / GP); p = gxy(j, 12); S.tube("w_oled%d" % i, [(x, 15.45, zt + 1.6), (x, 15.45, zt - .6), (x - .3, 14.6 - (i % 3) * .5, zt - 2.6), (p[0], p[1] - .9, PCB_TOP + 3.0), (p[0], p[1], PCB_TOP + 1.0), (p[0], p[1], PCB_TOP - .5)], .55, OC[i])
+    for i in range(7):
+        p = gxy(9 + i, 11); x = -16 + 1.9 + i * 1.27; S.tube("w_nrf%d" % i, [(x, 19.6, 12.2), (x, 18.4, 12.0), (p[0], p[1] + 2.6, PCB_TOP + 1.9), (p[0], p[1] + .6, PCB_TOP + 1.5), (p[0], p[1], PCB_TOP + .3), (p[0], p[1], PCB_TOP - .6)], .38, NC[i])
+    MC = ["orange", "pink", "yellow", "blue"]; gk = [(8, 10), (2, 4)]
+    for n, y0 in enumerate((9, -9)):
+        for i in range(4):
+            a = math.radians(45 + 90 * i); yy, zz = y0 + 2.5 * math.cos(a), 17 + 2.5 * math.sin(a); p = gxy(26 if i < 2 else 25, gk[n][i % 2]); S.tube("w_gx%d%d" % (n, i), [(43.6 - 15.0, yy, zz), (43.6 - 17.2, yy, zz), (p[0] + 1.0, p[1] + (yy - p[1]) * .4, PCB_TOP + 3.6), (p[0], p[1], PCB_TOP + 1.3), (p[0], p[1], PCB_TOP - .6)], .6, MC[i])
+    for i in range(2):
+        p = gxy(5, 9 + i); y = 7.0 + (-2.4 if i else 2.6) * .7; S.tube("w_dc%d" % i, [(-43.6 + 17.4, y, 17.6 + (1.6 if i else -1)), (-43.6 + 19.4, y, 16.8), (p[0] + .3, p[1], PCB_TOP + 2.8), (p[0], p[1], PCB_TOP - .6)], .75, "black" if i else "red")
+    Q = [gxy(24, 3), gxy(24, 9), gxy(25, 6), gxy(26, 6)]
+    for i in range(4):
+        x = 21.4 + (1.5 if i < 2 else 20.5); y = -8.5 + (1.5 if i % 2 == 0 else 15.5); p = Q[i]; S.tube("w_mp%d" % i, [(x, y, 5.1), (x, y, 6.6), ((x + p[0]) / 2 + (.5 if i < 2 else 2.2), (y + p[1]) / 2, 7.8), (p[0], p[1], 8.6), (p[0], p[1], PCB_TOP + .4)], .55, "black" if i % 2 == 0 else ("red" if i == 1 else "orange"))

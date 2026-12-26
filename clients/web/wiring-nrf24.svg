@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <!-- Схема підключення радіомодуля nRF24L01+ mini (чип Si24R1, 8 виводів в один ряд: +3.3V, GND, CE, CSN, SCK, MOSI,
+       MISO, IRQ — як надруковано на модулі) до плати ESP32-32E 2.8" (роз'єми P3 і P4 за схемою LCDwiki E32R28T).
+       01.12.2026: раніше схема була для модуля 2×4 (1 — GND, 2 — VCC); у mini навпаки: 1 — +3.3V, 2 — GND. -->
+  <rect x="0" y="0" width="760" height="360" rx="14" fill="#101318"/>
+
+  <!-- плата -->
+  <rect x="30" y="34" width="230" height="312" rx="12" fill="#1d2129" stroke="#3a4150"/>
+  <text x="48" y="62" fill="#e9ecf1" font-size="16" font-weight="700">ESP32-32E 2.8″</text>
+  <text x="48" y="80" fill="#8d95a5" font-size="11">E32R28T / E32N28T</text>
+  <text x="150" y="104" fill="#8d95a5" font-size="12" font-weight="650">P3 · SPI</text>
+  <rect x="236" y="110" width="24" height="106" rx="4" fill="#2b313d" stroke="#4a5262"/>
+  <text x="150" y="242" fill="#8d95a5" font-size="12" font-weight="650">P4</text>
+  <rect x="236" y="248" width="24" height="86" rx="4" fill="#2b313d" stroke="#4a5262"/>
+  <g font-size="12" fill="#e9ecf1" text-anchor="end">
+    <text x="228" y="128">1 · MOSI · IO23</text>
+    <text x="228" y="153">2 · MISO · IO19</text>
+    <text x="228" y="178">3 · SCK · IO18</text>
+    <text x="228" y="203">4 · CS · IO27</text>
+    <text x="228" y="266">1 · 3V3</text>
+    <text x="228" y="286">2 · IO35</text>
+    <text x="228" y="306" fill="#5d6575">3 · —</text>
+    <text x="228" y="326">4 · GND</text>
+  </g>
+  <g fill="#c9ced8">
+    <circle cx="248" cy="124" r="4"/><circle cx="248" cy="149" r="4"/><circle cx="248" cy="174" r="4"/><circle cx="248" cy="199" r="4"/>
+    <circle cx="248" cy="262" r="4"/><circle cx="248" cy="282" r="4"/><circle cx="248" cy="302" r="4" fill="#4a5262"/><circle cx="248" cy="322" r="4"/>
+  </g>
+
+  <!-- модуль nRF24L01+ mini: чорна плата, виводи в ряд зліва, антена-змійка справа -->
+  <text x="635" y="48" fill="#e9ecf1" font-size="14" font-weight="700" text-anchor="middle">nRF24L01+ mini · Si24R1</text>
+  <rect x="530" y="92" width="200" height="246" rx="8" fill="#0b0c0f" stroke="#3a4150"/>
+  <rect x="618" y="128" width="40" height="40" rx="3" fill="#1a1c21" stroke="#2c3038"/>
+  <text x="638" y="152" fill="#8d95a5" font-size="9" text-anchor="middle">Si24R1</text>
+  <rect x="616" y="270" width="36" height="22" rx="4" fill="#9aa0a8"/>
+  <path d="M690 110 V318 M690 110 H716 V140 H700 V170 H716 V200 H700 V230 H716 V260 H700 V290 H716 V318" fill="none" stroke="#c9a24a" stroke-width="4" stroke-linejoin="round"/>
+  <g font-size="12" fill="#e9ecf1" font-weight="650">
+    <text x="554" y="114">+3.3V</text>
+    <text x="554" y="144">GND</text>
+    <text x="554" y="174">CE</text>
+    <text x="554" y="204">CSN</text>
+    <text x="554" y="234">SCK</text>
+    <text x="554" y="264">MOSI</text>
+    <text x="554" y="294">MISO</text>
+    <text x="554" y="324" fill="#8d95a5">IRQ</text>
+  </g>
+  <g fill="#c9a24a" stroke="#0b0c0f" stroke-width="2">
+    <circle cx="540" cy="110" r="6"/><circle cx="540" cy="140" r="6"/><circle cx="540" cy="170" r="6"/><circle cx="540" cy="200" r="6"/>
+    <circle cx="540" cy="230" r="6"/><circle cx="540" cy="260" r="6"/><circle cx="540" cy="290" r="6"/><circle cx="540" cy="320" r="6"/>
+  </g>
+
+  <!-- проводи: кожен своєю «смугою» по вертикалі -->
+  <g fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M252 124 H330 V260 H534" stroke="#4c8dff"/>                     <!-- MOSI -->
+    <path d="M252 149 H352 V290 H534" stroke="#b07cff"/>                     <!-- MISO -->
+    <path d="M252 174 H374 V230 H534" stroke="#f0b429"/>                     <!-- SCK -->
+    <path d="M252 199 H534" stroke="#2fbf71"/>                               <!-- CS → CSN -->
+    <path d="M252 262 H300 V110 H534" stroke="#ef4444"/>                     <!-- 3,3 V → +3.3V (вивід 1); смуга зліва, щоб не йти поруч із MOSI -->
+    <path d="M252 282 H440 V320 H534" stroke="#8d95a5" stroke-dasharray="7 5"/> <!-- IRQ, необов'язково -->
+    <path d="M252 322 H418 V140 H534" stroke="#e9ecf1"/>                     <!-- GND → GND (вивід 2); лівіше IRQ, щоб не йти поруч -->
+    <!-- CE → +3.3V: перемичка «перестрибує» провід GND (не з'єднана з ним) -->
+    <path d="M534 170 H516 V146 A6 6 0 0 1 516 134 V110" stroke="#ef4444"/>
+  </g>
+  <circle cx="516" cy="110" r="4" fill="#ef4444"/>
+  <!-- конденсатор між +3.3V і GND біля модуля -->
+  <g stroke="#e9ecf1" stroke-width="2.4">
+    <path d="M492 110 V121 M492 129 V140" fill="none"/>
+    <path d="M483 121 H501 M483 129 H501"/>
+  </g>
+  <circle cx="492" cy="110" r="3.5" fill="#ef4444"/><circle cx="492" cy="140" r="3.5" fill="#e9ecf1"/>
+  <text x="478" y="102" fill="#e9ecf1" font-size="11" text-anchor="end">10–47 µF</text>
+
+</svg>

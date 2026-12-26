@@ -1,0 +1,224 @@
+# BMPCC bridge — user guide
+
+The bridge is a small board with a touch screen that sits next to a Blackmagic camera and controls it. It talks to the camera over Bluetooth, to the computer and the phone over Wi-Fi, and to the pan-tilt head and the FZ-1 lens drive by radio. It also works without a computer: the main buttons are on its own screen.
+
+![Who talks to whom](chain =150)
+
+# 1. What it is for and what you need
+
+- The Bluetooth of the camera reaches a few metres, and only one device can connect to the camera. The bridge stands next to it and passes the control on into the ordinary Wi-Fi network.
+- On the screen of the bridge you can see and change ISO, shutter, white balance, iris and focus, and start and stop recording.
+- The BMPCC Control app, the page in the browser, the Fomako KC608 Pro controller, the pan-tilt head and the FZ-1 box all work through the bridge.
+
+| What you need | Which one |
+|---|---|
+| Board | ESP32-32E with a 2.8″ touch screen (LCDwiki E32R28T), flashed with the bridge firmware |
+| Power | 5 V through the USB socket of the board: a charger, a power bank or a USB port |
+| Camera | Blackmagic with Bluetooth. Tested with the Pocket Cinema Camera 4K |
+| Network | 2.4 GHz Wi-Fi. Without a network the bridge makes its own access point |
+| Radio module | nRF24L01+ mini. Only for the pan-tilt head and FZ-1, section 8 |
+
+According to Blackmagic, the Pocket 6K, 6K G2 and 6K Pro, Cinema Camera 6K, PYXIS, URSA Broadcast G2, URSA Cine, URSA Mini Pro 4.6K G2 and 12K are controlled the same way. The bridge has not been tested with them. Cameras without Bluetooth (Studio, Micro) do not work.
+
+**Where to put it:** 0.5–2 m from the camera, not behind metal. The antenna is at the edge of the board; do not cover it.
+
+# 2. Power, the LED and the BOOT button
+
+There is no power switch: when there is power, the bridge runs. After switching on you see a splash screen for a few seconds, then the main screen. The bridge connects by itself to the camera and the network it already knows.
+
+| LED on the board | What it means |
+|---|---|
+| Blinking blue | looking for the camera or connecting to it |
+| Blinking yellow | the camera is waiting for the PIN |
+| Green | the camera is connected |
+| Red | recording |
+
+**The BOOT button** on the board: hold it for 3 seconds and the bridge forgets the camera it is paired with. The Wi-Fi networks and the calibration stay.
+
+# 3. The first start
+
+1. **Connect the power.** The splash screen appears, then the screen calibration.
+2. **Calibrate the screen.** Touch the four crosses one after another, with a stylus or a fingernail, exactly in the centre. If you miss, the bridge asks again.
+3. **Connect to Wi-Fi.** “MENU” → “Wi-Fi” → “Networks”, touch your network, type the password, press “Connect”. Only 2.4 GHz networks are listed.
+4. **Switch on Bluetooth in the camera:** Setup → Bluetooth → On. If a phone is connected to the camera, disconnect it.
+5. **Enter the PIN.** The bridge finds the camera by itself. The camera shows 6 digits: type them on the bridge and press “OK”.
+6. **Done.** The bar at the top is green, the LED is green, the screen shows ISO, shutter and the rest.
+7. **Check from a computer** in the same network: open http://bmpcc.local in a browser, or the address shown at the top of the bridge screen.
+
+![Step 2. Calibration](calib) ![Step 3. List of networks](list) ![Step 3. Password](password) ![Step 5. The PIN of the camera](pin)
+
+The PIN is entered once: after that the camera and the bridge recognise each other.
+
+# 4. The main screen
+
+![The camera is connected](main) ![Recording](main-rec) ![No camera, the bridge is searching](main-search)
+
+| Button or row | What it does |
+|---|---|
+| REC / STOP | Starts and stops recording. The camera does not report over Bluetooth that the recording has ended, so the button shows the last command |
+| AF | Autofocus, once |
+| A-IRIS | Auto iris, once |
+| MENU | The other screens, section 5 |
+| ISO, SHUTTER, WHITE BAL, IRIS | “−” and “+” change by one step; hold to go fast. If the camera is set to shutter angle, the row is called ANGLE |
+
+- A yellow flash of a number means the value has just changed, on the bridge or in the camera itself.
+- Colour of the bar at the top: green — the camera is connected, blue — connecting, orange — waiting for the PIN, grey — searching.
+- On the right of the bar the name of the bridge and its address take turns; the address can be typed into a browser.
+- Focus, iris and zoom only work with lenses that have electronics. A manual lens is turned by the FZ-1 box.
+
+# 5. The menu and the other screens
+
+Back: the arrow at the top left, or swipe to the right. An ordinary button acts when the finger is lifted; “−” and “+”, the focus steps, W/T and the sliders act at once. A label that does not fit moves slowly: wait and you see all of it.
+
+![Menu](menu =66) ![Focus & zoom](lens =66)
+
+**Focus & zoom.** The focus slider; “<<” and “>>” are large steps, “<” and “>” small ones; AF. Hold “W wide” or “T tele” until the framing is right. TINT is the tint of the white balance. “Zebra”, “Focus assist” and “False color” are shown only on the camera’s own screen; they do not get into the HDMI signal.
+
+![Settings](settings =66) ![Info](info =66)
+
+**Settings.** Brightness; auto-dim without touches (not while recording); turning the screen by 180°; inverted colours; splash screen; touch calibration; language, Ukrainian or English.
+
+**Info.** The name of the bridge (touch it to change it; takes effect after a restart), address, network and signal, MAC, camera, state of the radio module of the head. At the bottom there are “Forget camera” and “Reboot”; both ask before acting.
+
+![Wi-Fi: connected](wifi) ![Wi-Fi: wrong password](wifi-bad) ![Wi-Fi: own access point](wifi-ap)
+
+**Wi-Fi.** “Networks” lists the networks nearby: “*” means a password is needed, the bars show the signal, green is the saved one. “Scan” refreshes the list, “Other (hidden)” lets you type a name yourself. After “Forget network” the bridge no longer connects to it.
+
+**Help** is a short guide on the screen of the bridge. Its “Wi-Fi” part also shows the password of the bridge’s own access point.
+
+## If there is no Wi-Fi network
+
+When the network is not found, after about 20 seconds the bridge switches on **its own access point**.
+
+1. On the phone or computer choose the network `BMPCC-Bridge`. The password is on the bridge screen: “MENU” → “Help”, part “Wi-Fi”.
+2. Open http://192.168.4.1 in a browser.
+
+The bridge keeps looking for its network, every 15 seconds. When the network is back and nobody is using the access point, the access point switches off.
+
+# 6. Computer and phone
+
+**The BMPCC Control app** is for Mac, Windows and Android. It finds the bridge by itself if the computer or the phone is in the same network. If it does not, type in the address from the bridge screen.
+
+**A browser** needs nothing installed: open http://bmpcc.local. On some Android phones this name does not open; then type the address from the bridge screen.
+
+![The bridge page in a browser, the “Control” tab](web/ctl =112) ![On a phone](web/phone =36)
+
+You can work from several places: a value changed in the camera, on the bridge or in the app shows up everywhere.
+
+⚠ The bridge is meant for your own network, protected by a password. Anyone in the network can control the camera. Do not open the bridge to the internet and do not use it in somebody else’s or a guest network.
+
+# 7. Flashing
+
+The easiest way is the page **`flashing-wizard.html`** from the releases page of the project on GitHub: it works on Windows, Mac and Linux, in Chrome or Edge, without internet. The firmware is already inside.
+
+⚠ Flash only when nothing is on air or recording: for about a minute there is no control of the camera and the head. Do not switch off the power.
+
+**Over Wi-Fi, the usual way.** The computer must be in the same network as the bridge.
+
+1. Open the wizard, choose “BMPCC bridge” → “Over Wi-Fi”, the firmware, “Next”.
+2. Type the address from the bridge screen, press “Check the link”.
+3. Press “Write”. The bridge screen shows “Firmware update”, then the bridge restarts.
+
+![While flashing](ota =50)
+
+**Over USB, for a new board or if the bridge does not start.** You need a USB cable that carries data.
+
+1. Connect the board to the computer, in the wizard choose “BMPCC bridge” → “By USB cable”.
+2. “Choose the port”, in the browser window the row with “USB Serial” or “CH340”, “Connect”.
+3. The wizard reads what board it is and shows its address. Check it and press “Write”. Writing takes 2–3 minutes.
+
+The camera pairing, the Wi-Fi networks, the calibration and the head programs are kept.
+
+All the details, errors and older firmware are in {F}.
+
+# 8. Pan-tilt head, FZ-1 and controller
+
+The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R1 chip). The KC608 Pro controller itself does not need it.
+
+## Connecting the radio module
+
+⚠ Switch off the power of the bridge first. The module runs on 3.3 V: 5 V will burn it.
+
+![Headers P3 and P4 of the bridge board and the radio module](wiring =140)
+
+| Header of the board | Pin of the module |
+|---|---|
+| P3-1 — MOSI, IO23 | MOSI |
+| P3-2 — MISO, IO19 | MISO |
+| P3-3 — SCK, IO18 | SCK |
+| P3-4 — CS, IO27 | CSN |
+| P4-1 — 3.3 V | +3.3V and CE, both |
+| P4-4 — GND | GND |
+| P4-2 — IO35 | IRQ, may be left open |
+
+1. Connect by the labels on the boards, not by the colour of the wires or the order of the pins: the order differs between modules.
+2. A 10–47 µF capacitor goes right on the module, between +3.3V and GND.
+3. Before switching on, check with a multimeter: no short between +3.3V and GND, and exactly 3.3 V on P4-1.
+4. There must be no microSD card in the slot of the board: it uses the same lines.
+5. A module with an amplifier and a separate antenna (PA+LNA) draws more current: it needs its own 3.3 V regulator.
+6. Switch the bridge on. “MENU” → “Info”, row “PTZ head”: if it says that nRF24 is found, the module works.
+
+## Pan-tilt head
+
+The tested head is the **Zifon YT1500Pro**, with its remote on channel 00.
+
+1. In the browser: “Control” → “Radio…” → “Protocol” → Zifon YT1500Pro. In the app it is the same “Radio…” button in the head block. The bridge remembers the choice.
+2. The joystick on the screen turns the head: the further from the centre, the faster.
+3. Set the 2.4 GHz channel of the router away from 1: the radio of the head works right next to it. Do not keep the head’s own remote near the bridge.
+
+**Programs.** The bridge stores 10 programs with up to 16 points each. Set the head, record a point, turn it, record the next one; then “start”, and the bridge moves the head by itself, even with the computer switched off.
+
+If the commands stop coming (Wi-Fi is gone, the app is closed), the head stops by itself within a second. The head does not report where it is looking: the bridge calculates the position. If somebody turned the head by hand, record the point again.
+
+## The FZ-1 box
+
+There is nothing to set up: the bridge looks for the box by itself through the same radio module. When it finds it, the app and the page show the zoom and focus buttons of FZ-1 and the positions of the rings. The limits of the rings are set on the box itself.
+
+⚠ The bridge and the FZ-1 box have only been checked together on a computer, with a simulator. Not yet with the real box and motors.
+
+## The Fomako KC608 Pro controller
+
+The controller does not talk to the bridge directly but through the BMPCC Control app on the computer. In the app: “Device” → “PTZ controller”, there are step-by-step instructions. In short: switch on “The controller finds this app (ONVIF)”, on the controller SEARCH → ONVIF → “BMPCC Control”. The stick turns the head, zoom and focus drive the lens, preset 1–10 is the head program with the same number.
+
+# 9. If something is wrong
+
+| What you see | What to do |
+|---|---|
+| The colours of the screen are inverted | “MENU” → “Settings” → “Invert colors” |
+| Touches land in the wrong place | “MENU” → “Settings” → “Touch calibration” |
+| “Searching camera...” and nothing else | Switch on Bluetooth in the camera; disconnect the phone from it; move the bridge closer |
+| “Pairing failed (wrong PIN?)” | The camera shows a new PIN; type it in |
+| “Camera refused the saved key” | Delete the old pairing in the camera, on the bridge “Info” → “Forget camera”, pair again |
+| “Link lost, retrying” | The bridge reconnects by itself. If it happens often, move it closer or remove metal between it and the camera |
+| Your network is not in the list | It is a 5 GHz network: switch on 2.4 GHz in the router |
+| “wrong password” | “Networks” → the same network → type the password again; “Show” lets you see what you typed |
+| http://bmpcc.local does not open | Type the address from the bridge screen; check that the computer is in the same network |
+| Focus or iris does not react | The lens is manual, without electronics |
+| “Locked while recording” | The camera does not let you change this while recording: stop first |
+| “nRF24 not connected (P3/P4)” | Switch off the power, check the wires with the table in section 8 |
+| The head jerks or does not obey | Take its own remote away from the bridge; choose channel 6 or 11 in the router |
+| The bridge is frozen | Switch the power off and on: everything saved stays |
+| The screen is dark after flashing | Flash it again over a USB cable, section 7 |
+
+# 10. For programmers
+
+The bridge answers over HTTP on port 80. The app and the page use the same.
+
+| Address | What it does |
+|---|---|
+| `GET /api/status` | Camera, network, recording, main values |
+| `GET /api/cmd?a=…&v=…` | One command: `record`, `iso`, `iso_step`, `shutter_step`, `wb`, `fstop`, `focus`, `af`, `awb`, `pin`… |
+| `GET /api/state?since=…&epoch=…` | All camera parameters, only what has changed |
+| `POST /api/raw` | A packet of the Blackmagic Camera Control protocol as it is |
+| `GET /api/screen` | A picture of the bridge screen, BMP |
+| `GET /api/ptz`, `/api/ptz/move`, `/stop`, `/point`, `/run` | The head, its points and programs |
+| `GET /api/ptz/lens?axis=…&pos=0…1` | An FZ-1 ring to a position: 0 is zoom, 1 is focus |
+| `GET /api/wifi`, `/scan`, `POST /save`, `/forget` | Wi-Fi networks |
+| `GET /api/diag` | Memory, running time, errors |
+| `POST /update?key=…` | Firmware over Wi-Fi; the key is the password of the bridge’s own access point |
+
+- The apps send the head movement over UDP, port 5006, 10 packets a second; if that does not get through, over HTTP.
+- The name in the network is `bmpcc.local`, the mDNS services are `_http._tcp` and `_bmpcc._tcp`. The Bluetooth name is `ESP32 Bridge`.
+- A spare page, if the main one does not open: `/wifi` shows the state of the network and lets you choose another one.
+- USB console, 115,200 baud: a line about the state every 10 seconds; `s` scans the networks, `p` shows the state of the head.
+- The password of the access point and the name are set in `src/config.h` before building. Build with PlatformIO, `pio run`.

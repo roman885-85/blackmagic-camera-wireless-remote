@@ -1,0 +1,6 @@
+{
+  "name": "bmpcc-web-bundle",
+  "private": true,
+  "description": "Збирає веб-клієнт в один файл для моста (tools/gen_web_assets.py): менше паралельних з'єднань — ESP32 не вичерпує пам'ять",
+  "devDependencies": { "esbuild": "0.24.0" }
+}

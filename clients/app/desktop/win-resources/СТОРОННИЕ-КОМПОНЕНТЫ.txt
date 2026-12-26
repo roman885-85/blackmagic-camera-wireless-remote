@@ -1,0 +1,9 @@
+В этой папке — чужие компоненты, которыми пользуется программа в Windows:
+
+ffmpeg\            FFmpeg 8.0.1 (LGPL 3.0, https://ffmpeg.org), сборка проекта JavaCPP Presets 1.5.13
+                   (https://github.com/bytedeco/javacpp-presets). Кодирует картинку для экрана PTZ-пульта.
+                   Библиотеки — отдельные файлы, их можно заменить своими той же версии.
+yunet.onnx         модель поиска лиц YuNet (OpenCV Zoo, лицензия MIT — yunet.LICENSE.txt).
+..\*.jar           ONNX Runtime (Microsoft, MIT) — выполняет модель; openpnp-capture (MIT) — захват; JNA (LGPL/Apache).
+NDI                библиотека NDI в пакет не входит: нужны NDI Tools или NDI Runtime, установленные в системе.
+                   NDI® — торговая марка Vizrt NDI AB.

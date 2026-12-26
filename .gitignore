@@ -1,0 +1,26 @@
+# збірка / build
+.pio/
+build/
+dist/
+node_modules/
+.gradle/
+.kotlin/
+.cxx/
+__pycache__/
+*.pyc
+*.dylib
+src/web_assets.h
+focus-zoom-module/firmware/vendor/
+local.properties
+
+# редактори й система / editors and system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ключі й свої налаштування / keys and personal settings
+*.jks
+*.keystore
+key.properties
+tools/flash-wizard/private/
