@@ -68,7 +68,7 @@ Graphite, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file n
 | 16 | `oly-focus-id71.5-z111_x1` | Olympus 14-45 | focus | 70.8 | 71.5 | 111 | 0.55 |
 
 - The ring gear goes on from the front of the lens and holds on sheet rubber (50) glued inside (self-adhesive rubber 0.5–2 mm or a piece of bicycle inner tube). Rubber thickness = (hole Ø − Ø over the lens rubber) / 2 + 0.2 mm; the table shows the calculated value.
-- The diameters are calculated from estimates. Measure the Ø of the lens ring over its rubber with calipers (in two places, take the smaller). If it differs from the table by more than 0.5 mm, you need another hole Ø: the files at −1, +1 and +2 mm are in the folder “Інші діаметри кілець” (other ring sizes). Both rings of one lens must have the same shift.
+- The diameters are calculated from estimates. Measure the Ø of the lens ring over its rubber with calipers (in two places, take the smaller). If it differs from the table by more than 0.5 mm, you need another hole Ø: the files at −1, +1 and +2 mm are in the folder `3-other-ring-sizes`. Both rings of one lens must have the same shift.
 
 ## 6-uni-rings — UNI rings instead of the ring gears (optional)
 
@@ -83,8 +83,9 @@ Graphite, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file n
 
 ## Left out of the kit on purpose
 
-- the test pieces `test-mesh-kit`, `rail-test-flange`, `motor-test-slice`: not parts of the assembly but a check of the gear mesh, the rail flange and the motor housing before the main print; they are in a separate folder, “Пробні деталі” (test pieces);
-- ring gears with other hole Ø (−1, +1 and +2 mm from the calculated one): in the folder “Інші діаметри кілець” (other ring sizes), 24 files together with the calculated ones;
+- the test pieces `test-mesh-kit`, `rail-test-flange`, `motor-test-slice`: not parts of the assembly but a check of the gear mesh, the rail flange and the motor housing before the main print; they are in a separate folder, `2-test-pieces`;
+- ring gears with other hole Ø (−1, +1 and +2 mm from the calculated one): in the folder `3-other-ring-sizes`, 24 files together with the calculated ones;
+- the old version of the rail and brackets, `old-rail_x1`, `old-arm-r_x1`, `old-arm-l_x1`: a separate folder; how it differs: [PRINTING.md](PRINTING.md), “Old version of the rail and brackets”;
 - `uni-plate`: the UNI band and spacer on one bed, the same as `uni-band` and `uni-spacer`.
 
 Spares, if you like: one more button plunger (4) and one more motor pinion (14).

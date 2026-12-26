@@ -49,7 +49,7 @@ The file names here are those of the print kit: the ending says how many to prin
 | 17 | UNI band | `uni-band_x2` | 2 per lens | flat, numbers up | graphite | 0.12–0.16 | 4 | 100 % | ends of the band |
 | 18 | UNI spacer | `uni-spacer_x1` | 1 per lens | flat, “+4” up | graphite | 0.12–0.16 | 4 | 100 % | ends |
 
-**Test pieces** are in the folder “Пробні деталі” (test pieces); they are not part of the drive, so they have no numbers:
+**Test pieces** are in the folder `2-test-pieces`; they are not part of the drive, so they have no numbers:
 
 | File | Qty | On the bed | Colour | Layer, mm | Walls | Infill |
 |---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ The file names here are those of the print kit: the ending says how many to prin
 | `motor-test-slice` | 1 | face down | any | 0.2 | 4 | 40 % |
 
 - **The encoder knob (3) depends on the shaft of your OLED module:** small ridges all round (knurled) — `box-knob-nakatka_x1`, one flat side (flatted) — `box-knob-lyska_x1`. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the box lid: the knob is also pressed. The fit is not verified: if it is tight or loose, correct the Ø over the ribs (`control_box.scad`, `knob()`).
-- **Bracket R (9) and bracket L (10)** — one of each is enough for all three lenses (which goes where: [README.md](README.md), “Layout for each lens”). The back must be engraved with “R 9” and “L 10”. Without the engraving they are old files and do not fit the new rail.
+- **Bracket R (9) and bracket L (10)** — one of each is enough for all three lenses (which goes where: [README.md](README.md), “Layout for each lens”). The back must be engraved with “R 9” and “L 10”. Without the engraving they are the old version and do not fit the new rail.
 - **UNI rings for one lens** — two UNI bands (17) and one UNI spacer (18). That lens then does not need the ring gears. The folder of the models also has `uni-plate.stl`: a band and a spacer on one bed, the same thing.
 - **Mounting the control box:** on a stand leg, the clamp, that is the clamp base and jaw (5, 6); on the cage handle, the shoe (7) or a bought ball head.
 - **Spares, if you like:** one more button plunger (4) and one more motor pinion (14).
@@ -74,7 +74,7 @@ After printing, remove the brim; if needed, file the sole until it slides easily
 
 ## Ring gears (folder `5-lens-rings`)
 
-File name: `lens-ring-id<hole Ø>-z<teeth>`; for example, `nikon-zoom-id72.5-z111_x1` is the zoom ring gear (15) for the Nikon. The kit has 6 ring gears with the calculated hole Ø (calculated from an estimated diameter). The same rings with the hole at −1, +1 and +2 mm are in the folder “Інші діаметри кілець” (other ring sizes), in the models `cad/stl/rings/`: 4 variants for each of the six, 24 files in all.
+File name: `lens-ring-id<hole Ø>-z<teeth>`; for example, `nikon-zoom-id72.5-z111_x1` is the zoom ring gear (15) for the Nikon. The kit has 6 ring gears with the calculated hole Ø (calculated from an estimated diameter). The same rings with the hole at −1, +1 and +2 mm are in the folder `3-other-ring-sizes`, in the models `cad/stl/rings/`: 4 variants for each of the six, 24 files in all.
 
 A ring gear is one solid piece: it goes on from the front of the lens and holds on sheet rubber (50) glued inside (self-adhesive rubber 0.5–2 mm or a strip of bicycle inner tube ~0.8–1 mm).
 
@@ -149,3 +149,22 @@ Print them flat, as an open arc. The UNI band (17) is printed with a radius larg
 **Tightening:** screws into inserts — to the stop plus ~¼ turn; screws straight into plastic (the OLED module) — by hand until they just seat. PETG settles during the first days (it loses 30–50 % of the tension): retighten the clamp, the rail flange and the brackets after a day or two.
 
 **Step-by-step assembly with pictures** — “Assembly drawings and documentation” (PDF): order of work — sheet 10, board — 16–21, control box — 22–29, motor units — 30–33, rail and rings — 34–41, clamp and shoe — 42–43.
+
+## Old version of the rail and brackets
+
+The rail and brackets of issue 2 are kept separately, in the folder `4-old-rail-and-brackets`, in the models `cad/old-rail/stl/`: `old-rail_x1`, `old-arm-r_x1`, `old-arm-l_x1` and the test flange `old-rail-test-flange`. They take the places of rail (8) and brackets (9, 10), but **only all together**: an old bracket does not fit the new rail, nor the other way round.
+
+![Old version: nuts in one long slot](docs/sborka/snimki/old-rail-exploded.jpg) ![New version: every nut in its own pocket](docs/sborka/snimki/rail-exploded.jpg)
+
+**How it differs.** The old rail has one long slot on each side, so a bracket can stand anywhere along it. The old brackets have neither the “R 9” or “L 10” engraving nor the scale.
+
+**Why it was replaced.** The brackets came off. The lips of the slot are printed in mid-air and sag, and two M4 nuts (37) do not fit side by side: the screws are 6 mm apart and a nut is 7 mm wide.
+
+**If you use the old version:**
+
+- the print settings are the same as for the new ones, but print the rail with supports in both slots, then clean them out;
+- for each bracket use a 7 × 3 × 20 mm steel strip with two M4 threads 6 mm apart instead of the two nuts; slide it into the slot from the front end of the rail. The M4 × 20 screws (36) go without washers;
+- fasten the motors with M3 × 16 cap screws (DIN 912), not countersunk ones;
+- the Olympus 14-45 lens does not work with it: the head of an M3 screw runs into the flange of the rail.
+
+In the model the strip fits the slot. The joint has not been tried on a camera.

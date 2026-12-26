@@ -98,7 +98,7 @@ the app show what they set last.
 | Other pan-tilt heads | ❌ | a protocol can be added in `src/ptz_protocol.cpp` |
 | Fomako KC608 Pro controller | ✅ | VISCA over the network and the RTSP picture; ONVIF search is 🧪 |
 | Other VISCA, ONVIF, Pelco-D, NDI controllers | 🧪 | tested with test commands |
-| FZ-1 | ❔ | not assembled yet: the parts have not been printed, the models are checked on a computer; firmware 1 has started on a Nano board |
+| FZ-1 | ❔ | not assembled yet; the models and the new bracket joint are checked on a computer only; firmware 1 has started on a Nano board |
 
 ### Where the app runs
 
@@ -145,7 +145,7 @@ All of them are in Ukrainian and English. For developers: [how it works](docs/ho
 ![FZ-1 on the camera: two motors on the lens rings](focus-zoom-module/docs/sborka/snimki/overview-front.jpg)
 
 FZ-1 is for lenses whose zoom or focus the camera cannot turn by itself. Two 28BYJ-48 motors sit under the lens, the control box with a screen and a knob sits on a stand leg. The housings, the rail, the brackets and the
-gears are 3D-printed, the rest are ordinary parts from a shop. The models fit the Tilta TA-T01-B cage and three lenses: Nikon 16-85, Lumix 35-100 and Olympus 14-45. For others there is a universal toothed band.
+gears are 3D-printed, the rest are ordinary parts from a shop. The models fit the Tilta TA-T01-B cage and three lenses: Nikon 16-85, Lumix 35-100 and Olympus 14-45. For others there is a universal toothed band. The rail with its brackets comes in two versions: the new one and the [old one](focus-zoom-module/cad/old-rail).
 
 ## Safety
 

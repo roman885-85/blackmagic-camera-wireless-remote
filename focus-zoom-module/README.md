@@ -246,6 +246,7 @@ The same with pictures is in “Assembly drawings and documentation” (PDF), sh
 **`cad/`** — OpenSCAD models (OpenSCAD 2026.10.11):
 
 - `rail.scad` — the rail, brackets, ring gears, the assembly at the lens and the checks. `part`: rail | test_flange | arm_r | arm_l | ring | ring_set | assembly | check | plate | echo (table of rings); `lens_i` 0 Nikon / 1 Lumix / 2 Olympus; `drv` 0 zoom / 1 focus; `ring_id` — your own hole Ø; `chk` 1–7; `uni = true` — UNI rings instead of the ring gears (`uni_detail = true` — in detail, for pictures).
+- `old-rail/` — the old version of the rail and brackets (issue 2): `rail_old.scad` and `stl/`; it does not fit the new one.
 - `uni_ring.scad` — UNI rings. `part`: band | spacer | plate (printing) | wrap | pair | joint (pictures) | echo (numbers, pitch, strain, which number for which Ø) | check (the lock; `D_use`, `tail_x`).
 - `motor_unit.scad` — the motor unit (motor housing, motor covers “ЗУМ” (zoom) and “ФОКУС” (focus), test piece); assembly notes in the header.
 - `control_box.scad` — the control box; assembly notes in the header; checks `chk` 1–6.
