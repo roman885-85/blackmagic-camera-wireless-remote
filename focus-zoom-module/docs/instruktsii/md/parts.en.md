@@ -4,17 +4,17 @@ What to print for the assembly, and how many. As of 27 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
 
-The kit holds **only what the assembly needs**. The number of copies is at the end of the file name (`_x2` — two, `_x1` — one) and in the tables. The files are already turned the way they go on the printer bed; no supports are needed. Plastic: PETG, 0.4 mm nozzle; colours: graphite and orange.
+The kit holds **only what the assembly needs**. The number of copies is at the end of the file name (`_x2` — two, `_x1` — one) and in the tables. The files are already turned the way they go on the printer bed; no supports are needed. Plastic: PETG or ABS, 0.4 mm nozzle. Colours: black and orange; every part is printed in **one** colour, with no pauses and no filament changes.
 
 - **Status.** The rail and the brackets have been checked on a computer but not yet tried on the camera. The sizes of the rings, the cage, the TA-QRTH cage handle and the OLED module are estimates from photos and data sheets.
 
-**In total:** the main kit has 20 parts (folders 1, 3, 4, 5), plus the mounting of the control box (folder 2: the clamp — 2 parts, or the shoe — 1) and, if you like, the UNI rings (folder 6: 3 parts).
+**In total:** the main kit has 24 parts (folders 1, 3, 4, 5), plus the mounting of the control box (folder 2: the clamp — 2 parts, or the shoe — 1) and, if you like, the UNI rings (folder 6: 3 parts).
 
 ## 1-control-box — control box
 
 {kit 1-control-box}
 
-**Print one encoder knob {#knob} — the one that fits the encoder shaft of your OLED module.** `box-knob-nakatka_x1` is for a knurled shaft (small ridges all round), `box-knob-lyska_x1` for a flatted one (one flat side). In a photo of the same module the shaft looks knurled, but that is from a photo, not a measurement. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the box lid: the knob is also pressed. The fit is not verified: if it is tight or loose, tell me and I will correct it.
+**Print one encoder knob {#knob} — the one that fits the encoder shaft of your OLED module.** `box-knob-nakatka_x1` is for a knurled shaft (small ridges all round), `box-knob-lyska_x1` for a flatted one (one flat side). In a photo of the same module the shaft looks knurled, but that is from a photo, not a measurement. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the dial {#dial}: the knob is also pressed. The fit is not verified: if it is tight or loose, tell me and I will correct it.
 
 ## 2-box-mount — mounting the control box: clamp or shoe
 
@@ -36,7 +36,7 @@ The shaft hole of the motor pinion {#pinion} is variant B (5.15 × 3.1 mm); the 
 
 ## 5-lens-rings — ring gears for the lenses: 6 pieces, one of each
 
-Graphite, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file name: `id` — hole Ø, mm; `z` — number of teeth.
+Black, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file name: `id` — hole Ø, mm; `z` — number of teeth.
 
 | No. | File | Lens | Ring | Ø over the lens rubber (estimate), mm | Hole Ø, mm | Teeth | Rubber inside, mm |
 |---|---|---|---|---|---|---|---|
@@ -60,20 +60,20 @@ Graphite, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file n
 
 ## Left out of the kit on purpose
 
-- the test pieces `test-mesh-kit`, `rail-test-flange`, `motor-test-slice`: not parts of the assembly but a check of the gear mesh, the rail flange and the motor housing before the main print; they are in a separate folder, `2-test-pieces`;
+- the test pieces `test-letters-plate`, `test-letters-insert`, `test-mesh-kit`, `rail-test-flange`, `motor-test-slice`: not parts of the assembly but a check of the letters, the gear mesh, the rail flange and the motor housing before the main print; they are in a separate folder, `2-test-pieces`;
 - ring gears with other hole Ø (−1, +1 and +2 mm from the calculated one): in the folder `3-other-ring-sizes`, 24 files together with the calculated ones;
 - the old version of the rail and brackets, `old-rail_x1`, `old-arm-r_x1`, `old-arm-l_x1`: a separate folder; how it differs: {P}, “Old version of the rail and brackets”;
 - `uni-plate`: the UNI band and spacer on one bed, the same as `uni-band` and `uni-spacer`;
-- ready projects for Bambu Lab printers: the same parts, already placed on the plates, with the two colours and the settings: {B}.
+- ready projects for Bambu Lab printers: the same parts, already placed on the plates (black and orange ones apart), with the settings: {B}.
 
 A factory-made board can be ordered instead of the perfboard ({F}): the printed parts are the same.
 
-Spares, if you like: one more button plunger {#button} and one more motor pinion {#pinion}.
+Spares, if you like: one more dial button {#button} and one more motor pinion {#pinion}.
 
 ## Common for PETG
 
-Nozzle 240–250 °C, bed 75–85 °C, fan 20–40 % (small parts — plungers, pinions, the encoder knob — with a minimum layer time of 8–10 s), dry the filament for 4–6 h at 65 °C, elephant’s foot compensation 0.1–0.15 mm. Seam: “aligned” or “nearest”, not “random”; on pinions and rings, in a tooth gap, not on a tip.
+For PETG: nozzle 240–250 °C, bed 75–85 °C, fan 20–40 % (small parts — dial buttons, letter inserts, pinions, the encoder knob — with a minimum layer time of 8–10 s), dry the filament for 4–6 h at 65 °C, elephant’s foot compensation 0.1–0.15 mm. Seam: “aligned” or “nearest”, not “random”; on pinions and rings, in a tooth gap, not on a tip.
 
 ## Inserts and fasteners
 
-M3 inserts {#ins} — 17 pcs: 9 in the box base {#base}, 4 in each motor housing {#mbody}; hole Ø4.0 × 6 mm. All the fasteners: {A}, sheet {@screws}; electronics and connectors: sheet {@buy}; what goes where and how it is fixed: sheets {@box_sb:shoe}.
+M3 inserts {#ins} — 15 pcs: 5 in the box base {#base}, 2 in the bosses of the box lid {#lid}, 4 in each motor housing {#mbody}; hole Ø4.0 × 6 mm. All the fasteners: {A}, sheet {@screws}; electronics and connectors: sheet {@buy}; what goes where and how it is fixed: sheets {@box_sb:shoe}.

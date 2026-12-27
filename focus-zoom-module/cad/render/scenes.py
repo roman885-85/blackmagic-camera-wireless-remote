@@ -11,7 +11,7 @@ I4 = Matrix()
 
 
 def box(S, plugs=False, screen=Q.MAIN, inner=True, W=None):
-    n = len(S.objs); B.base(S); S.add("paint", "paint", lines=False); B.lid(S); S.add("knob", "knob_n", T(B.MX + 21.3, 0, B.H + 1), mat="1d1f22", fdm=(0, 0, 1, .16)); B.buttons(S); B.oled(S, screen=px(screen)); B.connectors(S); B.hardware(S, lidz=0, pcbz=None, ins=False)
+    n = len(S.objs); B.base(S); S.add("paint", "paint", lines=False); B.panel(S); B.knob(S); B.oled(S, screen=px(screen)); B.connectors(S); B.hardware(S, lidz=0, pcbz=None, ins=False)
     if inner: B.perfboard(S)
     if plugs: B.plugs(S)
     if W is not None:
@@ -54,37 +54,56 @@ def _(S): B.perfboard(S); S.view(-24, 42, floor=True)
 
 @sc("box-section")
 def _(S):                                                                       # продольный разрез по оси блока: слои по высоте
-    S.add("base", "base_c", fdm=FZ); S.add("lid", "lid_c", fdm=FD); S.add("knob", "knob_c", T(B.MX + 21.3, 0, B.H + 1), mat=None, fdm=(0, 0, 1, .16))
-    S.add("button1", "button", T(*B.BTN[0], B.H), fdm=(0, 0, 1, .12)); B.oled(S); B.perfboard(S); B.mp1584(S); B.nrf(S); B.connectors(S); B.wires(S, oledw=True)
+    for n, m, f in (("base", "base_c", FZ), ("lid", "lid_c", FD), ("frame", "frame_c", FD), ("dial", "dial_c", FD)): S.add(n, m, fdm=f)
+    S.add("knob", "knob_c", T(*B.EC, B.KZ), mat=None, fdm=(0, 0, 1, .16)); S.add("button1", "button", T(*B.EC, 0), fdm=(0, 0, 1, .12)); B.oled(S); B.perfboard(S); B.mp1584(S); B.nrf(S); B.connectors(S); B.wires(S, oledw=True)
     S.add("nut_q", "nut_q", T(0, 0, 2.45)); [S.add("scr_pcb%d" % i, "m3x6_btn", T(*p, B.PCB_TOP)) for i, p in enumerate(B.SCR[:2])]; [S.add("ins%d" % i, "insert_m3", T(*p, B.PCB_Z - 5.9)) for i, p in enumerate(B.SCR[:2])]
-    [S.add("scr_lid%d" % i, "m3x8_csk", T(*p, B.H)) for i, p in enumerate(B.POSTS[:2])]; [S.add("scr_mod%d" % i, "m3x6_cap", T(*p, B.MODT - 1.6) @ Rx(180)) for i, p in enumerate(B.MH) if p[1] > 0]; S.view(0, 0, ortho=True, long=2200, key=1.0, env=1.3, fill=1.0)
+    [S.add("scr_mod%d" % i, "m3x6_cap", T(*p, B.MODT - 1.6) @ Rx(180)) for i, p in enumerate(B.MH) if p[1] > 0]; S.view(0, 0, ortho=True, long=2200, key=1.0, env=1.3, fill=1.0)
+@sc("box-section-screw")
+def _(S):                                                                       # разрез по винту M3 × 25: потайная головка в дне, колонна, вставка в бобышке крышки
+    for n, m, f in (("base", "base_s", FZ), ("lid", "lid_s", FD), ("frame", "frame_s", FD)): S.add(n, m, fdm=f)
+    p = B.POSTS[0]; S.add("scr", "m3x25_csk", T(*p, B.SEAT) @ Rx(180)); S.add("ins", "insert_m3", T(*p, B.INS + 5.7) @ Rx(180)); S.view(0, 0, ortho=True, long=1500, key=1.0, env=1.3, fill=1.0)
+@sc("box-section-hook")
+def _(S):                                                                       # разрез вдоль борта, по зацепу длинной стороны
+    for n, m, f in (("base", "base_h", FZ), ("lid", "lid_h", FD), ("frame", "frame_h", FD)): S.add(n, m, fdm=f)
+    S.view(0, 0, ortho=True, long=1500, key=1.0, env=1.3, fill=1.0)
+@sc("box-section-left")
+def _(S):                                                                       # разрез по зацепу в левой торцевой стенке
+    for n, m, f in (("base", "base_l", FZ), ("lid", "lid_l", FD), ("frame", "frame_l", FD)): S.add(n, m, fdm=f)
+    S.view(0, 0, ortho=True, long=1500, key=1.0, env=1.3, fill=1.0)
 
 
-def lid_in(S, ex=0):
-    W = Rx(180); n = len(S.objs); B.lid(S); B.buttons(S, -ex * .55); B.oled(S, -ex); [S.add("scr_mod%d" % i, "m3x6_cap", T(*p, B.MODT - 1.6 - ex * 1.55) @ Rx(180)) for i, p in enumerate(B.MH)]
-    for _i, ob, _l in S.objs[n:]: ob.matrix_world = Matrix.Scale(SC, 4) @ W @ Matrix.Scale(1 / SC, 4) @ ob.matrix_world
+def lid_in(S, ex=0, n=9):                                                       # крышка лицом вниз; n — сколько деталей уже вложено
+    W = Rx(180); k = len(S.objs); B.lid(S); B.lid_inserts(S)
+    if n > 0: B.frame(S, -ex * .35)
+    if n > 1: B.dial(S, -ex * .75)
+    if n > 2: B.buttons(S, -ex * 1.15)
+    if n > 3: B.oled(S, -ex * 1.75); [S.add("scr_mod%d" % i, "m3x6_cap", T(*p, B.MODT - 1.6 - ex * 2.25) @ Rx(180)) for i, p in enumerate(B.MH)]
+    for _i, ob, _l in S.objs[k:]: ob.matrix_world = Matrix.Scale(SC, 4) @ W @ Matrix.Scale(1 / SC, 4) @ ob.matrix_world
 @sc("box-lid-inside")
 def _(S): lid_in(S); S.view(-24, 46, floor=True)
 @sc("box-lid-exploded")
 def _(S): lid_in(S, 34); S.view(-26, 26)
+for _n in (1, 2, 3):
+    SCN["box-lid-step%d" % _n] = ((lambda k: lambda S: (lid_in(S, 14 if k < 3 else 0, k), S.view(-24, 46, floor=True, long=1300)))(_n), 48, {})
 
 
 @sc("control-box-exploded")
 def _(S):
-    S.noglare = True; B.base(S); S.add("paint", "paint", lines=False); [S.add("ins_bot%d" % i, "insert_m3", T(0, 13 * s, -16)) for i, s in enumerate((-1, 1))]; S.add("nut_q", "nut_q", T(0, 0, 46)); [S.add("ins_pcb%d" % i, "insert_m3", T(*p, 44)) for i, p in enumerate(B.SCR)]; [S.add("ins_post%d" % i, "insert_m3", T(*p, 42)) for i, p in enumerate(B.POSTS)]
-    B.connectors(S, 26, 0); S.add("tape", "tape", T(21.4, -8.5, 47)); S.add("mp1584", "mp1584", T(21.4, -8.5, 53)); S.add("nrf", "nrf24", T(-16, 21, 46) @ Rx(90)); B.perfboard(S, 70); [S.add("scr_pcb%d" % i, "m3x6_btn", T(*p, 96)) for i, p in enumerate(B.SCR)]
-    [S.add("scr_mod%d" % i, "m3x6_cap", T(*p, 116) @ Rx(180)) for i, p in enumerate(B.MH)]; B.oled(S, 110, px(Q.MAIN)); B.buttons(S, 122); B.lid(S, 136); B.hardware(S, lidz=152, pcbz=None, ins=False); S.objs = [q for q in S.objs]; S.add("knob", "knob_n", T(B.MX + 21.3, 0, B.H + 162), mat="1d1f22", fdm=(0, 0, 1, .16)); S.view(28, 24, fov=13, long=2300)
+    S.noglare = True; B.base(S); S.add("paint", "paint", lines=False); [S.add("ins_bot%d" % i, "insert_m3", T(0, 13 * s, -14)) for i, s in enumerate((-1, 1))]; [S.add("scr_lid%d" % i, "m3x25_csk", T(*p, B.SEAT - 32) @ Rx(180)) for i, p in enumerate(B.POSTS)]
+    S.add("nut_q", "nut_q", T(0, 0, 44)); [S.add("ins_pcb%d" % i, "insert_m3", T(*p, 42)) for i, p in enumerate(B.SCR)]
+    B.connectors(S, 26, 0); S.add("tape", "tape", T(19.6, -8.5, 45)); S.add("mp1584", "mp1584", T(19.6, -8.5, 51)); S.add("nrf", "nrf24", T(-16, 21, 44) @ Rx(90)); B.perfboard(S, 66); [S.add("scr_pcb%d" % i, "m3x6_btn", T(*p, 92)) for i, p in enumerate(B.SCR)]
+    [S.add("scr_mod%d" % i, "m3x6_cap", T(*p, 112) @ Rx(180)) for i, p in enumerate(B.MH)]; B.oled(S, 104, px(Q.MAIN)); B.buttons(S, 128); B.dial(S, 140); B.lid_inserts(S, 126); B.frame(S, 152); B.lid(S, 166); S.objs = [q for q in S.objs]; B.knob(S, 184); S.view(28, 24, fov=13, long=2500)
 
 
 @sc("control-box-print")
 def _(S):
-    S.add("base", "base", T(0, 0, 0), fdm=FZ); S.add("lid", "lid", T(0, 62, 34) @ Rx(180), fdm=FD); S.add("knob", "knob", T(64, 14, 15) @ Rx(180), mat="1d1f22", fdm=(0, 0, 1, .16)); S.add("knob2", "knob_n", T(64, -12, 15) @ Rx(180), mat="1d1f22", fdm=(0, 0, 1, .16)); [S.add("button%d" % i, "button", T(58 + 9 * i, 40, 0) @ Rx(180) @ T(0, 0, -1.6), fdm=(0, 0, 1, .12)) for i in range(3)]
-    bpy.context.view_layer.update(); [setattr(o, "location", o.location + Vector((0, 0, -min((o.matrix_world @ v.co).z for v in o.data.vertices)))) for i, o, l in S.objs]; S.bed(-58, -38, 86, 100); S.view(-22, 44, floor=True)
+    S.add("base", "base", fdm=FZ); S.add("lid", "lid", T(0, 60, 34) @ Rx(180), fdm=FD); S.add("frame", "frame", T(0, -60, 0), fdm=FZ); S.add("dial", "dial", T(68 - B.EC[0], 64, 40) @ Rx(180), fdm=FD); S.add("knob", "knob", T(68, 34, 15) @ Rx(180), mat="1d1f22", fdm=(0, 0, 1, .16)); S.add("knob2", "knob_n", T(68, 12, 15) @ Rx(180), mat="1d1f22", fdm=(0, 0, 1, .16)); [S.add("button%d" % i, "button", T(68, -48 - 16 * i, 0), fdm=(0, 0, 1, .12)) for i in range(2)]
+    bpy.context.view_layer.update(); [setattr(o, "location", o.location + Vector((0, 0, -min((o.matrix_world @ v.co).z for v in o.data.vertices)))) for i, o, l in S.objs]; S.bed(-58, -96, 92, 96); S.view(-22, 48, floor=True)
 
 
 # ---- шаги сборки блока
 @sc("box-step1", 48)
-def _(S): B.base(S); S.add("paint", "paint", lines=False); [S.add("ins_pcb%d" % i, "insert_m3", T(*p, B.PCB_Z - 5.9)) for i, p in enumerate(B.SCR)]; [S.add("ins_post%d" % i, "insert_m3", T(*p, B.SPLIT + 9)) for i, p in enumerate(B.POSTS)]; S.add("nut_q", "nut_q", T(0, 0, 2.45)); [S.add("ins_bot%d" % i, "insert_m3", T(0, 13 * s, .2)) for i, s in enumerate((-1, 1))]; S.view(-24, 52, floor=True, long=1500)
+def _(S): B.base(S); S.add("paint", "paint", lines=False); [S.add("ins_pcb%d" % i, "insert_m3", T(*p, B.PCB_Z - 5.9)) for i, p in enumerate(B.SCR)]; S.add("nut_q", "nut_q", T(0, 0, 2.45)); [S.add("ins_bot%d" % i, "insert_m3", T(0, 13 * s, .2)) for i, s in enumerate((-1, 1))]; S.view(-24, 52, floor=True, long=1500)
 @sc("box-step2", 48)
 def _(S):                                                                       # плата собрана вне корпуса: к ней на проводах — питание, радио, экран
     B.perfboard(S); W1 = T(62, -8, 4); S.add("mp1584", "mp1584", W1); W2 = T(-22, 40, 2) ; S.add("nrf", "nrf24", W2 @ Rz(0)); W3 = T(-14, 78, 8) @ Rz(0); S.add("oled", "oled", W3 @ T(0, 0, 0))
@@ -96,15 +115,15 @@ def _(S):                                                                       
 @sc("box-step3", 48)
 def _(S): B.base(S); S.add("paint", "paint", lines=False); B.mp1584(S); B.hardware(S, pcbz=22, ins=True); B.perfboard(S, 0); S.view(-24, 48, floor=True, long=1500)
 @sc("box-step4", 48)
-def _(S): inside(S, wires=False); S.objs = [q for q in S.objs if not q[0].startswith(("gx", "dc")) or bpy.data.objects.remove(q[1])]; S.move("nrf", T(-16, 21, 11.5 + 24) @ Rx(90)); S.view(-14, 40, floor=True, long=1500)
+def _(S): inside(S, wires=False); S.objs = [q for q in S.objs if not q[0].startswith(("gx", "dc")) or bpy.data.objects.remove(q[1])]; S.move("nrf", T(-16, 21, 10.2 + 24) @ Rx(90)); S.view(-14, 40, floor=True, long=1500)
 @sc("box-step5", 48)
 def _(S):
-    inside(S, wires=True); S.move("gx_z", T(46 + 22, -9, 17) @ Ry(90)); S.objs = [q for q in S.objs if not (q[0].startswith("w_gx1") and not bpy.data.objects.remove(q[1]))]; S.view(38, 42, floor=True, long=1500)
+    inside(S, wires=True); S.move("gx_z", T(46 + 22, -9, 17) @ Ry(90) @ Rz(30)); S.objs = [q for q in S.objs if not (q[0].startswith("w_gx1") and not bpy.data.objects.remove(q[1]))]; S.view(38, 42, floor=True, long=1500)
 @sc("box-step7", 48)
 def _(S):
-    B.base(S); S.add("paint", "paint", lines=False); B.connectors(S); B.perfboard(S); B.nrf(S); B.hardware(S, lidz=40, pcbz=0); B.lid(S, 24); B.oled(S, 24, px(Q.MAIN)); B.buttons(S, 24); S.add("knob", "knob_n", T(B.MX + 21.3, 0, B.H + 58), mat="1d1f22", fdm=(0, 0, 1, .16))
+    B.base(S); S.add("paint", "paint", lines=False); B.connectors(S); B.perfboard(S); B.nrf(S); B.hardware(S, lidz=30, pcbz=0); B.panel(S, 24); B.lid_inserts(S, 24); B.oled(S, 24, px(Q.MAIN)); B.knob(S, 46)
     for i in range(9): x = B.MX - 19.9 + i * 2.54; p = B.gxy(6 + i, 12); S.tube("w%d" % i, [(x, 15.45, 42.5), (x, 15.2, 40), (x - 1.5, 10 - (i % 3), 33), (p[0] - .6, p[1] - 1.6, 21), (p[0], p[1], B.PCB_TOP - .3)], .55, B.OC[i])
-    S.view(28, 18, floor=True, long=1500)
+    S.view(28, 14, long=1500)
 
 
 # ================================================================ плата снизу: настоящие соединения (списки — docs/sborka/board_net.py)
@@ -146,7 +165,7 @@ def _(S): R.unit(S, "", AX, "ЗУМ", hw=False, capscr=8, tail=22); S.view(-48, 
 def _(S):
     M = AX; S.add("body", "mbody", M, fdm=FZ); S.add("pinion", "pinion", M @ T(0, 8, 14.5 + 13) @ Mir(z=-1), fdm=FZ); S.add("motor", "motor", M @ T(0, 0, -58))
     for i, s in enumerate((-1, 1)): S.add("ins_f%d" % i, "insert_m3", M @ T(s * 17.5, 0, -40)); S.add("ins_b%d" % i, "insert_m3", M @ T(s * 20, 10, -40)); S.add("ear%d" % i, "m3x6_cap", M @ T(s * 17.5, 0, -74) @ Rx(180)); S.add("cscr%d" % i, "m3x8_cap", M @ T(s * 20, 10, -126) @ Rx(180))
-    S.add("cap", "mcap_f", M @ T(0, 0, -29 - 84), fdm=FZ); S.view(34, 24, fov=13, long=2200)
+    S.add("capi", "mins_f", M @ T(0, 0, -29 - 70), fdm=FZ); S.add("cap", "mcapb_f", M @ T(0, 0, -29 - 86), fdm=FZ); S.view(34, 24, fov=13, long=2200)
 
 
 @sc("motor-unit-cut")
@@ -165,7 +184,7 @@ def mstep(S, n):
     for i, s in enumerate((-1, 1)): S.add("ins_f%d" % i, "insert_m3", M @ T(s * 17.5, 0, .1 - (40 if n == 1 else 0))); S.add("ins_b%d" % i, "insert_m3", M @ T(s * 20, 10, -24.9 - (14 if n == 1 else 0)))
     if n == 2: S.add("motor", "motor", M @ T(0, 0, -44)); R.motor_wires(S, "", M @ T(0, 0, -44), 26)
     if n >= 3: S.add("motor", "motor", M @ T(0, 0, -.05)); R.motor_wires(S, "", M, 26); [S.add("ear%d" % i, "m3x6_cap", M @ T(s * 17.5, 0, -.85 - (44 if n == 3 else 0)) @ Rx(180)) for i, s in enumerate((-1, 1))]
-    if n == 4: S.add("cap", "mcap_f", M @ T(0, 0, -29 - 20), fdm=FZ); [S.add("cscr%d" % i, "m3x8_cap", M @ T(s * 20, 10, -26.6 - 38) @ Rx(180)) for i, s in enumerate((-1, 1))]
+    if n == 4: S.add("capi", "mins_f", M @ T(0, 0, -29 - 14), fdm=FZ); S.add("cap", "mcapb_f", M @ T(0, 0, -29 - 27), fdm=FZ); [S.add("cscr%d" % i, "m3x8_cap", M @ T(s * 20, 10, -26.6 - 38) @ Rx(180)) for i, s in enumerate((-1, 1))]
 for _n in (1, 2, 3, 4):
     SCN["motor-step%d" % _n] = ((lambda k: lambda S: (mstep(S, k), S.view(150, 42, floor=0, long=1300)))(_n), 48, {})
 @sc("motor-step5", 48)
@@ -175,7 +194,7 @@ def _(S): S.add("motor", "motor", AX); S.view(40, 24, long=1300)
 
 
 @sc("motor-unit-print")
-def _(S): S.add("body", "mbody", Rx(180) @ T(0, 0, -7), fdm=FZ); S.add("capf", "mcap_f", T(54, 2, 0), fdm=FZ); S.add("capz", "mcap_z", T(108, 2, 0), fdm=FZ); [S.add("pin%d" % i, "pinion", T(-6 + 26 * i, -44, 0), fdm=(0, 0, 1, .12)) for i in range(2)]; S.bed(-34, -62, 142, 36); S.view(-20, 46, floor=True)
+def _(S): S.add("body", "mbody", Rx(180) @ T(0, 0, -7), fdm=FZ); S.add("capf", "mcapb_f", T(54, 2, 0), fdm=FZ); S.add("capz", "mcapb_z", T(108, 2, 0), fdm=FZ); S.add("capif", "mins_f", T(54, -50, 4) @ Rx(180), fdm=FZ); S.add("capiz", "mins_z", T(108, -50, 4) @ Rx(180), fdm=FZ); [S.add("pin%d" % i, "pinion", T(-12 + 26 * i, -50, 0), fdm=(0, 0, 1, .12)) for i in range(2)]; S.bed(-34, -82, 142, 36); S.view(-20, 46, floor=True)
 @sc("pinion-28byj48")
 def _(S): S.add("pinion", "pinion", fdm=(0, 0, 1, .12)); S.view(-24, 48, floor=True, long=1300)
 @sc("motor-test")
@@ -353,7 +372,7 @@ def _(S): S.add("g", "gx12_socket", I4); S.view(0, 90, ortho=True, long=700, mar
 def _(S): S.add("g", "dc_jack", I4); S.view(0, 90, ortho=True, long=700, margin=0, key=.9, env=1.1)
 @sc("fasteners", 64)
 def _(S):                                                                       # весь крепёж в ряд, в одном масштабе
-    x = 0; row = [("insert_m3", 0), ("m3x6_btn", 1), ("m3x6_cap", 1), ("m3x8_cap", 1), ("m3x8_csk", 1), ("m3x16_csk", 1), ("m4x10_csk", 1), ("m4x20_cap", 1), ("washer_m4", 0), ("nut_m4", 0), ("q20_low", 1), ("washer_m6", 0), ("nut_q", 0), ("q20_cap", 1), ("m5x45_cap", 1), ("nut_m5", 0)]
+    x = 0; row = [("insert_m3", 0), ("m3x6_btn", 1), ("m3x6_cap", 1), ("m3x8_cap", 1), ("m3x8_csk", 1), ("m3x16_csk", 1), ("m3x25_csk", 1), ("m4x10_csk", 1), ("m4x20_cap", 1), ("washer_m4", 0), ("nut_m4", 0), ("q20_low", 1), ("washer_m6", 0), ("nut_q", 0), ("q20_cap", 1), ("m5x45_cap", 1), ("nut_m5", 0)]
     for n, s in row: lo, hi = bounds(n); w = max(hi[0] - lo[0], 6); x += w / 2 + 4; S.add(n, n, T(x, 0, -lo[2]) if not s else T(x, 0, hi[2]) @ Rx(180)); x += w / 2 + 4
     S.view(-8, 20, floor=0, long=2400, lim=(.4, 5))
 

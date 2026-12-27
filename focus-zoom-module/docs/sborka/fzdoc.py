@@ -118,6 +118,9 @@ class Fig:
         S = {"l": [], "r": [], "t": [], "b": []}; lh = fs * 1.13; s.keys = getattr(s, "keys", []); s.marks = getattr(s, "marks", [])
         for c in L:
             key, ts, sd = c[0], c[1] if isinstance(c[1], list) else [c[1]], c[2]
+            if os.environ.get('FZ_DRAFT'):
+                ts = [q for q in ts if not isinstance(q, str) or q in s.cam.parts]
+                if not ts: WARN.append("%s: чернетка, немає %s" % (s.name, key)); continue
             for q in ts:
                 if isinstance(q, str) and s.cam.parts[q].get("d", 9) * s.iw / (s.cam.w * (s.crop[2] - s.crop[0])) < .3: WARN.append("%s: %s (%s) видно лише краєчком" % (s.name, key, q))
                 if isinstance(q, str) and key not in K.allowed(s.name, q): raise SystemExit("%s: %s подписана как %s, можно только %s" % (s.name, q, key, K.allowed(s.name, q)))
@@ -144,6 +147,8 @@ class Fig:
                 if n: s.o.append(num(x, y, n, r))
                 if ax: X = x + (-r - .7 if sd == "l" else r + .7) if n else x + (r - .5 if sd == "l" else .5 - r); s.o.append(text(X, y - (len(T) - 1) * lh / 2 + fs * .35, "\n".join(T), fs, "end" if sd == "l" else "start", w, lh=lh))
                 else: Y = (y - r - .8 - (len(T) - 1) * lh if n else y + r - 1.1 - (len(T) - 1) * lh) if sd == "t" else (y + r + fs * .86 if n else y - r + fs * .95); s.o.append(text(x, Y, "\n".join(T), fs, "middle", w, lh=lh))
+            vs = place(Q); mg = gap if ax else 2.4
+            if any(vs[i + 1] - vs[i] < (Q[i]["sz"] + Q[i + 1]["sz"]) / 2 - mg for i in range(len(Q) - 1)): WARN.append("%s: виноски зі сторони %s налягають одна на одну" % (s.name, sd))
             if c[0]: WARN.append("%s: выноски со стороны %s пересекаются %d раз" % (s.name, sd, c[0]))
         return s
     def dim(s, p1, p2, off, txt=None, ax="h", fs=3.0, side=None):
@@ -188,7 +193,7 @@ def ol(L, start=1, cls=""): return '<ol class="st %s">' % cls + "".join('<li><sp
 def bom(rows, w, head=None, cls="sm c1 ic", groups=True):
     """таблица деталей в порядке номеров: строка — (ключ, к-сть, примечание, …); заголовки групп — из parts.py"""
     o, g = [], None; assert len({q[0] for q in rows}) == len(rows), "деталь в таблице дважды"
-    for q in sorted(rows, key=lambda q: I[q[0]].n):
+    for q in sorted(rows, key=lambda q: (list(K.GROUPS).index(I[q[0]].g) if groups else 0, I[q[0]].n)):
         v = I[q[0]]
         if groups and v.g != g: g = v.g; o.append(K.GROUPS[g][K.L_])
         o.append((nb(q[0]), v.name) + tuple(q[1:]))
@@ -221,7 +226,7 @@ ol.st{list-style:none;margin:0 0 1.5mm;padding:0}ol.st>li{display:grid;grid-temp
 .ns{display:inline-flex;align-items:center;justify-content:center;min-width:4.6mm;height:4.6mm;border-radius:.7mm;background:%(INK)s;color:#fff;font:700 3mm/1 "PT Sans";padding:0 1.3mm;vertical-align:0;white-space:nowrap}.sn{font-weight:700;text-align:right}
 .tk{display:inline-block;width:2.7mm;height:2.7mm;border:.25mm solid %(GREY)s;border-radius:.4mm;vertical-align:-.35mm}
 .cols{display:grid;align-items:start}table{border-collapse:collapse;width:100%%;font-size:2.95mm;line-height:1.24}th{font-weight:700;text-align:left;border-bottom:.35mm solid %(INK)s;padding:.6mm 1.3mm;vertical-align:bottom}td{border-bottom:.15mm solid %(LINE)s;padding:.62mm 1.3mm;vertical-align:top}
-table+h2,table+p,table+ul,.cols+p,.cols+ol.st,table+ol.st,.fig+ol.st{margin-top:2.4mm}tr.grp td{font-weight:700;color:%(OR)s;border-bottom:.25mm solid %(OR)s;padding-top:1.4mm}table.sm{font-size:2.7mm}table.sm td{padding:.42mm 1.1mm}table.sm .nb{min-width:4.3mm;height:4.3mm;font-size:2.7mm;padding:0 .7mm}table.c1 tr:not(.grp) td:first-child{line-height:0}table tr.grp td:first-child{text-align:left}table.dn td{padding:.2mm 1.1mm}table.dn .nb{min-width:4.05mm;height:4.05mm;font-size:2.55mm}table.dn tr.grp td{padding-top:.5mm}table.xs{font-size:2.45mm;line-height:1.2}table.xs td{padding:.32mm .9mm}table.c1 td:first-child,table.c1 th:first-child{text-align:center}
+table+h2,table+p,table+ul,.cols+p,.cols+ol.st,table+ol.st,.fig+ol.st{margin-top:2.4mm}tr.grp td{font-weight:700;color:%(OR)s;border-bottom:.25mm solid %(OR)s;padding-top:1.4mm}table.sm{font-size:2.7mm}table.sm td{padding:.42mm 1.1mm}table.sm .nb{min-width:4.3mm;height:4.3mm;font-size:2.7mm;padding:0 .7mm}table.c1 tr:not(.grp) td:first-child{line-height:0}table tr.grp td:first-child{text-align:left}table.dn td{padding:.2mm 1.1mm}table.dn .nb{min-width:4.05mm;height:4.05mm;font-size:2.55mm}table.dx{font-size:2.6mm}table.dx td{padding:.06mm 1.1mm}table.dx .nb{min-width:3.75mm;height:3.75mm;font-size:2.4mm}table.dn tr.grp td{padding-top:.5mm}table.xs{font-size:2.45mm;line-height:1.2}table.xs td{padding:.32mm .9mm}table.c1 td:first-child,table.c1 th:first-child{text-align:center}
 code{font:2.85mm "PT Mono",monospace;background:#f1f2f4;padding:0 .7mm;border-radius:.6mm;white-space:nowrap}.card{background:#f8f8f8;border:.25mm solid #e2e4e8;border-radius:2mm;padding:2.6mm 3mm;margin-bottom:3mm}.card>:last-child{margin-bottom:0}
 .warn{border-left:1mm solid %(OR)s;background:#fff5ea;padding:1.6mm 2.4mm;margin:0 0 2.5mm;border-radius:0 1.2mm 1.2mm 0}.wr{color:%(OR)s;font-weight:700}.cap{color:%(GREY)s;font-size:2.85mm;line-height:1.25;text-align:center;margin:.6mm 0 2mm}.fig{display:block;margin:0 auto;overflow:visible}svg text{font-family:"PT Sans",sans-serif}svg .n{fill:#fff;font-weight:700;text-anchor:middle}
 table+p,table+.warn,.fig+ul,.fig+p{margin-top:2mm}table.big{font-size:3.15mm}table.big td{padding:.85mm 1.4mm}.ic td{vertical-align:middle}.mut{color:%(GREY)s}table.toc td{border-bottom:.15mm dotted %(LINE)s;padding:.3mm 1.1mm;line-height:1.12}table.toc tr.grp td{border-bottom:.25mm solid %(OR)s;padding-top:.9mm}.tr{text-align:right}
@@ -238,7 +243,7 @@ def glue(t):
     return re.sub(r"\b((?:[Bb]racket|[Кк]ронштейн(?:и|а|у|ом|ів)?|[Аа]ркуш[а-яії]*|[Ss]heets?|[Кк]рок[а-яії]*|[Ss]teps?)) (?=[RL\d]\b|\d)", "\\1\u00a0", t)
 
 
-NM = {"uk": ("FZ-1 — складальне креслення та документація", "Привід фокуса й зуму для BMPCC 4K", "Випуск 5 від", "Аркуш / аркушів"), "en": ("FZ-1 — assembly drawings and documentation", "Focus and zoom drive for the BMPCC 4K", "Issue 5 of", "Sheet / sheets")}[LANG]
+NM = {"uk": ("FZ-1 — складальне креслення та документація", "Привід фокуса й зуму для BMPCC 4K", "Випуск 7 від", "Аркуш / аркушів"), "en": ("FZ-1 — assembly drawings and documentation", "Focus and zoom drive for the BMPCC 4K", "Issue 7 of", "Sheet / sheets")}[LANG]
 def write(path, date, doc="FZ-1"):
     n = len(PAGES); o = ['<!DOCTYPE html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>%s</style><body>' % (LANG, NM[0], CSS)]
     for i, q in enumerate(PAGES):

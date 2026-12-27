@@ -12,15 +12,16 @@
 
 | Файл у `cad/stl` | Деталь | Скільки |
 |---|---|---|
-| `B1-bridge-body.stl` | B1 Корпус | 1 |
+| `B1-bridge-body.stl` | B1 Корпус — чорний | 1 |
 | `B2-bridge-lid.stl` | B2 Кришка з шийкою | 1 |
 | `B3-cage-template-spacer.stl` | B3 Шаблон-прокладка — друкувати першою | 1 |
 | `B4-cage-bracket.stl` | B4 Кронштейн на клітку | 1 |
 | `B5-clamp-x2.stl` | B5 Затискач | 2 |
 | `B6-knob.stl` | B6 Ручка | 1 |
 | `B7-lid-no-swivel.stl` | B7 Кришка без повороту — замість B2, B4, B5 і B6 | 1 |
+| `B20-face-insert.stl` | B20 Вставка лиця — помаранчева, вставляють у B1 зсередини | 1 |
 
-PETG, сопло 0,4 мм, шар 0,2 мм, без підтримок. Файли для принтерів Bambu Lab, на один колір і на два, — у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), як їх друкувати — [«Друк на Bambu Lab»](../docs/bambu/bambu.uk.md).
+PETG, сопло 0,4 мм, шар 0,2 мм (B20 — 0,16 мм, 100 %), без підтримок. Кожна деталь — одного кольору. Файли для принтерів Bambu Lab — у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), як їх друкувати — [«Друк на Bambu Lab»](../docs/bambu/bambu.uk.md).
 
 Три 3D-моделі, які можна крутити, — міст на клітці, корпус рознесено, плата з радіомодулем — у `bridge-case-3d.zip` у [випуску моста](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12).
 
@@ -33,7 +34,7 @@ PETG, сопло 0,4 мм, шар 0,2 мм, без підтримок. Файл�
 ### Змінити й зібрати наново
 
 - `parts.py` — єдиний список деталей: номери й назви беруться лише звідси.
-- `cad/bridge_case.scad` — модель, розміри вгорі файла. `cad/build.sh` — усі STL, `cad/build.sh check` — 105 перевірок перетинів, з поворотом і нахилом.
+- `cad/bridge_case.scad` — модель, розміри вгорі файла. `cad/build.sh` — усі STL, `cad/build.sh check` — 107 перевірок перетинів, з поворотом і нахилом.
 - `render/fit.py` — зазори до камери, клітки, ручки й FZ-1 на всіх кутах. Найближче клітка: 12 мм; до FZ-1 — понад 25 мм.
 - `render/` — знімки. Потрібні Blender 4.5 LTS, clang++ і Google Chrome. Спершу зберіть камеру, клітку й програму контурів у [`focus-zoom-module/cad/render`](../focus-zoom-module/cad/render/ЧИТАЙ.md). Потім:
 
@@ -56,15 +57,16 @@ Printing, assembly, nRF24 wiring and mounting: [bridge guide](../docs/bridge/bri
 
 | File in `cad/stl` | Part | Quantity |
 |---|---|---|
-| `B1-bridge-body.stl` | B1 Body | 1 |
+| `B1-bridge-body.stl` | B1 Body, black | 1 |
 | `B2-bridge-lid.stl` | B2 Lid with neck | 1 |
 | `B3-cage-template-spacer.stl` | B3 Template spacer, print it first | 1 |
 | `B4-cage-bracket.stl` | B4 Cage bracket | 1 |
 | `B5-clamp-x2.stl` | B5 Clamp | 2 |
 | `B6-knob.stl` | B6 Knob | 1 |
 | `B7-lid-no-swivel.stl` | B7 Lid without swivel, instead of B2, B4, B5 and B6 | 1 |
+| `B20-face-insert.stl` | B20 Face insert, orange, goes into B1 from the inside | 1 |
 
-PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. Files for Bambu Lab printers, one-colour and two-colour, are in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); how to print them: [“Printing on Bambu Lab”](../docs/bambu/bambu.en.md).
+PETG, 0.4 mm nozzle, 0.2 mm layers (B20: 0.16 mm, 100 %), no supports. Every part is one colour. Files for Bambu Lab printers are in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); how to print them: [“Printing on Bambu Lab”](../docs/bambu/bambu.en.md).
 
 Three 3D models you can turn around (the bridge on the cage, the case taken apart, the board with the radio module) are in `bridge-case-3d.zip` in the [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12).
 
@@ -77,7 +79,7 @@ Three 3D models you can turn around (the bridge on the cage, the case taken apar
 ### Changing and rebuilding
 
 - `parts.py` is the only list of parts: numbers and names come from here.
-- `cad/bridge_case.scad` is the model, with the sizes at the top of the file. `cad/build.sh` makes all the STL files, `cad/build.sh check` runs 105 collision checks, turning and tilting the case.
+- `cad/bridge_case.scad` is the model, with the sizes at the top of the file. `cad/build.sh` makes all the STL files, `cad/build.sh check` runs 107 collision checks, turning and tilting the case.
 - `render/fit.py` measures the clearance to the camera, cage, handle and FZ-1 at all angles. The cage is the closest at 12 mm; FZ-1 is more than 25 mm away.
 - `render/` makes the pictures. You need Blender 4.5 LTS, clang++ and Google Chrome. First build the camera, the cage and the outline program in [`focus-zoom-module/cad/render`](../focus-zoom-module/cad/render/README.md), then run the commands shown above in the Ukrainian part.
 - `render/labels.py` puts the labels on the pictures, `render/usd.sh` makes the 3D models for viewing (USDZ).

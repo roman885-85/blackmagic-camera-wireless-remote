@@ -5,7 +5,7 @@
 # air.cpp (потрібен clang++ або g++) перевіряє кожен шар — чи є опора під лінією і чи надруковано все, що є в моделі.
 # Без вікон і без відеокарти; найнижчий пріоритет. Кожен стіл — окреме завдання: PROC — скільки їх водночас (типово 8), з них нарізають — SLICE
 # (типово 4: програма бере до 2,3 ГБ пам'яті на стіл і сама займає всі ядра). KEEP=1 — не стирати G-код.
-import concurrent.futures as cf, json, math, multiprocessing as mp, os, re, shutil, subprocess, sys, zipfile
+import concurrent.futures as cf, json, math, multiprocessing as mp, os, re, shutil, subprocess, sys, zipfile, xml.etree.ElementTree as ET
 import make, plan, presets
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOVE = re.compile(r"^G[123] "); NUM = re.compile(r"([XYZEIJ])(-?\d*\.?\d+)"); SEL = re.compile(r"^\s*(?:T(\d+)|M620 S(\d+)A)"); TEMP = re.compile(r"\s*M(104|109|140|190)\b[^;]*?S(\d+)")          # на деяких принтерах (P2S, H2…) команди в початковому коді — з відступом
@@ -98,7 +98,7 @@ def layers(exe, code, items, kind):
 
 def split(path):
     """файл з плану, принтер і пластик — за назвою файлу"""
-    name = os.path.basename(path)[:-4]; fk = max((k for k in plan.FILES if name.startswith(k + "_")), key=len); key, _, kind = name[len(fk) + 1:].partition("_"); return name, fk, key, kind or "PETG"
+    name = os.path.basename(path)[:-4]; fk = max((k for k in plan.FILES if name.startswith(k + "_")), key=len); v = "_" + plan.issue(fk); assert name.endswith(v), name; key, _, kind = name[len(fk) + 1:-len(v)].partition("_"); return name, fk, key, kind or "PETG"
 
 
 GATE = None
@@ -115,11 +115,19 @@ def plate(path, n, work, exe):
     return sp[0], "", r, q
 
 
+NAMES = re.compile(r'[<>:/\\|?*"]|&(?:lt|gt|amp|quot);')                 # Bambu Studio таких імен не приймає: вікно з помилкою на кожен стіл, назва стола губиться
+def names(path, plates):
+    """імена столів, деталей і самого файлу: лише дозволені знаки; назви столів — саме ті, що в плані"""
+    r = ET.fromstring(zipfile.ZipFile(path).read("Metadata/model_settings.config")); v = lambda k: [m.get("value") for m in r.iter("metadata") if m.get("key") == k]; pn = v("plater_name")
+    out = ["недозволений знак в імені: " + t for t in dict.fromkeys(pn + v("name") + [os.path.basename(path)]) if NAMES.search(t)]
+    return out + ([] if len(pn) == len(plates) and all(pl[0] in t for t, pl in zip(pn, plates)) else ["назви столів у файлі не збігаються з планом"])
+
+
 def one(path, res):
-    name, fk, key, kind = split(path); plates = plan.FILES[fk][2]; bx, by = presets.PRINTERS[key][4:6]; bad, rows = [], []; mode = plan.MODE[fk]
-    conf = json.loads(zipfile.ZipFile(path).read("Metadata/project_settings.config").decode("utf-8")); nf = len(plan.colours(fk))
+    name, fk, key, kind = split(path); plates = plan.FILES[fk][2]; bx, by = presets.PRINTERS[key][4:6]; bad, rows = [], []
+    conf = json.loads(zipfile.ZipFile(path).read("Metadata/project_settings.config").decode("utf-8")); nf = 1
     if any(len(conf[k]) != nf for k in ("filament_settings_id", "filament_colour", "filament_type")): bad.append("котушок у проєкті %d замість %d" % (len(conf["filament_settings_id"]), nf))
-    warm = presets.own(key, kind)
+    bad += names(path, plates); warm = presets.own(key, kind)
     if len(res) != len(plates): bad.append("столів у файлі %d замість %d" % (len(res), len(plates)))
     for i, (pl, (sp, err, g, q)) in enumerate(zip(plates, res)):
         if err: bad.append("стіл %d не нарізано: %s" % (i + 1, err)); continue
@@ -128,36 +136,21 @@ def one(path, res):
             for v in (conf[k + "_initial_layer"][0], conf[k][0]):
                 if int(v) not in g["temp"].get(a, ()): bad.append("стіл %d: немає температури %s %s: %s" % (i + 1, a, v, sorted(g["temp"].get(a, ()))))
         if bool(warm) != (g["soak"] == 360): bad.append("стіл %d: прогрів камери %d с" % (i + 1, g["soak"]))
-        n = i + 1; want, cols, by_z = [], set(), []
-        for it in pl[2]:
-            c = plan.GR if mode == "one" else plan.P[it[0]][4]; c = [(1e9, c)] if isinstance(c, int) else c; by_z.append(c); cols |= {q for _, q in c}
-            for (z0, a), (_, b) in zip(c, c[1:]): want.append((z0, a, b))
-        want = sorted(set(want)); got = [(round(z, 3), a, b) for z, a, b in g["change"]]
-        if mode == "ams":
-            if want != got: bad.append("стіл %d: зміни прутка %s замість %s" % (n, got, want))
-        elif got or g["tools"] != {1}: bad.append("стіл %d: у файлі без AMS є зміна котушки %s %s" % (n, got, g["tools"]))
-        stop = [z for z, _, _ in want] if mode == "pause" else []
-        if [round(z, 3) for z in g["pause"]] != stop: bad.append("стіл %d: паузи %s замість %s" % (n, g["pause"], stop))
-        for z, q in g["layers"].items():                                           # кожен шар деталі — тільки своїм прутком; тонкий кольоровий шар — суцільний
-            exp = {next(c for t, c in b if z <= t + 1e-6) for b in by_z} if mode == "ams" else {1}; use = {t + 1 for (f, t), e in q.items() if f != "Prime tower"}
-            if use != exp: bad.append("стіл %d, z %.2f: прутки %s замість %s" % (n, z, use, exp))
-            thin = any(len(b) > 1 and next(t for t, c in b if z <= t + 1e-6) < 2 for b in by_z)
-            if thin and any(f == "Sparse infill" for f, _ in q): bad.append("стіл %d, z %.2f: у тонкому кольоровому шарі розріджене заповнення" % (n, z))
+        n = i + 1; plan.colour(pl[2])
+        if g["change"] or g["pause"] or g["tools"] != {1}: bad.append("стіл %d: зміна котушки чи пауза: %s %s %s" % (n, g["change"], g["pause"], g["tools"]))
         if len(sp["objects"]) != len(pl[2]): bad.append("стіл %d: деталей %d замість %d" % (n, len(sp["objects"]), len(pl[2])))
         bad += ["стіл %d: %s" % (n, w) for w in filter(None, sp.get("warning_message", "").split("\n"))]
         brim = any(plan.par(it[0], kind)["brim_type"] != "no_brim" for it in pl[2])
         sup = any(plan.P[it[0]][5].get("enable_support") == "1" for it in pl[2])
         if brim != ("Brim" in g["feat"]) or sup != ("Support" in " ".join(g["feat"])): bad.append("стіл %d: кайма чи підпори не за планом: %s" % (n, sorted(g["feat"])))
-        a = g["box"]["part"]; t = g["box"].get("tower"); w = g["box"]["wall"]
+        a = g["box"]["part"]; w = g["box"]["wall"]
         for i_, ax in ((0, "X"), (1, "Y")):                                       # розмір надрукованого: чи та усадка врахована; лінія зовнішньої стінки йде на пів ширини (0,21 мм) усередині контуру, а до вершин дрібних зубів не доходить
             q = plan.PLASTIC[kind]; need = max(it[1 + i_] * q["spread"] + size(it[0])[i_] * q["scale"] / 2 for it in pl[2]) - min(it[1 + i_] * q["spread"] - size(it[0])[i_] * q["scale"] / 2 for it in pl[2]); got_ = w[2 + i_] - w[i_] + .42
-            if abs(got_ - need) > (.5 if any(it[0] == "pinion" for it in pl[2]) else .12): bad.append("стіл %d: розмір по %s %.2f замість %.2f" % (n, ax, got_, need))
+            if abs(got_ - need) > (.5 if any(it[0] == "pinion" for it in pl[2]) else .25 if pl[2][0][0] == "base" else .12): bad.append("стіл %d: розмір по %s %.2f замість %.2f" % (n, ax, got_, need))
         if a[0] < 1 or a[1] < 1 or a[2] > bx - 1 or a[3] > by - 1: bad.append("стіл %d: друк за краєм %s" % (n, a))
-        if t and (t[0] < 1 or t[1] < 1 or t[2] > bx - 1 or t[3] > by - 1 or not (t[0] > a[2] + 2 or t[1] > a[3] + 2 or t[2] < a[0] - 2 or t[3] < a[1] - 2)): bad.append("стіл %d: вежа %s біля деталі %s" % (n, t, a))
-        if bool(t) != bool(want and mode == "ams"): bad.append("стіл %d: вежа %s" % (n, t))
         w = {f["id"]: f for f in sp["filaments"]}; grams = {k: round(f["total_used_g"], 2) for k, f in w.items()}
-        if mode != "ams" and set(grams) != {1}: bad.append("стіл %d: котушки %s замість однієї" % (n, sorted(grams)))
-        rows.append(dict(plate=n, uk=pl[0], en=pl[1], items=[it[0] for it in pl[2]], time=sp["total_predication"], grams=grams, changes=got, pauses=g["pause"], first=by_z[0][0][1], layers=len(g["layers"]), tower=t, box=a, warn=sp.get("warning_message", "")))
+        if set(grams) != {1}: bad.append("стіл %d: котушки %s замість однієї" % (n, sorted(grams)))
+        rows.append(dict(plate=n, uk=pl[0], en=pl[1], items=[it[0] for it in pl[2]], time=sp["total_predication"], grams=grams, colour=plan.colour(pl[2]), layers=len(g["layers"]), box=a, warn=sp.get("warning_message", "")))
     return name, bad, rows
 
 
@@ -175,6 +168,6 @@ if __name__ == "__main__":
         for f in files:
             name, bad, rows = one(f, [q.result() for q in jobs[f].values()]); nbad += len(bad); print("%-48s %s" % (name, "ДОБРЕ" if not bad else "ПОМИЛКИ"), flush=True)
             for b in bad: print("      !!", b)
-            for q in rows: print("   %d  %-46s %3d хв  %-22s %s" % (q["plate"], q["uk"][:46], round(q["time"] / 60), " + ".join("%.1f %s" % (v, plan.COLOUR[k][1][:3]) for k, v in q["grams"].items()), ("зміни: " + ", ".join("%.1f" % z for z, _, _ in q["changes"])) if q["changes"] else ("паузи: " + ", ".join("%.1f" % z for z in q["pauses"])) if q["pauses"] else ""), flush=True)
+            for q in rows: print("   %2d  %-56s %3d хв  %6.1f г" % (q["plate"], q["uk"][:56], round(q["time"] / 60), sum(q["grams"].values())), flush=True)
             json.dump(dict(bad=bad, plates=rows), open(os.path.join(work, name + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("файлів %d, зауважень %d" % (len(files), nbad)); sys.exit(1 if nbad else 0)

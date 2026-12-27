@@ -52,10 +52,11 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 - Face down on the bed: the layers run across the motor axis, so the mesh forces lie in the layer; all inserts and screws (ears, posts) run along the Z axis. 4 walls, 40 % gyroid; seam on the side facing the rail. Outer edges have 1.0–1.2 chamfers. Do not print it on its side.
 - The cable enters from the side near the cover, with a cable tie inside tight against the wall: a tug on the cable is taken by the tie and the wall, not by the solder joints.
 
-**Motor covers ЗУМ (zoom) {#capz} and ФОКУС (focus) {#capf}** (`motor-cap-zoom_x1`, `motor-cap-focus_x1`)
+**Motor covers Z (zoom) {#capz} and F (focus) {#capf}, with their inserts {#insz} and {#insf}** (`motor-cap-zoom_x1`, `motor-cap-focus_x1`, `motor-insert-z_x1`, `motor-insert-f_x1`)
 
 - They are squeezed between the bracket and the rear posts of the housing (M3 × 16 countersunk screws {#m3x16}): they work in compression across their thickness, along the Z axis, so the layers are pressed together.
-- Outer side down on the bed; 3 walls, 25 %; a 1.2 chamfer on the outer contour.
+- The cover (2.8 mm) and the insert (1.2 mm) together make the same 4 mm as before: the screw length has not changed. The insert is clamped between the cover and the housing.
+- The cover goes outer side down on the bed, the insert flat with the letter up; both 4 walls, 100 %: there is no soft infill under the screws, so the joint does not loosen.
 
 **Bracket R {#armr} and bracket L {#arml}** (`arm-r_x1`, `arm-l_x1`)
 
@@ -74,18 +75,24 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 **Box base {#base}** (`box-base_x1`)
 
 - Load: the weight of the box with the cables, the tightening of the screw in the 1/4″ nut {#nq} (it presses on the bottom: compression), 2 M3 inserts in the bottom: on the cage handle the box hangs on them; in an impact of 1.5 N·m ~60 N per insert against 200–400 N of pull-out force.
-- Bottom down on the bed: all the posts, inserts and the nut pocket run along the Z axis. Walls 2.4 mm, bottom edges with a 1.0 chamfer, top edges 0.4; the corner posts sit in the R5 roundings. 4 walls, 40 % gyroid; seam in the rounding of a rear corner.
+- Bottom down on the bed: all the posts, inserts and the nut pocket run along the Z axis. Walls 2.4 mm with fine ribs along the sides; towards the bottom the sides curve in, with a 45° slope at the bed, so no supports are needed. 4 walls, 40 % gyroid; seam in a rear corner.
+- The two columns on the right are for the M3 × 25 countersunk screws {#m3x25}: each is joined to the side by a rib, and the seat for the head is a 45° cone right in the bottom, with nothing overhanging.
 - The ends with the connectors bend across the layers if a cable is jerked: tie the motor cables to the rig or the leg next to the box.
 
-**Box lid {#lid}, which is also the front panel** (`box-lid_x1`)
+**Box lid {#lid} and frame {#frame}** (`box-lid_x1`, `box-frame_x1`)
 
 - Load: fingers on the encoder knob and the buttons (5–10 N); the OLED module hangs on 4 posts (M3 × 6 screws {#m3x6} straight into plastic).
-- Face down on the bed: the posts and the holes run along the Z axis, the face is flat. 4 walls, 30 %; chamfers: face 0.8, bottom 0.4. Tighten the module screws by hand until they just seat: the thread in PETG posts strips easily.
+- The plate is thin, 2 mm, so it is printed solid: face down on the bed, 4 walls, 100 %. A normal press (3–6 N) bends it by 0.1–0.2 mm, 20 N in the middle by about 0.6 mm.
+- The lid is held by three hooks and two screws from below. An upward jerk of 20 N on one hook gives ≈ 7 MPa at its root; the strength between layers is 25 MPa or more. The two M3 × 25 screws {#m3x25} hold the right side and keep the lid from sliding off the hooks.
+- The frame goes flat, letters up, 100 %. It is clamped between the lid and the edge of the base and carries no load itself.
+- Tighten the module screws by hand until they just seat: the thread in plastic posts strips easily.
+- These figures are a hand calculation, not a test.
 
-**Encoder knob {#knob} and button plungers {#button}** (`box-knob-nakatka_x1` or `box-knob-lyska_x1`, `box-button_x2`)
+**Encoder knob {#knob}, control dial {#dial} and dial buttons {#button}** (`box-knob-nakatka_x1` or `box-knob-lyska_x1`, `box-dial_x1`, `box-dial-button_x2`)
 
 - Encoder knob: the torque of the fingers goes to the EC11 shaft; top down on the bed, the shaft hole along the Z axis; 4 walls, 40 %. If it is tight, open it up with a 6 mm drill; if loose, a drop of glue.
-- Plungers: flange down on the bed, 100 %, layer 0.12: the cone sits in the countersink with a clearance of 0.2 mm; print slowly.
+- Dial: narrow end down on the bed, 100 %, layer 0.12. A rim under the lid keeps it from coming out, the OLED module keeps it from going in.
+- Dial buttons: flat side down on the bed, 100 %, layer 0.12; the clearance in the openings of the dial is 0.2 mm. Print slowly.
 
 **Stand-leg clamp: clamp base {#cbase} and clamp jaw {#cjaw}** (`clamp-base_x1`, `clamp-jaw_x1`)
 

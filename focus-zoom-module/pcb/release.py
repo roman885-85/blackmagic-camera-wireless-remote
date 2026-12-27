@@ -3,13 +3,13 @@
 """заводська плата FZ-1 — готовий набір: python3 -B release.py <куди> [--folder папка]
 Архіви gerber, креслення, KiCad, знімки, інструкція 8 двома мовами, README; 3D-моделі — другим архівом (разом більше 30 МіБ). --folder — усе просто папкою."""
 import os, sys, zipfile, hashlib, shutil, subprocess
-H = os.path.dirname(os.path.abspath(__file__)); NAME, DATE = "FZ-1-zavodska-plata-2026-12-27", ("27.12.2026", "27 Dec 2026")
+H = os.path.dirname(os.path.abspath(__file__)); NAME, DATE = "FZ-1-zavodska-plata-2026-12-27-v7", ("27.12.2026", "27 Dec 2026")
 UK = """FZ-1 — ЗАВОДСЬКА ПЛАТА ЗАМІСТЬ МАКЕТНОЇ
 Українською — тут, English — below.
 
-Випуск 1 від %s.
+Випуск 7 від %s. Самі плати ті самі, що у випуску 1: змінилися корпус блока й інструкція 8.
 
-Дві плати на вибір. Кожна стає на місце макетної плати (19) у тому самому блоці керування: модулі, гвинти, корпус і прошивка ті самі. Варіант із макетною платою лишається.
+Дві плати на вибір. Кожна стає на місце макетної плати (19) у тому самому блоці керування: модулі, корпус і прошивка ті самі. Підходять обидва корпуси блока: новий (випуск 7) і попередній. Варіант із макетною платою лишається.
 
 PCB-2 — двостороння (53). Радимо всім, хто замовляє на фабриці: отвори з металом, перемичок немає, дрібні деталі може поставити фабрика.
 PCB-1 — одностороння (54). Для тих, хто робить плату сам або не може замовити двосторонню.
@@ -30,13 +30,13 @@ kicad — вихідні проєкти для KiCad 10.
 ВАЖЛИВО
 Плати перевірено лише на комп’ютері: жодної ще не виготовлено, не спаяно й не ввімкнено.
 До паяння порівняйте написи на своїх модулях із написами на платі.
-Основу блока (1) надруковано до 27.12.2026? Тоді підріжте в ній один стовпчик: інструкція 8, аркуш 23.
+Лишаєте старий корпус блока, а його основу (1) надруковано до 27.12.2026? Тоді підріжте в ній один стовпчик: інструкція 8, аркуш 23.
 """ % DATE[0]
 EN = """FZ-1 — FACTORY BOARD INSTEAD OF THE PERFBOARD
 
-Issue 1 of %s.
+Issue 7 of %s. The boards are the same as in issue 1; the control box and instruction 8 have changed.
 
-Two boards to choose from. Either one takes the place of the perfboard (19) in the same control box: the modules, screws, box and firmware are the same. The perfboard variant stays.
+Two boards to choose from. Either one takes the place of the perfboard (19) in the same control box: the modules, box and firmware are the same. Both control boxes fit: the new one (issue 7) and the previous one. The perfboard variant stays.
 
 PCB-2, two-layer (53). Recommended for anyone ordering from a factory: plated holes, no wire links, and the factory can fit the small parts.
 PCB-1, single-sided (54). For those who make the board themselves or cannot order a two-layer one.
@@ -57,7 +57,7 @@ kicad — source projects for KiCad 10.
 IMPORTANT
 The boards have been checked on a computer only: none has been made, soldered or powered yet.
 Before soldering, compare the names on your modules with those on the board.
-Was the box base (1) printed before 27 Dec 2026? Then trim one post in it: instruction 8, sheet 23.
+Keeping the old control box, with a base (1) printed before 27 Dec 2026? Then trim one post in it: instruction 8, sheet 23.
 """ % DATE[1]
 PICS = ["pcb-three", "pcb2-top", "pcb2-bottom", "pcb1-top", "pcb1-bottom", "pcb2-box", "pcb1-box", "pcb2-wired", "pcb1-wired"]
 def files(tmp):

@@ -137,17 +137,19 @@ A thin band cut “at 74” fits both the Nikon focus and the Olympus zoom.
 
 ## Control box (`cad/control_box.scad`)
 
-- **92 × 52 × 34 mm** (50 mm with the encoder knob; the GX12 sockets stick out by 9 mm): the box base {#base}; the box lid {#lid}, which is also the front panel (graphite with orange letters and edge); the encoder knob {#knob}, Ø15, for a knurled or a flatted shaft; the button plungers {#button} BACK (marked НАЗАД) and OK.
+- **97.8 × 54.4 × 31 mm** (47.6 mm high with the encoder knob; 104 mm long with the GX12 sockets). The box is boat-shaped, with fine ribs along the sides; from above it is black with a single orange line. Its parts: the box base {#base}; the box lid {#lid}, a thin black 2 mm plate; the box frame {#frame}, the orange line under the lid together with the letters “FZ-1”, F, Z and two signs; the control dial {#dial} around the knob; the two dial buttons {#button}: the arrow is BACK, the dot is OK; the encoder knob {#knob}, Ø16, for a knurled or a flatted shaft.
+- **Every part is one colour.** The orange letters are raised on the frame and go into openings right through the lid: the colour runs through the full thickness and does not wear off.
+- **The lid is held** by three hooks (two on the sides, one on the left) and two M3 × 25 countersunk screws {#m3x25} from below. There are no screws on the face.
 - **Inside, everything is soldered:**
   - the board {#board} — a 6 × 8 cm perfboard cut to **73.3 × 34 mm** (28 × 13 holes), on 3 posts with M3 inserts (three M3 × 6 button-head screws {#m3x6b}). Soldered to it: the Nano {#nano} (LGT8F328P) on its own pins (USB-C in the window of the left end), two TMC2209 drivers {#tmc} (V985; pins along the board; both turned the same way), capacitors C1, C2 100 µF, resistors R1–R5 lying flat. A factory board can be ordered instead of the perfboard, two-layer {#pcb2} or single-sided {#pcb1}: {F};
   - under the board: a resettable fuse F1 0.5 A and the diode D1 (SS34);
   - the MP1584 module {#mp} (9–12 → 5 V) on the bottom, on foam tape {#foam}, under the end of the board;
   - the nRF24 radio module {#nrf} (mini, SMD) standing in the grooves of two ribs at the rear wall, 7 wires soldered to the board;
-  - the OLED module {#oled} (1.3″ screen, EC11 encoder, buttons BACK and CONFIRM) on 4 posts of the box lid (four M3 × 6 cap screws {#m3x6}, straight into the plastic), 9 wires of ~70 mm soldered to its pins (the lid can be folded back).
-- **Connectors:** right end — the GX12-4 sockets {#gx} “ЗУМ” (zoom) and “ФОКУС” (focus); left end — the power socket {#dc} 5.5 × 2.1 “9–12 V” (centre positive) and the USB-C of the Nano.
+  - the OLED module {#oled} (1.3″ screen, EC11 encoder, buttons BACK and CONFIRM) on 4 posts of the box lid (four M3 × 6 cap screws {#m3x6}, straight into the plastic), 9 wires of ~70 mm soldered to its pins (the lid can be laid next to the base).
+- **Connectors:** right end — the GX12-4 motor sockets {#gx}: zoom under the letter Z on the lid, focus under F; left end — the power socket {#dc} 5.5 × 2.1 “9–12 V” (centre positive) and the USB-C of the Nano.
 - **Mounting from below:** a 1/4″ nut {#nq} in a pocket of the bottom (for the clamp or a ball head) and 2 M3 inserts on the axis at y = ±13 mm (for the anti-rotation screw of the clamp, for the shoe).
 - **Assembly:** 7 steps, {A}, sheets {@box_st1:box_st3}; the order matters (a screwdriver must reach every screw, and the board is lowered into the base from above). The board is assembled OUTSIDE the box, following sheets {@board_top:wiring}.
-- **Checks** (`part="check"`, `chk` 1–6: case and electronics; OLED module and electronics; module and case; encoder knob and plungers; screwdriver access; the board can be lowered from above): all empty.
+- **Checks** (`part="check"`, `chk` 1–12: case and electronics; OLED module and electronics; frame, dial, buttons and knob; key access to the screws; the board can be lowered from above; the lid goes down and slides into place): all empty except 9, which shows that the hooks really hold.
 
 **Board** ({A}, sheets {@board_top:wiring}):
 
@@ -167,7 +169,7 @@ A thin band cut “at 74” fits both the Nikon focus and the Olympus zoom.
 
 ## Manual control on the control box
 
-A 128×64 screen, the encoder knob {#knob}, the buttons OK and BACK (marked ОК and НАЗАД on the case). This describes firmware version 2: the menu is in Ukrainian and English, and the language is chosen in the menu item “МОВА / LANGUAGE”. Firmware version 1 (of 8 Dec 2026) has the same functions, with the menu in Russian.
+A 128×64 screen, the encoder knob {#knob}, the dial buttons OK (at the dot) and BACK (at the arrow). This describes firmware version 2: the menu is in Ukrainian and English, and the language is chosen in the menu item “МОВА / LANGUAGE”. Firmware version 1 (of 8 Dec 2026) has the same functions, with the menu in Russian.
 
 - Main screen: “RADIO” (highlighted: the bridge was in contact during the last second) or “NO RADIO”, the supply voltage of the motors (or “USB”); the lines FOCUS and ZOOM show the position in % between the limits and a bar (without limits: steps and “LIMITS NOT SET”); ► marks the ring that the encoder knob turns, • a moving ring; the status line shows: no motor power, no contact with a driver, “CHECK POSITION”, bridge commands switched off, or the knob step.
 - The encoder knob turns the selected ring: 40 / 160 / 640 microsteps per click (≈ 0.16° / 0.6° / 2.6° of the ring at 1:5.5), quick clicks ×2 and ×4; a press switches focus ↔ zoom; holding it (0.7 s) changes the knob step (fine / medium / coarse).
@@ -216,9 +218,9 @@ A 128×64 screen, the encoder knob {#knob}, the buttons OK and BACK (marked ОК
 - **Gearing:** module 0.8 (the follow-focus standard). The motor pinion {#pinion} has 18 teeth, the ring gears have 80–111, ratio 4.4–6.2.
 - **nRF24 radio module {#nrf}** (nRF24L01+ mini, SMD): 3.3 V from the 3V3 pin of the Nano. If there is no 3V3 or it sags, use a mini AMS1117-3.3 module from +5 V (not included in the model; there is ~6 mm of height under the board).
 - **OLED module — Estardyn / РКС 210991** (SH1106, I2C, EC11, buttons BACK and CONFIRM). Pins on the back (from the seller’s photo): CONFIRM, OLED_SDA, OLED_SCL, ENCODER_PUSH, ENCODER_TRA, ENCODER_TRB, BAK, GND, 3V3-5V. The “3V3-5V” supply pin has its own regulator: feed it from +5 V. Dimensions taken from a photo (±0.3–0.5 mm): holes ±29.5 / ±14.5 from the centre of the 64.5 × 34.5 board; encoder axis (21.3; 0); BACK (21.2; 12.2); CONFIRM (21.2; −11.9); visible area 31.4 × 16.7 centred at (−11.0; 1.5). The screen works in text mode (a 1 KB buffer would not fit into 2 KB of RAM).
-- **Motor unit:** the motor goes in from behind until its ears rest on the front wall of the motor housing {#mbody} (two M3 × 6 cap screws {#m3x6} into the inserts), the motor cover is held by two screws in the rear posts; the cable enters FROM THE SIDE near the cover (straight away from the lens and the camera) and is held by a cable tie {#tie} inside: if the cable is pulled, the tie and the wall take the load and not the solder joints. The motor pinion is pushed onto the shaft to the bottom of its hole.
+- **Motor unit:** the motor goes in from behind until its ears rest on the front wall of the motor housing {#mbody} (two M3 × 6 cap screws {#m3x6} into the inserts), the motor cover ({#capz} or {#capf}) with its orange insert ({#insz} or {#insf}) is held by two screws in the rear posts; the cable enters FROM THE SIDE near the cover (straight away from the lens and the camera) and is held by a cable tie {#tie} inside: if the cable is pulled, the tie and the wall take the load and not the solder joints. The motor pinion is pushed onto the shaft to the bottom of its hole.
 - **Cables:** 4 × 0.2 mm² from each motor unit to a GX12-4 plug {#plug} at the control box. With the control box on a stand leg, ~1.5 m: up the leg to the head (cable ties every 15–20 cm), with a loop of slack at the head for ±180° of rotation (do not turn the head more than one turn in one direction); the 9–12 V supply runs down the leg. With the control box on the cage handle: ZOOM ~0.8 m, FOCUS ~0.6 m, in front of the box to the left side of the cage, down the front left post, then under the cage to the motors; no loop is needed (the box turns together with the camera); power comes from a battery on the rig or a power bank with a PD 9/12 V trigger board.
-- **Look:** graphite + orange. The motor covers are orange with black letters; the box lid is graphite with orange letters and edge (both in the same plastic, with a filament change at 0.6 mm); the plungers are orange; the connector labels on the ends are engraved and filled with white paint.
+- **Look:** black + orange. The orange parts are separate: the box frame {#frame}, the dial buttons {#button}, the motor cover inserts {#insz} and {#insf}, the motor pinions {#pinion}. No part needs a filament change. The labels “USB” and “9–12 V” on the end are engraved.
 
 ## Parts
 
@@ -249,13 +251,13 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 - `rail.scad` — the rail, brackets, ring gears, the assembly at the lens and the checks. `part`: rail | test_flange | arm_r | arm_l | ring | ring_set | assembly | check | plate | echo (table of rings); `lens_i` 0 Nikon / 1 Lumix / 2 Olympus; `drv` 0 zoom / 1 focus; `ring_id` — your own hole Ø; `chk` 1–7; `uni = true` — UNI rings instead of the ring gears (`uni_detail = true` — in detail, for pictures).
 - `old-rail/` — the old version of the rail and brackets (issue 2, with the new flange of 27 Dec 2026): `rail_old.scad` and `stl/`; parts of the two versions do not fit each other.
 - `uni_ring.scad` — UNI rings. `part`: band | spacer | plate (printing) | wrap | pair | joint (pictures) | echo (numbers, pitch, strain, which number for which Ø) | check (the lock; `D_use`, `tail_x`).
-- `motor_unit.scad` — the motor unit (motor housing, motor covers “ЗУМ” (zoom) and “ФОКУС” (focus), test piece); assembly notes in the header.
-- `control_box.scad` — the control box; assembly notes in the header; checks `chk` 1–6.
+- `motor_unit.scad` — the motor unit (motor housing, motor covers Z (zoom) and F (focus), their inserts, test piece); assembly notes in the header.
+- `control_box.scad` — the control box: base | lid | frame | turret (the dial) | button | knob; assembly notes in the header; checks `chk` 1–12.
 - `leg_clamp.scad` — the clamp for a stand leg: base | jaw | assembly | with_box | exploded | plate.
 - `handle_mount.scad` — the shoe for the cage handle: print | assembly | with_box | check.
 - `render/` — exact models of the bought parts, the camera, the cage, the lenses, the head and the stand (`real/`), and the Blender scenes for all pictures; the printed parts are taken straight from the models in this folder.
 - `tools/voxfem.cpp` — a strength calculation of a printed part straight from its STL (finite elements).
-- `pinion_28byj48.scad` — the motor pinion (18 teeth); `test_mesh.scad` — the test piece for the mesh and the shaft fit (distances between the axes 39.05 / 39.2 / 39.35 mm, holes A/B/C 5.05 × 3.0 / 5.15 × 3.1 / 5.25 × 3.2); `lib/` — gears and style (chamfers, gussets, inserts).
+- `pinion_28byj48.scad` — the motor pinion (18 teeth); `test_mesh.scad` — the test piece for the mesh and the shaft fit (distances between the axes 39.05 / 39.2 / 39.35 mm, holes A/B/C 5.05 × 3.0 / 5.15 × 3.1 / 5.25 × 3.2); `lib/` — gears, style (chamfers, gussets, inserts) and stencil letters (`glyphs.scad`).
 - `stl/` — everything to print, `stl/rings/` — 24 ring gears (6 rings × 4 hole Ø).
 - Export: `openscad --backend=manifold --export-format binstl -D 'part="…"' -o stl/….stl file.scad`.
 
@@ -267,7 +269,7 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 
 ## Status
 
-- Checked in the models: nothing intersects (rail: 21 checks with the ring gears and the same 21 with UNI; control box 6; motor unit; shoe; UNI lock 9; the exact models of the camera, the cage and the bought parts against the printed ones); the mesh of the 18/80 pair over the whole pitch (`test_mesh.scad`).
+- Checked in the models: nothing intersects (rail: 21 checks with the ring gears and the same 21 with UNI; control box 12; motor unit; shoe; UNI lock 9; the exact models of the camera, the cage and the bought parts against the printed ones); the mesh of the 18/80 pair over the whole pitch (`test_mesh.scad`).
 - The board connections were compared by a script with the pins in the firmware (`firmware/FZ1/config.h`): 21 out of 21 match.
 - The firmware was checked with the movement simulation and the screen check; the chain “KC608 controller → app → bridge” with the box was checked against a bridge simulator. Firmware version 1 was written into a real Nano on 8 Dec 2026.
 - ⏳ Not verified on hardware: the rail {#rail} and the brackets {#armr}, {#arml} in their present form have not been tried on a camera yet; the factory boards have not been made or switched on. The sizes of the rings, the cage, the cage handle and the camera grip are estimates; the pin layout of the modules is the typical one; the radio, the screen, the buttons, the 12 V supply, and the speed and current of the 28BYJ-48 on a real ring have not been tried; firmware version 2 has not been run on the board.

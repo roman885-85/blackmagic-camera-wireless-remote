@@ -1,1 +1,5 @@
 control-box control-box-back control-box-inside board-3d box-lid-inside control-box-print box-step1 box-step2 box-step3 box-step4 box-step5 box-step7 motor-unit-print pinion-28byj48 motor-test rail-print rail-test rings test-mesh-assembly test-mesh-kit uni-print clamp-print handle-print motor-step1 motor-step2 motor-step3 motor-step4 pcb2-top pcb2-bottom pcb1-top pcb1-bottom pcb2-box pcb1-box pcb2-wired pcb1-wired pcb-three
+box-lid-step1
+box-lid-step2
+box-lid-step3
+fasteners

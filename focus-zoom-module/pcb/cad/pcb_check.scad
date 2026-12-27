@@ -39,7 +39,7 @@ module up(h = 40) for (k = [0 : $children - 1]) hull() { children(k); translate(
 
 if (chk == 0) { color("#33363b", 0.35) base(); all(); mp1584(); nrf24_mini(); connectors(); hardware(0, false); }
 if (chk == 1) intersection() { base(); all(); }                                             // основа: стінки, стовпчики, полиця, бобишки, ребра радіо, вікно USB
-if (chk == 2) intersection() { union() { lid(); btns_placed(); knob_placed(); } all(); }     // кришка
+if (chk == 2) intersection() { union() { lid(); frame(); turret(); btns_placed(); knob_placed(); } all(); }     // кришка
 if (chk == 3) intersection() { union() { mod_placed(); translate([-3, 0, 25]) oled_keepout(); } all(); }     // модуль OLED і зона його виводів із проводами
 if (chk == 4) intersection() { connectors(); all(); }                                       // гнізда GX12 і живлення з гайками
 if (chk == 5) { intersection() { mp1584(); all(); } intersection() { hardware(0, false); bits(); } }     // MP1584, гайка 1/4″, вставки, гвинти плати з головками

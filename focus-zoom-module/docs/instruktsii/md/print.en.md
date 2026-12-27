@@ -4,19 +4,20 @@ How to place them on the bed, settings, inserts and fasteners. As of 27 Dec 2026
 
 The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
 
-All the STL files are already turned the way they go on the bed: the first face on the bed is the one in the table. **No part needs supports** (overhangs are 45° slopes). Plastic: PETG (graphite and orange), 0.4 mm nozzle. Any slicer will do (PrusaSlicer, Orca, Cura); ready projects for Bambu Lab printers, multi-colour and single-colour: {B}. Why each part lies the way it does: {L}.
+All the STL files are already turned the way they go on the bed: the first face on the bed is the one in the table. **No part needs supports** (overhangs are 45° slopes). Plastic: PETG or ABS (black and orange), 0.4 mm nozzle. **Every part is one colour.** Any slicer will do (PrusaSlicer, Orca, Cura); ready projects for Bambu Lab printers: {B}. Why each part lies the way it does: {L}.
 
 The file names here are those of the print kit: the ending says how many to print (`_x2` — two). In the folder of the models, `cad/stl/`, the same parts have no quantity in the name: `box-base.stl`, `motor-body.stl`. One exception: `box-knob-lyska_x1` is `box-knob.stl` there.
 
 ## Order
 
-1. **Three test pieces** — about 72 g of plastic and 3–4 hours of printing in all (slicer estimate); how to try them on: {A}, sheet {@print_set}. Until they are checked, do not print the motor pinions, the ring gears, the rail or the motor housings:
+1. **Test pieces** — about 75 g of plastic and 3–4 hours of printing in all (slicer estimate); how to try them on: {A}, sheet {@print_set}. Until they are checked, do not print the motor pinions, the ring gears, the rail or the motor housings:
+   - `test-letters-plate` (black) and `test-letters-insert` (orange) — the lettering test: the insert goes into the plate from inside by hand, the letters end up level with the face. If it does not go in, cut the thread off the edge of the letter; if it is loose, never mind: in the box the inserts are clamped;
    - `test-mesh-kit` — the mesh of the module 0.8 teeth and the fit of the motor pinion on the shaft;
    - `rail-test-flange` — the flange of the rail with a short guide: hold it against the front of the cage bottom. The side blocks must rest on the deeper faces, and the 1/4″ screws with M6 washers and the M4 screws must reach the threads through the slots. An M4 nut {#nm4} must drop into pocket no. 1 by itself and take an M4 × 20 screw {#m4x20} from the side;
    - `motor-test-slice` (once you have the motors) — the front 12 mm of the motor housing: the fit of the motor, its ears, the inserts, the shaft passage.
-2. **Box lid {#lid}** (≈ 1.5 h) — try it on the OLED module {#oled}: the encoder bushing goes through its hole, the plungers move freely, the posts match the holes in the board of the module, the window matches the screen. The module was measured from a photo (±0.3–0.5 mm). If it does not match, correct `enc_c`, `btns`, `mod_holes`, `aa_c` in `cad/control_box.scad` and export the STL again.
+2. **Box lid {#lid} and control dial {#dial}** — try them on the OLED module {#oled}: the encoder bushing goes through the dial, the dial buttons {#button} move freely, the posts match the holes in the board of the module, the window matches the screen. The module was measured from a photo (±0.3–0.5 mm). If it does not match, correct `enc_c`, `btns`, `mod_holes`, `aa_c` in `cad/control_box.scad` and export the STL again.
 3. **One ring gear as a trial** (for example the Nikon zoom) — check how it sits on the rubber (see “Ring gears” below), then the rest. With UNI rings, one band: cut it, fasten it on the lens, turn it ({A}, sheet {@uni}).
-4. **The rest:** box base, encoder knob, button plungers, clamp or shoe, rail, brackets, motor housings and covers, motor pinions, rings.
+4. **The rest:** box base and frame, encoder knob, clamp or shoe, rail, brackets, motor housings, covers with their inserts, motor pinions, rings.
 
 ## Parts and settings
 
@@ -26,18 +27,20 @@ The file names here are those of the print kit: the ending says how many to prin
 
 | File | Qty | On the bed | Colour | Layer, mm | Walls | Infill |
 |---|---|---|---|---|---|---|
+| `test-letters-plate` | 1 | face down | black | 0.2 | 4 | 100 % |
+| `test-letters-insert` | 1 | flat, letters up | orange | 0.16 | 4 | 100 % |
 | `test-mesh-kit` | 1 | as it is | any | 0.16 | 3 | 100 % |
 | `rail-test-flange` | 1 | as it is | any | 0.2 | 4 | 30 % |
 | `motor-test-slice` | 1 | face down | any | 0.2 | 4 | 40 % |
 
-- **The encoder knob {#knob} depends on the shaft of your OLED module:** small ridges all round (knurled) — `box-knob-nakatka_x1`, one flat side (flatted) — `box-knob-lyska_x1`. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the box lid: the knob is also pressed. The fit is not verified: if it is tight or loose, correct the Ø over the ribs (`control_box.scad`, `knob()`).
+- **The encoder knob {#knob} depends on the shaft of your OLED module:** small ridges all round (knurled) — `box-knob-nakatka_x1`, one flat side (flatted) — `box-knob-lyska_x1`. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the dial {#dial}: the knob is also pressed. The fit is not verified: if it is tight or loose, correct the Ø over the ribs (`control_box.scad`, `knob()`).
 - **Bracket R {#armr} and bracket L {#arml}** — one of each is enough for all three lenses (which goes where: {R}, “Layout for each lens”). The back must be engraved with “R 9” and “L 10”. Without the engraving they are the old version and do not fit the new rail.
 - **UNI rings for one lens** — two UNI bands {#band} and one UNI spacer {#spacer}. That lens then does not need the ring gears. The folder of the models also has `uni-plate.stl`: a band and a spacer on one bed, the same thing.
 - **Mounting the control box:** on a stand leg, the clamp, that is the clamp base and jaw {#cbase}, {#cjaw}; on the cage handle, the shoe {#shoe} or a bought ball head.
-- **Spares, if you like:** one more button plunger {#button} and one more motor pinion {#pinion}.
+- **Spares, if you like:** one more dial button {#button} and one more motor pinion {#pinion}.
 - **Seam:** “aligned” or “nearest”, not “random”. On pinions and rings the slicer hides it in a tooth gap: check in the preview that the seam is not on a tip.
 
-**Common for PETG:** nozzle 240–250 °C (better layer bonding), bed 75–85 °C, fan 20–40 % (small parts — plungers, pinions, the encoder knob — with a minimum layer time of 8–10 s). Line width 0.45 mm, walls at 40–50 mm/s. Dry the filament for 4–6 h at 65 °C before printing. Elephant’s foot compensation 0.1–0.15 mm: on pinions and rings the teeth are on the bed, on the lid and covers it is the face.
+**Common for PETG:** nozzle 240–250 °C (better layer bonding), bed 75–85 °C, fan 20–40 % (small parts — dial buttons, letter inserts, pinions, the encoder knob — with a minimum layer time of 8–10 s). Line width 0.45 mm, walls at 40–50 mm/s. Dry the filament for 4–6 h at 65 °C before printing. Elephant’s foot compensation 0.1–0.15 mm: on pinions and rings the teeth are on the bed, on the lid and covers it is the face.
 
 **Other plastics.** PETG is the main one. ABS and ASA stand more heat: ABS up to ~87 °C, ASA up to ~100 °C, and ASA also stands the sun. They need a closed printer with the door shut and a ventilated room; give large parts a 5–8 mm brim. They shrink by about 0.5 %: scale X and Y to 100.5 %, Z stays at 100 %. Melt the M3 inserts in at 240–260 °C. PLA is for a trial fit only: it softens near the motors. Ready projects for ABS, ASA and PLA on the X1 Carbon: {B}.
 
@@ -72,20 +75,22 @@ Print them flat, as an open arc. The UNI band {#band} is printed with a radius l
 - The numbers on the band are engraved 0.4 mm deep on top; to make them readable, rub in white paint, as with the labels on the control box.
 - Cut the band with side cutters at a slot (only the 1.2 mm back is left there) and file the cut.
 
-## Two colours with one nozzle
+## Two colours without changing the filament
 
-For Bambu Lab printers there are ready two-colour files, with and without an AMS: {B}. For other printers:
+No part is printed with two filaments: no pauses, no filament changes, no AMS.
 
-- **Box lid {#lid}:** start in **graphite** and change the filament to **orange** at **0.6 mm**. The face is graphite; the engraved letters (“FZ-1”, “НАЗАД”, “ОК”, “BMPCC”) and the edge are orange.
-- **Motor covers {#capz}, {#capf}:** start in **orange** and change to **graphite** at 0.6 mm: the letters “ЗУМ” (zoom) / “ФОКУС” (focus) come out black on orange.
-- In the slicer: “Add colour change” / M600 on the layer that starts at 0.6 mm; with 0.2 mm layers, after the third layer (PrusaSlicer and Orca label this layer 0.80). The parts are usable without the colour change too: the letters stay as engraving.
-- The labels on the ends of the box base {#base} (“9–12 V”, “USB”, “ЗУМ”, “ФОКУС”) are engraved: rub in white acrylic paint or a paint marker and wipe off the excess with alcohol.
+- **The orange parts are separate and solid:** the box frame {#frame}, the dial buttons {#button}, the motor cover inserts {#insz} and {#insf}, the motor pinions {#pinion}. Print them together from one orange spool.
+- **The letters on the inserts are raised** and go into openings right through the black parts: what you see is solid orange plastic 3–4 mm thick, not one thin layer over black.
+- **Orange parts: 100 % infill, 0.16 mm layers (buttons and pinions 0.12):** otherwise the black shows through the colour.
+- No glue is needed: in the assembled unit the frame and the inserts are clamped. If a letter does not go into its opening, cut the thread off its edge and do not force it.
+- The labels on the end of the box base {#base} (“9–12 V”, “USB”) are engraved: you can rub in white acrylic paint or a paint marker and wipe off the excess with alcohol.
 
 ## Inserts and fasteners
 
-**M3 inserts {#ins} — brass, heat-set, 17 pcs.** The hole for them is Ø4.0 × 6 mm: it suits inserts with an outer Ø of 4.6–5.0 and a length of up to 5.7 mm. If yours are different, change `ins_d` and `ins_depth` in `cad/lib/style.scad` and export the STL again. Melt them in with a soldering iron at 220–240 °C, straight, without force; all insert holes run along the Z axis of the part.
+**M3 inserts {#ins} — brass, heat-set, 15 pcs.** The hole for them is Ø4.0 × 6 mm: it suits inserts with an outer Ø of 4.6–5.0 and a length of up to 5.7 mm. If yours are different, change `ins_d` and `ins_depth` in `cad/lib/style.scad` and export the STL again. Melt them in with a soldering iron at 220–240 °C, straight, without force; all insert holes run along the Z axis of the part.
 
-- box base {#base} — 9: 4 in the corner posts (from above), 3 in the board posts, 2 in the bottom (from below);
+- box base {#base} — 5: 3 in the board posts (from above), 2 in the bottom (from below);
+- box lid {#lid} — 2: in the bosses on the right, from inside;
 - each motor housing {#mbody} — 4: 2 in the front wall from inside (for the motor ears), 2 in the ends of the rear posts.
 
 **All the fasteners** (the same table as in {A}, sheet {@screws}):

@@ -13,9 +13,6 @@
 "Документація FZ-1"
 "FZ-1 documentation"
 
-"Випуск 5 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
-"Issue 5 of 27 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
-
 "Титул"
 "Title page"
 
@@ -33,9 +30,6 @@
 
 "<h2>⚠ Що ще не перевірено</h2>"
 "<h2>⚠ What has not been checked yet</h2>"
-
-"**Планку й кронштейни на камері ще не приміряно.** Розміри кілець, клітки, ручки клітки й модуля OLED — з фото та паспортів. Заводські плати не виготовляли."
-"**The rail and brackets have not been tried on the camera yet.** The sizes of the rings, cage, cage handle and OLED module come from photos and data sheets. The factory boards have not been made."
 
 "**Посадки** — шестерня на вал, ручка енкодера, вставки, кільця-шестерні — перевіряють пробними деталями, аркуш {@print_set}."
 "**Fits** (pinion on the shaft, encoder knob, inserts, ring gears) are checked with the test pieces, sheet {@print_set}."
@@ -66,9 +60,6 @@
 
 "`FZ-1-models/2-test-pieces`"
 "`FZ-1-models/2-test-pieces`"
-
-"Три пробні деталі, друкувати першими"
-"Three test pieces, print them first"
 
 "`FZ-1-models/1-kit`"
 "`FZ-1-models/1-kit`"
@@ -111,9 +102,6 @@
 
 "на валу енкодера; один із двох файлів — за валом"
 "on the encoder shaft; pick one of two files"
-
-"у кришці блока: НАЗАД і ОК"
-"in the box lid: BACK and OK"
 
 "хомут на ніжку стійки"
 "clamp for the stand leg"
@@ -181,17 +169,11 @@
 "ЗУМ і ФОКУС"
 "ZOOM and FOCUS"
 
-"блок — 9, кожен корпус мотора — 4"
-"box: 9, each motor housing: 4"
-
 "плата → основа блока"
 "board → box base"
 
 "модуль OLED — 4, мотори — по 2"
 "OLED module: 4, motors: 2 each"
-
-"кришка блока — 4; з башмаком — ще 2"
-"box lid: 4; with the shoe, 2 more"
 
 "кришки моторів — по 2, хомут — 1"
 "motor covers: 2 each, clamp: 1"
@@ -553,14 +535,8 @@
 "Три способи керування: руками, через програму і з пульта"
 "Three ways to control it: by hand, from the app and from the controller"
 
-"82 — між гвинтами"
-"82 — between screws"
-
 "Корпус блока"
 "Box body"
-
-"з ручкою енкодера — 50 за висотою; з гніздами моторів — 101 за довжиною"
-"with the encoder knob 50 high; with the motor sockets 101 long"
 
 "Стінки й дно / кришка блока"
 "Walls and bottom / box lid"
@@ -721,14 +697,8 @@
 "Надрукувати пробні деталі"
 "Print the test pieces"
 
-"Три файли з папки `2-test-pieces`; прикласти до мотора й до клітки."
-"Three files from the folder `2-test-pieces`; try them on the motor and the cage."
-
 "Надрукувати комплект"
 "Print the kit"
-
-"Спочатку кришку блока {#lid} — приміряти модуль OLED {#oled}, потім решту."
-"Box lid {#lid} first, to try the OLED module {#oled} on it, then the rest."
 
 "Купити"
 "Buy the rest"
@@ -744,9 +714,6 @@
 
 "Скласти блок керування"
 "Assemble the control box"
-
-"Вставки M3 {#ins} → модуль MP1584 і плата {#board} → радіомодуль {#nrf} → гнізда → кришка блока."
-"M3 inserts {#ins} → MP1584 module and board {#board} → radio module {#nrf} → sockets → box lid."
 
 "Увімкнути без моторів"
 "Switch on without motors"
@@ -1066,35 +1033,11 @@
 "Десять хвилин зі штангенциркулем і телефоном"
 "Ten minutes with calipers and a phone"
 
-"PETG, графіт"
-"PETG, graphite"
-
-"графіт, з висоти 0,6 мм — помаранчевий"
-"graphite, orange from 0.6 mm up"
-
-"друкувати один файл: `nakatka` — вал із накаткою, `lyska` — з лискою"
-"print one file: `nakatka` for a knurled shaft, `lyska` for a shaft with a flat"
-
-"помаранчевий; НАЗАД і ОК"
-"orange; BACK and OK"
-
-"макетка 73,3 × 34 мм із деталями, аркуш {@board_top}"
-"perfboard 73.3 × 34 mm with parts, sheet {@board_top}"
-
 "LGT8F328P, USB-C; на штирях"
 "LGT8F328P, USB-C; on pins"
 
 "V985; на штирях"
 "V985; on pins"
-
-"22 × 17 мм; 5,0 В виставити заздалегідь"
-"22 × 17 mm; set to 5.0 V beforehand"
-
-"nRF24L01+ mini, 12 × 18 мм; тільки 3,3 В"
-"nRF24L01+ mini, 12 × 18 mm; 3.3 V only"
-
-"РКС 210991: екран 1,3″, енкодер, дві кнопки"
-"RKS 210991: 1.3″ screen, encoder, two buttons"
 
 "5,5 × 2,1, різьба M8; у центрі — плюс"
 "5.5 × 2.1, M8 thread; plus in the centre"
@@ -1102,41 +1045,20 @@
 "з гайкою; ЗУМ і ФОКУС"
 "with nut; ZOOM and FOCUS"
 
-"4 — у кутах, 3 — під плату, 2 — знизу в дні"
-"4 in the corners, 3 under the board, 2 in the bottom from below"
-
 "ISO 7380; тримають плату"
 "ISO 7380; hold the board"
 
 "DIN 912; тримають модуль OLED"
 "DIN 912; hold the OLED module"
 
-"DIN 7991; тримають кришку блока"
-"DIN 7991; hold the box lid"
-
 "1/4″-20, у дні зсередини"
 "1/4″-20, in the bottom from inside"
-
-"на резисторах R6–R9; на рисунку не видно"
-"on resistors R6–R9; not visible in the picture"
-
-"двосторонній, 22 × 17 × 1 мм, під MP1584"
-"double-sided, 22 × 17 × 1 mm, under the MP1584"
 
 "Блок керування — складальне креслення"
 "Control box — assembly drawing"
 
 "Дрібні деталі плати номерів не мають: у них лише позначення, як-от C1. Де яка стоїть — аркуш {@board_top}, повний перелік — аркуш {@all}."
 "Small parts on the board have no numbers, only marks such as C1. Where each one sits: sheet {@board_top}; full list: sheet {@all}."
-
-"Деталі рознесено по вертикалі в тому порядку, у якому вони стають на місце: знизу основа, зверху ручка енкодера"
-"The parts are spread vertically in the order they go into place: the box base at the bottom, the encoder knob at the top"
-
-"ручка енкодера {#knob}; під нею зазор ≈ 1 мм — ручка натискається"
-"encoder knob {#knob}; a gap of ≈ 1 mm under it, so the knob can be pressed"
-
-"плита кришки блока {#lid}, на ній знизу — 4 стовпчики під модуль OLED"
-"plate of the box lid {#lid}, with 4 posts under it for the OLED module"
 
 "плата модуля OLED {#oled}; скло екрана — до 27, штирі з проводами — униз до ≈ 19"
 "board of the OLED module {#oled}; screen glass up to 27, pins with wires down to ≈ 19"
@@ -1255,14 +1177,8 @@
 "Над дном"
 "Above the bottom"
 
-"⚠ **Щоб не переплутати сторони,** поставте основу так: «9–12 V» і «USB» — ліворуч, «ЗУМ» і «ФОКУС» — праворуч. Унизу рисунків — передня стінка, ближча до вас; радіомодуль — біля задньої."
-"⚠ **To keep the sides straight,** place the base like this: “9–12 V” and “USB” on the left, “ЗУМ” (zoom) and “ФОКУС” (focus) on the right. The front wall, nearer to you, is at the bottom of the pictures; the radio module is at the rear one."
-
 "Вигляд зверху, кришку блока знято"
 "Top view, box lid removed"
-
-"4 — у кутові стовпчики зверху; 3 — у стовпчики плати зверху; 2 — у дно знизу, ±13 мм від середини впоперек блока"
-"4 into the corner posts from above; 3 into the board posts from above; 2 into the bottom from below, ±13 mm from the middle across the box"
 
 "паяльник 220–240 °C, без натиску; утопити врівень"
 "soldering iron 220–240 °C, no pressure; sink flush"
@@ -1303,9 +1219,6 @@
 "вставити **зовні**, гайку накрутити зсередини; ключ 11 мм"
 "insert **from outside**, put the nut on from inside; 11 mm spanner"
 
-"отвори кришки блока, зсередини, капелюшком до модуля OLED"
-"holes in the box lid, from inside, flange towards the OLED module"
-
 "без кріплення: їх тримає модуль OLED"
 "no fasteners: the OLED module holds them"
 
@@ -1315,23 +1228,11 @@
 "4 гвинти M3 × 6 циліндричні {#m3x6} просто в пластик, шестигранник 2,5 мм; **рукою до легкого упору**"
 "4 M3 × 6 cap screws {#m3x6} straight into the plastic, 2.5 mm hex key; **by hand to a light stop**"
 
-"на основу блока, гвинти — у кутові вставки"
-"onto the box base, screws into the corner inserts"
-
-"4 гвинти M3 × 8 потайні {#m3x8c}, шестигранник 2 мм; навхрест"
-"4 M3 × 8 countersunk screws {#m3x8c}, 2 mm hex key; crosswise"
-
 "вал енкодера"
 "encoder shaft"
 
-"зусиллям руки, без ударів; лишити ≈ 1 мм до кришки блока"
-"by hand, no hammering; leave ≈ 1 mm to the box lid"
-
 "Лівий торець: живлення і USB"
 "Left end: power and USB"
-
-"Дно: гайка 1/4″ і дві вставки M3"
-"Bottom: 1/4″ nut and two M3 inserts"
 
 "Чим що кріпиться в блоці"
 "What fixes what in the box"
@@ -1393,9 +1294,6 @@
 "мінус"
 "ground"
 
-"чорний"
-"black"
-
 "+5 В"
 "+5 V"
 
@@ -1408,17 +1306,8 @@
 "Кришка лежить лицем униз — так її й складають"
 "The lid lies face down — that is how it is assembled"
 
-"Кришку блока {#lid} покласти лицем униз на м’яке. Штовхачі кнопок {#button} вставити у два отвори капелюшком усередину: вони мають ходити вільно."
-"Lay the box lid {#lid} face down on something soft. Put the button plungers {#button} into the two holes, flange inside: they must move freely."
-
-"Модуль OLED {#oled} опустити на чотири стовпчики екраном униз: втулка енкодера входить у свій отвір, кнопки лягають на штовхачі."
-"Lower the OLED module {#oled} onto the four posts, screen down: the encoder bushing goes into its hole, the buttons rest on the plungers."
-
 "Чотири гвинти M3 × 6 циліндричні {#m3x6} — рукою до легкого упору: стовпчики пластикові, різьбу легко зірвати."
 "Four M3 × 6 cap screws {#m3x6}, by hand to a light stop: the posts are plastic and the thread strips easily."
-
-"Перевірити обидві кнопки: клацання є, штовхач повертається сам."
-"Check both buttons: they click and the plunger returns by itself."
 
 "Кришку складено, вигляд зсередини"
 "Lid assembled, view from inside"
@@ -1456,9 +1345,6 @@
 "Вставку M3 {#ins} поставити рівно, прогріти паяльником (220–240 °C) і дати їй опуститися без натиску. Торець — урівень із пластиком."
 "Set the M3 insert {#ins} straight, heat it with a soldering iron (220–240 °C) and let it sink in without pressing. Its face ends up level with the plastic."
 
-"Дев’ять вставок: 4 — у кутові стовпчики зверху, 3 — у стовпчики плати зверху, 2 — у дно **знизу**."
-"Nine inserts: 4 into the corner posts from above, 3 into the board posts from above, 2 into the bottom **from below**."
-
 "Гайку 1/4″ {#nq} вкласти в гніздо дна зсередини."
 "Put the 1/4″ nut {#nq} into its pocket in the bottom from inside."
 
@@ -1473,9 +1359,6 @@
 
 "Модуль MP1584 {#mp} **заздалегідь** налаштувати на 5,0 В."
 "Set the MP1584 module {#mp} to 5.0 V **beforehand**."
-
-"Припаяти до плати проводи: 4 — до MP1584, по ~6 см; 7 — до радіомодуля {#nrf}, по ~5 см; 9 — до модуля OLED {#oled}, по ~7 см. Кінці біля модуля OLED паяють останніми — у кроці 6."
-"Solder the wires to the board: 4 to the MP1584, ~6 cm each; 7 to the radio module {#nrf}, ~5 cm each; 9 to the OLED module {#oled}, ~7 cm each. The ends at the OLED module are soldered last, in step 6."
 
 "Проводи гнізд — **не зараз**, а в кроці 5."
 "The wires of the sockets: **not now**, in step 5."
@@ -1531,9 +1414,6 @@
 "Модуль OLED — у кришку"
 "OLED module into the lid"
 
-"Скласти кришку блока {#lid} за аркушем {@box_lid}."
-"Assemble the box lid {#lid} following sheet {@box_lid}."
-
 "Поставити її на ребро поруч з основою і припаяти дев’ять проводів від ряду k12 плати до штирів модуля OLED {#oled}."
 "Stand it on its edge next to the base and solder the nine wires from row k12 of the board to the pins of the OLED module {#oled}."
 
@@ -1545,9 +1425,6 @@
 
 "Гайки гнізд GX12 — зсередини, зовні тільки фланець"
 "GX12 socket nuts are inside; only the flange is outside"
-
-"Дев’ять проводів — до штирів модуля OLED"
-"Nine wires to the pins of the OLED module"
 
 "Гнізда ставлять зовні, гайки накручують зсередини"
 "Sockets go in from outside, nuts go on from inside"
@@ -1564,23 +1441,11 @@
 "Проводи до модуля OLED скласти петлею **над Nano**, ближче до передньої стінки: над конденсаторами й драйверами місця немає."
 "Fold the OLED wires in a loop **above the Nano**, nearer the front wall: there is no room above the capacitors and drivers."
 
-"Опустити кришку блока {#lid} на основу блока {#base}. Щілини по периметру немає, кришка не пружинить. Якщо пружинить — провід потрапив на конденсатор або на стовпчик."
-"Lower the box lid {#lid} onto the box base {#base}. There is no gap around the edge and the lid does not spring back. If it does, a wire is caught on a capacitor or a post."
-
-"4 гвинти M3 × 8 потайні {#m3x8c}: наживити всі, потім затягнути навхрест шестигранником 2 мм — до упору і ще близько ¼ оберта."
-"4 M3 × 8 countersunk screws {#m3x8c}: start all of them, then tighten crosswise with a 2 mm hex key, to the stop plus about ¼ turn."
-
-"Ручку енкодера {#knob} надіти на вал рукою, без ударів, лишивши ≈ 1 мм до кришки. Натиснути: енкодер клацає, ручка відходить назад."
-"Push the encoder knob {#knob} onto the shaft by hand, no hammering, leaving ≈ 1 mm to the lid. Press it: the encoder clicks and the knob comes back."
-
 "Перевірка складеного блока"
 "Checking the assembled box"
 
 "Блок не торохтить, усередині нічого не бовтається."
 "The box does not rattle, nothing is loose inside."
-
-"Ручка енкодера крутиться вільно й натискається; НАЗАД і ОК клацають."
-"The encoder knob turns freely and can be pressed; BACK and OK click."
 
 "Кабель USB-C і штекер живлення входять до упору."
 "The USB-C cable and the power plug go all the way in."
@@ -1590,12 +1455,6 @@
 
 "Між плюсом і мінусом гнізда живлення немає короткого замикання (перевірити мультиметром)."
 "No short circuit between plus and minus of the power socket (multimeter)."
-
-"⚠ **Гайка гнізда живлення стоїть близько до Nano.** Затягнути й перевірити, що вона не торкається краю плати. Торкається — зупинити її кутом до Nano або підпиляти одну грань."
-"⚠ **The nut of the power socket is close to the Nano.** Tighten it and check that it does not touch the edge of the board. If it does, stop the nut with a corner towards the Nano or file down one of its flats."
-
-"Останній крок: кришка блока, чотири гвинти, ручка енкодера"
-"Last step: box lid, four screws, encoder knob"
 
 "Плата і схема"
 "Board and wiring"
@@ -1957,32 +1816,8 @@
 "Однаково для обох моторів, ЗУМ і ФОКУС"
 "The same for both motors, ZOOM and FOCUS"
 
-"графіт; однаковий для обох"
-"graphite; the same for both"
-
-"зовні помаранчева, усередині графіт"
-"orange outside, graphite inside"
-
-"така сама, інший напис; на рисунку — вона"
-"the same with other lettering; this one is in the picture"
-
-"18 зубів, модуль 0,8; заповнення 100 %"
-"18 teeth, module 0.8; 100 % infill"
-
-"на другому кінці кабелю; на рисунку не видно"
-"on the other end of the cable; not visible in the picture"
-
-"5 В, перероблений на 4 проводи, аркуш {@conn}"
-"5 V, converted to 4 wires, sheet {@conn}"
-
-"2 — у передній стінці, 2 — у задніх стовпчиках"
-"2 in the front wall, 2 in the rear posts"
-
 "DIN 912; крізь вушка мотора"
 "DIN 912; through the motor ears"
-
-"DIN 912; кришка мотора, доки блок не на кронштейні"
-"DIN 912; motor cover, until the unit is on the bracket"
 
 "4 × 0,2 мм², ≈ 1,5 м; аркуш {@motor_cut}"
 "4 × 0.2 mm², ≈ 1.5 m; sheet {@motor_cut}"
@@ -2005,14 +1840,8 @@
 "Коли блок мотора ставлять на кронштейн, два гвинти M3 × 8 циліндричні {#m3x8} міняють на M3 × 16 потайні {#m3x16}, аркуш {@rail_jt}."
 "When the motor unit goes on its bracket, the two M3 × 8 cap screws {#m3x8} are replaced by M3 × 16 countersunk screws {#m3x16}, sheet {@rail_jt}."
 
-"Потрібні два блоки, ЗУМ і ФОКУС: вони різняться тільки кришкою мотора й написом на кабелі"
-"Two units are needed, ZOOM and FOCUS: they differ only in the motor cover and the label on the cable"
-
 "Кришка мотора"
 "Motor cover"
-
-"закриває корпус ззаду, написом назовні"
-"closes the housing from behind, lettering outside"
 
 "2 гвинти M3 × 8 циліндричні {#m3x8}; на кронштейні — 2 гвинти M3 × 16 потайні {#m3x16}"
 "2 M3 × 8 cap screws {#m3x8}; on the bracket 2 M3 × 16 countersunk screws {#m3x16}"
@@ -2145,9 +1974,6 @@
 
 "Кабель лежить у вирізі стінки."
 "The cable lies in the notch of the wall."
-
-"Кришка мотора ЗУМ {#capz} або ФОКУС {#capf}, 2 гвинти M3 × 8 циліндричні {#m3x8}."
-"Motor cover ЗУМ (zoom) {#capz} or ФОКУС (focus) {#capf}, 2 M3 × 8 cap screws {#m3x8}."
 
 "Підписати другий кінець кабелю: «ЗУМ» або «ФОКУС»."
 "Label the other end of the cable: ZOOM or FOCUS."
@@ -2512,8 +2338,8 @@
 "Ліворуч тонке кільце: стрічка. Праворуч товсте: стрічка на проставці «+4»"
 "Left, a thin ring: the band alone. Right, a thick ring: the band on the “+4” spacer"
 
-"Замок: хвіст стрічки лежить на її язику, зубці язика — у прорізах"
-"Lock: the tail of the band lies on its tongue, the teeth of the tongue are in the slots"
+"Замок: хвіст стрічки лежить на її язику (на рисунку він помаранчевий), зубці язика — у прорізах"
+"Lock: the tail of the band lies on its tongue (orange in the picture), the teeth of the tongue are in the slots"
 
 "Ø під стрічкою, мм"
 "Ø under the band, mm"
@@ -2659,9 +2485,6 @@
 "Другий спосіб поставити блок керування, замість хомута"
 "Second way of mounting the control box, instead of the clamp"
 
-"графіт"
-"graphite"
-
 "Папка `1-control-box` — блок керування"
 "Folder `1-control-box`: control box"
 
@@ -2677,9 +2500,6 @@
 "лицем"
 "face down"
 
-"графіт, з 0,6 мм — помаранчевий"
-"graphite, orange from 0.6 mm"
-
 "кут"
 "corner"
 
@@ -2694,9 +2514,6 @@
 
 "у канавку"
 "in the groove"
-
-"капелюшком"
-"flange down"
 
 "Папка `2-box-mount` — кріплення блока керування: хомут **або** башмак"
 "Folder `2-box-mount`: mounting the control box, clamp **or** shoe"
@@ -2734,14 +2551,8 @@
 "зовнішньою стороною"
 "outer side down"
 
-"помаранчевий, з 0,6 мм — графіт"
-"orange, graphite from 0.6 mm"
-
 "зубами"
 "teeth down"
-
-"помаранчевий або графіт"
-"orange or graphite"
 
 "западина зуба"
 "tooth gap"
@@ -2794,14 +2605,8 @@
 "Шов"
 "Seam"
 
-"PETG, сопло 0,4 мм, без підтримок. «_x2» у назві файлу — скільки штук. Увесь комплект — близько 335 г і 18–21 год (розрахунок слайсера)"
-"PETG, 0.4 mm nozzle, no supports. “_x2” in a file name is how many to print. The whole kit is about 335 g and 18–21 h (slicer estimate)"
-
 "Пластик"
 "Plastic"
-
-"PETG; сушити 4–6 год при 65 °C"
-"PETG; dry for 4–6 h at 65 °C"
 
 "Сопло / стіл"
 "Nozzle / bed"
@@ -2830,32 +2635,11 @@
 "Спека, сонце"
 "Heat, sun"
 
-"ASA замість PETG: 250–260 °C"
-"ASA instead of PETG: 250–260 °C"
-
 "Друк: налаштування і пробні деталі"
 "Printing: settings and test pieces"
 
-"Два кольори одним соплом"
-"Two colours with one nozzle"
-
-"Кришка блока {#lid}: почати **графітом**, на висоті **0,6 мм** змінити пруток на **помаранчевий**."
-"Box lid {#lid}: start with **graphite**, at a height of **0.6 mm** change the filament to **orange**."
-
-"Кришки моторів {#capz} {#capf}: навпаки — почати помаранчевим, на 0,6 мм змінити на графіт."
-"Motor covers {#capz} {#capf}: the other way round, start with orange and change to graphite at 0.6 mm."
-
-"У слайсері — «Зміна кольору» (M600) на шарі, який починається на 0,6 мм: при шарі 0,2 — після третього."
-"In the slicer use “Change colour” (M600) on the layer that starts at 0.6 mm: with 0.2 mm layers, after the third."
-
-"Без зміни кольору теж можна: літери лишаться гравіюванням."
-"It also works without a colour change: the letters remain as an engraving."
-
 "Після друку"
 "After printing"
-
-"Написи на торцях блока затерти білою акриловою фарбою, зайве зняти спиртом."
-"Rub white acrylic paint into the lettering on the box ends, wipe off the rest with alcohol."
 
 "Вставки M3 {#ins} вплавляти паяльником 220–240 °C, **без натиску**, врівень."
 "M3 inserts {#ins}: sink them in with a soldering iron at 220–240 °C, **without pressing**, level with the surface."
@@ -2863,23 +2647,14 @@
 "Прорізи стрічки UNI {#band} злиплися на першому шарі — пройти ножем."
 "If the slots of the UNI band {#band} have fused on the first layer, go through them with a knife."
 
-"Про запас, за бажанням: ще один штовхач кнопки {#button} і одна шестерня мотора {#pinion}."
-"Spares, optional: one more button plunger {#button} and one more motor pinion {#pinion}."
-
-"Спочатку — три пробні деталі"
-"First — three test pieces"
-
-"Файли — у папці `FZ-1-models/2-test-pieces`. У сам привід вони не входять, тому номерів у них немає."
-"The files are in the folder `FZ-1-models/2-test-pieces`. They are not part of the drive, so they have no numbers."
-
 "`test-mesh-kit`: шар 0,16, 3 стінки, 100 %"
 "`test-mesh-kit`: layer 0.16, 3 walls, 100 %"
 
 "Приміряти посадку на вал мотора {#motor}: у плашці три отвори — **A, B, C**. Шестерню мотора {#pinion} зроблено під **B**."
 "Try the fit on the shaft of the motor {#motor}: the plate has three holes, **A, B, C**. The motor pinion {#pinion} is made to **B**."
 
-"Щільно сіло тільки A або C — змінити `shaft_d` і `shaft_flat` у `cad/pinion_28byj48.scad`."
-"If only A or C fits tightly, change `shaft_d` and `shaft_flat` in `cad/pinion_28byj48.scad`."
+"Щільно сіло тільки A або C — змінити `shaft_d` у моделі шестерні."
+"If only A or C fits tightly, change `shaft_d` in the pinion model."
 
 "Поставити велике колесо на вісь, мале — на осі **+.15 / 0 / −.15**. Крутиться легко й без клацань на «0» — друкуйте кільця як є."
 "Put the big wheel on its axle, the small one on the axles **+.15 / 0 / −.15**. If it turns easily and without clicks at “0”, print the rings as they are."
@@ -2901,12 +2676,6 @@
 
 "Не лізе — заміряти мотор, корпуси поки не друкувати."
 "If it does not fit, measure the motor and do not print the housings yet."
-
-"⚠ Ще до основи блока {#base} надрукуйте **кришку блока** {#lid} і прикладіть модуль OLED {#oled}: чотири отвори, екран, енкодер і кнопки мають збігтися."
-"⚠ Before the box base {#base}, print the **box lid** {#lid} and try the OLED module {#oled} on it: four holes, the screen, the encoder and the buttons must line up."
-
-"Три пробні деталі — близько 72 г пластику і 3–4 години друку — перевіряють усе найнеточніше"
-"Three test pieces, about 72 g of plastic and 3–4 hours of printing, check everything that is least certain"
 
 ""
 ""
@@ -3040,9 +2809,6 @@
 "Матеріали"
 "Materials"
 
-"PETG графіт і помаранчевий"
-"PETG graphite and orange"
-
 "по котушці"
 "a spool each"
 
@@ -3076,9 +2842,6 @@
 "латунна, Ø4,6–5,0 × до 5,7"
 "brass, Ø4.6–5.0 × up to 5.7"
 
-"основа блока — 9, корпуси моторів — по 4"
-"box base: 9, motor housings: 4 each"
-
 "паяльник"
 "soldering iron"
 
@@ -3087,9 +2850,6 @@
 
 "модуль OLED — 4 (у пластик), вушка моторів — по 2"
 "OLED module: 4 (into plastic), motor ears: 2 each"
-
-"кришка блока — 4; башмак — ще 2"
-"box lid — 4; shoe — 2 more"
 
 "головка до Ø6"
 "head up to Ø6"
@@ -3151,12 +2911,6 @@
 "Які гвинти брати"
 "Which screws to take"
 
-"Дивіться на головку: потайні (DIN 7991) і напівкруглі (ISO 7380) звичайними гвинтами не замінити — кришка блока, плата й кронштейни не сядуть."
-"Mind the heads: countersunk (DIN 7991) and button-head (ISO 7380) screws cannot be replaced by ordinary ones, or the box lid, the board and the brackets will not seat."
-
-"Шайби M4 і M6 не пропускати: без них головки гвинтів вдавлюються в пластик і затяжка слабшає."
-"Do not leave out the M4 and M6 washers: without them the screw heads sink into the plastic and the joint loosens."
-
 "На весь FZ-1: блок керування, два мотори, планка, хомут або башмак"
 "For the whole FZ-1: control box, two motors, rail, clamp or shoe"
 
@@ -3177,9 +2931,6 @@
 
 "ОК → «ІНФО»: «ДРАЙВЕР ЗУМУ: ОК» і «ДРАЙВЕР ФОКУСА: ОК». Прошивка сама знайшла обидва через UART і задала струм."
 "OK → “INFO”: “ZOOM DRIVER: OK” and “FOCUS DRIVER: OK”. The firmware has found both over UART and set the current."
-
-"**Зняти живлення.** Під’єднати мотори: кабель ЗУМ {#czoom} — у гніздо «ЗУМ», кабель ФОКУС {#cfoc} — у гніздо «ФОКУС». Знову подати живлення."
-"**Remove the power.** Connect the motors: ZOOM cable {#czoom} to the socket “ЗУМ” (zoom), FOCUS cable {#cfoc} to the socket “ФОКУС” (focus). Power up again."
 
 "Повернути ручку енкодера {#knob}: вибраний мотор крутиться тихо й рівно. Натиснути на неї — вибрати другий."
 "Turn the encoder knob {#knob}: the selected motor runs quietly and evenly. Press the knob to select the other one."
@@ -3355,14 +3106,8 @@
 "крок: дрібний → середній → великий"
 "step: fine → medium → coarse"
 
-"Кнопка **ОК**"
-"**OK** button"
-
 "меню"
 "menu"
-
-"Кнопка **НАЗАД**"
-"**BACK** button (НАЗАД)"
 
 "стоп обох моторів"
 "stops both motors"
@@ -3837,5 +3582,340 @@
 "Праворуч кабелів немає: там руків’я, міст і кришка карт пам’яті."
 "No cables on the right: the camera grip, the bridge and the memory card door are there."
 
-"Для принтерів Bambu Lab є готові файли, з AMS і без неї, — інструкція 9."
-"For Bambu Lab printers there are ready files, with and without AMS: instruction 9."
+# ---- випуск 7: новий корпус блока, кришки моторів, одноколірні деталі
+
+"у диску керування: НАЗАД і ОК"
+"in the control dial: BACK and OK"
+
+"блок — 7, кожен корпус мотора — 4"
+"box 7, each motor housing 4"
+
+"тільки з башмаком: башмак → дно блока"
+"only with the shoe: shoe → bottom of the box"
+
+"під кришкою блока; назовні видно лінію, літери й знаки"
+"under the box lid; the line, letters and signs are seen from outside"
+
+"у круглому отворі кришки блока, навколо вала енкодера"
+"in the round hole of the box lid, around the encoder shaft"
+
+"у кришці мотора Z, зсередини"
+"in motor cover Z, from inside"
+
+"у кришці мотора F, зсередини"
+"in motor cover F, from inside"
+
+"основа → кришка блока, знизу"
+"base → box lid, from below"
+
+"97,8 × 54,4 × 31"
+"97.8 × 54.4 × 31"
+
+"з ручкою енкодера — 47,6 за висотою; з гніздами моторів — 104 за довжиною"
+"height with the encoder knob 47.6; length with the motor sockets 104"
+
+"кришку тримають три зачепи й два гвинти знизу"
+"the lid is held by three hooks and two screws from below"
+
+"Випуск 7 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
+"Issue 7 of 27 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
+
+"Дивіться на головку: потайні (DIN 7991, у магазинах ще й ISO 10642) і напівкруглі (ISO 7380) звичайними гвинтами не замінити — кришка блока, плата й кронштейни не сядуть."
+"Mind the heads: countersunk (DIN 7991, also sold as ISO 10642) and button-head (ISO 7380) screws cannot be replaced by ordinary ones, or the box lid, the board and the brackets will not seat."
+
+"Спочатку кришку блока {#lid} з диском {#dial} — приміряти модуль OLED {#oled}, потім решту."
+"First the box lid {#lid} with the dial {#dial}: try the OLED module {#oled} in them, then the rest."
+
+"Вставки M3 {#ins} → модуль MP1584 і плата {#board} → радіомодуль {#nrf} → гнізда → кришка блока з рамкою {#frame}, диском {#dial} і модулем OLED."
+"M3 inserts {#ins} → MP1584 module and board {#board} → radio module {#nrf} → sockets → box lid with the frame {#frame}, dial {#dial} and OLED module."
+
+"Деталі рознесено по вертикалі в тому порядку, у якому вони стають на місце: знизу основа, зверху ручка енкодера; два гвинти кришки заходять знизу"
+"Parts are spread vertically in the order they go in: the base at the bottom, the encoder knob on top; the two lid screws enter from below"
+
+"ручка енкодера {#knob}; під нею зазор ≈ 1 мм — ручка натискається"
+"encoder knob {#knob}; a gap of ≈ 1 mm under it lets the knob be pressed"
+
+"диск керування {#dial}: конус навколо вала енкодера, у ньому дві кнопки {#button}"
+"control dial {#dial}: a cone around the encoder shaft with the two buttons {#button} in it"
+
+"плита кришки блока {#lid}; знизу на ній — 4 стовпчики під модуль OLED"
+"plate of the box lid {#lid}; 4 posts for the OLED module under it"
+
+"рамка блока {#frame} між кришкою й основою: назовні видно тонку помаранчеву лінію"
+"box frame {#frame} between the lid and the base: a thin orange line is seen from outside"
+
+"⚠ **Щоб не переплутати сторони,** поставте основу так: отвори живлення і USB — ліворуч, два круглі отвори гнізд GX12 — праворуч. Унизу рисунків — передня стінка, ближча до вас; радіомодуль — біля задньої. Дві високі колони праворуч — для гвинтів кришки."
+"⚠ **To keep the sides straight,** place the base like this: the power and USB holes on the left, the two round holes for the GX12 sockets on the right. The front wall, nearer to you, is at the bottom of the pictures; the radio module is at the rear one. The two tall columns on the right are for the lid screws."
+
+"3 — у стовпчики плати зверху; 2 — у дно знизу, ±13 мм від середини впоперек блока; 2 — у бобишки кришки, зсередини"
+"3 into the board posts from above; 2 into the bottom from below, ±13 mm from the middle across the box; 2 into the bosses of the lid, from inside"
+
+"кришка блока, зсередини: літери й знаки — у прорізи"
+"the box lid, from inside: letters and signs into the openings"
+
+"без клею: у складеному блоці її затиснуто між кришкою й основою"
+"no glue: in the assembled box it is clamped between the lid and the base"
+
+"круглий отвір кришки блока, зсередини, вузьким кінцем назовні"
+"round hole of the box lid, from inside, narrow end outwards"
+
+"без кріплення: його тримає модуль OLED"
+"no fastener: held by the OLED module"
+
+"два дугові прорізи диска {#dial}, зсередини, широким боком до модуля OLED"
+"two arc-shaped openings of the dial {#dial}, from inside, wide side towards the OLED module"
+
+"на основу блока: три зачепи — під уступи стінок, посунути вліво на 2 мм"
+"onto the box base: three hooks under the ledges of the walls, slide 2 mm to the left"
+
+"2 гвинти M3 × 25 потайні {#m3x25} знизу, крізь основу; шестигранник 2 мм"
+"2 M3 × 25 countersunk screws {#m3x25} from below, through the base; 2 mm hex key"
+
+"зусиллям руки, без ударів; лишити ≈ 1 мм до диска"
+"by hand, no hammering; leave ≈ 1 mm to the dial"
+
+"Дно: гайка 1/4″, дві вставки M3 і два гвинти кришки"
+"Bottom: 1/4″ nut, two M3 inserts and the two lid screws"
+
+"Кришку блока {#lid} покласти лицем униз на м’яке. У дві бобишки праворуч уже втоплено вставки M3 (крок 1)."
+"Lay the box lid {#lid} face down on something soft. The two bosses on the right already hold their M3 inserts (step 1)."
+
+"Рамку блока {#frame} вкласти літерами вниз: «FZ-1», F, Z і два знаки мають зайти у свої прорізи врівень із лицем кришки. Притиснути по всьому периметру. Якщо літера не йде — зрізати нитку на її краю, силою не давити."
+"Put in the box frame {#frame}, letters down: “FZ-1”, F, Z and the two signs must go into their openings, level with the face of the lid. Press it down all the way round. If a letter does not go in, cut the thread off its edge, do not force it."
+
+"Диск керування {#dial} вставити в круглий отвір вузьким кінцем назовні, у його дугові прорізи — дві кнопки диска {#button}: вони однакові й мають ходити вільно."
+"Put the control dial {#dial} into the round hole, narrow end outwards, and the two dial buttons {#button} into its arc-shaped openings: they are identical and must move freely."
+
+"Модуль OLED {#oled} опустити на чотири стовпчики екраном униз: втулка енкодера входить у диск, кнопки модуля лягають на кнопки диска."
+"Lower the OLED module {#oled} onto the four posts, screen down: the encoder bushing goes into the dial, the buttons of the module rest on the dial buttons."
+
+"Перевірити обидві кнопки диска: клацання є, кнопка повертається сама."
+"Check both dial buttons: they click and come back by themselves."
+
+"Сім вставок: 3 — у стовпчики плати зверху, 2 — у дно **знизу**, 2 — у бобишки кришки {#lid}."
+"Seven inserts: 3 into the board posts from above, 2 into the bottom **from below**, 2 into the bosses of the lid {#lid}."
+
+"Скласти кришку блока {#lid} з рамкою, диском і кнопками за аркушем {@box_lid}."
+"Assemble the box lid {#lid} with the frame, dial and buttons as on sheet {@box_lid}."
+
+"Опустити кришку блока {#lid} на основу блока {#base}, **зсунувши її на 2 мм праворуч**, і посунути ліворуч, доки краї не збіжаться: три зачепи заходять під уступи стінок. Щілини по периметру немає, кришка не пружинить. Якщо пружинить — провід потрапив на конденсатор або на стовпчик."
+"Lower the box lid {#lid} onto the box base {#base} **2 mm to the right of its place** and slide it to the left until the edges match: three hooks go under the ledges of the walls. There is no gap around the edge and the lid does not spring back. If it does, a wire is caught on a capacitor or a post."
+
+"Перевернути блок, притримуючи кришку. 2 гвинти M3 × 25 потайні {#m3x25} — у два отвори дна з боку гнізд GX12, шестигранник 2 мм: наживити обидва, затягнути до упору і ще близько ¼ оберта. На лиці гвинтів немає."
+"Turn the box over, holding the lid. 2 M3 × 25 countersunk screws {#m3x25} go into the two holes of the bottom at the GX12 socket end, 2 mm hex key: start both, tighten to the stop plus about ¼ turn. There are no screws on the face."
+
+"Ручку енкодера {#knob} надіти на вал рукою, без ударів, лишивши ≈ 1 мм до диска. Натиснути: енкодер клацає, ручка відходить назад."
+"Push the encoder knob {#knob} onto the shaft by hand, no hammering, leaving ≈ 1 mm to the dial. Press it: the encoder clicks and the knob comes back."
+
+"Ручка енкодера крутиться вільно й натискається; кнопки диска НАЗАД (стрілка) і ОК (крапка) клацають, сам диск не обертається."
+"The encoder knob turns freely and can be pressed; the dial buttons BACK (arrow) and OK (dot) click, the dial itself does not turn."
+
+"⚠ **Деталі блока попередніх випусків** (основа, кришка, штовхачі, ручка — чотири гвинти на лиці) з новими не збираються: друкувати всі нові деталі блока разом. Плата, модулі й роз’єми підходять ті самі.\n\n**Щоб відкрити блок:** відкрутити два гвинти знизу, зняти ручку, посунути кришку на 2 мм праворуч і підняти."
+"⚠ **Box parts of earlier issues** (base, lid, plungers, knob, with four screws on the face) do not fit the new ones: print all the new box parts together. The board, the modules and the connectors are the same.\n\n**To open the box:** undo the two screws from below, take off the knob, slide the lid 2 mm to the right and lift it."
+
+"Останній крок: кришка блока, два гвинти знизу, ручка енкодера"
+"Last step: box lid, two screws from below, encoder knob"
+
+"чорний; однаковий для обох"
+"black; the same for both"
+
+"Потрібні два блоки, ЗУМ і ФОКУС: вони різняться тільки кришкою мотора з її вставкою й написом на кабелі"
+"Two units are needed, ZOOM and FOCUS: they differ only in the motor cover with its insert and in the label on the cable"
+
+"закриває корпус ззаду, літерою назовні; зсередини в ній лежить помаранчева вставка {#insz} або {#insf}"
+"closes the housing from behind, letter outwards; the orange insert {#insz} or {#insf} lies in it from inside"
+
+"Вставку Z {#insz} або F {#insf} вкласти в кришку зсередини: літера — у проріз, врівень."
+"Put the insert Z {#insz} or F {#insf} into the cover from inside: the letter goes into the opening, level."
+
+"Кришка мотора Z {#capz} або F {#capf}, 2 гвинти M3 × 8 циліндричні {#m3x8}."
+"Motor cover Z {#capz} or F {#capf}, 2 M3 × 8 cap screws {#m3x8}."
+
+"чорний"
+"black"
+
+"плазом, літерами вгору"
+"flat, letters up"
+
+"вузьким кінцем"
+"narrow end"
+
+"плоским боком"
+"flat side"
+
+"плазом, літерою вгору"
+"flat, letter up"
+
+"Два кольори без зміни прутка"
+"Two colours without changing the filament"
+
+"Кожна деталь — **одного кольору**: пауз і зміни прутка немає, AMS не потрібна."
+"Every part is **one colour**: no pauses and no filament changes, no AMS needed."
+
+"Помаранчеве — окремі суцільні деталі: рамка блока {#frame}, кнопки диска {#button}, вставки кришок {#insz} {#insf}, шестерні {#pinion}."
+"The orange parts are separate and solid: box frame {#frame}, dial buttons {#button}, cover inserts {#insz} {#insf}, pinions {#pinion}."
+
+"Їхні літери заходять зсередини в наскрізні прорізи чорних деталей: колір іде на всю товщину."
+"Their letters go from inside into openings right through the black parts, so the colour runs through the full thickness."
+
+"Помаранчеві деталі — заповнення **100 %**: інакше крізь колір просвічує чорне."
+"Orange parts need **100 %** infill, otherwise the black shows through the colour."
+
+"Готові файли для принтерів Bambu Lab — інструкція 9."
+"Ready files for Bambu Lab printers: instruction 9."
+
+"Написи «USB» і «9–12 V» на торці блока можна затерти білою акриловою фарбою, зайве зняти спиртом."
+"The “USB” and “9–12 V” labels on the end of the box can be filled with white acrylic paint; wipe off the excess with alcohol."
+
+"Про запас, за бажанням: ще одна кнопка диска {#button} і одна шестерня мотора {#pinion}."
+"Spares, if you like: one more dial button {#button} and one motor pinion {#pinion}."
+
+"⚠ Ще до основи блока {#base} надрукуйте **кришку блока** {#lid} з диском {#dial} і прикладіть модуль OLED {#oled}: чотири отвори, екран, енкодер і кнопки мають збігтися."
+"⚠ Before the box base {#base}, print the **box lid** {#lid} with the dial {#dial} and try the OLED module {#oled} on it: the four holes, the screen, the encoder and the buttons must line up."
+
+"PETG або ABS: чорний і помаранчевий"
+"PETG or ABS: black and orange"
+
+"блок — 7, корпуси моторів — по 4"
+"box 7, motor housings 4 each"
+
+"тільки для башмака: башмак → дно блока"
+"only for the shoe: shoe → bottom of the box"
+
+"Кнопка диска **ОК**, біля крапки"
+"Dial button **OK**, at the dot"
+
+"Кнопка диска **НАЗАД**, біля стрілки"
+"Dial button **BACK**, at the arrow"
+
+"Шайби M4 і M6 не пропускати: без них головки гвинтів вдавлюються в пластик і затяжка слабшає."
+"Do not leave out the M4 and M6 washers: without them the screw heads sink into the plastic and the joint loosens."
+
+"Спочатку — пробні деталі"
+"Test parts first"
+
+"Файли з папки `2-test-pieces`: прикласти до мотора й до клітки, скласти пробу літер."
+"The files from the folder `2-test-pieces`: try them on the motor and on the cage, put the lettering test together."
+
+"чорна"
+"black"
+
+"чорна, літери наскрізні"
+"black, letters cut through"
+
+"помаранчева, з літерами"
+"orange, with letters"
+
+"чорний, тримає дві кнопки"
+"black, holds two buttons"
+
+"чорна; файл — за валом модуля"
+"black; the file depends on the shaft"
+
+"помаранчеві: НАЗАД і ОК"
+"orange: BACK and OK"
+
+"макетка, аркуш {@board_top}"
+"perfboard, sheet {@board_top}"
+
+"22 × 17 мм; виставити 5,0 В"
+"22 × 17 mm; set it to 5.0 V"
+
+"nRF24L01+ mini; тільки 3,3 В"
+"nRF24L01+ mini; 3.3 V only"
+
+"РКС 210991, екран 1,3″"
+"RKS 210991, 1.3″ screen"
+
+"3 — плата, 2 — кришка, 2 — дно"
+"3 board, 2 lid, 2 bottom"
+
+"DIN 7991; знизу в кришку"
+"DIN 7991; from below into the lid"
+
+"на R6–R9, не видно"
+"on R6–R9, not visible"
+
+"22 × 17 × 1 мм, під MP1584"
+"22 × 17 × 1 mm, under the MP1584"
+
+"Рамка — у кришці"
+"Frame in the lid"
+
+"Диск — в отвір"
+"Dial into the hole"
+
+"Дві кнопки — у диск"
+"Two buttons into the dial"
+
+"Зачеп кришки під уступом стінки"
+"Lid hook under the ledge of the wall"
+
+"Гвинт M3 × 25 у вставці кришки"
+"M3 × 25 screw in the lid insert"
+
+"чорна, проріз — літера Z"
+"black, letter Z cut through"
+
+"чорна, проріз — літера F"
+"black, letter F cut through"
+
+"помаранчева, з літерою Z"
+"orange, with the letter Z"
+
+"помаранчева, з літерою F"
+"orange, with the letter F"
+
+"18 зубів, модуль 0,8"
+"18 teeth, module 0.8"
+
+"на кінці кабелю, не видно"
+"on the cable end, not visible"
+
+"5 В, 4 проводи, аркуш {@conn}"
+"5 V, 4 wires, sheet {@conn}"
+
+"2 — спереду, 2 — у стовпчиках"
+"2 in the front, 2 in the posts"
+
+"DIN 912; доки без кронштейна"
+"DIN 912; until on the bracket"
+
+"PETG або ABS, сопло 0,4 мм, без підтримок, кожна деталь — одним кольором. «_x2» — скільки штук. Увесь комплект — близько 335 г і 19 год (розрахунок, PETG)"
+"PETG or ABS, 0.4 mm nozzle, no supports, every part in one colour. “_x2” is the quantity. The whole kit takes about 335 g and 19 h (estimate, PETG)"
+
+"Пробні деталі — близько 75 г пластику і 3–4 години друку — перевіряють усе найнеточніше"
+"The test pieces — about 75 g of plastic and 3–4 hours of printing — check everything that is least certain"
+
+"PETG або ABS; нижче — для PETG"
+"PETG or ABS; the values below are for PETG"
+
+"Сушити"
+"Drying"
+
+"4–6 год при 65 °C"
+"4–6 h at 65 °C"
+
+"ABS або ASA замість PETG"
+"ABS or ASA instead of PETG"
+
+"Файли — у папці `FZ-1-models/2-test-pieces`. У сам привід вони не входять, тому номерів у них немає."
+"The files are in the folder `FZ-1-models/2-test-pieces`. They are not part of the drive, so they have no numbers."
+
+"**Спершу — проба літер:** `test-letters-plate` чорним, `test-letters-insert` помаранчевим. Вставка заходить у плашку зсередини рукою, літери стають врівень із лицем."
+"**The lettering test comes first:** `test-letters-plate` in black, `test-letters-insert` in orange. The insert goes into the plate from inside by hand, and the letters end up level with the face."
+
+"**Корпус блока і кришки моторів ще не надруковано, планку й кронштейни на камері не приміряно.** Розміри кілець, клітки й модуля OLED — з фото та паспортів. Заводські плати не виготовляли."
+"**The box and the motor covers have not been printed yet; the rail and brackets have not been tried on the camera.** The sizes of the rings, cage and OLED module come from photos and data sheets. The factory boards have not been made."
+
+"П’ять пробних деталей, друкувати першими"
+"Five test pieces, print them first"
+
+"**Зняти живлення.** Під’єднати мотори: кабель ЗУМ {#czoom} — у гніздо під літерою Z, кабель ФОКУС {#cfoc} — у гніздо під літерою F. Знову подати живлення."
+"**Remove the power.** Connect the motors: ZOOM cable {#czoom} to the socket under the letter Z, FOCUS cable {#cfoc} to the socket under the letter F. Power up again."
+
+"До цих дев’яти штирів модуля OLED паяти проводи"
+"The nine wires are soldered to these pins of the OLED module"
+
+"Припаяти до плати проводи: 4 — до MP1584, по ~6 см; 7 — до радіомодуля {#nrf}, по ~5 см; 9 — до модуля OLED {#oled}, по ~7 см. Кінці біля модуля OLED паяють останніми, у кроці 6: на рисунку вони вже припаяні."
+"Solder the wires to the board: 4 to the MP1584, ~6 cm each; 7 to the radio module {#nrf}, ~5 cm each; 9 to the OLED module {#oled}, ~7 cm each. The ends at the OLED module are soldered last, in step 6; in the picture they are already soldered."

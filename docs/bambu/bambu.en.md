@@ -2,31 +2,58 @@
 
 **English** · [Українська](bambu.uk.md)
 
-Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file holds all the parts of the product, laid out on plates. Layers, walls and infill are set: all that is left is to open the file, slice and print. No AMS is needed.
+Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file holds all the parts of the product, laid out on plates. Layers, walls and infill are set: all that is left is to open the file, slice and print. Every part has one colour, so no AMS is needed.
 
-![All FZ-1 parts: file `FZ-1_usi-detali_bez-AMS`](pics/en/all-FZ-1.jpg)
+![All FZ-1 parts: file `FZ-1_usi-detali`](pics/en/all-FZ-1.jpg)
 
-*All FZ-1 parts: file `FZ-1_usi-detali_bez-AMS`*
+*All FZ-1 parts: file `FZ-1_usi-detali`*
 
 # 1. Which file to take
 
-1. Open the folder of your printer (list in section 6). The printer is also in the file name: `FZ-1_usi-detali_bez-AMS_X1C.3mf`.
-2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS.3mf`.
-3. Take a file from the table. All of them are for one spool and one colour, with no pauses (`bez-AMS` means “without AMS”).
+1. Open the folder of your printer (list in section 7). The printer is also in the file name: `FZ-1_usi-detali_X1C_v7.3mf`.
+2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS_v7.3mf`.
+3. Take a file from the table.
 
 | File | What is in it |
 |---|---|
-| `FZ-1_usi-detali_bez-AMS` | all FZ-1 parts: 27 pcs on 11 plates |
-| `FZ-1_probni-detali` | three FZ-1 test pieces: print them first |
+| `FZ-1_usi-detali` | all FZ-1 parts: 31 pcs on 11 plates |
+| `FZ-1_probni-detali` | FZ-1 test pieces: print them first |
 | `FZ-1_inshi-kiltsia` | 18 rings with another bore, for when the rings from the kit do not fit |
 | `FZ-1_staryi-variant` | the old version of the rail and brackets. They do not fit the new ones |
-| `Korpus-mosta_usi-detali_bez-AMS` | all parts of the bridge case: 8 pcs on 5 plates |
+| `Korpus-mosta_usi-detali` | all parts of the bridge case: 9 pcs on 6 plates |
 
-The lettering on the covers and the case can be printed in another colour. The files for that are kept separately, in the folder `2-kolory`, with or without an AMS (section 5).
+⚠ The name ends in `v7`, the bridge case file in `v8`: this is the issue number. Other files are old, do not use them.
 
 ⚠ There are several plates in a file. To see all of them, zoom out with the mouse wheel. In the object list every plate has its own line.
 
-# 2. Which plastic
+# 2. Which colour to load
+
+The colour is at the start of the plate name. The black plates come first, the orange ones last.
+
+| File | Black plates | Orange plates |
+|---|---|---|
+| `FZ-1_usi-detali` | 1–9 | 10 and 11 |
+| `FZ-1_probni-detali` | 1, 3 and 4 | 2 |
+| `Korpus-mosta_usi-detali` | 1, 2 and 3 | 4, 5 and 6 |
+
+The program shows all plates in one colour, because the file has one spool. A part gets the colour that is loaded in the printer.
+
+Do not change the spool during a print: there are no pauses in the files. The orange letters and lines are separate solid parts. They go into the black parts from the inside, and the letters end up level with the face:
+
+![Box lid (2) and Box frame (55); Motor cover F (focus) (13) and Insert F (focus) (58); Body (B1) and Face insert (B20)](pics/letters.jpg)
+
+*Box lid (2) and Box frame (55); Motor cover F (focus) (13) and Insert F (focus) (58); Body (B1) and Face insert (B20)*
+
+| Black part | What goes into it |
+|---|---|
+| Box lid (2) | Box frame (55) |
+| Motor cover Z (zoom) (12) | Insert Z (zoom) (57) |
+| Motor cover F (focus) (13) | Insert F (focus) (58) |
+| Body (B1) | Face insert (B20) |
+
+No glue is needed: after assembly the neighbouring parts hold the insert in place.
+
+# 3. Which plastic
 
 | Plastic | When to use it | Keeps its shape up to | Folder for the X1 Carbon |
 |---|---|---|---|
@@ -37,7 +64,7 @@ The lettering on the covers and the case can be printed in another colour. The f
 
 The temperatures come from the Bambu Lab data sheets (HDT, 0.45 MPa). Under a constant load a part creeps at a lower temperature too.
 
-⚠ Do not combine different plastics in one part: ABS and PETG do not stick to each other.
+The black and the orange plates can be printed in different plastics, for example black in ABS and orange in PETG. Take each plate from the file for its plastic: the parts will fit each other.
 
 ## ABS and ASA
 
@@ -68,17 +95,18 @@ For other printers the files are for PETG only. To switch your file to ABS or AS
 3. For the large parts: Others → Brim type: Outer brim only, Brim width: 8 mm. Gears, rings and knobs need no brim.
 4. Warm up the chamber before printing: bed at 100 °C for 10–15 min.
 
-# 3. What to print first
+# 4. What to print first
 
-- **FZ-1:** the file `FZ-1_probni-detali`. Try the pieces on as described in “FZ-1 — printing the parts” (instruction 3), and only then print the rest.
-- **Bridge case:** plate 1, Template spacer (B3). Hold it against the cage: the holes must line up. Then plates 2, 3 and 4.
-- If the case does not need to swivel, print plate 5, Lid without swivel (B7), instead of plates 3 and 4.
+- **FZ-1, lettering:** the file `FZ-1_probni-detali`, plates 1 and 2, about half an hour together. Press the orange insert into the black plate from behind with a finger: the letters must go in and end up level with the face. If they do not go in, see section 10.
+- **FZ-1, sizes:** plates 3 and 4 of the same file. Try the pieces on as described in “FZ-1 — printing the parts” (instruction 3), and only then print the rest.
+- **Bridge case:** plate 1, Template spacer (B3). Hold it against the cage: the holes must line up. Then plates 2–5.
+- If the case does not need to swivel, print plate 6, Lid without swivel (B7), instead of plates 3 and 5.
 
-# 4. How to print
+# 5. How to print
 
 1. **Open the file:** File → Open Project. Bambu Studio 2.9.2 or newer is needed. The ABS and ASA files for the X1 Carbon bring up a notice about modified G-codes: this is the chamber warm-up, confirm it.
-2. **Check the spool.** There is one in the Project Filaments list, of the plastic the file was made for. The colour does not matter.
-3. **Choose the plate** by clicking on it. Delete what you do not need: only one of the two encoder knobs is used (plate 6), and rings are needed only for your own lenses (plates 8–10).
+2. **Check the spool.** There is one in the Project Filaments list, of the plastic the file was made for. Its colour on the screen does not matter.
+3. **Choose the plate** by clicking on it. Delete what you do not need: only one of the two encoder knobs is used (plate 1), and rings are needed only for your own lenses (plates 6–9).
 4. **Slice:** Slice plate.
 5. **Send to the printer:** Print plate. In the window that opens, match the filament of the file with “Ext”: this is the external spool. With an AMS, choose the slot you need instead.
 
@@ -88,45 +116,21 @@ On printers with two nozzles the spool goes to the right nozzle.
 
 Only the old rail needs supports: its file has them switched on, clean them out of the slots after printing.
 
-# 5. Two colours
+# 6. If some parts are already printed
 
-There are four two-colour parts: Box lid (2), Motor cover ФОКУС (focus) (13), Motor cover ЗУМ (zoom) (12) and Body (B1). The files are in the folder `2-kolory` (“two colours”), and each of them also holds all the parts of the product. Both spools must be of the same plastic.
-
-| File | When to take it |
-|---|---|
-| `…_bez-AMS_2-kolory` | no AMS: the printer pauses by itself and you change the spool |
-| `…_AMS` | with AMS: the colours change by themselves |
-
-⚠ Without an AMS do not take the file `…_AMS`: the printer either refuses it or prints everything in one colour without stopping.
-
-## Without AMS, with a pause
-
-| Part | Start with | Load at the pause |
+| Product | Plates to print | What is on them |
 |---|---|---|
-| **Box lid (2)** | graphite | 0.6 mm → orange |
-| **Motor cover ЗУМ (zoom) (12)** | orange | 0.6 mm → graphite |
-| **Motor cover ФОКУС (focus) (13)** | orange | 0.6 mm → graphite |
-| **Body (B1)** | graphite | 0.6 mm → orange; 1 mm → graphite |
+| **FZ-1** | 1, 2 and 10 | the new unit housing and the motor covers with their inserts |
+| **Bridge case** | 2 and 4 | Body (B1) and Face insert (B20) |
 
-1. Open the file `…_bez-AMS_2-kolory`: File → Open Project. If the program asks, choose “Open as project”, otherwise the pause is lost. The file has one spool: do not add a second one.
-2. Slice the plate. A pause mark appears on the layer slider on the right. If it is not there, another file is open.
-3. Load the starting colour and send the plate to the printer as in section 4. The order of colours is also in the name of the plate.
-4. At the given height the printer pauses by itself. On its screen: Filament → external spool (Ext) → Unload. Insert the second colour → Load, and wait until the colour is clean. With ABS and ASA keep the door shut and change the spool at the back: the thin first layers can come loose.
-5. Press Resume.
+All other parts fit, except two if they were printed before 27 Dec 2026:
 
-To add a pause to a part of your own: slice it, move the layer slider to the first layer of the new colour, right-click the slider → “Add Pause”, and slice again.
+- Rail (8): plate 4. Brackets engraved “R 9” and “L 10” fit: delete them from this plate.
+- UNI band (17): plate 9.
 
-## With AMS
+The old parts of the unit (1–4) do not go together with the new ones.
 
-Spool 1 is graphite, 2 is orange. Assign the AMS colours before printing. On printers with two nozzles, graphite is the right nozzle and orange the left one.
-
-This is the face of the printed parts:
-
-| ![Box lid (2)](pics/face-lid.jpg) | ![Motor cover ФОКУС (focus) (13), Motor cover ЗУМ (zoom) (12)](pics/face-covers.jpg) | ![Body (B1)](pics/face-b1.jpg) |
-|:---:|:---:|:---:|
-| Box lid (2) | Motor cover ФОКУС (focus) (13), Motor cover ЗУМ (zoom) (12) | Body (B1) |
-
-# 6. Printers
+# 7. Printers
 
 Each has its own folder:
 
@@ -138,33 +142,33 @@ The folders `X1C/ABS` and `X1C/ASA` use a printer profile with the chamber warm-
 
 If there is a profile for exactly your spool, for example SUNLU PETG, it is better to choose that one. The shrinkage allowance is in the parts themselves and stays.
 
-# 7. Plates
+# 8. Plates
 
 ## `FZ-1_usi-detali`
 
-| ![Plate 1. Box lid](pics/en/FZ-1_usi-detali_bez-AMS-1.jpg) | ![Plate 2. Motor covers](pics/en/FZ-1_usi-detali_bez-AMS-2.jpg) |
+| ![Plate 1. Black — box lid, dial, knobs (two to choose from), motor covers](pics/en/FZ-1_usi-detali-1.jpg) | ![Plate 2. Black — box base](pics/en/FZ-1_usi-detali-2.jpg) |
 |:---:|:---:|
-| Plate 1. Box lid | Plate 2. Motor covers |
+| Plate 1. Black — box lid, dial, knobs (two to choose from), motor covers | Plate 2. Black — box base |
 
-| ![Plate 3. Box base and clamp](pics/en/FZ-1_usi-detali_AMS-3.jpg) | ![Plate 4. Rail and brackets](pics/en/FZ-1_usi-detali_AMS-4.jpg) |
+| ![Plate 3. Black — clamp and shoe](pics/en/FZ-1_usi-detali-3.jpg) | ![Plate 4. Black — rail and brackets](pics/en/FZ-1_usi-detali-4.jpg) |
 |:---:|:---:|
-| Plate 3. Box base and clamp | Plate 4. Rail and brackets |
+| Plate 3. Black — clamp and shoe | Plate 4. Black — rail and brackets |
 
-| ![Plate 5. Motor housings](pics/en/FZ-1_usi-detali_AMS-5.jpg) | ![Plate 6. Encoder knob (two to choose from) and shoe](pics/en/FZ-1_usi-detali_AMS-6.jpg) |
+| ![Plate 5. Black — motor housings](pics/en/FZ-1_usi-detali-5.jpg) | ![Plate 6. Black — rings for Nikon 16-85](pics/en/FZ-1_usi-detali-6.jpg) |
 |:---:|:---:|
-| Plate 5. Motor housings | Plate 6. Encoder knob (two to choose from) and shoe |
+| Plate 5. Black — motor housings | Plate 6. Black — rings for Nikon 16-85 |
 
-| ![Plate 7. Plungers and motor pinions](pics/en/FZ-1_usi-detali_bez-AMS-7.jpg) | ![Plate 8. Rings for Nikon 16-85](pics/en/FZ-1_usi-detali_AMS-8.jpg) |
+| ![Plate 7. Black — rings for Lumix 35-100](pics/en/FZ-1_usi-detali-7.jpg) | ![Plate 8. Black — rings for Olympus 14-45](pics/en/FZ-1_usi-detali-8.jpg) |
 |:---:|:---:|
-| Plate 7. Plungers and motor pinions | Plate 8. Rings for Nikon 16-85 |
+| Plate 7. Black — rings for Lumix 35-100 | Plate 8. Black — rings for Olympus 14-45 |
 
-| ![Plate 9. Rings for Lumix 35-100](pics/en/FZ-1_usi-detali_AMS-9.jpg) | ![Plate 10. Rings for Olympus 14-45](pics/en/FZ-1_usi-detali_AMS-10.jpg) |
+| ![Plate 9. Black — UNI rings](pics/en/FZ-1_usi-detali-9.jpg) | ![Plate 10. ORANGE — box frame, dial buttons, cover inserts](pics/en/FZ-1_usi-detali-10.jpg) |
 |:---:|:---:|
-| Plate 9. Rings for Lumix 35-100 | Plate 10. Rings for Olympus 14-45 |
+| Plate 9. Black — UNI rings | Plate 10. ORANGE — box frame, dial buttons, cover inserts |
 
-![Plate 11. UNI rings](pics/en/FZ-1_usi-detali_AMS-11.jpg)
+![Plate 11. ORANGE — motor pinions](pics/en/FZ-1_usi-detali-11.jpg)
 
-*Plate 11. UNI rings*
+*Plate 11. ORANGE — motor pinions*
 
 
 ## `FZ-1_inshi-kiltsia`
@@ -185,89 +189,96 @@ The bore is counted from the ring in the kit. How to measure the lens and choose
 
 ## `FZ-1_probni-detali`
 
-| ![Plate 1. Tooth test kit](pics/en/FZ-1_probni-detali-1.jpg) | ![Plate 2. Rail and motor housing tests](pics/en/FZ-1_probni-detali-2.jpg) |
+| ![Plate 1. Black — lettering test (plate)](pics/en/FZ-1_probni-detali-1.jpg) | ![Plate 2. ORANGE — lettering test (insert)](pics/en/FZ-1_probni-detali-2.jpg) |
 |:---:|:---:|
-| Plate 1. Tooth test kit | Plate 2. Rail and motor housing tests |
+| Plate 1. Black — lettering test (plate) | Plate 2. ORANGE — lettering test (insert) |
+
+| ![Plate 3. Black — tooth test kit](pics/en/FZ-1_probni-detali-3.jpg) | ![Plate 4. Black — rail and motor housing tests](pics/en/FZ-1_probni-detali-4.jpg) |
+|:---:|:---:|
+| Plate 3. Black — tooth test kit | Plate 4. Black — rail and motor housing tests |
 
 
 ## `FZ-1_staryi-variant`
 
-![Plate 1. Old rail (supports in the slots) and brackets](pics/en/FZ-1_staryi-variant-1.jpg)
+![Plate 1. Black — old rail (supports in the slots) and brackets](pics/en/FZ-1_staryi-variant-1.jpg)
 
-*Plate 1. Old rail (supports in the slots) and brackets*
+*Plate 1. Black — old rail (supports in the slots) and brackets*
 
 
 ## `Korpus-mosta_usi-detali`
 
-| ![Plate 1. Template spacer — print first](pics/en/Korpus-mosta_usi-detali_AMS-1.jpg) | ![Plate 2. Body](pics/en/Korpus-mosta_usi-detali_bez-AMS-2.jpg) |
+| ![Plate 1. Black — template spacer (print first)](pics/en/Korpus-mosta_usi-detali-1.jpg) | ![Plate 2. Black — body](pics/en/Korpus-mosta_usi-detali-2.jpg) |
 |:---:|:---:|
-| Plate 1. Template spacer — print first | Plate 2. Body |
+| Plate 1. Black — template spacer (print first) | Plate 2. Black — body |
 
-| ![Plate 3. Lid with neck, bracket, knob](pics/en/Korpus-mosta_usi-detali_bez-AMS-3.jpg) | ![Plate 4. Clamps](pics/en/Korpus-mosta_usi-detali_AMS-4.jpg) |
+| ![Plate 3. Black — clamps](pics/en/Korpus-mosta_usi-detali-3.jpg) | ![Plate 4. ORANGE — face insert](pics/en/Korpus-mosta_usi-detali-4.jpg) |
 |:---:|:---:|
-| Plate 3. Lid with neck, bracket, knob | Plate 4. Clamps |
+| Plate 3. Black — clamps | Plate 4. ORANGE — face insert |
 
-![Plate 5. Lid without swivel — instead of B2, B4, B5, B6](pics/en/Korpus-mosta_usi-detali_bez-AMS-5.jpg)
+| ![Plate 5. ORANGE — lid with neck, bracket, knob](pics/en/Korpus-mosta_usi-detali-5.jpg) | ![Plate 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6)](pics/en/Korpus-mosta_usi-detali-6.jpg) |
+|:---:|:---:|
+| Plate 5. ORANGE — lid with neck, bracket, knob | Plate 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6) |
 
-*Plate 5. Lid without swivel — instead of B2, B4, B5, B6*
 
+# 9. Time and filament
 
-# 8. Time and filament
-
-Calculated by Bambu Studio 2.9.2 for PETG, one spool. Time is hours:minutes.
+Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 
 | Plate | Filament, g | A1 mini | A1 | P1S | P2S | X1C | H2S | H2D |
 |---|---|---|---|---|---|---|---|---|
-| §`FZ-1_usi-detali_bez-AMS` | | | | | | | | |
-| 1. Box lid | 11.3 | 0:40 | 0:41 | 0:35 | 0:37 | 0:37 | 0:36 | 0:37 |
-| 2. Motor covers | 10.4 | 0:34 | 0:35 | 0:29 | 0:32 | 0:31 | 0:31 | 0:31 |
-| 3. Box base and clamp | 80.8 | 3:48 | 3:51 | 3:02 | 3:27 | 3:04 | 3:26 | 3:36 |
-| 4. Rail and brackets | 101.5 | 5:03 | 5:08 | 4:06 | 4:28 | 4:07 | 4:29 | 4:39 |
-| 5. Motor housings | 47.4 | 2:24 | 2:28 | 1:55 | 2:10 | 1:57 | 2:10 | 2:15 |
-| 6. Encoder knob (two to choose from) and shoe | 9.9 | 1:10 | 1:11 | 1:04 | 1:06 | 1:05 | 1:06 | 1:06 |
-| 7. Plungers and motor pinions | 3.7 | 0:36 | 0:37 | 0:34 | 0:35 | 0:35 | 0:35 | 0:34 |
-| 8. Rings for Nikon 16-85 | 18.9 | 1:21 | 1:22 | 1:11 | 1:15 | 1:12 | 1:15 | 1:18 |
-| 9. Rings for Lumix 35-100 | 14.9 | 1:18 | 1:19 | 1:10 | 1:14 | 1:12 | 1:15 | 1:16 |
-| 10. Rings for Olympus 14-45 | 19.2 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 | 1:37 |
-| 11. UNI rings | 17.1 | 2:23 | 2:25 | 2:20 | 2:29 | 2:21 | 2:36 | 2:30 |
+| §`FZ-1_usi-detali` | | | | | | | | |
+| 1. Black — box lid, dial, knobs (two to choose from), motor covers | 27.5 | 1:41 | 1:43 | 1:25 | 1:28 | 1:26 | 1:28 | 1:32 |
+| 2. Black — box base | 30.9 | 2:20 | 2:23 | 2:03 | 2:10 | 2:04 | 2:11 | 2:13 |
+| 3. Black — clamp and shoe | 46.7 | 2:51 | 2:53 | 2:24 | 2:44 | 2:25 | 2:44 | 2:51 |
+| 4. Black — rail and brackets | 101.5 | 5:03 | 5:08 | 4:06 | 4:28 | 4:07 | 4:29 | 4:39 |
+| 5. Black — motor housings | 47.4 | 2:24 | 2:28 | 1:55 | 2:10 | 1:57 | 2:10 | 2:15 |
+| 6. Black — rings for Nikon 16-85 | 18.9 | 1:21 | 1:22 | 1:11 | 1:15 | 1:12 | 1:15 | 1:18 |
+| 7. Black — rings for Lumix 35-100 | 14.9 | 1:18 | 1:19 | 1:10 | 1:14 | 1:12 | 1:15 | 1:16 |
+| 8. Black — rings for Olympus 14-45 | 19.2 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 | 1:37 |
+| 9. Black — UNI rings | 17.1 | 2:23 | 2:25 | 2:20 | 2:29 | 2:21 | 2:36 | 2:30 |
+| 10. ORANGE — box frame, dial buttons, cover inserts | 7.1 | 0:37 | 0:38 | 0:33 | 0:34 | 0:34 | 0:33 | 0:34 |
+| 11. ORANGE — motor pinions | 3.3 | 0:33 | 0:34 | 0:32 | 0:34 | 0:33 | 0:33 | 0:32 |
 | §`FZ-1_inshi-kiltsia` | | | | | | | | |
-| 1. Rings for Nikon 16-85, bore −1 mm | 17.7 | 1:15 | 1:16 | 1:06 | 1:10 | 1:07 | 1:10 | 1:12 |
-| 2. Rings for Nikon 16-85, bore +1 mm | 19.1 | 1:38 | 1:39 | 1:29 | 1:34 | 1:30 | 1:36 | 1:37 |
-| 3. Rings for Nikon 16-85, bore +2 mm | 18.9 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 | 1:35 |
-| 4. Rings for Lumix 35-100, bore −1 mm | 14.9 | 1:17 | 1:18 | 1:10 | 1:15 | 1:11 | 1:15 | 1:17 |
-| 5. Rings for Lumix 35-100, bore +1 mm | 14.8 | 1:17 | 1:18 | 1:09 | 1:14 | 1:11 | 1:15 | 1:16 |
-| 6. Rings for Lumix 35-100, bore +2 mm | 15.7 | 1:07 | 1:08 | 0:59 | 1:02 | 1:00 | 1:02 | 1:04 |
-| 7. Rings for Olympus 14-45, bore −1 mm | 18.9 | 1:35 | 1:36 | 1:26 | 1:32 | 1:27 | 1:33 | 1:35 |
-| 8. Rings for Olympus 14-45, bore +1 mm | 19.1 | 1:36 | 1:37 | 1:26 | 1:33 | 1:27 | 1:34 | 1:36 |
-| 9. Rings for Olympus 14-45, bore +2 mm | 19.7 | 1:24 | 1:25 | 1:13 | 1:17 | 1:15 | 1:17 | 1:21 |
+| 1. Black — rings for Nikon 16-85, bore −1 mm | 17.7 | 1:15 | 1:16 | 1:06 | 1:10 | 1:07 | 1:10 | 1:12 |
+| 2. Black — rings for Nikon 16-85, bore +1 mm | 19.1 | 1:38 | 1:39 | 1:29 | 1:34 | 1:30 | 1:36 | 1:37 |
+| 3. Black — rings for Nikon 16-85, bore +2 mm | 18.9 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 | 1:35 |
+| 4. Black — rings for Lumix 35-100, bore −1 mm | 14.9 | 1:17 | 1:18 | 1:10 | 1:15 | 1:11 | 1:15 | 1:17 |
+| 5. Black — rings for Lumix 35-100, bore +1 mm | 14.8 | 1:17 | 1:18 | 1:09 | 1:14 | 1:11 | 1:15 | 1:16 |
+| 6. Black — rings for Lumix 35-100, bore +2 mm | 15.7 | 1:07 | 1:08 | 0:59 | 1:02 | 1:00 | 1:02 | 1:04 |
+| 7. Black — rings for Olympus 14-45, bore −1 mm | 18.9 | 1:35 | 1:37 | 1:26 | 1:32 | 1:27 | 1:33 | 1:35 |
+| 8. Black — rings for Olympus 14-45, bore +1 mm | 19.1 | 1:36 | 1:37 | 1:26 | 1:33 | 1:27 | 1:34 | 1:36 |
+| 9. Black — rings for Olympus 14-45, bore +2 mm | 19.7 | 1:24 | 1:25 | 1:13 | 1:17 | 1:15 | 1:17 | 1:21 |
 | §`FZ-1_probni-detali` | | | | | | | | |
-| 1. Tooth test kit | 24.8 | 1:30 | 1:31 | 1:15 | 1:17 | 1:16 | 1:16 | 1:18 |
-| 2. Rail and motor housing tests | 48.2 | 2:17 | 2:20 | 1:48 | 2:00 | 1:49 | 2:00 | 2:06 |
+| 1. Black — lettering test (plate) | 1.1 | 0:10 | 0:10 | 0:10 | 0:10 | 0:11 | 0:09 | 0:09 |
+| 2. ORANGE — lettering test (insert) | 0.9 | 0:10 | 0:10 | 0:09 | 0:10 | 0:10 | 0:09 | 0:08 |
+| 3. Black — tooth test kit | 24.8 | 1:30 | 1:31 | 1:15 | 1:17 | 1:16 | 1:16 | 1:18 |
+| 4. Black — rail and motor housing tests | 48.2 | 2:17 | 2:20 | 1:48 | 2:00 | 1:49 | 2:00 | 2:06 |
 | §`FZ-1_staryi-variant` | | | | | | | | |
-| 1. Old rail (supports in the slots) and brackets | 89.3 | 4:05 | 4:09 | 3:14 | 3:37 | 3:15 | 3:36 | 3:47 |
-| §`Korpus-mosta_usi-detali_bez-AMS` | | | | | | | | |
-| 1. Template spacer — print first | 2.9 | 0:13 | 0:13 | 0:11 | 0:12 | 0:12 | 0:11 | 0:10 |
-| 2. Body | 18.1 | 0:55 | 0:56 | 0:45 | 0:47 | 0:46 | 0:46 | 0:49 |
-| 3. Lid with neck, bracket, knob | 42.1 | 2:12 | 2:14 | 1:49 | 1:58 | 1:50 | 1:58 | 2:02 |
-| 4. Clamps | 12.4 | 0:48 | 0:50 | 0:40 | 0:42 | 0:41 | 0:42 | 0:44 |
-| 5. Lid without swivel — instead of B2, B4, B5, B6 | 24.5 | 1:09 | 1:10 | 0:57 | 1:05 | 0:58 | 1:04 | 1:07 |
+| 1. Black — old rail (supports in the slots) and brackets | 89.3 | 4:05 | 4:09 | 3:14 | 3:37 | 3:15 | 3:36 | 3:47 |
+| §`Korpus-mosta_usi-detali` | | | | | | | | |
+| 1. Black — template spacer (print first) | 2.9 | 0:13 | 0:13 | 0:11 | 0:12 | 0:12 | 0:11 | 0:10 |
+| 2. Black — body | 16.3 | 0:50 | 0:52 | 0:41 | 0:44 | 0:43 | 0:43 | 0:43 |
+| 3. Black — clamps | 12.4 | 0:48 | 0:50 | 0:40 | 0:42 | 0:41 | 0:42 | 0:44 |
+| 4. ORANGE — face insert | 1.9 | 0:13 | 0:13 | 0:12 | 0:12 | 0:13 | 0:11 | 0:11 |
+| 5. ORANGE — lid with neck, bracket, knob | 42.1 | 2:12 | 2:14 | 1:49 | 1:58 | 1:50 | 1:58 | 2:02 |
+| 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6) | 24.5 | 1:09 | 1:10 | 0:57 | 1:05 | 0:58 | 1:04 | 1:07 |
 
 ## Other plastics on the X1 Carbon
 
 | | PETG | ABS | ASA | PLA |
 |---|---|---|---|---|
-| FZ-1, plates 1–11 | 18:09, 335 g | 21:47, 287 g | 21:36, 287 g | 17:34, 337 g |
-| Bridge case, plates 1–4 | 3:29, 76 g | 4:13, 65 g | 4:12, 65 g | 3:22, 76 g |
+| FZ-1, plates 1–11 | 19:19, 334 g | 22:53, 285 g | 22:33, 285 g | 18:36, 337 g |
+| Bridge case, plates 1–5 | 3:39, 76 g | 4:29, 65 g | 4:29, 65 g | 3:31, 76 g |
 
-# 9. If something is wrong
+# 10. If something is wrong
 
 | What you see | What to do |
 |---|---|
-| While sending: “Not all filaments used in slicing are mapped” or “More than one filament types have been mapped to the same external spool” | A file for two spools, `…_AMS`, is open. Take `…_bez-AMS` right from the printer’s folder |
-| “The filament type setting of external spool is different from the filament in the slicing file” | Set the external spool in the printer to the plastic of the file (section 4) |
-| The part should be in two colours, but the printer goes on in one colour without stopping | A file without a pause or `…_AMS` is open. Take `…_bez-AMS_2-kolory` from the folder `2-kolory` (section 5) |
+| The orange letters do not go into the openings | Cut off the flattened edge of the first layer with a knife. If that does not help, set Quality → X-Y contour compensation to −0.05 mm for the orange plate |
+| The letters are clearly below the face | The insert is not pressed in fully: remove plastic strings under it and press again |
+| “The filament type setting of external spool is different from the filament in the slicing file” | Set the external spool in the printer to the plastic of the file (section 5) |
 | Bambu Studio closed by itself while slicing | Open the file and slice again. This is a random fault of the program, the file is fine |
-| “Floating cantilever” | A file of an older issue is open. Issue 3 gives no such warnings |
+| “Floating cantilever” | An old file is open. The `v7` and `v8` files give no such warnings |
 | Not all the parts are visible in the program | They are on the neighbouring plates: zoom out with the mouse wheel |
 | A part comes off the plate | Wash the plate with soap. If that does not help, add a 5 mm brim; for ABS and ASA also warm up the chamber longer |
 | ABS or ASA: cracks between layers | Shut the door, warm up the chamber longer, reduce the fan speed |
@@ -275,13 +286,14 @@ Calculated by Bambu Studio 2.9.2 for PETG, one spool. Time is hours:minutes.
 | The plate is smooth, not textured | Change the Bed type. Tip: PETG bonds hard to smooth PEI, a thin layer of glue stick makes the part easier to remove |
 | A ring is too tight or too loose | Print another one from the file `FZ-1_inshi-kiltsia` |
 
-# 10. What changed in issue 3
+# 11. What changed in issue 7
 
-- **The `bez-AMS` files are now for one spool.** In issue 2 they listed two, and a printer without an AMS did not accept such a file.
-- **ABS and ASA on the X1 Carbon** use settings proven by printing.
-- **Parts with places that printed in mid-air have been corrected:** UNI band (17), Motor housing (11) and its test piece, Motor cover ЗУМ (zoom) (12), Motor cover ФОКУС (focus) (13), Shoe (7), Bracket R (9), Bracket L (10), Lid with neck (B2), Cage bracket (B4), Lid without swivel (B7). They fit the parts already printed.
-- **What to print again:** UNI band (17), because the thin tongue of its lock started in mid-air. The other parts printed earlier are usable: cut off hanging strings with a knife, if there are any.
+- **Everything orange is a separate solid part:** Box frame (55), Insert Z (zoom) (57), Insert F (focus) (58), Face insert (B20). Before, the colour was changed in the middle of a part, and the letters came out thin and dull. Now a letter is 19 layers of 0.16 mm.
+- **A new housing for the FZ-1 unit:** a thin face plate, rounded sides, Control dial (56). There are no screws on the face: instead of four M3 × 8 screws the lid is held by hooks and two countersunk M3 × 25 screws (59) from below.
+- **Motor covers:** the large Z and F are where the bracket does not hide them.
+- **The lettering test** is in the file `FZ-1_probni-detali`.
+- **The issue number** is in the file name: `v7`. The bridge case file is `v8`: the letters on B1 and B20 are now solid and can be read from a distance. Print these two parts from the same file.
 
-# 11. What has been checked
+# 12. What has been checked
 
-Every file has been sliced in Bambu Studio 2.9.2 for its printer: no errors and no warnings, no line starts in mid-air, the colours change at the right height, no part leaves the plate, and the ABS and ASA files are larger by exactly 0.5 %. The files of issue 3 themselves have not been printed yet.
+Every file has been sliced in Bambu Studio 2.9.2 for its printer: no errors and no warnings, no line starts in mid-air, no part leaves the plate, and the ABS and ASA files are larger by exactly 0.5 %. The assembly has been checked on the models. The parts that are new in issue 7 have not been printed yet, so start with the lettering test.

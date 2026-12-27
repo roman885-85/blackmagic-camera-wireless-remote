@@ -17,6 +17,7 @@
 // смещение вала 8 мм; синяя крышка выводов 14,6 шириной, до 17 мм от оси, ~16,5 мм вдоль оси от фланца.
 include <lib/gears.scad>
 include <lib/style.scad>
+include <lib/glyphs.scad>
 use <pinion_28byj48.scad>
 
 part = "assembly";   // body | cap_focus | cap_zoom | test_slice | assembly | exploded | plate | check
@@ -33,6 +34,8 @@ wall = 2.4;
 FW = 7;            // передняя стенка: в ней вставки под ушки мотора
 CD = 25;           // глубина полости за фланцем: банка 19,5 + место под пайку кабеля
 cap_t = 4; lip_h = 2;
+cb_t = 2.8;         // чёрная крышка; остальное до cap_t (1,2) — оранжевая вставка: лист во всю крышку + буква F или Z до лица
+ac_in = 0.35; ac_cl = 0.2; mk_h = 8; mk_s = 2.2; mk = [0, -14.6];   // вставка утоплена от края; зазор буквы на сторону; буква и её место (ниже кронштейна)
 bosses = [[20, 10], [-20, 10]];   // стойки-рёбра: винты крышки и крепление плеча (шаг 40 мм)
 pocket_w = 19; pocket_y = -20.8;  // карман под синюю крышку и провода
 cable_d = 4.5; cable_z = -25 + 3.2;   // кабель — сбоку, в паз наружной стенки у крышки
@@ -75,30 +78,36 @@ module body() {
 // на 0,5 от полного — с полной фаской от стенки гнезда в первом слое оставалось 0,3 мм, и принтер её пропускал (27.12.2026).
 module cap_plate() hull() {
   linear_extrude(0.01) { offset(delta = -1.2) outer2d(); for (p = bosses) translate(p) circle(r = ins_d / 2 + 2.6 - 0.5, $fn = 48); }
-  translate([0, 0, 1.2]) linear_extrude(cap_t - 1.2) outer2d();
+  translate([0, 0, 1.2]) linear_extrude(cb_t - 1.2) outer2d();
 }
-module cap(label) {          // наружная сторона на z=0 (так и печатать)
+module lip2d() intersection() {   // губа — три отрезка (верх и нижние углы): между ними вставка цельная, у кабеля и стяжки — пусто
+  difference() { offset(delta = -0.25) cavity2d(); offset(delta = -1.85) cavity2d(); }
+  union() { translate([-6.5, 8]) square([13, 12]); for (s = [0, 1]) mirror([s, 0]) translate([6.3, -22]) square([6, 10]); }
+}
+module mark2d(l, d = 0) translate(mk) mirror([1, 0]) offset(delta = d) gtext(l, mk_h, mk_s, 1, 0);
+module cap(l) {              // чёрная часть: наружная сторона на z=0 (так и печатать)
   difference() {
-    union() {
-      cap_plate();
-      translate([0, 0, cap_t - 0.01]) linear_extrude(lip_h) difference() {
-        offset(delta = -0.25) cavity2d(); offset(delta = -1.85) cavity2d();
-      }
-    }
+    union() { cap_plate(); translate([0, 0, cb_t - 0.01]) linear_extrude(cap_t - cb_t + lip_h) lip2d(); }
     for (p = bosses) translate([p[0], p[1], -1]) {
       cylinder(h = cap_t + 2, d = m3_clear, $fn = 24);
-      cylinder(h = 1 + 2.4, d = m3_head_d, $fn = 32);
-      translate([0, 0, 1 + 2.4]) bridge_steps(m3_clear) circle(d = m3_head_d, $fn = 32);
+      cylinder(h = 1 + 1.6, d = m3_head_d, $fn = 32);
+      translate([0, 0, 1 + 1.6]) bridge_steps(m3_clear) circle(d = m3_head_d, $fn = 32);
     }
-    translate([-6, pocket_y - 3, cap_t - 0.01]) cube([12, 6, lip_h + 1]);   // губа — без места кабеля и стяжки
-    // надписи читаются снаружи
-    translate([0, 3, -0.01]) linear_extrude(0.61) mirror([1, 0, 0])
-      text(label, size = 5, font = font_b, halign = "center", valign = "center");
-    translate([0, -5.5, -0.01]) linear_extrude(0.61) mirror([1, 0, 0])
-      text("FZ-1", size = 3, font = font_b, halign = "center", valign = "center");
+    translate([0, 0, -0.01]) linear_extrude(cb_t + 1) mark2d(l);
+    for (i = [0 : 2]) translate([0, 0, cb_t - 0.3 + i * 0.1]) linear_extrude(1) mark2d(l, 0.1 * (i + 1));   // заход буквы
   }
 }
+module cap_accent(l) {       // оранжевая вставка; z — как у крышки; печатать листом (z = cap_t) на стол
+  translate([0, 0, cb_t]) linear_extrude(cap_t - cb_t) difference() {
+    offset(delta = -ac_in) outer2d();
+    for (p = bosses) translate(p) circle(d = 3.6, $fn = 32);
+    offset(delta = 0.25) lip2d();
+  }
+  translate([0, 0, 0.3]) linear_extrude(cb_t - 0.29) mark2d(l, -ac_cl);
+  translate([0, 0, 0.1]) linear_extrude(0.21) mark2d(l, -ac_cl - 0.15);     // верх буквы на 0,1 ниже лица, край снят
+}
 
+module caps(l) { cap(l); cap_accent(l); }
 module motor_28byj48() {     // для проверки посадки и картинок
   color("silver") {
     translate([0, 0, -can_h]) cylinder(h = can_h, d = can_d, $fn = 96);
@@ -131,36 +140,35 @@ module wiring(tail = 25) {
 
 module pinion_placed() translate([0, shaft_off, pin_face]) mirror([0, 0, 1]) pinion_28byj48();
 
-module unit(label = "ФОКУС", ex = 0, motor = true) {   // ex — разнос для «взрыв-схемы», мм
+module unit(label = "F", ex = 0, motor = true) {   // ex — разнос для «взрыв-схемы», мм
   color("#33363b") body();
-  translate([0, 0, -CD - cap_t - 2.4 * ex]) {     // крышка в два цвета: смена прутка на 0,6 мм
-    color("#f07d00") intersection() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
-    color("#1d1f22") difference() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
+  translate([0, 0, -CD - cap_t - 2.4 * ex]) {     // чёрная крышка и оранжевая вставка — две детали
+    color("#1d1f22") translate([0, 0, -0.5 * ex]) cap(label); color("#f07d00") cap_accent(label);
   }
   if (motor) translate([0, 0, -1.4 * ex]) { motor_28byj48(); if (ex == 0) wiring(); }
   color("#f07d00") translate([0, 0, 0.8 * ex]) pinion_placed();
 }
 
 if (part == "body") translate([0, 0, FW]) mirror([0, 0, 1]) body();
-if (part == "cap_focus") cap("ФОКУС");
-if (part == "cap_zoom") cap("ЗУМ");
+if (part == "cap_focus") cap("F");
+if (part == "cap_zoom") cap("Z");
+if (part == "acc_focus") translate([0, 0, cap_t]) mirror([0, 0, 1]) mirror([1, 0, 0]) cap_accent("F");
+if (part == "acc_zoom") translate([0, 0, cap_t]) mirror([0, 0, 1]) mirror([1, 0, 0]) cap_accent("Z");
 if (part == "test_slice") intersection() {      // пробник 12 мм: посадка фланца, ушки, вставки, проход вала
   translate([0, 0, FW]) mirror([0, 0, 1]) body();
   translate([-40, -40, 0]) cube([80, 80, 12]);
 }
-if (part == "assembly") rotate([90, 0, 0]) unit("ФОКУС");          // ось мотора лежит, как на риге
+if (part == "assembly") rotate([90, 0, 0]) unit("F");          // ось мотора лежит, как на риге
 if (part == "plate") {                           // как класть на стол принтера (корпус и шестерня — по 2 шт.)
   color("#33363b") translate([0, 0, FW]) mirror([0, 0, 1]) body();
-  for (i = [0, 1]) translate([56 + i * 54, 0, 0]) {
-    color("#f07d00") intersection() { cap(i == 0 ? "ФОКУС" : "ЗУМ"); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
-    color("#1d1f22") difference() { cap(i == 0 ? "ФОКУС" : "ЗУМ"); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
-  }
+  for (i = [0, 1]) translate([56 + i * 54, 0, 0]) { l = i == 0 ? "F" : "Z"; color("#1d1f22") cap(l); color("#f07d00") translate([0, -50, cap_t]) rotate([180, 0, 0]) cap_accent(l); }
   color("#f07d00") translate([0, -40, 0]) pinion_28byj48();
 }
-if (part == "exploded") rotate([90, 0, 0]) unit("ФОКУС", ex = 22);
+if (part == "exploded") rotate([90, 0, 0]) unit("F", ex = 22);
 if (part == "check") {                           // пересечения — должно быть пусто (ушки прижаты к стенке: мотор −0,05)
   intersection() { body(); union() { translate([0, 0, -0.05]) motor_28byj48(); pinion_placed(); } }
-  intersection() { translate([0, 0, -CD - cap_t]) cap("ФОКУС"); motor_28byj48(); }
-  intersection() { union() { body(); translate([0, 0, -CD - cap_t]) cap("ФОКУС"); } wiring(); }
+  intersection() { translate([0, 0, -CD - cap_t]) caps("F"); motor_28byj48(); }
+  intersection() { union() { body(); translate([0, 0, -CD - cap_t]) caps("F"); } wiring(); }
   intersection() { motor_28byj48(); wiring(); }
+  for (l = ["F", "Z"]) translate([0, 0, l == "F" ? 0 : -100]) intersection() { cap(l); cap_accent(l); }
 }

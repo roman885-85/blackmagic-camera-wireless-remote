@@ -75,7 +75,7 @@ def kit(S, L="nikon", ring=True, units=True, arms=True, tail=25, cable=True, scr
 
 # ---------------------------------------------------------------- блок управления целиком
 def box_closed(S, W=None, plugs=True, screen=None):
-    n = len(S.objs); B.base(S); B.lid(S); B.knob(S); B.buttons(S); B.oled(S, screen=screen); B.connectors(S); B.hardware(S, lidz=0, pcbz=None, ins=False)
+    n = len(S.objs); B.base(S); B.panel(S); B.knob(S); B.oled(S, screen=screen); B.connectors(S); B.hardware(S, lidz=0, pcbz=None, ins=False)
     if plugs: B.plugs(S)
     if W is not None:
         for _i, ob, _l in S.objs[n:]: ob.matrix_world = Matrix.Scale(SC, 4) @ W @ Matrix.Scale(1 / SC, 4) @ ob.matrix_world

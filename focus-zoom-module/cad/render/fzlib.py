@@ -48,7 +48,7 @@ PBR = {
     "a9abae": dict(col="#a9abae", r=.6, bev=0), "d9cda4": dict(col="#cdbf92", r=.40, bev=.08), "a9a594": dict(col="#a29d8b", m=1, r=.33, bev=.18, n=(.08, 5)), "777a7e": dict(col="#6d7074", m=1, r=.5, bev=0),
     "2c2d30": dict(col="#303135", r=.6, bev=0), "26272a": dict(col="#303135", r=.6, bev=0), "55585c": dict(col="#55585c", r=.6, bev=0), "e9e5c9": dict(col="#efe9c4", r=.25, bev=.05), "e9e9e4": dict(col="#dcdcd5", r=.85, bev=.05),
     # печать PETG
-    "33363b": dict(col="#2c2f34", r=.43, bev=.18, fdm=1), "f07d00": dict(col="#e8700a", r=.38, bev=.18, fdm=1), "1d1f22": dict(col="#1b1d20", r=.43, bev=.18, fdm=1), "3d4046": dict(col="#383b41", r=.43, bev=.18, fdm=1),
+    "33363b": dict(col="#1e2024", r=.43, bev=.18, fdm=1), "f07d00": dict(col="#e8700a", r=.38, bev=.18, fdm=1), "1d1f22": dict(col="#1e2024", r=.43, bev=.18, fdm=1), "3d4046": dict(col="#383b41", r=.43, bev=.18, fdm=1),
     # камера, клетка, объектив, стойка
     "1b1c1e": dict(col="#1f2023", r=.44, bev=.5, n=(.16, 3.2)), "141517": dict(col="#1f2023", r=.66, bev=.2, n=(.10, 2)), "2a2b2e": dict(col="#2f3034", m=.6, r=.38, bev=.35, n=(.10, 5)), "8b8a86": dict(col="#827f79", m=.9, r=.36, bev=.25, n=(.12, 4)),
     "161718": dict(col="#1f2022", r=.40, bev=.15, n=(.10, 4)), "101112": dict(col="#17181a", r=.56, bev=.12, n=(.05, 3)), "c9a45a": dict(col="#c49b4c", m=.7, r=.4, bev=0), "ecece8": dict(col="#dcdcd6", r=.55, bev=0), "e0a070": dict(col="#f6d3ae", r=.75, bev=0, hatch=("#c2621a", 1.5)), "0b0d17": dict(col="#04050a", r=.03, coat=(1, .01), bev=0), "0b0d18": dict(glass=("#b9a4ff", .070, "#f2f4fb")), "0b0d19": dict(glass=("#7fe0b0", .085, "#eaf3ee")), "0b0d1a": dict(glass=("#ff9a5c", .11, "#efe6df")), "2c2d31": dict(col="#17181b", m=.6, r=.42, bev=0),
@@ -206,7 +206,7 @@ def load(name):
 
 
 # покупные детали: рядом с макетом <имя>.off лежит точная модель <имя>.fzm с теми же осями → сцена берёт её (OFF=1 — прежние макеты)
-EXACT = set("motor splice tape nano tmc mp1584 nrf24 oled perfboard r47k r10k r1k ecap ptc ss34 c1206 r1206 c0805 f1812 gx12_socket gx12_nut gx12_plug dc_jack dc_nut dc_plug m3x6_btn m3x8_csk m3x6_cap m3x8_cap m3x16_csk m3x16_cap m4x10_csk m4x20_cap m5x45_cap q20_low q20_cap nut_m4 nut_m5 nut_q washer_m6 washer_m4 washer_rub insert_m3 strip_m4".split()) if not os.environ.get("OFF") else set()
+EXACT = set("motor splice tape nano tmc mp1584 nrf24 oled perfboard r47k r10k r1k ecap ptc ss34 c1206 r1206 c0805 f1812 gx12_socket gx12_nut gx12_plug dc_jack dc_nut dc_plug m3x6_btn m3x8_csk m3x25_csk m3x6_cap m3x8_cap m3x16_csk m3x16_cap m4x10_csk m4x20_cap m5x45_cap q20_low q20_cap nut_m4 nut_m5 nut_q washer_m6 washer_m4 washer_rub insert_m3 strip_m4".split()) if not os.environ.get("OFF") else set()
 def exact(name): return name in EXACT and os.path.exists(_find(name, ".fzm"))
 def bounds(name):
     """габарит детали в её осях: (наименьшие x, y, z), (наибольшие)"""

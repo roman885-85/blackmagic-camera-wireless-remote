@@ -10,7 +10,7 @@ P = [
     ("base", "p", "Основа блока", "Box base", "box-base_x1", dict(box=1)),
     ("lid", "p", "Кришка блока", "Box lid", "box-lid_x1", dict(box=1)),
     ("knob", "p", "Ручка енкодера", "Encoder knob", "box-knob-nakatka_x1 | box-knob-lyska_x1", dict(box=1)),
-    ("button", "p", "Штовхач кнопки", "Button plunger", "box-button_x2", dict(box=2)),
+    ("button", "p", "Кнопка диска", "Dial button", "box-dial-button_x2", dict(box=2)),
     ("cbase", "p", "Основа хомута", "Clamp base", "clamp-base_x1", dict(clamp=1)),
     ("cjaw", "p", "Притиск хомута", "Clamp jaw", "clamp-jaw_x1", dict(clamp=1)),
     ("shoe", "p", "Башмак", "Shoe", "handle-mount_x1", dict(shoe=1)),
@@ -18,8 +18,8 @@ P = [
     ("armr", "p", "Кронштейн R", "Bracket R", "arm-r_x1", dict(rail=1)),
     ("arml", "p", "Кронштейн L", "Bracket L", "arm-l_x1", dict(rail=1)),
     ("mbody", "p", "Корпус мотора", "Motor housing", "motor-body_x2", dict(motor=1)),
-    ("capz", "p", "Кришка мотора ЗУМ", "Motor cover ЗУМ (zoom)", "motor-cap-zoom_x1", dict(motor=.5)),
-    ("capf", "p", "Кришка мотора ФОКУС", "Motor cover ФОКУС (focus)", "motor-cap-focus_x1", dict(motor=.5)),
+    ("capz", "p", "Кришка мотора Z (зум)", "Motor cover Z (zoom)", "motor-cap-zoom_x1", dict(motor=.5)),
+    ("capf", "p", "Кришка мотора F (фокус)", "Motor cover F (focus)", "motor-cap-focus_x1", dict(motor=.5)),
     ("pinion", "p", "Шестерня мотора", "Motor pinion", "pinion-28byj48-z18_x2", dict(motor=1)),
     ("ringz", "p", "Кільце-шестерня зуму", "Zoom ring gear", "nikon-zoom-…_x1 | lumix-zoom-…_x1 | oly-zoom-…_x1", dict(rail=1)),
     ("ringf", "p", "Кільце-шестерня фокуса", "Focus ring gear", "nikon-focus-…_x1 | lumix-focus-…_x1 | oly-focus-…_x1", dict(rail=1)),
@@ -37,10 +37,10 @@ P = [
     ("plug", "e", "Вилка GX12-4", "GX12-4 plug", "", dict(motor=1)),
     ("motor", "e", "Мотор 28BYJ-48", "28BYJ-48 motor", "5 В | 5 V", dict(motor=1)),
 
-    ("ins", "f", "Вставка M3", "M3 insert", "", dict(box=9, motor=4)),
+    ("ins", "f", "Вставка M3", "M3 insert", "", dict(box=7, motor=4)),
     ("m3x6b", "f", "Гвинт M3 × 6 напівкруглий", "M3 × 6 button-head screw", "ISO 7380", dict(box=3)),
     ("m3x6", "f", "Гвинт M3 × 6 циліндричний", "M3 × 6 cap screw", "DIN 912", dict(box=4, motor=2)),
-    ("m3x8c", "f", "Гвинт M3 × 8 потайний", "M3 × 8 countersunk screw", "DIN 7991", dict(box=4, shoe=2)),
+    ("m3x8c", "f", "Гвинт M3 × 8 потайний", "M3 × 8 countersunk screw", "DIN 7991", dict(shoe=2)),
     ("m3x8", "f", "Гвинт M3 × 8 циліндричний", "M3 × 8 cap screw", "DIN 912", dict(motor=2, clamp=1)),
     ("m3x16", "f", "Гвинт M3 × 16 потайний", "M3 × 16 countersunk screw", "DIN 7991", dict(rail=4)),
     ("m4x10", "f", "Гвинт M4 × 10 потайний", "M4 × 10 countersunk screw", "DIN 7991", dict(rail=2)),
@@ -67,6 +67,12 @@ P = [
     # додано 27.12.2026: заводська плата замість макетної (№ 19), одна з двох на вибір — документ 8, папка pcb
     ("pcb2", "e", "Плата заводська двостороння", "Factory board, two-layer", "", dict(alt=1)),
     ("pcb1", "e", "Плата заводська одностороння", "Factory board, single-sided", "", dict(alt=1)),
+    # додано 27.12.2026, випуск 6: новий корпус блока; усе помаранчеве — окремі суцільні деталі
+    ("frame", "p", "Рамка блока", "Box frame", "box-frame_x1", dict(box=1)),
+    ("dial", "p", "Диск керування", "Control dial", "box-dial_x1", dict(box=1)),
+    ("insz", "p", "Вставка Z (зум)", "Insert Z (zoom)", "motor-insert-z_x1", dict(motor=.5)),
+    ("insf", "p", "Вставка F (фокус)", "Insert F (focus)", "motor-insert-f_x1", dict(motor=.5)),
+    ("m3x25", "f", "Гвинт M3 × 25 потайний", "M3 × 25 countersunk screw", "DIN 7991", dict(box=2)),
 ]
 # без номера: дрібні деталі плати (їхнє ім'я — позначення на схемі), вузли, ваша техніка
 Q = {
@@ -90,10 +96,10 @@ num = lambda k: I[k].n if k in I else None
 
 # ім'я деталі на знімку (cad/render) → ключі, якими її дозволено підписати. Інший підпис зупинить складання документа.
 SNAP = [(re.compile("^(?:%s)$" % a), b.split()) for a, b in (
-    ("base", "base ubox"), ("lid", "lid"), ("knob2?", "knob"), (r"button\d", "button"), ("cbase|cb", "cbase uclamp"), ("cjaw|cj", "cjaw uclamp"), ("shoe", "shoe"), ("rail|rt", "rail"), ("armr", "armr"), ("arml", "arml"), ("band|tongue|ub_[a-z]", "band"), ("us_[a-z]", "spacer"),
-    ("body", "mbody"), ("z_body", "mbody uz"), ("f_body", "mbody uf"), ("cap", "capz capf"), ("z_cap|capz", "capz uz"), ("f_cap|capf", "capf uf"), (r"(?:[zf]_)?pinion|pin-?\d+", "pinion"), ("rz|ring_.z", "ringz"), ("rf|ring_.f", "ringf"), ("ring", "ringz ringf"), ("ub.*|z_uni1|band|tongue", "band"), ("us.*", "spacer"),
+    ("base", "base ubox"), ("lid", "lid"), ("knob2?", "knob"), (r"button\d", "button"), ("frame", "frame"), ("dial", "dial"), ("z_ins|insz", "insz uz"), ("f_ins|insf", "insf uf"), ("cbase|cb", "cbase uclamp"), ("cjaw|cj", "cjaw uclamp"), ("shoe", "shoe"), ("rail|rt", "rail"), ("armr", "armr"), ("arml", "arml"), ("band|tongue|ub_[a-z]", "band"), ("us_[a-z]", "spacer"),
+    ("body", "mbody"), ("z_body", "mbody uz"), ("f_body", "mbody uf"), ("cap", "capz capf"), ("capi", "insz insf"), ("capiz", "insz"), ("capif", "insf"), ("z_cap|capz", "capz uz"), ("f_cap|capf", "capf uf"), (r"(?:[zf]_)?pinion|pin-?\d+", "pinion"), ("rz|ring_.z", "ringz"), ("rf|ring_.f", "ringf"), ("ring", "ringz ringf"), ("ub.*|z_uni1|band|tongue", "band"), ("us.*", "spacer"),
     ("perfboard", "board"), ("pcb", "pcb1 pcb2"), ("nano", "nano"), ("tmc_[zf]", "tmc"), ("mp1584", "mp"), ("nrf", "nrf"), ("oled|screen", "oled"), ("dc(?:_nut)?", "dc"), ("gx_[zf](?:_nut)?", "gx"), ("plug_[zf]", "plug"), ("plug_dc", "cpwr"), ("(?:[zf]_)?motor", "motor"),
-    ("ins.*", "ins"), ("m3x6_btn", "m3x6b"), ("m3x6_cap", "m3x6"), ("m3x8_csk", "m3x8c"), ("m3x8_cap", "m3x8"), ("m3x16_csk", "m3x16"), ("m4x10_csk", "m4x10"), ("m4x20_cap", "m4x20"), ("nut_m4", "nm4"), (r"m5x\d+_cap", "m5"), ("nut_m5", "nm5"), ("q20_low", "qlow"), ("washer_m6", "w6"), ("washer_m4", "w4"), (r"[zf]_m4w\d", "w4"), ("q20_cap", "qcl"), (r"scr_pcb\d", "m3x6b"), (r"scr_mod\d|ear\d?", "m3x6"), (r"scr_lid\d|m3sh\d", "m3x8c"), (r"cscr\d|m3cl", "m3x8"), (r"[zf]_m3l\d", "m3x16"), (r"m4c\d", "m4x10"), (r"[zf]_m4f\d", "m4x20"), (r"[zf]_m4n\d", "nm4"), (r"m5s\d", "m5"), (r"m5n\d", "nm5"), (r"q\d", "qlow"), (r"qw\d", "w6"), ("q_cl", "qcl"), ("nut_q", "nq"),
+    ("ins.*", "ins"), ("m3x6_btn", "m3x6b"), ("m3x6_cap", "m3x6"), ("m3x8_csk", "m3x8c"), ("m3x8_cap", "m3x8"), ("m3x16_csk", "m3x16"), ("m4x10_csk", "m4x10"), ("m4x20_cap", "m4x20"), ("nut_m4", "nm4"), (r"m5x\d+_cap", "m5"), ("nut_m5", "nm5"), ("q20_low", "qlow"), ("washer_m6", "w6"), ("washer_m4", "w4"), (r"[zf]_m4w\d", "w4"), ("q20_cap", "qcl"), (r"scr_pcb\d", "m3x6b"), (r"scr_mod\d|ear\d?", "m3x6"), (r"scr_lid\d", "m3x25"), (r"m3sh\d", "m3x8c"), (r"cscr\d|m3cl", "m3x8"), (r"[zf]_m3l\d", "m3x16"), (r"m4c\d", "m4x10"), (r"[zf]_m4f\d", "m4x20"), (r"[zf]_m4n\d", "nm4"), (r"m5s\d", "m5"), (r"m5n\d", "nm5"), (r"q\d", "qlow"), (r"qw\d", "w6"), ("q_cl", "qcl"), ("nut_q", "nq"),
     ("c_zoom|z_cable", "czoom"), ("c_foc|f_cable", "cfoc"), ("cable", "czoom cfoc"), ("c_pwr", "cpwr"), (r"tie\d|(?:[zf]_)?zip", "tie"), (r"(?:[zf]_)?spl\d", "shrink"), ("tape", "foam"), (r"strip.*|rub-?\d+", "rub"), ("rubw", "rubw"),
     ("f1", "f1"), ("d1", "d1"), ("c1", "c12 c1"), ("c2", "c12"), ("c[34]", "c34"), (r"r\d", "r15"), ("camera", "camera"), ("cage", "cage"), ("handle", "handle"), (r"lens(?:-?\d+)?", "lens"), ("head", "head"), ("stand", "leg stand"), ("leg", "leg"))]
 # кронштейн на знімку: z_arm / f_arm — під мотор ЗУМ / ФОКУС; який із двох файлів там стоїть — залежить від об'єктива (cad/render/fzrig.py, arm())
@@ -104,7 +110,7 @@ def allowed(shot, part):
 
 # слова, одне з яких має стояти перед номером у тексті (початок слова, малими літерами): укр. / англ.
 STEM = {
-    "base": ("основ", "base"), "lid": ("кришк|кришок|кришц", "lid"), "knob": ("ручк|ручок|ручц", "knob"), "button": ("штовхач", "plunger"), "cbase": ("основ", "base"), "cjaw": ("притиск", "jaw"), "shoe": ("башмак", "shoe"), "rail": ("планк|планц", "rail"), "armr": ("кронштейн", "bracket"), "arml": ("кронштейн", "bracket"),
+    "base": ("основ", "base"), "lid": ("кришк|кришок|кришц", "lid"), "knob": ("ручк|ручок|ручц", "knob"), "button": ("кнопк|кнопок|кнопц", "button"), "frame": ("рамк|рамок|рамц", "frame"), "dial": ("диск", "dial"), "insz": ("вставк|вставок|вставц", "insert"), "insf": ("вставк|вставок|вставц", "insert"), "m3x25": ("m3 × 25", "m3 × 25"), "cbase": ("основ", "base"), "cjaw": ("притиск", "jaw"), "shoe": ("башмак", "shoe"), "rail": ("планк|планц", "rail"), "armr": ("кронштейн", "bracket"), "arml": ("кронштейн", "bracket"),
     "mbody": ("корпус", "housing"), "capz": ("кришк|кришок|кришц", "cover"), "capf": ("кришк|кришок|кришц", "cover"), "pinion": ("шестерн", "pinion"), "ringz": ("кільц|кілец", "ring"), "ringf": ("кільц|кілец", "ring"), "band": ("стрічк|стрічок|стрічц", "band"), "spacer": ("проставк|проставок|проставц", "spacer"),
     "board": ("плат", "board"), "nano": ("nano", "nano"), "tmc": ("драйвер", "driver"), "mp": ("mp1584", "mp1584"), "nrf": ("радіомодул", "radio module"), "oled": ("oled", "oled"), "dc": ("гнізд", "socket"), "gx": ("гнізд|gx12", "socket|gx12"), "plug": ("вилк|вилок|вилц", "plug"), "motor": ("мотор", "motor"),
     "ins": ("вставк|вставок|вставц", "insert"), "m3x6b": ("m3 × 6", "m3 × 6"), "m3x6": ("m3 × 6", "m3 × 6"), "m3x8c": ("m3 × 8", "m3 × 8"), "m3x8": ("m3 × 8", "m3 × 8"), "m3x16": ("m3 × 16", "m3 × 16"), "m4x10": ("m4 × 10", "m4 × 10"), "m4x20": ("m4 × 20", "m4 × 20"), "nm4": ("гайк|гайок|гайц", "nut"), "m5": ("m5", "m5"), "nm5": ("гайк|гайок|гайц", "nut"),

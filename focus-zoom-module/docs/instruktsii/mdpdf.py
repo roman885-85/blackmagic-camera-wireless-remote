@@ -24,15 +24,15 @@ DOCS = {"parts": (["parts"], "2. FZ-1 — список деталей компл
         "print": (["print", "loads"], "3. FZ-1 — друк деталей", "3. FZ-1 — printing the parts", True),
         "device": (["device"], "4. FZ-1 — опис пристрою та прошивки", "4. FZ-1 — device and firmware description", True),
         "flash": (["flash"], "5. FZ-1 і міст — прошивання", "5. FZ-1 and the bridge — flashing", False)}
-T = {"uk": dict(toc="Зміст", part="Частина", iss="випуск 5 від ", date="27.12.2026", of="з"), "en": dict(toc="Contents", part="Part", iss="issue 5 of ", date="27 Dec 2026", of="of")}
+T = {"uk": dict(toc="Зміст", part="Частина", iss="випуск 7 від ", date="27.12.2026", of="з"), "en": dict(toc="Contents", part="Part", iss="issue 7 of ", date="27 Dec 2026", of="of")}
 CSS = """
 @page{size:A4;margin:15mm 16mm 17mm 17mm;@bottom-left{content:"%(foot)s";font:8pt "PT Sans";color:#6b737b}@bottom-right{content:counter(page) " / " counter(pages);font:8pt "PT Sans";color:#6b737b}}
-*{box-sizing:border-box}html{-webkit-print-color-adjust:exact}body{margin:0;font:10pt/1.42 "PT Sans",sans-serif;color:#22272b}
+*{box-sizing:border-box}html{-webkit-print-color-adjust:exact}body{margin:0;font:10pt/1.42 "PT Sans",sans-serif;color:#22272b}body.print{line-height:1.37}
 h1{font-size:20pt;line-height:1.15;margin:0 0 3mm;padding:1mm 0 1mm 4.5mm;border-left:1.6mm solid #ee7f00;break-after:avoid}h1.next{break-before:page}
 h2{font-size:13pt;line-height:1.2;margin:7mm 0 2mm;break-after:avoid}h3{font-size:11pt;margin:4.5mm 0 1.4mm;break-after:avoid}
 p{margin:0 0 2.2mm;orphans:3;widows:3}p.keep{break-after:avoid}td.n{white-space:nowrap}td code,code.s,th.n{white-space:nowrap}table.fit{break-inside:avoid}figure.side{float:right;margin:1mm 0 3mm 7mm}figure.side img{max-width:46mm;max-height:70mm}figure.side figcaption{max-width:52mm}p.lead{font-size:10.6pt;color:#4a5259;margin-bottom:3mm}ul,ol{margin:0 0 2.6mm;padding-left:5.6mm}li{margin:0 0 1.1mm;break-inside:avoid-page}li>ul,li>ol{margin:1mm 0 1mm}
 ul>li::marker{color:#ee7f00}ol>li::marker{color:#c96b00;font-weight:700}
-table{border-collapse:collapse;width:100%%;margin:1mm 0 3.6mm;font-size:8.9pt;line-height:1.3}thead{display:table-header-group}tr{break-inside:avoid}
+table{border-collapse:collapse;width:100%%;margin:1mm 0 3.6mm;font-size:8.9pt;line-height:1.3}thead{display:table-header-group}tr{break-inside:avoid}tr.grp{break-after:avoid}
 th{text-align:left;vertical-align:bottom;font-weight:700;border-bottom:.45mm solid #22272b;padding:.9mm 2mm .9mm 0}td{vertical-align:top;border-bottom:.2mm solid #cfd4d8;padding:1mm 2mm 1mm 0}th:last-child,td:last-child{padding-right:0}
 table.many{font-size:8.1pt}table.short{width:auto;min-width:62mm}table.short th,table.short td{padding-right:10mm}
 code{font:.88em "PT Mono",monospace;background:#eef0f2;border-radius:.6mm;padding:.1mm .8mm;overflow-wrap:anywhere}pre{font:8.6pt/1.4 "PT Mono",monospace;background:#eef0f2;border-radius:1.2mm;padding:2.4mm 3mm;margin:0 0 3mm;white-space:pre-wrap;break-inside:avoid}

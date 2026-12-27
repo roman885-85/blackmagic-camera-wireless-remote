@@ -44,7 +44,7 @@ def wires(S, n):
     """провода от площадок платы к модулям и разъёмам блока; у PCB-1 паяются снизу, у PCB-2 — сверху"""
     q = pads(n); up = n == 2; zt = B.PCB_TOP; end = lambda p: [(p[0], p[1], zt + .9), (p[0], p[1], B.PCB_Z - .7)]; J = []
     for i, k in enumerate(("3V3", "GND", "CE", "CSN", "SCK", "MOSI", "MISO")):                         # радио: порядок контактов модуля
-        p = q["X3", k]; x = -16 + 1.555 + i * 1.27; J.append(p); S.tube("w_nrf%d" % i, [(x, 19.6, 12.2), (x, 18.5, 12.3), ((x * .6 + p[0] * .4), 17.6 + .2 * (i % 3), zt + 2.6 + .42 * i), ((x * .15 + p[0] * .85), p[1] + 1.0, zt + 2.2 + .2 * i)] + end(p), .38, B.NC[i])
+        p = q["X3", k]; x = -16 + 1.555 + i * 1.27; J.append(p); S.tube("w_nrf%d" % i, [(x, 19.6, 10.9), (x, 18.5, 11.1), ((x * .6 + p[0] * .4), 17.6 + .2 * (i % 3), zt + 2.6 + .42 * i), ((x * .15 + p[0] * .85), p[1] + 1.0, zt + 2.2 + .2 * i)] + end(p), .38, B.NC[i])
     MC = ["orange", "pink", "yellow", "blue"]
     for r, (ref, y0) in enumerate((("X6", 9), ("X5", -9))):
         for i in range(4):

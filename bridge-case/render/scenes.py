@@ -100,9 +100,9 @@ def nrf_table(S):
     return R
 
 
-def shell(S, M, body=True, lid="case-lid", screws=True, dz=(0, 0, 0), ins=True):
-    """корпус, кришка, вставки, гвинти; dz — на скільки розсунуто корпус, кришку і гвинти вздовж z"""
-    if body: S.add("корпус", "case-body", M @ T(0, 0, dz[0]), fdm=(0, 0, 1, .2))
+def shell(S, M, body=True, lid="case-lid", screws=True, dz=(0, 0, 0), ins=True, face=0):
+    """корпус, кришка, вставки, гвинти; dz — на скільки розсунуто корпус, кришку і гвинти вздовж z; face — вставка лиця B20 від корпуса"""
+    if body: S.add("корпус", "case-body", M @ T(0, 0, dz[0]), fdm=(0, 0, 1, .2)); S.add("вставка-лица", "case-accent", M @ T(0, 0, dz[0] + face), fdm=(0, 0, 1, .16))
     if body and ins:
         for i, (x, y) in enumerate(((4, 4), (4, 46), (82, 4), (82, 46))): S.add("вставка.%d" % i, "insert_m3", M @ T(x, y, 6.75 + dz[0]) @ Rx(180))
     if lid: S.add("крышка", lid, M @ T(0, 0, dz[1]), fdm=(0, 0, -1, .2))
@@ -143,11 +143,20 @@ def _(S): M = Matrix(); shell(S, M, lid=False, screws=False); module(S, M); S.vi
 
 
 @sc("bridge-case-explode")                        # порядок збирання: корпус лежить екраном униз, усе кладуть згори
-def _(S): M = Matrix(); shell(S, M, dz=(0, 62, 92)); module(S, M @ T(0, 0, 30)); S.view(-30, 24, fov=11, floor=True, long=1800, margin=.04, key=.9, env=.8); return S
+def _(S): M = Matrix(); shell(S, M, dz=(0, 76, 106), face=20); module(S, M @ T(0, 0, 44)); S.view(-30, 24, fov=11, floor=True, long=1800, margin=.04, key=.9, env=.8); return S
+
+
+@sc("print-letters")                              # інструкція 9: чорна деталь із прорізами, під нею — помаранчева з літерами
+def _(S):
+    F = (0, 0, 1, .2); G = (0, 0, 1, .16); R_ = Rx(180)
+    S.add("lid", "lid", T(0, 0, 48), fdm=F); S.add("frame", "frame", T(0, 0, 0), fdm=G)
+    S.add("cap", "mcapb_f", T(84, -4, 79) @ Rz(180) @ R_, fdm=F); S.add("capi", "mins_f", T(84, -4, 31) @ Rz(180) @ R_, fdm=G)
+    S.add("корпус", "case-body", T(120, 25, 86) @ R_, fdm=F); S.add("вставка-лица", "case-accent", T(120, 25, 6) @ R_, fdm=G)
+    S.view(-14, 40, fov=11, floor=False, long=2200, margin=.03, key=.95, env=.9); return S
 
 
 @sc("bridge-case-explode-front")
-def _(S): shell(S, FLAT, dz=(-34, 34, 62)); module(S, FLAT); S.view(-34, 24, fov=11, floor=False, long=1800, margin=.04, key=.9, env=.8); return S
+def _(S): shell(S, FLAT, dz=(-48, 34, 62), face=20); module(S, FLAT); S.view(-34, 24, fov=11, floor=False, long=1800, margin=.04, key=.9, env=.8); return S
 
 
 # ---------------------------------------------------------------- на клітці: осі FZ-1 (0 — вісь об’єктива, y = 0 — передня площина низу клітки, X — до рукоятки, Y — уперед, Z — угору)

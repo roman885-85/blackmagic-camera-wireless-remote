@@ -199,9 +199,10 @@ The printed case protects the board and the radio module and holds the bridge on
 
 %bcase print
 
-PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. If you do not need the swivel, one part replaces B2, B4, B5 and B6: {B7}.
+PETG or ABS, 0.4 mm nozzle, 0.2 mm layers (0.16 mm for the insert B20), no supports. If you do not need the swivel, one part replaces B2, B4, B5 and B6: {B7}.
 
-The lettering on the body is orange: the colour changes at a height of 0.6 mm and back at 1.0 mm. Ready files for Bambu Lab printers, one-colour and two-colour: {L}. The part can also be printed in one colour: the lettering stays as a relief.
+Every part is one colour, so there is no filament change while printing. The lettering and the frame of the screen are a separate solid part, the {B20}: orange, 100 % infill. Its letters go right through the black body B1, so the colour is dense. Ready files for Bambu Lab printers: {L}.
+
 
 ## What else you need
 
@@ -214,12 +215,13 @@ Without the pan-tilt head and the FZ-1 you do not need B16, B17 and B18. Tools: 
 ![Parts of the case](case/bridge-case-parts =146)
 
 1. **Try the template B3** on the right-hand bar of the cage: the round hole goes to the top hole of the bar, the slot to the fifth. If they do not line up, do not print the rest; correct `q0` in `bridge_case.scad` first.
-2. **Melt the inserts B9** into the four posts of the body B1: soldering iron at 220–240 °C, no pressure, flush.
-3. **Solder the radio module B16** as in the table in section 8. Wires from P4: 60 mm, from P3: 45 mm. The capacitor B17 sits on the module itself.
-4. **Lay in the board B15** screen down, USB-C socket at the cut-out. Push the plugs B18 into P3 and P4.
-5. **Insert the radio module** into the grooves by the long wall, antenna towards USB-C. Lay the wires alongside the board.
-6. **Test it while it is open.** Switch on the power: “MENU” → “Info”, the row “PTZ head” says that nRF24 is found. Switch off.
-7. **Close the lid B2** and drive in the four screws B8 with a 2 mm hex key. Do not overtighten.
+2. **Push the face insert B20** into the body B1 from inside, letters towards the face: press all round the window until the letters are level with the face. No glue is needed: ribs hold the insert at first, and the board with the screen keeps it in place once the case is assembled. If a letter does not go in, cut the thread off its edge.
+3. **Melt the inserts B9** into the four posts of the body B1: soldering iron at 220–240 °C, no pressure, flush.
+4. **Solder the radio module B16** as in the table in section 8. Wires from P4: 60 mm, from P3: 45 mm. The capacitor B17 sits on the module itself.
+5. **Lay in the board B15** screen down, USB-C socket at the cut-out. Push the plugs B18 into P3 and P4.
+6. **Insert the radio module** into the grooves by the long wall, antenna towards USB-C. Lay the wires alongside the board.
+7. **Test it while it is open.** Switch on the power: “MENU” → “Info”, the row “PTZ head” says that nRF24 is found. Switch off.
+8. **Close the lid B2** and drive in the four screws B8 with a 2 mm hex key. Do not overtighten.
 
 ![Board, wires and radio module in place](case/bridge-case-open =82) ![The radio module stands in the grooves, antenna by the USB-C](case/bridge-case-radio =82)
 

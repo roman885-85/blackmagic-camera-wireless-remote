@@ -16,7 +16,8 @@
 //   Вільно (перевірено на моделі): поворот 0…110° з будь-яким нахилом; 120° — з нахилом не глибше −20°; −10° — з нахилом до +35°. Далі заважають дверцята карт і правий мотор FZ-1.
 // Розміри плати — з креслення виробника (size.pdf) і його ж 3D-моделі; отвори клітки — за фотографіями (±0,5 мм): спершу шаблон (test).
 include <style.scad>
-part = "assembly";   // body | lid | test | bracket | clamp | knob | lid_fixed | body_ | lid_ | bracket_ | clamp_ | knob_ | lid_fixed_ | assembly | explode | check | board
+include <glyphs.scad>
+part = "assembly";   // body | accent | lid | test | bracket | clamp | knob | lid_fixed | body_ | accent_ | lid_ | bracket_ | clamp_ | knob_ | lid_fixed_ | assembly | explode | check | board
 chk = 1;
 yaw = 0; tilt = 0;    // кути для складання і перевірок
 label = true;        // напис на лицьовому боці
@@ -38,6 +39,12 @@ X0 = -c - t; X1 = L + c + t; Y0 = -ch - t; Y1 = W + c + t; R = 6; Ri = 3.6;
 cx = (X0 + X1) / 2; cy = (Y0 + Y1) / 2;
 win = 0.4;                                      // вікно ширше за робоче поле екрана на
 usb = [25, zb + 1.625]; usb_o = [13.4, 7.8];    // центр USB-C (y, z); отвір під корпус вилки
+// ---- кольорова вставка (суцільна помаранчева деталь: рамка навколо екрана + напис); заходить у корпус зсередини
+sk = 1.2;                                       // чорна стінка перед вставкою; сама вставка sk…bz + літери до лиця
+wl = 0.8;                                       // видима помаранчева лінія навколо екрана (скіс 45°)
+fcl = 0.2;                                      // зазор навколо вставки і літер, на бік
+gk = 0.78; lb_h = 6.0; lb_s = 1.3; lb_q = 0.75; lb_g = 1.35;   // напис: ширина літер, висота, штрих, (lb_q — лише для О і Ф), просвіт
+lb = [8.9 + gtw("BMPCC BRIDGE", lb_h, lb_s, lb_g) / 2, -4.65];                            // центр напису (лівий край — на одній лінії з краєм вікна)
 ins_h = 5.8;                                    // глибина гнізда вставки M3 (вставка до 5 мм; кінець гвинта M3 × 16 — на 0,4 мм вище дна): до лиця 0,95 мм
 // ---- радіомодуль nRF24L01+ mini: плата 12 × 18 × 1, стоїть на довгому ребрі в каналі, антеною до краю з USB
 nr = [12, 18, 1.0]; nx = 65.6; ny = -5.6;       // початок (бік контактів) і середня площина плати модуля
@@ -67,23 +74,44 @@ module flange2d() offset(r = 4) offset(delta = -4) polygon([[X0 + 16, Y0], [fx(Y
 
 // ================= B1 корпус
 module vents(y, xs) for (x = xs) translate([x, y, zp - 1.4]) hull() { translate([-1, -t, 1]) cube([2, 3 * t, 5.4]); translate([-.05, -t, 0]) cube([.1, 3 * t, 7.4]); }
+w0 = [lcd[0][0] - win, lcd[0][1] - win]; w1 = [lcd[1][0] + win, lcd[1][1] + win];     // вікно над робочим полем екрана
+module sq(a, b) translate(a) square(b - a);
+module label2d(d = 0) if (label) translate(lb) mirror([0, 1]) offset(delta = d) gtext("BMPCC BRIDGE", lb_h, lb_s, lb_q, lb_g);
+module strips2d() difference() { offset(delta = -.45) offset(delta = .45) label2d(); label2d(); }                                       // вузькі чорні місця всередині літер M, R, G
+module hull4(z0, z1, d) for (i = [0 : 2]) translate([0, 0, z0 + (z1 - z0) * i / 3]) linear_extrude((z1 - z0) / 3 + .01) offset(delta = d * (i + 1) / 3) children();   // розширення догори сходинками
+module accent2d() difference() {                // контур вставки: рамка + планка напису, з’єднані по краях (між ними — ребро корпуса)
+  offset(r = .6, $fn = 24) offset(delta = -.6) union() { sq([7, -.2], [w1[0] + 3.6, 49.7]); sq([6.85, -7.75], [63.35, -1.4]); sq([6.85, -4], [9, 2]); sq([60.6, -4], [63.35, 2]); }
+  for (h = hole) translate(h) circle(r = 5.0);
+}
+module crush() for (p = concat([for (x = [12 : 12 : 60]) [x, -7.75 - fcl, 0]], [for (y = [14, 25, 36]) [7 - fcl, y, 90]], [for (y = [14, 25, 36]) [w1[0] + 3.6 + fcl, y, 90]], [for (x = [14, 40, 66]) [x, 49.7 + fcl, 0]]))
+  translate([p[0], p[1], sk - 1]) cylinder(r = .3, h = 4, $fn = 16);                       // натиск: вставка тримається, доки корпус не закрито
+module accent() {                               // B-вставка: z = 0 — лице корпуса; друкується спинкою (z = bz) на стіл
+  difference() { translate([0, 0, sk]) linear_extrude(bz - sk) accent2d();
+    hull() { translate([w0[0] - wl, w0[1] - wl, sk - .01]) cube([w1[0] - w0[0] + 2 * wl, w1[1] - w0[1] + 2 * wl, .01]); translate([w0[0], w0[1], sk + wl]) cube([w1[0] - w0[0], w1[1] - w0[1], .01]); }
+    translate([w0[0], w0[1], 0]) cube([w1[0] - w0[0], w1[1] - w0[1], 9]); }
+  translate([0, 0, .3]) linear_extrude(sk - .29) label2d(-fcl);
+  translate([0, 0, .1]) linear_extrude(.21) label2d(-fcl - .12);                           // верх літери — на 0,1 нижче лиця, край знято
+}
+if (part == "body") echo(lab = gtw("BMPCC BRIDGE", lb_h, lb_s, lb_g), edge = 8.9 + gtw("BMPCC BRIDGE", lb_h, lb_s, lb_g));
 module body() {
   difference() {
     union() {
       difference() {
         prism_ch(zl, 1.2, 0) outline();
         translate([0, 0, bz]) linear_extrude(zl) inner();
-        // вікно: скіс 45° назовні, біля скла — тонкий край 0,8
-        w0 = [lcd[0][0] - win, lcd[0][1] - win]; w1 = [lcd[1][0] + win, lcd[1][1] + win]; k = bz - 0.8;
-        hull() { translate([w0[0], w0[1], bz - 0.8]) cube([w1[0] - w0[0], w1[1] - w0[1], 0.01]); translate([w0[0] - k, w0[1] - k, -0.01]) cube([w1[0] - w0[0] + 2 * k, w1[1] - w0[1] + 2 * k, 0.01]); }
-        translate([w0[0], w0[1], 0]) cube([w1[0] - w0[0], w1[1] - w0[1], bz + 1]);
+        // вікно: скіс 45° назовні; далі, за чорною стінкою, — край кольорової вставки
+        k = wl + sk; hull() { translate([w0[0] - k, w0[1] - k, -.01]) cube([w1[0] - w0[0] + 2 * k, w1[1] - w0[1] + 2 * k, .01]); translate([w0[0] - wl, w0[1] - wl, sk]) cube([w1[0] - w0[0] + 2 * wl, w1[1] - w0[1] + 2 * wl, .01]); }
+        // кишеня під вставку і прорізи літер (із заходом 0,3 зсередини)
+        difference() { translate([0, 0, sk]) linear_extrude(bz) offset(delta = fcl) accent2d(); crush(); }
+        translate([0, 0, -.01]) linear_extrude(sk + .02) label2d();
+        difference() { hull4(sk - .3, sk + .01, .3) label2d(); translate([0, 0, sk - .5]) linear_extrude(1) strips2d(); }   // захід для літер; вузькі чорні місця лишаються цілі
       }
       // стійки під плату з косинками до стінок
       for (h = hole) translate([h[0], h[1], bz - .01]) { cylinder(h = zp - bz + .01, d = 7.2); cylinder(h = 1.2, d1 = 9.6, d2 = 7.2); }
       // паз для радіомодуля: два ребра з заходом, кінці закриті
       radio_rails(bz - .01, 1);
       // посилення лицьової стінки над каналом
-      translate([X0 + t, -2.4, bz - .01]) cube([nx - X0 - t - 4, 1.2, 1.4]);
+      translate([9 + 2 * fcl, -1.4 + fcl, sk - .01]) cube([60.6 - 9 - 4 * fcl, .8, bz - sk + 1.4]);
     }
     // вставки M3 під гвинти, що стискають кришку, плату і корпус
     for (h = hole) translate([h[0], h[1], 0]) { translate([0, 0, zp - ins_h]) cylinder(h = zp, d = ins_d, $fn = 32); translate([0, 0, zp - .5]) cylinder(h = .51, d1 = ins_d, d2 = ins_d + 1, $fn = 32); }
@@ -93,7 +121,6 @@ module body() {
     translate([X0 - 1, by[0], zl - band - .1]) cube([t + 1.4, by[1] - by[0], band + 1]);
     // вентиляція
     vents(Y0, [6 : 4.6 : 48]); vents(Y1 - t, [6 : 4.6 : 22]); vents(Y1 - t, [64.5 : 4.6 : 81]);
-    if (label) translate([(lcd[0][0] + lcd[1][0]) / 2, -4.35, -.01]) linear_extrude(.81) mirror([0, 1]) text("BMPCC BRIDGE", size = 5.4, font = font_b, halign = "center", valign = "center", spacing = 1.08);
     translate([0, 0, bz - 0.4]) linear_extrude(1) translate([nx - .2, ny - .65]) square([nr[1] + .4, 1.3]);
   }
 }
@@ -221,15 +248,17 @@ module rig_zone() translate([0, 60, 0]) rotate([90, 0, 0]) linear_extrude(85) po
 module keys() for (h = hole) translate([h[0], h[1], zo + .01]) cylinder(h = 60, d = 6.2);          // викрутка до гвинтів B8 (корпус знято з клітки)
 module q_keys() for (d = [0, 40.53]) qpos(d) translate([0, 0, zf - 1.6 - 3.8 - 80]) cylinder(h = 80, d = 6);   // ключ до гвинтів 1/4″ — з боку екрана
 
-module body_c() { for (s = [[-1, .6, "#33363b"], [.6, 1.0, "#f07d00"], [1.0, 60, "#33363b"]]) color(s[2]) intersection() { body(); translate([-50, -50, s[0]]) cube([200, 200, s[1] - s[0]]); } }
+module body_c() { color("#1d1f22") body(); color("#f07d00") accent(); }
 if (part == "body") body();
+if (part == "accent") translate([0, 0, bz]) rotate([180, 0, 0]) accent();
+if (part == "accent_") color("#f07d00") accent();
 if (part == "lid") translate([0, 0, zo]) rotate([180, 0, 0]) lid();
 if (part == "lid_fixed") translate([0, 0, zo]) rotate([180, 0, 0]) lid(true);
 if (part == "bracket") translate([0, 0, zo]) rotate([180, 0, 0]) bracket();
 if (part == "clamp") clamp();
 if (part == "knob") knob();
 if (part == "test") test_plate();
-if (part == "body_") body_c();
+if (part == "body_") color("#1d1f22") body();
 if (part == "lid_") color("#f07d00") lid();
 if (part == "lid_fixed_") color("#f07d00") lid(true);
 if (part == "bracket_") color("#f07d00") bracket();
@@ -255,4 +284,6 @@ if (part == "check") {
   if (chk == 13) intersection() { union() { bracket(); at_knob() knob(); } m6(); }
   if (chk == 14) intersection() { union() { bracket(); at_knob() knob(); turned() at_clamps() clamp(); } q_keys(); }                                   // ключ до гвинтів 1/4″
   if (chk == 15) intersection() { lid(true); union() { board_stub(); body(); q_screws(); q_screws(30.4); q_keys(); } }                                 // варіант без повороту
+  if (chk == 16) intersection() { translate([0, 0, .005]) accent(); union() { difference() { body(); crush(); } board_stub(); radio_stub(); lid(); } }   // вставка: лише натискні ребра
+  if (chk == 17) intersection() { translate([0, 0, .005]) accent(); body(); }                                                                                   // натиск ребер (не порожньо)
 }

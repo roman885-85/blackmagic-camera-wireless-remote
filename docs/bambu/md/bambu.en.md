@@ -1,28 +1,53 @@
 # Printing on Bambu Lab
 
-Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file holds all the parts of the product, laid out on plates. Layers, walls and infill are set: all that is left is to open the file, slice and print. No AMS is needed.
+Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file holds all the parts of the product, laid out on plates. Layers, walls and infill are set: all that is left is to open the file, slice and print. Every part has one colour, so no AMS is needed.
 
-![All FZ-1 parts: file `FZ-1_usi-detali_bez-AMS`](all-FZ-1 =176)
+![All FZ-1 parts: file `FZ-1_usi-detali`](all-FZ-1 =176)
 
 # 1. Which file to take
 
-1. Open the folder of your printer (list in section 6). The printer is also in the file name: `FZ-1_usi-detali_bez-AMS_X1C.3mf`.
-2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS.3mf`.
-3. Take a file from the table. All of them are for one spool and one colour, with no pauses (`bez-AMS` means “without AMS”).
+1. Open the folder of your printer (list in section 7). The printer is also in the file name: `FZ-1_usi-detali_X1C_v7.3mf`.
+2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS_v7.3mf`.
+3. Take a file from the table.
 
 | File | What is in it |
 |---|---|
-| `FZ-1_usi-detali_bez-AMS` | all FZ-1 parts: 27 pcs on 11 plates |
-| `FZ-1_probni-detali` | three FZ-1 test pieces: print them first |
+| `FZ-1_usi-detali` | all FZ-1 parts: 31 pcs on 11 plates |
+| `FZ-1_probni-detali` | FZ-1 test pieces: print them first |
 | `FZ-1_inshi-kiltsia` | 18 rings with another bore, for when the rings from the kit do not fit |
 | `FZ-1_staryi-variant` | the old version of the rail and brackets. They do not fit the new ones |
-| `Korpus-mosta_usi-detali_bez-AMS` | all parts of the bridge case: 8 pcs on 5 plates |
+| `Korpus-mosta_usi-detali` | all parts of the bridge case: 9 pcs on 6 plates |
 
-The lettering on the covers and the case can be printed in another colour. The files for that are kept separately, in the folder `2-kolory`, with or without an AMS (section 5).
+⚠ The name ends in `v7`, the bridge case file in `v8`: this is the issue number. Other files are old, do not use them.
 
 ⚠ There are several plates in a file. To see all of them, zoom out with the mouse wheel. In the object list every plate has its own line.
 
-# 2. Which plastic
+# 2. Which colour to load
+
+The colour is at the start of the plate name. The black plates come first, the orange ones last.
+
+| File | Black plates | Orange plates |
+|---|---|---|
+| `FZ-1_usi-detali` | 1–9 | 10 and 11 |
+| `FZ-1_probni-detali` | 1, 3 and 4 | 2 |
+| `Korpus-mosta_usi-detali` | 1, 2 and 3 | 4, 5 and 6 |
+
+The program shows all plates in one colour, because the file has one spool. A part gets the colour that is loaded in the printer.
+
+Do not change the spool during a print: there are no pauses in the files. The orange letters and lines are separate solid parts. They go into the black parts from the inside, and the letters end up level with the face:
+
+![{lid} and {frame}; {mcapf} and {insf}; {B1} and {B20}](letters =176)
+
+| Black part | What goes into it |
+|---|---|
+| {lid} | {frame} |
+| {mcapz} | {insz} |
+| {mcapf} | {insf} |
+| {B1} | {B20} |
+
+No glue is needed: after assembly the neighbouring parts hold the insert in place.
+
+# 3. Which plastic
 
 | Plastic | When to use it | Keeps its shape up to | Folder for the X1 Carbon |
 |---|---|---|---|
@@ -33,7 +58,7 @@ The lettering on the covers and the case can be printed in another colour. The f
 
 The temperatures come from the Bambu Lab data sheets (HDT, 0.45 MPa). Under a constant load a part creeps at a lower temperature too.
 
-⚠ Do not combine different plastics in one part: ABS and PETG do not stick to each other.
+The black and the orange plates can be printed in different plastics, for example black in ABS and orange in PETG. Take each plate from the file for its plastic: the parts will fit each other.
 
 ## ABS and ASA
 
@@ -64,17 +89,18 @@ For other printers the files are for PETG only. To switch your file to ABS or AS
 3. For the large parts: Others → Brim type: Outer brim only, Brim width: 8 mm. Gears, rings and knobs need no brim.
 4. Warm up the chamber before printing: bed at 100 °C for 10–15 min.
 
-# 3. What to print first
+# 4. What to print first
 
-- **FZ-1:** the file `FZ-1_probni-detali`. Try the pieces on as described in {P}, and only then print the rest.
-- **Bridge case:** plate 1, {B3}. Hold it against the cage: the holes must line up. Then plates 2, 3 and 4.
-- If the case does not need to swivel, print plate 5, {B7}, instead of plates 3 and 4.
+- **FZ-1, lettering:** the file `FZ-1_probni-detali`, plates 1 and 2, about half an hour together. Press the orange insert into the black plate from behind with a finger: the letters must go in and end up level with the face. If they do not go in, see section 10.
+- **FZ-1, sizes:** plates 3 and 4 of the same file. Try the pieces on as described in {P}, and only then print the rest.
+- **Bridge case:** plate 1, {B3}. Hold it against the cage: the holes must line up. Then plates 2–5.
+- If the case does not need to swivel, print plate 6, {B7}, instead of plates 3 and 5.
 
-# 4. How to print
+# 5. How to print
 
 1. **Open the file:** File → Open Project. Bambu Studio 2.9.2 or newer is needed. The ABS and ASA files for the X1 Carbon bring up a notice about modified G-codes: this is the chamber warm-up, confirm it.
-2. **Check the spool.** There is one in the Project Filaments list, of the plastic the file was made for. The colour does not matter.
-3. **Choose the plate** by clicking on it. Delete what you do not need: only one of the two encoder knobs is used (plate 6), and rings are needed only for your own lenses (plates 8–10).
+2. **Check the spool.** There is one in the Project Filaments list, of the plastic the file was made for. Its colour on the screen does not matter.
+3. **Choose the plate** by clicking on it. Delete what you do not need: only one of the two encoder knobs is used (plate 1), and rings are needed only for your own lenses (plates 6–9).
 4. **Slice:** Slice plate.
 5. **Send to the printer:** Print plate. In the window that opens, match the filament of the file with “Ext”: this is the external spool. With an AMS, choose the slot you need instead.
 
@@ -84,38 +110,21 @@ On printers with two nozzles the spool goes to the right nozzle.
 
 Only the old rail needs supports: its file has them switched on, clean them out of the slots after printing.
 
-# 5. Two colours
+# 6. If some parts are already printed
 
-There are four two-colour parts: {lid}, {mcapf}, {mcapz} and {B1}. The files are in the folder `2-kolory` (“two colours”), and each of them also holds all the parts of the product. Both spools must be of the same plastic.
+| Product | Plates to print | What is on them |
+|---|---|---|
+| **FZ-1** | 1, 2 and 10 | the new unit housing and the motor covers with their inserts |
+| **Bridge case** | 2 and 4 | {B1} and {B20} |
 
-| File | When to take it |
-|---|---|
-| `…_bez-AMS_2-kolory` | no AMS: the printer pauses by itself and you change the spool |
-| `…_AMS` | with AMS: the colours change by themselves |
+All other parts fit, except two if they were printed before 27 Dec 2026:
 
-⚠ Without an AMS do not take the file `…_AMS`: the printer either refuses it or prints everything in one colour without stopping.
+- {rail}: plate 4. Brackets engraved “R 9” and “L 10” fit: delete them from this plate.
+- {band}: plate 9.
 
-## Without AMS, with a pause
+The old parts of the unit (1–4) do not go together with the new ones.
 
-%swap
-
-1. Open the file `…_bez-AMS_2-kolory`: File → Open Project. If the program asks, choose “Open as project”, otherwise the pause is lost. The file has one spool: do not add a second one.
-2. Slice the plate. A pause mark appears on the layer slider on the right. If it is not there, another file is open.
-3. Load the starting colour and send the plate to the printer as in section 4. The order of colours is also in the name of the plate.
-4. At the given height the printer pauses by itself. On its screen: Filament → external spool (Ext) → Unload. Insert the second colour → Load, and wait until the colour is clean. With ABS and ASA keep the door shut and change the spool at the back: the thin first layers can come loose.
-5. Press Resume.
-
-To add a pause to a part of your own: slice it, move the layer slider to the first layer of the new colour, right-click the slider → “Add Pause”, and slice again.
-
-## With AMS
-
-Spool 1 is graphite, 2 is orange. Assign the AMS colours before printing. On printers with two nozzles, graphite is the right nozzle and orange the left one.
-
-This is the face of the printed parts:
-
-![{lid}](face-lid =55) ![{mcapf}, {mcapz}](face-covers =55) ![{B1}](face-b1 =55)
-
-# 6. Printers
+# 7. Printers
 
 Each has its own folder:
 
@@ -127,11 +136,11 @@ The folders `X1C/ABS` and `X1C/ASA` use a printer profile with the chamber warm-
 
 If there is a profile for exactly your spool, for example SUNLU PETG, it is better to choose that one. The shrinkage allowance is in the parts themselves and stays.
 
-# 7. Plates
+# 8. Plates
 
 ## `FZ-1_usi-detali`
 
-%plates FZ-1_usi-detali_bez-AMS
+%plates FZ-1_usi-detali
 
 ## `FZ-1_inshi-kiltsia`
 
@@ -149,11 +158,11 @@ The bore is counted from the ring in the kit. How to measure the lens and choose
 
 ## `Korpus-mosta_usi-detali`
 
-%plates Korpus-mosta_usi-detali_bez-AMS
+%plates Korpus-mosta_usi-detali
 
-# 8. Time and filament
+# 9. Time and filament
 
-Calculated by Bambu Studio 2.9.2 for PETG, one spool. Time is hours:minutes.
+Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 
 %times
 
@@ -161,15 +170,15 @@ Calculated by Bambu Studio 2.9.2 for PETG, one spool. Time is hours:minutes.
 
 %plastics
 
-# 9. If something is wrong
+# 10. If something is wrong
 
 | What you see | What to do |
 |---|---|
-| While sending: “Not all filaments used in slicing are mapped” or “More than one filament types have been mapped to the same external spool” | A file for two spools, `…_AMS`, is open. Take `…_bez-AMS` right from the printer’s folder |
-| “The filament type setting of external spool is different from the filament in the slicing file” | Set the external spool in the printer to the plastic of the file (section 4) |
-| The part should be in two colours, but the printer goes on in one colour without stopping | A file without a pause or `…_AMS` is open. Take `…_bez-AMS_2-kolory` from the folder `2-kolory` (section 5) |
+| The orange letters do not go into the openings | Cut off the flattened edge of the first layer with a knife. If that does not help, set Quality → X-Y contour compensation to −0.05 mm for the orange plate |
+| The letters are clearly below the face | The insert is not pressed in fully: remove plastic strings under it and press again |
+| “The filament type setting of external spool is different from the filament in the slicing file” | Set the external spool in the printer to the plastic of the file (section 5) |
 | Bambu Studio closed by itself while slicing | Open the file and slice again. This is a random fault of the program, the file is fine |
-| “Floating cantilever” | A file of an older issue is open. Issue 3 gives no such warnings |
+| “Floating cantilever” | An old file is open. The `v7` and `v8` files give no such warnings |
 | Not all the parts are visible in the program | They are on the neighbouring plates: zoom out with the mouse wheel |
 | A part comes off the plate | Wash the plate with soap. If that does not help, add a 5 mm brim; for ABS and ASA also warm up the chamber longer |
 | ABS or ASA: cracks between layers | Shut the door, warm up the chamber longer, reduce the fan speed |
@@ -177,13 +186,14 @@ Calculated by Bambu Studio 2.9.2 for PETG, one spool. Time is hours:minutes.
 | The plate is smooth, not textured | Change the Bed type. Tip: PETG bonds hard to smooth PEI, a thin layer of glue stick makes the part easier to remove |
 | A ring is too tight or too loose | Print another one from the file `FZ-1_inshi-kiltsia` |
 
-# 10. What changed in issue 3
+# 11. What changed in issue 7
 
-- **The `bez-AMS` files are now for one spool.** In issue 2 they listed two, and a printer without an AMS did not accept such a file.
-- **ABS and ASA on the X1 Carbon** use settings proven by printing.
-- **Parts with places that printed in mid-air have been corrected:** {band}, {mbody} and its test piece, {mcapz}, {mcapf}, {shoe}, {armr}, {arml}, {B2}, {B4}, {B7}. They fit the parts already printed.
-- **What to print again:** {band}, because the thin tongue of its lock started in mid-air. The other parts printed earlier are usable: cut off hanging strings with a knife, if there are any.
+- **Everything orange is a separate solid part:** {frame}, {insz}, {insf}, {B20}. Before, the colour was changed in the middle of a part, and the letters came out thin and dull. Now a letter is 19 layers of 0.16 mm.
+- **A new housing for the FZ-1 unit:** a thin face plate, rounded sides, {dial}. There are no screws on the face: instead of four M3 × 8 screws the lid is held by hooks and two countersunk M3 × 25 screws (59) from below.
+- **Motor covers:** the large Z and F are where the bracket does not hide them.
+- **The lettering test** is in the file `FZ-1_probni-detali`.
+- **The issue number** is in the file name: `v7`. The bridge case file is `v8`: the letters on B1 and B20 are now solid and can be read from a distance. Print these two parts from the same file.
 
-# 11. What has been checked
+# 12. What has been checked
 
-Every file has been sliced in Bambu Studio 2.9.2 for its printer: no errors and no warnings, no line starts in mid-air, the colours change at the right height, no part leaves the plate, and the ABS and ASA files are larger by exactly 0.5 %. The files of issue 3 themselves have not been printed yet.
+Every file has been sliced in Bambu Studio 2.9.2 for its printer: no errors and no warnings, no line starts in mid-air, no part leaves the plate, and the ABS and ASA files are larger by exactly 0.5 %. The assembly has been checked on the models. The parts that are new in issue 7 have not been printed yet, so start with the lettering test.

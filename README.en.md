@@ -33,7 +33,7 @@ the camera and opens it to the whole network.
 | **BMPCC Control** | app for Mac, Windows and Android: live video, focus by the picture, tracking, PTZ controller | [`clients/app/`](clients/app) | [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.12) |
 | **FZ-1** | motor drive for the focus and zoom rings: printed parts, board (perfboard or factory-made), firmware | [`focus-zoom-module/`](focus-zoom-module) | [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27) |
 | **Bridge case** | a printed case for the bridge board and the radio module: sits on the camera cage, the screen swivels | [`bridge-case/`](bridge-case) | in the bridge release |
-| **Files for Bambu Lab** | ready projects for 16 printers: all parts of FZ-1 and the bridge case, for printing with or without AMS. PETG, for the X1 Carbon also ABS, ASA and PLA | [`tools/bambu/`](tools/bambu) | in the FZ-1 release |
+| **Files for Bambu Lab** | ready projects for 16 printers: all parts of FZ-1 and the bridge case, one spool per plate, no AMS needed. PETG, for the X1 Carbon also ABS, ASA and PLA | [`tools/bambu/`](tools/bambu) | in the FZ-1 release |
 | **Flashing wizard** | one page for Chrome or Edge that writes the firmware on Windows, Mac and Linux | [`tools/flash-wizard/`](tools/flash-wizard) | in the bridge and FZ-1 releases |
 
 Only the bridge is required. The app, the case, the head, FZ-1 and the controller are optional, in any combination.
@@ -152,7 +152,7 @@ All of them are in Ukrainian and English. For developers: [how it works](docs/ho
 
 ![FZ-1 on the camera: two motors on the lens rings](focus-zoom-module/docs/sborka/snimki/overview-front.jpg)
 
-FZ-1 is for lenses whose zoom or focus the camera cannot turn by itself. Two 28BYJ-48 motors sit under the lens, the control box with a screen and a knob sits on a stand leg. The housings, the rail, the brackets and the
+FZ-1 is for lenses whose zoom or focus the camera cannot turn by itself. Two 28BYJ-48 motors sit under the lens, the control box with a screen and a dial sits on a stand leg. Every part is one colour: the orange letters and lines are separate parts that go into the black ones. The housings, the rail, the brackets and the
 gears are 3D-printed, the rest are ordinary parts from a shop. The models fit the Tilta TA-T01-B cage and three lenses: Nikon 16-85, Lumix 35-100 and Olympus 14-45. For others there is a universal toothed band. The rail with its brackets comes in two versions: the new one and the [old one](focus-zoom-module/cad/old-rail).
 
 The board of the control box is either soldered by hand on a 73 × 34 mm perfboard or ordered from a factory: there is a [two-layer and a single-sided one](focus-zoom-module/pcb), with gerber files, parts lists, a schematic and a guide.
@@ -161,7 +161,7 @@ The board of the control box is either soldered by hand on a 73 × 34 mm perfboa
 
 ![The bridge in its case on the camera cage, screen facing the operator](bridge-case/pics/uk/bridge-swivel-operator.jpg)
 
-The case covers the board and the radio module and holds the bridge on the right-hand bar of the Tilta TA-T01-B cage. The screen swivels from “to the right” to “back, to the operator” and tilts. The files and the steps are in [`bridge-case/`](bridge-case).
+The case covers the board and the radio module; the orange frame of the screen is a separate part. It holds the bridge on the right-hand bar of the Tilta TA-T01-B cage. The screen swivels from “to the right” to “back, to the operator” and tilts. The files and the steps are in [`bridge-case/`](bridge-case).
 
 ## Safety
 

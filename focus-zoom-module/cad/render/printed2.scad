@@ -29,5 +29,5 @@ if (part == "uni_sp_use") color("#5d6168") linear_extrude(6) spacer_use2d(D, 180
 if (part == "uj_band") let(a = 90 - dg((uni_zone() - 2) / Rt(D)) / 2, at = dg((uni_zone() - 2) / Rt(D))) gr() linear_extrude(6) difference() { band_use2d(D, a); tongue2d(D / 2, Rt(D), a, a + at); }
 if (part == "uj_tongue") let(a = 90 - dg((uni_zone() - 2) / Rt(D)) / 2, at = dg((uni_zone() - 2) / Rt(D))) color("#f07d00") linear_extrude(6) tongue2d(D / 2, Rt(D), a, a + at);
 if (part == "tm_plate") gr() plate();
-if (part == "tm_gear") color("#f07d00") big_gear();
+if (part == "tm_gear") gr() big_gear();
 if (part == "tm_pin") gr() small_gear();
