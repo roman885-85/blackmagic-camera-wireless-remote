@@ -35,6 +35,9 @@ module mount() {
         translate([0, shoe_y[1], 0]) rotate([90, 0, 0]) linear_extrude(shoe_y[1] - shoe_y[0]) tprofile();
         translate([-shoe_w, 0, 0]) rotate([90, 0, 90]) linear_extrude(2 * shoe_w)
           polygon([[shoe_y[0], 0.02], [shoe_y[0] + wd, -wd - 0.01], [shoe_y[1] + 1, -wd - 0.01], [shoe_y[1] + 1, 0.02]]);
+        translate([0, 0, -20]) linear_extrude(40) let(a = neck_w / 2, b = shoe_w / 2, y0 = shoe_y[0] + neck_h)   // и по ширине подошва растёт от
+          polygon([[-a, shoe_y[0] - 1], [a, shoe_y[0] - 1], [a, y0], [b, y0 + b - a], [b, shoe_y[1] + 1],           // шейки под 45°: края не
+            [-b, shoe_y[1] + 1], [-b, y0 + b - a], [-a, y0]]);                                                    // начинаются в воздухе
       }
     }
     for (s = [-1, 1]) translate([0, s * m3_y, -1]) {                                       // M3 потай снизу

@@ -104,7 +104,7 @@ the app show what they set last.
 | Other VISCA, ONVIF, Pelco-D, NDI controllers | 🧪 | tested with test commands |
 | FZ-1 | ❔ | not assembled yet; the models and the joints are checked on a computer only; firmware 1 has started on a Nano board |
 | FZ-1 factory boards | ❔ | the schematic, the layout and the factory files are checked in KiCad; no board has been made yet |
-| Bridge case for the Tilta TA-T01-B cage | ❔ | not printed yet; the cage holes come from photographs, with an error of up to 0.5 mm |
+| Bridge case for the Tilta TA-T01-B cage | ❔ | not tried on the cage yet; the cage holes come from photographs, with an error of up to 0.5 mm |
 
 ### Where the app runs
 

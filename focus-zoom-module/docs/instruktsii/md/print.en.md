@@ -74,7 +74,7 @@ Print them flat, as an open arc. The UNI band {#band} is printed with a radius l
 
 ## Two colours with one nozzle
 
-A Bambu Lab printer with an AMS or two nozzles prints both colours by itself, ready files: {B}. For other printers:
+For Bambu Lab printers there are ready two-colour files, with and without an AMS: {B}. For other printers:
 
 - **Box lid {#lid}:** start in **graphite** and change the filament to **orange** at **0.6 mm**. The face is graphite; the engraved letters (“FZ-1”, “НАЗАД”, “ОК”, “BMPCC”) and the edge are orange.
 - **Motor covers {#capz}, {#capf}:** start in **orange** and change to **graphite** at 0.6 mm: the letters “ЗУМ” (zoom) / “ФОКУС” (focus) come out black on orange.

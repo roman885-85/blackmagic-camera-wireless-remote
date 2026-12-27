@@ -221,7 +221,7 @@ The printed case protects the board and the radio module and holds the bridge on
 
 *Swivel angle, seen from above*
 
-⚠ The case has been checked only on the computer model; it has not been printed yet. The positions of the cage holes were taken from photographs, with an error of up to 0.5 mm. So print the {B3} first and try it on the cage.
+⚠ The case has been checked only on the computer model; it has not been tried on the cage yet. The positions of the cage holes were taken from photographs, with an error of up to 0.5 mm. So print the {B3} first and try it on the cage.
 
 ## What to print
 
@@ -229,7 +229,7 @@ The printed case protects the board and the radio module and holds the bridge on
 
 PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. If you do not need the swivel, one part replaces B2, B4, B5 and B6: {B7}.
 
-The lettering on the body is orange: the colour changes at a height of 0.6 mm and back at 1.0 mm. Ready two-colour and single-colour files for Bambu Lab printers: “Printing on Bambu Lab” (instruction 9).
+The lettering on the body is orange: the colour changes at a height of 0.6 mm and back at 1.0 mm. Ready files for Bambu Lab printers, one-colour and two-colour: “Printing on Bambu Lab” (instruction 9). The part can also be printed in one colour: the lettering stays as a relief.
 
 ## What else you need
 

@@ -154,8 +154,11 @@ module arm_part() {
       translate([x0 + 0.8, arm_t, bar_top]) rotate([90, 0, 90]) gusset(g_arm, foot_w - 1.6);        // скос лапа — пластина
       translate([x0 - ts_lip + 0.3, 0, ts_z - 2.1]) cube([ts_lip - 0.3, foot_l, 4.2]);             // шпонка в щель Т-паза
     }
-    for (y = [arm_t + 4, foot_l - 4]) translate([x0 - ts_lip - 1, y, ts_z]) rotate([0, 90, 0])   // 2 × M4×20 в гайки Т-паза
-      cylinder(h = foot_w + ts_lip + 2, d = 4.5, $fn = 24);
+    for (y = [arm_t + 4, foot_l - 4]) {
+      translate([x0 - ts_lip - 1, y, ts_z]) rotate([0, 90, 0]) cylinder(h = foot_w + ts_lip + 2, d = 4.5, $fn = 24);   // 2 × M4×20 в гайки Т-паза
+      // шпонка у отверстий прервана и над ними снова выходит под 45° (27.12.2026): отверстие шире шпонки, и её края начинались в воздухе
+      translate([0, 0, ts_z - 2.5]) linear_extrude(5) polygon([[x0 - 0.001, y - 1.6], [x0 - ts_lip - 1, y - 1.6], [x0 - ts_lip - 1, y + 0.6 + ts_lip + 1], [x0 - 0.001, y + 0.6]]);
+    }
   }
 }
 module arm_l_part() mirror([1, 0, 0]) arm_part();

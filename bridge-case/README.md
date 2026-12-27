@@ -6,7 +6,7 @@
 
 Друкований корпус для плати моста й радіомодуля nRF24. Кріпиться двома гвинтами 1/4″ до правої стійки клітки Tilta TA-T01-B, з боку рукоятки. Екран повертається до оператора, праворуч або в будь-яке положення між ними і нахиляється до 40° в обидва боки. Якщо поворот не потрібен, є простіша кришка.
 
-> **Корпус ще не друкували:** його перевірено лише на комп'ютерній моделі. Отвори клітки взято з фотографій, похибка до 0,5 мм. Тому першою друкується деталь B3: її прикладають до клітки.
+> **На клітці корпус ще не приміряли:** його перевірено лише на комп'ютерній моделі. Отвори клітки взято з фотографій, похибка до 0,5 мм. Тому першою друкується деталь B3: її прикладають до клітки.
 
 Друк, складання, під'єднання nRF24 і кріплення — [інструкція моста](../docs/bridge/bridge.uk.md), розділи 8 і 9.
 
@@ -20,7 +20,7 @@
 | `B6-knob.stl` | B6 Ручка | 1 |
 | `B7-lid-no-swivel.stl` | B7 Кришка без повороту — замість B2, B4, B5 і B6 | 1 |
 
-PETG, сопло 0,4 мм, шар 0,2 мм, без підтримок. Двоколірні й звичайні файли для принтерів Bambu Lab — у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), як їх друкувати — [«Друк на Bambu Lab»](../docs/bambu/bambu.uk.md).
+PETG, сопло 0,4 мм, шар 0,2 мм, без підтримок. Файли для принтерів Bambu Lab, на один колір і на два, — у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), як їх друкувати — [«Друк на Bambu Lab»](../docs/bambu/bambu.uk.md).
 
 Три 3D-моделі, які можна крутити, — міст на клітці, корпус рознесено, плата з радіомодулем — у `bridge-case-3d.zip` у [випуску моста](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12).
 
@@ -50,7 +50,7 @@ render/shoot.sh "$PWD/render/out" 2 6 bridge-case-open   # знімок: тек�
 
 A printed case for the bridge board and the nRF24 radio module. Two 1/4″ screws hold it on the right-hand bar of the Tilta TA-T01-B cage, on the grip side. The screen can face the operator, face right or stay anywhere in between, and it tilts up to 40° both ways. If you do not need the swivel, there is a simpler lid.
 
-> **The case has not been printed yet:** it has been checked on a computer model only. The cage holes come from photographs, with an error of up to 0.5 mm. So part B3 is printed first and held against the cage.
+> **The case has not been tried on the cage yet:** it has been checked on a computer model only. The cage holes come from photographs, with an error of up to 0.5 mm. So part B3 is printed first and held against the cage.
 
 Printing, assembly, nRF24 wiring and mounting: [bridge guide](../docs/bridge/bridge.en.md), sections 8 and 9.
 
@@ -64,7 +64,7 @@ Printing, assembly, nRF24 wiring and mounting: [bridge guide](../docs/bridge/bri
 | `B6-knob.stl` | B6 Knob | 1 |
 | `B7-lid-no-swivel.stl` | B7 Lid without swivel, instead of B2, B4, B5 and B6 | 1 |
 
-PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. Two-colour and single-colour files for Bambu Lab printers are in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); how to print them: [“Printing on Bambu Lab”](../docs/bambu/bambu.en.md).
+PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. Files for Bambu Lab printers, one-colour and two-colour, are in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); how to print them: [“Printing on Bambu Lab”](../docs/bambu/bambu.en.md).
 
 Three 3D models you can turn around (the bridge on the cage, the case taken apart, the board with the radio module) are in `bridge-case-3d.zip` in the [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12).
 

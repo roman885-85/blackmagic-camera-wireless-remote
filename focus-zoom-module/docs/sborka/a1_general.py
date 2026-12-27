@@ -6,7 +6,7 @@ PART = "Загальне"
 
 # ------------------------------------------------------------------ титул
 def cover(n, P):
-    im = jpg("overview-hero", 1900); t = ["Привід фокуса й зуму<br>для камери BMPCC 4K", "Складання, креслення<br>і робота з пристроєм", "Документація FZ-1", "Випуск 4 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей" % len(P)]
+    im = jpg("overview-hero", 1900); t = ["Привід фокуса й зуму<br>для камери BMPCC 4K", "Складання, креслення<br>і робота з пристроєм", "Документація FZ-1", "Випуск 5 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей" % len(P)]
     return f'''<div style="position:absolute;inset:0;background:#fff"></div><img src="{im}" style="position:absolute;right:9mm;top:0;height:210mm">
 <div style="position:absolute;left:0;top:0;bottom:0;width:7mm;background:{OR}"></div>
 <div style="position:absolute;left:22mm;top:34mm;width:104mm"><div style="font:700 25mm/1 'PT Sans';letter-spacing:-.6mm">FZ-1</div>

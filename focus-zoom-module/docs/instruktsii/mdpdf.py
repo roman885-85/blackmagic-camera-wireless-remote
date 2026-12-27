@@ -24,7 +24,7 @@ DOCS = {"parts": (["parts"], "2. FZ-1 — список деталей компл
         "print": (["print", "loads"], "3. FZ-1 — друк деталей", "3. FZ-1 — printing the parts", True),
         "device": (["device"], "4. FZ-1 — опис пристрою та прошивки", "4. FZ-1 — device and firmware description", True),
         "flash": (["flash"], "5. FZ-1 і міст — прошивання", "5. FZ-1 and the bridge — flashing", False)}
-T = {"uk": dict(toc="Зміст", part="Частина", iss="випуск 4 від ", date="27.12.2026", of="з"), "en": dict(toc="Contents", part="Part", iss="issue 4 of ", date="27 Dec 2026", of="of")}
+T = {"uk": dict(toc="Зміст", part="Частина", iss="випуск 5 від ", date="27.12.2026", of="з"), "en": dict(toc="Contents", part="Part", iss="issue 5 of ", date="27 Dec 2026", of="of")}
 CSS = """
 @page{size:A4;margin:15mm 16mm 17mm 17mm;@bottom-left{content:"%(foot)s";font:8pt "PT Sans";color:#6b737b}@bottom-right{content:counter(page) " / " counter(pages);font:8pt "PT Sans";color:#6b737b}}
 *{box-sizing:border-box}html{-webkit-print-color-adjust:exact}body{margin:0;font:10pt/1.42 "PT Sans",sans-serif;color:#22272b}

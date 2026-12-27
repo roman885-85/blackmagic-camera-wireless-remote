@@ -2,7 +2,8 @@
 # Зображення столів: blender -b --factory-startup --python pics.py -- <тека> <потоки> [файл …]   (тільки процесор)
 #   <файл>-<стіл>-plate.png (512, прозоре тло) і -small.png (128) — мініатюри в .3mf, -top.png — вигляд згори,
 #   -doc.png (1100) — для інструкцій; -doc.json — де на знімку середина кожної деталі;
-#   -face.png (1100) — двоколірні деталі знизу: саме ця грань лежить на столі, на ній видно обидва кольори
+#   -face.png (1100) — двоколірні деталі знизу: саме ця грань лежить на столі, на ній видно обидва кольори (лише у файлі AMS)
+# Стіл, що в кількох файлах однаковий, малюємо один раз: чия картинка — каже plan.pic
 # FACE=1 — лише столи з двоколірними деталями; PLATE=2,9 — лише ці столи; DOC=1 — лише -doc.png
 import bpy, json, math, os, sys
 from mathutils import Vector
@@ -40,19 +41,19 @@ def shot(cam, path, size, samples, clear):
 
 
 for f, (tu, te, plates) in plan.FILES.items():
-    if f in plan.PAUSE or (ONLY and f not in ONLY): continue
+    if ONLY and f not in ONLY: continue
     for pi, (pu, pe, items, tw) in enumerate(plates):
-        if os.environ.get("PLATE") and str(pi + 1) not in os.environ["PLATE"].split(","): continue
+        if plan.pic(f, pi) != f or (os.environ.get("PLATE") and str(pi + 1) not in os.environ["PLATE"].split(",")): continue
         bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; mt = {plan.GR: mat("#3F434A", .5), plan.OR: mat("#F07D00", .45)}; nm = plan.names(); info = []; half = 90; X = []
         plate(half, mat("#8B9198", .75), mat("#6E747B", .8))
         for it in items:
-            k, x, y = it[:3]; bd = make.bodies(k, WORK); lo, hi = make.box([v for b in bd for v in b[1]]); mid = [(lo[i] + hi[i]) / 2 for i in range(3)]
+            k, x, y = it[:3]; bd = make.bodies(k, WORK, plan.MODE[f] != "one"); lo, hi = make.box([v for b in bd for v in b[1]]); mid = [(lo[i] + hi[i]) / 2 for i in range(3)]
             for c, vs, ts in bd: mesh(k, [(a - mid[0], b - mid[1], d - lo[2]) for a, b, d in vs], ts, mt[c], (x, y, 0))
             up = [v for _, vs, _ in bd for v in vs]; X += [(x + a - mid[0], (y + b - mid[1]) * math.sin(EL) + (d - lo[2]) * math.cos(EL)) for a, b, d in up[::3]]
             info.append(dict(key=k, n=nm[k][0], uk=nm[k][1], en=nm[k][2], at=(x, y, hi[2] - lo[2]), size=[hi[i] - lo[i] for i in range(3)]))
         wd = bpy.data.worlds.new("w"); wd.use_nodes = True; b = wd.node_tree.nodes["Background"]; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .75; sc.world = wd; sun((.55, .65, -1), 2.6, 12); sun((-.8, .3, -.6), .8, 20)
         sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.use_denoising = True; sc.render.threads_mode = "FIXED"; sc.render.threads = TH; sc.view_settings.view_transform = "Standard"; sc.render.image_settings.file_format = "PNG"
-        two = any(isinstance(plan.P[it[0]][4], list) for it in items)
+        two = plan.MODE[f] == "ams" and plan.two(items)
         def camera(d, sc_, up=None, aim=(0, 0, 4)):
             c = bpy.data.cameras.new("c"); c.type = "ORTHO"; c.ortho_scale = sc_; c.clip_end = 1e4; o = bpy.data.objects.new("c", c); sc.collection.objects.link(o); d = Vector(d).normalized(); o.location = Vector(aim) + d * 900; o.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler(); return o
         ey = (0, -math.cos(EL), math.sin(EL)); iso = camera(ey, 188); top = camera((0, -1e-4, 1), 184, aim=(0, 0, 0)); n = "%s/%s-%d-" % (OUT, f, pi + 1)

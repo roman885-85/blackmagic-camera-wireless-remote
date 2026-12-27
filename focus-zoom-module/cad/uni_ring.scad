@@ -107,11 +107,12 @@ module blade2d(r0) polygon([[r0 - 0.05, -b_w / 2 - 0.2], [r0, -b_w / 2 - 0.2], [
   [r0 + b_h, -b_w / 2 + 0.25], [r0 + b_h, b_w / 2 - 0.25], [r0 + b_h - 0.25, b_w / 2], [r0 + 0.2, b_w / 2], [r0, b_w / 2 + 0.2],
   [r0 - 0.05, b_w / 2 + 0.2]]);
 // язык: от свободного конца a1 до корня a2 (по часовой от корня), низ — ri, середина — rt
+module tongue_bar2d(ri, rt, a1, a2) difference() {       // полоса языка — без зубцов и косынки
+  ring_sector(ri, ri + t_t, a1, a2 + 0.02);
+  polygon([pol(ri + 0.5, a1 - 0.02), pol(ri + t_t + 0.2, a1 - 0.02), pol(ri + t_t + 0.2, a1 + dg(lead / rt))]);   // заход: на конце 0,5
+}
 module tongue2d(ri, rt, a1, a2) {
-  difference() {
-    ring_sector(ri, ri + t_t, a1, a2 + 0.02);
-    polygon([pol(ri + 0.3, a1 - 0.02), pol(ri + t_t + 0.2, a1 - 0.02), pol(ri + t_t + 0.2, a1 + dg(lead / rt))]);   // заход
-  }
+  tongue_bar2d(ri, rt, a1, a2);
   for (i = [0 : nb - 1]) rotate(a1 + dg((lead + (i + 0.5) * p_b) / rt)) blade2d(ri + t_t);
   polygon([pol(ri + t_t - 0.02, a2 + 0.01), pol(ri + t_t + g_root, a2 + 0.01), pol(ri + t_t - 0.02, a2 - dg(g_root / (ri + t_t)))]);
 }
@@ -138,8 +139,13 @@ module spacer2d(ri, rn, a1, a2, kk) offset(r = 0.3) offset(delta = -0.3) differe
 }
 
 // ======================= детали (печать) =======================
+// Полоса языка — полной ширины от самого стола и до верха (27.12.2026). С фаской, как у остальной ленты, в первом слое от неё
+// оставалось 0,4 мм — меньше ширины линии: принтер этот слой пропускал, и язык начинался в воздухе («плаваюча консоль» в Bambu Studio).
 module band() difference() {
-  ext_ch(w, 0.2, 0.4) band2d();
+  union() {
+    ext_ch(w, 0.2, 0.4) band2d();
+    linear_extrude(w) tongue_bar2d(Ri0, Rt0, aA, aS + dg(0.6 / Ri0));      // на 0,6 мм заходит в сплошной корень
+  }
   rl = Ri0 + (h_p + t_b) / 2;
   for (d = concat(labels, [d_end])) let(j = d == d_end ? j_end : jcut(d))       // число — перед пропилом, по которому резать
     translate([0, 0, w]) rotate(aS + (j - 1) * ap - 90) translate([0, rl]) engrave(str(d), 1.9, 0.4);

@@ -4,7 +4,7 @@
 STL, вихідні моделі OpenSCAD, картинки з підписами, інструкція 6 двома мовами, README; окремим архівом — 3D-моделі для перегляду. --folder — усе разом просто папкою."""
 import os, sys, zipfile, hashlib, shutil
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import parts
-NAME, DATE = "Korpus-mosta-2026-12-27", "27.12.2026"
+NAME, DATE = "Korpus-mosta-2026-12-27-v2", "27.12.2026"
 MAIN = ["bridge-swivel-operator", "bridge-swivel-front", "bridge-swivel-close", "bridge-swivel-parts", "bridge-swivel-angles", "bridge-case-parts", "bridge-case-front", "bridge-case-back", "bridge-case-open", "bridge-case-radio", "bridge-board-front", "bridge-board-back", "bridge-radio", "bridge-nrf-wiring", "bridge-fixed-parts", "bridge-fixed-front", "bridge-with-fz1-front", "bridge-with-fz1-operator"]
 
 D3 = {"Міст на клітці камери": "bridge-on-cage", "Міст у корпусі, рознесений": "bridge-case-exploded", "Плата моста з радіомодулем nRF24": "bridge-board-nrf24"}          # 3d/*.usdz — render/usd.sh
@@ -26,7 +26,9 @@ def table(l):
 UK = """КОРПУС МОСТА BMPCC НА КЛІТКУ TILTA TA-T01-B
 Українською — тут, English — below.
 
-Випуск 1 від %s.
+Випуск 2 від %s.
+
+ЩО ЗМІНИЛОСЯ. У деталях B2, B4 і B7 виправлено місця, які починали друкуватися в повітрі. Розміри й отвори ті самі: надруковане раніше придатне, звислі нитки зрізати ножем.
 
 Корпус для плати моста й радіомодуля nRF24. Кріпиться двома гвинтами 1/4″ до правої стійки клітки, з боку рукоятки. Екран повертається від «праворуч» (0°) до «назад, до оператора» (90°) і далі до 110°, нахил — до 40° в обидва боки. Є й простіша кришка без повороту.
 
@@ -37,17 +39,19 @@ UK = """КОРПУС МОСТА BMPCC НА КЛІТКУ TILTA TA-T01-B
 3. Складання, підключення nRF24 і кріплення — «6. Міст BMPCC — інструкція.pdf», розділи 8 і 9.
 
 ПАПКИ
-STL — деталі для друку. Двоколірні й звичайні файли для Bambu Lab — в окремих архівах «Bambu-Lab».
+STL — деталі для друку. Файли для Bambu Lab, на один і на два кольори, — в окремих архівах «Bambu-Lab».
 Зображення — вигляд на клітці, окремо й разом із FZ-1, деталі, підключення nRF24.
 OpenSCAD — вихідна модель, щоб змінити розміри.
 3D-модель — три моделі, які можна крутити: на Mac — пробіл у Finder, на iPhone просто відкрити. Якщо цієї папки тут немає — вона в окремому архіві Korpus-mosta-3D.
 
 ВАЖЛИВО
-Корпус перевірено лише на комп’ютерній моделі, його ще не друкували. Отвори клітки взято з фото, похибка до 0,5 мм: тому B3 — першою.
+Корпус перевірено лише на комп’ютерній моделі, на клітці його ще не приміряли. Отвори клітки взято з фото, похибка до 0,5 мм: тому B3 — першою.
 """
 EN = """THE BMPCC BRIDGE CASE FOR THE TILTA TA-T01-B CAGE
 
-Issue 1 of 27 Dec 2026.
+Issue 2 of 27 Dec 2026.
+
+WHAT HAS CHANGED. In parts B2, B4 and B7 the places that started printing in mid-air have been corrected. The sizes and holes are the same: parts printed earlier will do, cut off hanging strings with a knife.
 
 A case for the bridge board and the nRF24 radio module. It is held by two 1/4″ screws on the right-hand bar of the cage, on the grip side. The screen swivels from “to the right” (0°) to “back, to the operator” (90°) and on to 110°, and tilts up to 40° both ways. There is also a simpler lid without the swivel.
 
@@ -58,13 +62,13 @@ WHERE TO START
 3. Assembly, nRF24 wiring and mounting: “6. BMPCC bridge — user guide.pdf”, sections 8 and 9.
 
 FOLDERS
-STL — parts to print. Two-colour and single-colour files for Bambu Lab are in the separate “Bambu-Lab” archives.
+STL — parts to print. Files for Bambu Lab, one-colour and two-colour, are in the separate “Bambu-Lab” archives.
 Зображення (pictures) — on the cage, alone and together with FZ-1, the parts, the nRF24 wiring. Labels in English are in the folder “English”.
 OpenSCAD — the source model, to change the sizes.
 3D-модель (3D models) — three models you can turn around: on a Mac press Space in Finder, on an iPhone just open the file. If this folder is not here, it is in a separate archive, Korpus-mosta-3D.
 
 IMPORTANT
-The case has been checked only on a computer model and has not been printed yet. The cage holes come from photos, with an error of up to 0.5 mm: that is why B3 comes first.
+The case has been checked only on a computer model and has not been tried on the cage yet. The cage holes come from photos, with an error of up to 0.5 mm: that is why B3 comes first.
 """
 
 

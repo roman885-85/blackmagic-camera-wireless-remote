@@ -6,14 +6,15 @@
 
 Скрипти, які складають проєкти Bambu Studio (`.3mf`) з готових STL приводу FZ-1 і корпуса моста. Готові файли для 16 принтерів — чотири архіви за серіями (A, P, X, H) у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27). Який узяти і як друкувати — [«Друк на Bambu Lab»](../../docs/bambu/bambu.uk.md).
 
-Для кожного принтера — сім файлів. Усі деталі FZ-1 лежать в одному файлі, усі деталі корпуса моста — в іншому; обидва є для друку з AMS і без AMS (пауза для заміни пластику). Окремо — кільця під інші діаметри, пробні деталі та старий варіант планки. Пластик — PETG; для X1 Carbon є ще набори під ABS, ASA і PLA (теки `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). Файли нарізано й перевірено в Bambu Studio 2.9.2; на принтері їх ще не друкували.
+Для кожного принтера — п’ять файлів на одну котушку, AMS не потрібна: усі деталі FZ-1, усі деталі корпуса моста, кільця під інші діаметри, пробні деталі та старий варіант планки. Ще чотири — на два кольори, в папці `2-kolory`: з AMS або з паузою для заміни котушки. Пластик — PETG; для X1 Carbon є ще набори під ABS, ASA і PLA (папки `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). Налаштування ABS для X1 Carbon перевірено друком 26.12.2026. Самі файли нарізано й перевірено в Bambu Studio 2.9.2, на принтері їх ще не друкували.
 
 | Файл | Що робить |
 |---|---|
-| `plan.py` | які деталі на якому столі, кольори, стінки, шари, заповнення; `PLASTIC` — усадка й кайма для кожного пластику |
+| `plan.py` | які деталі на якому столі, кольори, стінки, шари, заповнення; `MODE` — скільки котушок у файлі; `PLASTIC` — усадка й кайма для кожного пластику |
 | `presets.py` | 16 принтерів і їхні налаштування — з установленої Bambu Studio |
+| `own/X1C-ABS.json` | профіль ABS для X1 Carbon, перевірений друком |
 | `make.py` | складає `.3mf` |
-| `check.py` | Bambu Studio нарізає кожен стіл; скрипт читає її G-код: зміни кольору, паузи, межі, попередження |
+| `check.py`, `air.cpp` | Bambu Studio нарізає кожен стіл; скрипт читає її G-код: зміни кольору, паузи, межі, попередження, а також чи є опора під кожною лінією |
 | `times.py`, `times.json` | час і грами кожного стола — для інструкції |
 | `pics.py`, `thumbs.py`, `pics/` | зображення столів (Blender) |
 | `pack.py`, `readme.txt` | архіви для завантаження |
@@ -31,14 +32,15 @@ python3 -B check.py out/P1S work          # нарізати й перевіри
 
 Scripts that build Bambu Studio projects (`.3mf`) from the ready STL files of the FZ-1 drive and the bridge case. Ready files for 16 printers are in four archives, one per series (A, P, X, H), in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27). Which one to take and how to print: [“Printing on Bambu Lab”](../../docs/bambu/bambu.en.md).
 
-There are seven files for each printer. All FZ-1 parts are in one file and all parts of the bridge case in another; both come for printing with AMS and without it (a pause to change the filament). Rings for other diameters, the test pieces and the old version of the rail are separate files. The plastic is PETG; for the X1 Carbon there are also sets for ABS, ASA and PLA (folders `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). The files have been sliced and checked in Bambu Studio 2.9.2 but not printed yet.
+There are five one-spool files for each printer, no AMS needed: all FZ-1 parts, all parts of the bridge case, rings for other diameters, the test pieces and the old version of the rail. Four more, in the folder `2-kolory`, are for two colours: with AMS or with a pause to change the spool. The plastic is PETG; for the X1 Carbon there are also sets for ABS, ASA and PLA (folders `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). The ABS settings for the X1 Carbon were proven by printing on 26 Dec 2026. The files themselves have been sliced and checked in Bambu Studio 2.9.2 but not printed yet.
 
 | File | What it does |
 |---|---|
-| `plan.py` | which parts go on which plate, colours, walls, layers, infill; `PLASTIC` holds the shrinkage and the brim for each plastic |
+| `plan.py` | which parts go on which plate, colours, walls, layers, infill; `MODE` holds the number of spools in a file, `PLASTIC` the shrinkage and the brim for each plastic |
 | `presets.py` | 16 printers and their settings, taken from the installed Bambu Studio |
+| `own/X1C-ABS.json` | the ABS profile for the X1 Carbon, proven by printing |
 | `make.py` | builds the `.3mf` files |
-| `check.py` | Bambu Studio slices every plate; the script reads its G-code: colour changes, pauses, limits, warnings |
+| `check.py`, `air.cpp` | Bambu Studio slices every plate; the script reads its G-code: colour changes, pauses, limits, warnings, and whether every line has something to rest on |
 | `times.py`, `times.json` | time and grams of every plate, for the guide |
 | `pics.py`, `thumbs.py`, `pics/` | pictures of the plates (Blender) |
 | `pack.py`, `readme.txt` | the archives for download |

@@ -43,7 +43,7 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 - The tension is held by 3 lock teeth, 0.9 × 1.3 mm. Bending at the root of a tooth ≈ 0.6 · F MPa (F is the force per tooth, N). At small Ø the pitch of the teeth and the slots differs by ~0.05 mm per step, and at first one tooth takes the load: at T = 30 N this is ~18 MPa, a margin of ~2.5. At Ø ~69 the load is shared by three teeth: ~6 MPa. At 60 N one tooth would work at ~35 MPa, and under a constant load PETG creeps. So **do not overtighten**: close it by hand, without tools.
 - The tongue 0.8 × 6 mm at 30 N: ~6 MPa; the back of the band 1.2 × 6: ~4 MPa. Bending around the lens: the band has a strain of ≤ 0.8 % (at Ø 54), the spacer ≤ 0.85 % (at Ø 45). The elastic limit of PETG is ~2.5 %.
 - Flat on the bed: the bending of the band, the teeth, the pads, the lock teeth and the tongue are all loaded in the plane of the layer. Nothing is loaded across the layers: the band does not bend across its width.
-- Weak spots: the root of the tongue has a 0.8 mm gusset; the roots of the lock teeth have 0.2 slopes and their tips 0.25 chamfers; the bottom of the slots is half-round; the corners of the pads have a radius of R0.3; the edges on the bed have a 0.2 chamfer, those on top 0.4.
+- Weak spots: the root of the tongue has a 0.8 mm gusset; the roots of the lock teeth have 0.2 slopes and their tips 0.25 chamfers; the bottom of the slots is half-round; the corners of the pads have a radius of R0.3; the edges on the bed have a 0.2 chamfer, those on top 0.4. The tongue has no chamfers and is full width right from the bed: with a chamfer its first layer was narrower than a print line, and the tongue started in mid-air.
 - The tension presses the tail to the tongue, but only as far as the last tooth. Beyond it the end of the tail carries no tension and moves slightly away from the tongue: the band tries to straighten to its printed radius. With the end of the tail in the middle of the smooth part this is ~0.1 mm at Ø 74 and ~0.3 mm at Ø 57.5; above the lock of the thin ring the clearance to the neighbouring motor unit is 0.7–0.9 mm, so ~0.6–0.8 mm remains. The longer the free end, the further it moves away; the table of numbers ({A}, sheet {@uni}) keeps it in the middle.
 
 **Motor housing {#mbody}** (`motor-body_x2`)
@@ -75,7 +75,7 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 
 - Load: the weight of the box with the cables, the tightening of the screw in the 1/4″ nut {#nq} (it presses on the bottom: compression), 2 M3 inserts in the bottom: on the cage handle the box hangs on them; in an impact of 1.5 N·m ~60 N per insert against 200–400 N of pull-out force.
 - Bottom down on the bed: all the posts, inserts and the nut pocket run along the Z axis. Walls 2.4 mm, bottom edges with a 1.0 chamfer, top edges 0.4; the corner posts sit in the R5 roundings. 4 walls, 40 % gyroid; seam in the rounding of a rear corner.
-- The ends with the connectors bend across the layers if a cable is jerked: fix the motor cables with a cable tie to the rig or the leg next to the box, so that the connector does not take the jerk.
+- The ends with the connectors bend across the layers if a cable is jerked: tie the motor cables to the rig or the leg next to the box.
 
 **Box lid {#lid}, which is also the front panel** (`box-lid_x1`)
 
@@ -96,16 +96,16 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 **Shoe {#shoe} for the cage handle** (`handle-mount_x1`)
 
 - Load: the box presses down and tilts in an impact: the lips of the sole (1.9 mm, 3 mm overhang) push against the lips of the receiver: ~13 MPa at 1.5 N·m, in the plane of the layer.
-- Standing with the end of the pad on the bed, the sliding axis vertical: the T-profile (neck and sole) lies in every layer, so the lips do not split off along the layers (if printed lying down, the sole would hang on the neck across a layer boundary and would be pulled off with every tilt). The 45° nose at the bottom lets the lower end print without supports; the edges of the pad have 0.8 chamfers.
+- Standing with the end of the pad on the bed, the sliding axis vertical: the T-profile (neck and sole) lies in every layer, so the lips do not split off along the layers (if printed lying down, the sole would hang on the neck across a layer boundary and would be pulled off with every tilt). The 45° nose at the bottom lets the lower end print without supports, and the sole also widens from the neck at 45°: no edge starts in mid-air; the edges of the pad have 0.8 chamfers.
 - The part is tall and narrow: 5 mm brim; 4 walls, 60 %; seam on the back of the pad. The holes for the M3 × 8 countersunk screws {#m3x8c} are horizontal when printed and may come out slightly oval: if a head does not sit flush, go over the countersink with a 6–7 mm drill.
 
 **Test pieces** follow the same rules: `test-mesh-kit` is printed as it is (100 %), `rail-test-flange` like the rail, `motor-test-slice` face down like the motor housing.
 
 ## Sources
 
-- CNC Kitchen (Stefan Hermann) — tests of strength along and across the layers, heat-set inserts, walls and infill: https://www.cnckitchen.com/blog
+- CNC Kitchen (Stefan Hermann) — strength along and across the layers, inserts, walls and infill: https://www.cnckitchen.com/blog
 - Prusa — material guide (PETG, ASA: temperatures, drying, heat resistance): https://help.prusa3d.com/filament-material-guide; Prusament PETG datasheet: https://prusament.com/materials/prusament-petg/; design advice: https://blog.prusa3d.com
 - Hubs — design rules for FDM (holes, walls, slopes and radii): https://www.hubs.com/knowledge-base/
-- Ahn S.-H. et al., “Anisotropic material properties of fused deposition modeling ABS”, Rapid Prototyping Journal 8(4), 2002 — anisotropy of printed parts.
+- Ahn S.-H. et al., “Anisotropic material properties of fused deposition modeling ABS”, Rapid Prototyping J. 8(4), 2002.
 - Datasheet of the 28BYJ-48 5V (РКС Компоненти / RCS Components): https://www.rcscomponents.kiev.ua/datasheets/28byj-48-5v.pdf
 - Tooth bending — Lewis formula (σ = F / (b · m · Y), Y ≈ 0.31 for 18 teeth and ≈ 0.45 for ~100 teeth, 20° angle).

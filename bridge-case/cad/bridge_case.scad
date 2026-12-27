@@ -124,7 +124,11 @@ module lid(fixed = false) {
       if (!fixed) { lug(); intersection() { translate([xs, yt, zt]) neck(); translate([-60, -60, -20]) cube([120, 120, 20 + zo]); } }
       if (fixed) translate([0, 0, zf]) ext_ch(ft - lt + .5, 0.8, 0) intersection() { difference() { flange2d(); outline(.3); } translate([X0 - 60, Y0 - 1]) square([60 + 12, Y1 - Y0 + 2]); }
       // потовщення під задньою стінкою корпуса і над краєм плати: найбільший згин — тут
-      translate([0, by[0] + .15, 0]) rotate([-90, 0, 0]) linear_extrude(by[1] - by[0] - .3) polygon([[X0 - .4, -(zl + .02)], [X0 - .4, -(zl - band)], [11, -(zl - band)], [11 + band, -(zl + .02)]]);
+      difference() {
+        translate([0, by[0] + .15, 0]) rotate([-90, 0, 0]) linear_extrude(by[1] - by[0] - .3) polygon([[X0 - .4, -(zl + .02)], [X0 - .4, -(zl - band)], [11, -(zl - band)], [11 + band, -(zl + .02)]]);
+        // далі за вухом край потовщення виступає за кришку: починається під 45°, а не в повітрі
+        if (!fixed) translate([0, yt + 18.5, 0]) rotate([-90, 0, 0]) linear_extrude(60) polygon([[X0 - 2, -(zl + .1)], [X0 + .4, -(zl + .1)], [X0 + .4, -zl], [X0 - .4, -(zl - .8)], [X0 - 2, -(zl - .8)]]);
+      }
       // бобишки: притискають плату до стійок корпуса
       intersection() { for (h = hole) translate([h[0], h[1], zb]) { cylinder(h = zl - zb + .01, d = 7.2); translate([0, 0, zl - zb - 1.4]) cylinder(h = 1.41, d1 = 7.2, d2 = 10); } linear_extrude(40) inner(-.15); }
       rim();
@@ -138,15 +142,15 @@ module lid(fixed = false) {
     translate([79.6, 36.57, zo - .6]) rotate(180) linear_extrude(1) text("BOOT", size = 3.2, font = font_b, halign = "left", valign = "center");
     // 1/4″: угорі круглий отвір, унизу паз
     if (fixed) linear_extrude(40) { qpos(0) circle(d = q_clear); qslot(q_clear); }
-    // стяжка тримає вилку USB
-    for (s = [-1, 1]) translate([X1 + 5.5, usb[0] + s * 7.4 - .9, 0]) cube([3.2, 1.8, 40]);
+    // стяжка тримає вилку USB: вирізи з боків язичка, відкриті назовні (стінка завтовшки 0,2–0,6 мм біля них не друкувалася)
+    for (s = [-1, 1]) translate([X1 + 5.5, usb[0] + s * 6.5 - (s < 0 ? 6 : 0), 0]) cube([3.2, 6, 40]);
   }
 }
 module rim() {                                   // бортик заходить у корпус на 1,6 мм
   translate([0, 0, zl - 1.6]) difference() {
     linear_extrude(1.61) difference() { inner(-.15); inner(-1.35); }
     translate([L - 2, usb[0] - usb_o[0] / 2 - .4, -1]) cube([6, usb_o[0] + .8, 5]);
-    translate([nx - 1.9, ny - 2.2, -1]) cube([nr[1] + 3.8, 4.4, 5]);
+    translate([nx - 1.9, ny - 2.6, -1]) cube([nr[1] + 3.8, 4.8, 5]);          // до зовнішнього краю бортика з запасом: не лишати плівки 0,05 мм
   }
 }
 
@@ -155,6 +159,7 @@ module shelf2d() intersection() {                // у площині (x, z)
   union() { hull() { translate([xa, zt]) circle(r = 12, $fn = 96); translate([-2.9, zt - 9]) square([.01, zo - zt + 9]); } polygon([[-2.8, zt - 9], [-2.8, zo], [-19.6, zo], [-19.6, zf - .4]]); }
   translate([-60, -20]) square([120, 20 + zo]);
 }
+module q_holes2d() { qpos(0) circle(d = q_clear); hull() { qpos(39.2) circle(d = q_clear); qpos(41.8) circle(d = q_clear); } }   // гвинти 1/4″
 module bracket() {
   y1 = yt + hb;                                   // верхня площина полиці — по ній ковзає затискач
   difference() {
@@ -165,10 +170,13 @@ module bracket() {
       // скіс у куті «планка — полиця»
       translate([-18.8, y1 + .01, zf + .01]) rotate([90, 0, 90]) linear_extrude(15.4) polygon([[.5, .5], [-5, .5], [0, -5], [.5, -5]]);
     }
-    translate([0, 0, -20]) linear_extrude(60) { qpos(0) circle(d = q_clear); hull() { qpos(39.2) circle(d = q_clear); qpos(41.8) circle(d = q_clear); } }
-    translate([0, 0, zo - .5]) linear_extrude(1) offset(delta = .5) { qpos(0) circle(d = q_clear); hull() { qpos(39.2) circle(d = q_clear); qpos(41.8) circle(d = q_clear); } }
+    translate([0, 0, -20]) linear_extrude(60) q_holes2d();
+    for (i = [0 : 2]) translate([0, 0, zo - .6 + i * .2]) linear_extrude(i < 2 ? .201 : 1) offset(delta = .2 * (i + 1)) q_holes2d();   // фаска 0,6 з боку клітки
     // болт M6 знизу: шестигранна головка — у гнізді, не прокручується
-    translate([xa, y1 + sh_t + .01, zt]) rotate([90, 0, 0]) { cylinder(d = bolt, h = 40, $fn = 40); rotate(30) cylinder(d = hexw / cos(30), h = sh_t - sh_h, $fn = 6); }
+    translate([xa, y1 + sh_t + .01, zt]) rotate([90, 0, 0]) {
+      linear_extrude(40) hull() { circle(d = bolt, $fn = 40); translate([-bolt * .2071, -bolt / 2]) square([bolt * .4142, bolt / 2]); }   // склепіння отвору — плоске, зі скосами 45°: не провисає
+      rotate(30) cylinder(d = hexw / cos(30), h = sh_t - sh_h, $fn = 6);
+    }
   }
 }
 // ================= B5 затискач (два однакові): осі — як на столі; вісь повороту — z, вісь шийки — уздовж x на висоті hb

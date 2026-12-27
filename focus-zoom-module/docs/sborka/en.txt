@@ -13,8 +13,8 @@
 "Документація FZ-1"
 "FZ-1 documentation"
 
-"Випуск 4 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
-"Issue 4 of 27 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
+"Випуск 5 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
+"Issue 5 of 27 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
 
 "Титул"
 "Title page"
@@ -2089,8 +2089,8 @@
 "Кришка закривається без зусилля, кабель не перетиснуто."
 "The cover closes without force, the cable is not pinched."
 
-"Шестерня не треться об корпус: зазор близько 1 мм."
-"The pinion does not rub on the housing: about 1 mm clearance."
+"Шестерня не треться об корпус: зазор 0,5–1,5 мм, залежно від довжини вала."
+"The pinion does not rub on the housing: the gap is 0.5–1.5 mm, depending on the shaft length."
 
 "Де і як стоїть"
 "Where and how it sits"
@@ -3837,5 +3837,5 @@
 "Праворуч кабелів немає: там руків’я, міст і кришка карт пам’яті."
 "No cables on the right: the camera grip, the bridge and the memory card door are there."
 
-"Принтер Bambu Lab з AMS або двома соплами міняє колір сам: готові файли — інструкція 9."
-"A Bambu Lab printer with an AMS or two nozzles changes colour by itself: instruction 9."
+"Для принтерів Bambu Lab є готові файли, з AMS і без неї, — інструкція 9."
+"For Bambu Lab printers there are ready files, with and without AMS: instruction 9."

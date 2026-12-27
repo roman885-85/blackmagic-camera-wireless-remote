@@ -71,18 +71,45 @@ def run(args, log=None, threads=None, timeout=1800):
     return r.returncode, t
 
 
+OWN = {("X1C", "ABS"): "X1C-ABS.json", ("X1C", "ASA"): "X1C-ABS.json"}      # профілі, перевірені друком: лише відмінності від офіційних пресетів
+SAME = ("inherits", "name", "print_settings_id", "filament_settings_id", "printer_settings_id")
+
+
+def own(key, plastic):
+    """{вид: (назва, від якого офіційного пресета, відмінності)} — принтер із прогрівом камери і процес; котушка — лише для свого пластику"""
+    if (key, plastic) not in OWN: return {}
+    j = json.load(open(os.path.join(HERE, "own", OWN[(key, plastic)]), encoding="utf-8")); r = {"machine": j["machine"], "process": j["process"]["ABS 0.20 корпуси"]}
+    if plastic == "ABS": r["filament"] = j["filament"]
+    return {t: (d["name"], d["inherits"], {k: v for k, v in d.items() if k not in SAME}) for t, d in r.items()}
+
+
+def write_own(kind, q, folder):
+    name, base, diff = q; j = flat(kind, base); lost = [k for k, v in diff.items() if j.get(k) == v]; assert not lost, "%s: не відрізняється від %s: %s" % (name, base, lost)
+    j.update(diff); j.update({"type": kind, "from": "User", "name": name, "inherits": base, {"machine": "printer", "process": "print", "filament": "filament"}[kind] + "_settings_id": [name] if kind == "filament" else name})
+    p = os.path.join(folder, "own-%s.json" % kind); json.dump(j, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1); return p
+
+
 def settings(key, colours, folder, plastic="PETG"):
-    """Повні налаштування проєкту (те, що лежить у Metadata/project_settings.config) для принтера key і двох котушок."""
-    os.makedirs(folder, exist_ok=True); _, m, p, _, _, _ = PRINTERS[key]; f = filament(key, plastic); tag = key + ("" if plastic == "PETG" else "-" + plastic)
+    """Повні налаштування проєкту (те, що лежить у Metadata/project_settings.config) для принтера key; котушок рівно стільки, скільки кольорів."""
+    os.makedirs(folder, exist_ok=True); _, m, p, _, _, _ = PRINTERS[key]; f = filament(key, plastic); tag = key + ("" if plastic == "PETG" else "-" + plastic) + "-%d" % len(colours); o = own(key, plastic)
     if f is None: raise SystemExit("%s: пресета %s немає або принтер відкритий" % (key, plastic))
-    a, b, c = write("machine", m, folder), write("process", p, folder), write("filament", f, folder)
+    a, b, c = (write_own(t, o[t], folder) if t in o else write(t, n, folder) for t, n in (("machine", m), ("process", p), ("filament", f)))
     out = os.path.join(folder, "settings-%s.json" % tag)
     if os.path.exists(out): os.remove(out)
     code, t = run(["--load-settings", a + ";" + b, "--load-filaments", ";".join([c] * len(colours)), "--filament-colour", ";".join(colours), "--export-settings", out], os.path.join(folder, "settings-%s.log" % tag))
     if not os.path.exists(out): raise SystemExit("немає налаштувань %s, код %s\n%s" % (key, code, t[-1500:]))
-    j = json.load(open(out, encoding="utf-8")); n = len(j["nozzle_diameter"])
-    for k, v in TUNE.get(key, {}).items(): j[k] = [v] * len(j[k]) if isinstance(j[k], list) else v
-    if key in TUNE: j["different_settings_to_system"][0] = ";".join(sorted(TUNE[key]))      # щоб програма показала змінене значення, а не повернула своє
+    j = json.load(open(out, encoding="utf-8")); n = len(j["nozzle_diameter"]); assert len(j["filament_settings_id"]) == len(colours), j["filament_settings_id"]
+    diff = [{}] + [{} for _ in colours] + [{}]                       # що змінено проти офіційних пресетів: процес, котушки, принтер
+    for t, i in (("process", [0]), ("filament", range(1, len(colours) + 1)), ("machine", [-1])):
+        for q in i:
+            if t in o: diff[q] = dict(o[t][2]); assert j["inherits_group"][q] == o[t][1], (t, j["inherits_group"])
+    for t in o:
+        for k, v in o[t][2].items():
+            if k == "filament_notes": j[k] = v                       # примітку котушки програма з командного рядка губить
+            w = j[k][:len(v)] if isinstance(v, list) else j[k]; assert [str(x) for x in w] == [str(x) for x in v] if isinstance(v, list) else str(w) == str(v), (k, w, v)
+    if o and len(colours) > 1: j["enable_prime_tower"] = "1"; diff[0].pop("enable_prime_tower")      # два кольори потребують вежі, де очищується сопло
+    for k, v in TUNE.get(key, {}).items(): j[k] = [v] * len(j[k]) if isinstance(j[k], list) else v; diff[0][k] = v
+    j["different_settings_to_system"] = [";".join(sorted(q)) for q in diff]      # щоб програма показала саме змінені значення, а не повернула свої
     top = max(int(x) for x in j.get("extruder_max_nozzle_count") or ["1"])
     if n > 1 or top > 1:                       # дві головки (H2D) або змінні сопла (H3C): скільки сопел стоїть у кожній головці й до якої головки йде котушка — без цього стіл не нарізається
         k = 1 if n > 1 else min(top, len(colours)); j["extruder_nozzle_stats"] = ["%s#%d" % (v, k) for v in j["nozzle_volume_type"]]; j["filament_map"] = ["%d" % (n - i % n) for i in range(len(colours))]
@@ -91,4 +118,5 @@ def settings(key, colours, folder, plastic="PETG"):
 
 if __name__ == "__main__":
     import sys
-    j = settings(sys.argv[1], ["#33363B", "#F07D00"], sys.argv[2]); print(len(j), "ключів")
+    j = settings(sys.argv[1], sys.argv[4].split(",") if len(sys.argv) > 4 else ["#33363B"], sys.argv[2], *sys.argv[3:4]); print(len(j), "ключів")
+    for k in ("printer_settings_id", "print_settings_id", "filament_settings_id", "inherits_group", "different_settings_to_system"): print(k, "=", j[k])

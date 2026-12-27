@@ -97,6 +97,8 @@ foot_l = f_y1 + f_sl + f_dy + 2.3 + 3.5;             // 48,8
 rec_h = 9.6; rec_d = 4;               // выемка под шайбы Ø9 и головки: M4×20 = шайба 0,8 + лапа 10 + стенка 5 + гайка 3,2 + 1
 lip_x = 10.5; lip_t = 3;              // полка лапы на верх планки: кронштейн висит на ней ещё без винтов и не сползает вниз
 csk3 = 1.7;                           // V-фаска пазов M3: головка DIN 7991 Ø6 — на 0,4 ниже лица
+D_csk = 38.8;                         // V-фаска — отсюда (наименьшее нужное межосевое — кольцо фокуса Lumix −1); с 38 между ней и дугой
+                                      // R_clear оставалось 0,3 мм, и с фаской края первые слои там не печатались
 g_arm = 1.2;                          // скос лапа — пластина: над ним — угол блока мотора (с 1,8 блок задевал с межосевого
                                       // 51,7; с 1,2 — проходит до ~52,8, дальше — верх лапы; пазы — до 53)
 unit_back = 11.5 + 29;                // от плоскости шестерни до наружной плоскости крышки блока мотора
@@ -221,6 +223,8 @@ module arm_geo() {
       translate([0, arm_t, 0]) rotate([90, 0, 0]) ext_ch(arm_t, ch_o, ch_b) fillet2d(1.5) arm2d();
       translate([x0, 0, bar_top - bar_h]) ccube([foot_w, foot_l, bar_h], 0.8);                     // лапа (от y = 0)
       translate([x0 + 0.8, arm_t, bar_top]) rotate([90, 0, 90]) gusset(g_arm, foot_w - 1.6);        // скос лапа — пластина
+      for (k = [-1, 1]) translate([0, ch_b + 0.01, 0]) rotate([90, 0, 0]) linear_extrude(ch_b + 0.01)   // шейка у конца V-фаски — без
+        intersection() { fillet2d(1.5) arm2d(); translate((D_csk - 2) * u + k * boss_dx * v) circle(r = 5.4, $fn = 40); }   // фаски края
       translate([0, foot_l, 0]) rotate([90, 0, 0]) ext_ch(foot_l - arm_t / 2, 0.8, 0)               // полка на верх планки
         polygon([[lip_x, bar_top + 0.1], [x0 - 0.7, bar_top + 0.1], [x0, bar_top - 0.6], [x0 + 8, bar_top - 1.2],
           [x0 + 8, bar_top], [x0 + 8 - lip_t, bar_top + lip_t], [lip_x + 0.6, bar_top + lip_t], [lip_x, bar_top + lip_t - 0.6]]);
@@ -228,7 +232,7 @@ module arm_geo() {
     for (i = [0, 1]) hull() for (d = [0, f_sl]) translate([x0 - 1, f_y1 + i * f_dy + d, ts_z]) rotate([0, 90, 0])
       cylinder(h = foot_w + 2, d = np_d, $fn = 32);                                                 // 2 × M4×20 в гайки планки
     translate([x0 + foot_w - rec_d, f_y1 - 4.8, ts_z - rec_h / 2]) cube([rec_d + 1, foot_l, rec_h]);  // выемка под шайбы и головки
-    for (k = [-1, 1]) hull() for (D = [D_min, D_max]) let(p = (D - 2) * u + k * boss_dx * v)        // пазы M3 — под потайные головки
+    for (k = [-1, 1]) hull() for (D = [D_csk, D_max]) let(p = (D - 2) * u + k * boss_dx * v)        // пазы M3 — под потайные головки
       translate([p.x, -0.01, p.y]) rotate([-90, 0, 0]) cylinder(h = csk3 + 0.01, d1 = 3.4 + 2 * csk3, d2 = 3.4, $fn = 32);
   }
 }

@@ -1,7 +1,8 @@
 // FZ-1 · моторный блок под 28BYJ-48 (переделанный в биполярный), ведёт TMC2209.
 // Детали: корпус ×2, задняя крышка «ФОКУС» и «ЗУМ», шестерня ×2 (pinion_28byj48.scad).
-// Печать (как в STL): корпус — лицом на стол; крышка — наружной стороной на стол; без поддержек. С 26.12.2026 отверстия в
-// потолке «рта» и гнёзд под головки начинаются ступенями (bridge_steps в lib/style.scad): раньше их кромка провисала нитками.
+// Печать (как в STL): корпус — лицом на стол; крышка — наружной стороной на стол; без поддержек. Отверстия в потолке гнёзд под
+// головки начинаются ступенями (bridge_steps в lib/style.scad). С 27.12.2026 лицо корпуса — ровное, без выемки 1,6 мм под
+// шестерню: её потолок до 26 мм печатался мостом в воздухе, а зазор и без неё есть — шестерня на 1,5 мм впереди лица (0,5 — при вале 9 мм).
 // Сборка:
 //  1. Вплавить 4 гайки M3: две в переднюю стенку изнутри (под ушки мотора), две в торцы стоек сзади.
 //  2. Мотор: снять синюю крышку, разрезать перемычку обмоток (см. ЧИТАЙ.md), крышку — на место. Родные провода
@@ -52,10 +53,6 @@ module cavity2d() {
   translate([-pocket_w / 2, pocket_y]) square([pocket_w, -pocket_y - 8]);
 }
 
-module mouth2d() hull() {
-  translate([0, shaft_off]) circle(r = 9.5, $fn = 64);
-  translate([-13, 18]) square([26, 1]);
-}
 module body() {
   difference() {
     translate([0, 0, -CD]) prism_ch(CD + FW, cb = 1.0, ct = 1.2) outer2d();
@@ -63,23 +60,27 @@ module body() {
     translate([0, shaft_off, -1]) cylinder(h = FW + 2, d = hub_hole, $fn = 64);
     translate([0, 0, -1]) cylinder(h = 1.6, d = 18, $fn = 64);      // 0,6 мм под заклёпки осей на лице мотора (25.12)
     translate([0, shaft_off, FW - 0.6]) cylinder(h = 0.61, d1 = hub_hole, d2 = hub_hole + 1.2, $fn = 64);   // фаска на столе
-    translate([0, 0, FW - 1.6]) linear_extrude(2) mouth2d();       // «рот»: зона зацепления
-    translate([0, shaft_off, FW - 1.6]) mirror([0, 0, 1]) bridge_steps(hub_hole, "x", true) translate([0, -shaft_off]) mouth2d();
     for (s = [-1, 1]) translate([s * ear_c, 0, 0]) mirror([0, 0, 1]) insert_hole(ins_depth, 0);
     for (p = bosses) translate([p[0], p[1], -CD]) mirror([0, 0, 1]) insert_hole(ins_depth, 3);
     translate([0, pocket_y + 1, 0]) rotate([90, 0, 0]) linear_extrude(6) hull() {       // паз под кабель, открыт к крышке
       translate([0, cable_z]) circle(d = cable_d + 0.4, $fn = 32); translate([-(cable_d + 0.4) / 2, -CD - 1]) square([cable_d + 0.4, 1]);
     }
-    translate([0, 0, groove_z]) linear_extrude(1.2) difference() {
-      offset(r = 3) outer2d(); offset(delta = -0.6) outer2d();
+    for (i = [0 : 2]) translate([0, 0, groove_z + i * 0.2]) linear_extrude(i < 2 ? 0.201 : 0.8) difference() {   // канавка 1,2 × 0,6;
+      offset(r = 3) outer2d(); offset(delta = -0.2 * (i + 1)) outer2d();                                         // потолок при печати — скос 45°
     }
   }
 }
 
+// Пластина крышки: фаска наружного края 1,2 (угол со стороны лапы иначе задел бы скос кронштейна), а у гнёзд головок край в плане
+// на 0,5 от полного — с полной фаской от стенки гнезда в первом слое оставалось 0,3 мм, и принтер её пропускал (27.12.2026).
+module cap_plate() hull() {
+  linear_extrude(0.01) { offset(delta = -1.2) outer2d(); for (p = bosses) translate(p) circle(r = ins_d / 2 + 2.6 - 0.5, $fn = 48); }
+  translate([0, 0, 1.2]) linear_extrude(cap_t - 1.2) outer2d();
+}
 module cap(label) {          // наружная сторона на z=0 (так и печатать)
   difference() {
     union() {
-      prism_ch(cap_t, cb = 1.2, ct = 0) outer2d();
+      cap_plate();
       translate([0, 0, cap_t - 0.01]) linear_extrude(lip_h) difference() {
         offset(delta = -0.25) cavity2d(); offset(delta = -1.85) cavity2d();
       }
