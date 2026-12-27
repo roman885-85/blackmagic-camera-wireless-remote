@@ -51,6 +51,6 @@ module m3_screws() color("#2b2d31") for (s = [-1, 1]) translate([0, s * m3_y, 0]
   translate([0, 0, 0.1]) cylinder(h = 1.6, d1 = head_d, d2 = 3, $fn = 24); cylinder(h = 8, d = 3, $fn = 16);
 }
 if (part == "assembly") { color("#33363b") mount(); m3_screws(); }
-if (part == "with_box") { color("#33363b") mount(); m3_screws(); translate([0, 0, pl[2]]) box(); }
+if (part == "with_box") { color("#33363b") rotate(180) mount(); m3_screws(); translate([0, 0, pl[2]]) box(); }     // носик — вперёд (+Y): им башмак заходит в приёмник
 if (part == "check")                             // путь головок M3 снизу — мимо подошвы (должно быть пусто)
   intersection() { mount(); for (s = [-1, 1]) translate([0, s * m3_y, -40]) cylinder(h = 39.99, d = head_d + 0.4, $fn = 32); }

@@ -1,0 +1,46 @@
+# Файли для Bambu Lab · Files for Bambu Lab
+
+![Усі деталі FZ-1 на 11 столах. All FZ-1 parts on 11 plates](../../docs/bambu/pics/uk/all-FZ-1.jpg)
+
+## Українською
+
+Скрипти, які складають проєкти Bambu Studio (`.3mf`) з готових STL приводу FZ-1 і корпуса моста. Готові файли для 16 принтерів — чотири архіви за серіями (A, P, X, H) у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27). Який узяти і як друкувати — [«Друк на Bambu Lab»](../../docs/bambu/bambu.uk.md).
+
+Для кожного принтера — сім файлів. Усі деталі FZ-1 лежать в одному файлі, усі деталі корпуса моста — в іншому; обидва є для друку з AMS і без AMS (пауза для заміни пластику). Окремо — кільця під інші діаметри, пробні деталі та старий варіант планки. Пластик — PETG; для X1 Carbon є ще набори під ABS, ASA і PLA (теки `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). Файли нарізано й перевірено в Bambu Studio 2.9.2; на принтері їх ще не друкували.
+
+| Файл | Що робить |
+|---|---|
+| `plan.py` | які деталі на якому столі, кольори, стінки, шари, заповнення; `PLASTIC` — усадка й кайма для кожного пластику |
+| `presets.py` | 16 принтерів і їхні налаштування — з установленої Bambu Studio |
+| `make.py` | складає `.3mf` |
+| `check.py` | Bambu Studio нарізає кожен стіл; скрипт читає її G-код: зміни кольору, паузи, межі, попередження |
+| `times.py`, `times.json` | час і грами кожного стола — для інструкції |
+| `pics.py`, `thumbs.py`, `pics/` | зображення столів (Blender) |
+| `pack.py`, `readme.txt` | архіви для завантаження |
+
+```
+cd tools/bambu
+python3 -B make.py out                    # усі принтери; один: make.py out P1S
+python3 -B make.py out P1S --plastic ABS  # під інший пластик: ABS, ASA, PLA
+python3 -B check.py out/P1S work          # нарізати й перевірити
+```
+
+Потрібні macOS і Bambu Studio 2.9.2 у `/Applications` або за шляхом у `BAMBU_STUDIO`. Новий принтер — рядок у `PRINTERS` файла `presets.py`. Номери й назви деталей беруться з [`parts.py` FZ-1](../../focus-zoom-module/docs/sborka/parts.py) і [`parts.py` корпуса](../../bridge-case/parts.py).
+
+## English
+
+Scripts that build Bambu Studio projects (`.3mf`) from the ready STL files of the FZ-1 drive and the bridge case. Ready files for 16 printers are in four archives, one per series (A, P, X, H), in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27). Which one to take and how to print: [“Printing on Bambu Lab”](../../docs/bambu/bambu.en.md).
+
+There are seven files for each printer. All FZ-1 parts are in one file and all parts of the bridge case in another; both come for printing with AMS and without it (a pause to change the filament). Rings for other diameters, the test pieces and the old version of the rail are separate files. The plastic is PETG; for the X1 Carbon there are also sets for ABS, ASA and PLA (folders `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). The files have been sliced and checked in Bambu Studio 2.9.2 but not printed yet.
+
+| File | What it does |
+|---|---|
+| `plan.py` | which parts go on which plate, colours, walls, layers, infill; `PLASTIC` holds the shrinkage and the brim for each plastic |
+| `presets.py` | 16 printers and their settings, taken from the installed Bambu Studio |
+| `make.py` | builds the `.3mf` files |
+| `check.py` | Bambu Studio slices every plate; the script reads its G-code: colour changes, pauses, limits, warnings |
+| `times.py`, `times.json` | time and grams of every plate, for the guide |
+| `pics.py`, `thumbs.py`, `pics/` | pictures of the plates (Blender) |
+| `pack.py`, `readme.txt` | the archives for download |
+
+The commands are above. You need macOS and Bambu Studio 2.9.2 in `/Applications` or at the path in `BAMBU_STUDIO`. A new printer is one line in `PRINTERS` in `presets.py`. Part numbers and names come from the two `parts.py` files.

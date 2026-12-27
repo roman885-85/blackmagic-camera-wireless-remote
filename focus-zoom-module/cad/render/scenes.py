@@ -96,10 +96,10 @@ def _(S):                                                                       
 @sc("box-step3", 48)
 def _(S): B.base(S); S.add("paint", "paint", lines=False); B.mp1584(S); B.hardware(S, pcbz=22, ins=True); B.perfboard(S, 0); S.view(-24, 48, floor=True, long=1500)
 @sc("box-step4", 48)
-def _(S): inside(S, wires=False); S.objs = [q for q in S.objs if not q[0].startswith(("gx", "dc")) or bpy.data.objects.remove(q[1])]; bpy.data.objects["nrf"].matrix_world = Matrix.Scale(SC, 4) @ T(-16, 21, 11.5 + 24) @ Rx(90); S.view(-14, 40, floor=True, long=1500)
+def _(S): inside(S, wires=False); S.objs = [q for q in S.objs if not q[0].startswith(("gx", "dc")) or bpy.data.objects.remove(q[1])]; S.move("nrf", T(-16, 21, 11.5 + 24) @ Rx(90)); S.view(-14, 40, floor=True, long=1500)
 @sc("box-step5", 48)
 def _(S):
-    inside(S, wires=True); [setattr(bpy.data.objects[n], "matrix_world", Matrix.Scale(SC, 4) @ T(46 + 22, y, 17) @ Ry(90)) for n, y in (("gx_z", -9),)]; S.objs = [q for q in S.objs if not (q[0].startswith("w_gx1") and not bpy.data.objects.remove(q[1]))]; S.view(38, 42, floor=True, long=1500)
+    inside(S, wires=True); S.move("gx_z", T(46 + 22, -9, 17) @ Ry(90)); S.objs = [q for q in S.objs if not (q[0].startswith("w_gx1") and not bpy.data.objects.remove(q[1]))]; S.view(38, 42, floor=True, long=1500)
 @sc("box-step7", 48)
 def _(S):
     B.base(S); S.add("paint", "paint", lines=False); B.connectors(S); B.perfboard(S); B.nrf(S); B.hardware(S, lidz=40, pcbz=0); B.lid(S, 24); B.oled(S, 24, px(Q.MAIN)); B.buttons(S, 24); S.add("knob", "knob_n", T(B.MX + 21.3, 0, B.H + 58), mat="1d1f22", fdm=(0, 0, 1, .16))
@@ -119,15 +119,17 @@ def underwires(S, grps, k=0):
                 p, q = B.gxy(*a), B.gxy(*b); d = math.hypot(q[0] - p[0], q[1] - p[1]) or 1; ux, uy = (q[0] - p[0]) / d, (q[1] - p[1]) / d; h = B.PCB_Z - h0 - (k % 5) * .22 * (1 if r < .5 else .7); e = min(1.6, d * .3); off = ((k * 7) % 5 - 2) * .10
                 if r > .5 and d < 11: off = 0
                 nx, ny = -uy * off * 3, ux * off * 3; S.tube("n%d" % k, [(p[0], p[1], B.PCB_Z - .1), (p[0], p[1], B.PCB_Z - .5), (p[0] + ux * e + nx, p[1] + uy * e + ny, h), (q[0] - ux * e + nx, q[1] - uy * e + ny, h), (q[0], q[1], B.PCB_Z - .5), (q[0], q[1], B.PCB_Z - .1)], r, col, spline=True, lines=True); k += 1
+def pins(S, grps=()):                                                           # пайка: ножки модулей и деталей + концы проводов
+    q = {(round(x, 1), round(y, 1)) for x, y in B.NANO_PINS + B.TMC_PINS + B.CAP_PINS + B.RES_PINS} | {tuple(round(v, 1) for v in B.gxy(*e)) for g in grps for _c, _w, pp, _t in g for ab in pp for e in ab}; B.joints(S, "joint", sorted(q))
 def under(S): S.view(0, -90, ortho=True, long=2600, margin=.01, key=1.2, env=1.2)
 @sc("board-bottom", 48)
-def _(S): B.perfboard(S); pw, sg = netwires(); underwires(S, ((pw, .55, .85), (sg, .34, 1.75))); under(S)
+def _(S): B.perfboard(S); pw, sg = netwires(); underwires(S, ((pw, .55, .85), (sg, .34, 1.75))); pins(S, (pw, sg)); under(S)
 @sc("board-power", 48)
-def _(S): B.perfboard(S); underwires(S, ((netwires()[0], .55, .85),)); under(S)
+def _(S): B.perfboard(S); underwires(S, ((netwires()[0], .55, .85),)); pins(S, (netwires()[0],)); under(S)
 @sc("board-signal", 48)
-def _(S): B.perfboard(S); underwires(S, ((netwires()[1], .34, .85),)); under(S)
+def _(S): B.perfboard(S); underwires(S, ((netwires()[1], .34, .85),)); pins(S, (netwires()[1],)); under(S)
 @sc("board-bare", 48)
-def _(S): B.perfboard(S); under(S)
+def _(S): B.perfboard(S); pins(S); under(S)
 
 
 # ================================================================ блок мотора
@@ -182,9 +184,7 @@ def _(S): S.add("ms", "mslice", fdm=FZ); S.bed(-34, -34, 34, 34); S.view(-22, 44
 
 # ================================================================ планка, кольца, объективы
 def rig(S, L="nikon", cam=False, cage=False, uni=False, tail=24):
-    S.add("lens", L); R.kit(S, L, ring=not uni, tail=tail, cable=True)
-    if cage: S.add("cage", "cage")
-    if cam: S.add("camera", "camera")
+    R.gear(S, L, cage=cage, camera=cam, handle=False, head=False, stand=False); R.kit(S, L, ring=not uni, tail=tail, cable=True)
 @sc("rail-assembly", 64)
 def _(S): rig(S, cam=True, cage=True); S.view(148, 14, floor=False, key=1.2, env=1.2)
 @sc("rail-nikon")
@@ -207,7 +207,7 @@ def _(S): rig(S, "olympus", cam=True, cage=True); S.view(90, 0, ortho=True, long
 
 @sc("rail-uni", 64)
 def _(S):                                                                       # Nikon на кольцах UNI: зум — на проставке, фокус — тонкое
-    S.add("lens", "nikon"); S.add("cage", "cage"); S.add("camera", "camera"); R.rail(S)
+    R.gear(S, "nikon", handle=False, head=False, stand=False); R.rail(S)
     for (w, mesh, id_, rim, yr, rev, th), n, rr, bs in zip(R.LENS["nikon"], ("z_", "f_"), (7, 3), (("us_z", "ub_z"), ("ub_f",))):
         D = 72 / 2 + 1 + rr + 1.25 * .8 + .8 * 18 / 2; R.unit(S, n, R.unitM(th, D, yr, rev), w, hw=False, tail=24); R.arm(S, n, th > -90, yr, rev, D, th)
         for k, b in enumerate(bs): S.add(n + "uni%d" % k, b, T(0, yr - 3, 0) @ Rx(-90), fdm=FZ)
@@ -216,15 +216,26 @@ def _(S):                                                                       
 
 @sc("rail-exploded", 64)
 def _(S):                                                                       # сторона зума разнесена, сторона фокуса собрана
-    L = R.LENS["nikon"]; R.rail(S, ex=0, scr=False); S.add("rail_ink", "rail_p", lines=False); S.add("cage", "cage", T(0, -46, 0))
-    for i, x in enumerate((-14, 14)): S.add("m4c%d" % i, "m4x10_csk", T(x, 26, -53.3) @ Rx(-90))
-    for i, x in enumerate((41.4, -44.9)): S.add("qw%d" % i, "washer_m6", T(x, 18, -51.3) @ Rx(-90)); S.add("q%d" % i, "q20_low", T(x, 28, -51.3) @ Rx(-90))
+    L = R.LENS["nikon"]; R.rail(S, scr=False); S.add("rail_ink", "rail_p", lines=False); S.real("cage", "cage", T(0, -46, 0)); R.rail_scr(S, 26, 14, 27)
     w, mesh, id_, rim, yr, rev, th = L[1]; D = R.ringD(id_, rim); R.unit(S, "f_", R.unitM(th, D, yr, rev), w, hw=False, tail=24); R.arm(S, "f_", False, yr, rev, D, th)
     w, mesh, id_, rim, yr, rev, th = L[0]; D = R.ringD(id_, rim); ux, uz = R.cd(th), R.sd(th); K = T(46, 0, -14); y0 = yr - 40.5 - R.ARM
     S.add("z_arm", "arm_r", K @ T(0, y0, 0), fdm=FY); R.unit(S, "z_", K @ T(0, 92, 0) @ R.unitM(th, D, yr, rev), w, hw=False, tail=24)
     u, v = (ux, uz), (-uz, ux)
     for i, k in enumerate((-1, 1)): S.add("z_m3l%d" % i, "m3x16_csk", K @ T((D - 2) * u[0] + k * 20 * v[0], y0 - 28, (D - 2) * u[1] + k * 20 * v[1]) @ Rx(90))
     for i, y in enumerate(R.npy(y0, 1)): S.add("z_m4w%d" % i, "washer_m4", K @ T(R.XW + 14, y, R.RW) @ Ry(90)); S.add("z_m4f%d" % i, "m4x20_cap", K @ T(R.XW + 38, y, R.RW) @ Ry(90)); S.add("z_m4n%d" % i, "nut_m4", T(6.79, y, R.RW + 25) @ Ry(90)); S.tube("ax_n%d" % i, [(8.2, y, R.RW + 20.5), (8.2, y, -60.6)], .25, "orange", spline=False); S.tube("ax_s%d" % i, [P(K, (R.XW + 38, y, R.RW)), P(K, (15.2, y, R.RW))], .25, "orange", spline=False)
+    S.add("rz", "ring_nz", T(0, yr - 3 + 46, 14) @ Rx(-90), fdm=FZ); S.add("rf", "ring_nf", T(0, L[1][4] - 3, 0) @ Rx(-90), fdm=FZ); S.view(142, 22, fov=14, long=2200, key=1.1, env=1.15, skip=("cage",))
+
+
+@sc("old-rail-exploded", 64)
+def _(S):                                                                       # старий варіант: суцільні пази; у пазу — сталева смужка з двома різьбами M4 замість гайок, мотор — на M3 × 16 з циліндричною головкою
+    L = R.LENS["nikon"]; S.add("rail", "o_rail", fdm=FZ); S.real("cage", "cage", T(0, -46, 0)); R.rail_scr(S, 26, 14, 27)
+    w, mesh, id_, rim, yr, rev, th = L[1]; D = R.ringD(id_, rim); y0 = yr - 40.5 - R.ARM; u, v = (R.cd(th), R.sd(th)), (-R.sd(th), R.cd(th)); R.unit(S, "f_", R.unitM(th, D, yr, rev), w, hw=False, tail=24); S.add("f_arm", "o_arm_l", T(0, y0, 0), fdm=FY); S.add("f_strip", "strip_m4", T(-9.5, y0 + 13, R.RW) @ Ry(-90))
+    for i, k in enumerate((-1, 1)): S.add("f_m3l%d" % i, "m3x16_cap", T((D - 2) * u[0] + k * 20 * v[0], y0, (D - 2) * u[1] + k * 20 * v[1]) @ Rx(90)); S.add("f_m4f%d" % i, "m4x20_cap", T(-29.05, y0 + 13 + 3 * k, R.RW) @ Ry(-90))
+    w, mesh, id_, rim, yr, rev, th = L[0]; D = R.ringD(id_, rim); u, v = (R.cd(th), R.sd(th)), (-R.sd(th), R.cd(th)); K = T(46, 0, -14); y0 = yr - 40.5 - R.ARM; S.add("z_arm", "o_arm_r", K @ T(0, y0, 0), fdm=FY); R.unit(S, "z_", K @ T(0, 92, 0) @ R.unitM(th, D, yr, rev), w, hw=False, tail=24)
+    for i, k in enumerate((-1, 1)):
+        S.add("z_m3l%d" % i, "m3x16_cap", K @ T((D - 2) * u[0] + k * 20 * v[0], y0 - 28, (D - 2) * u[1] + k * 20 * v[1]) @ Rx(90)); y = y0 + 13 + 3 * k; S.add("z_m4f%d" % i, "m4x20_cap", K @ T(29 + 24, y, R.RW) @ Ry(90))
+        S.tube("ax_s%d" % i, [P(K, (29 + 24, y, R.RW)), P(K, (15.2, y, R.RW))], .25, "orange", spline=False)
+    S.add("z_strip", "strip_m4", T(9.5, 142, R.RW) @ Ry(90)); S.tube("ax_n", [(11, 131.5, R.RW), (11, 110.2, R.RW)], .25, "orange", spline=False)
     S.add("rz", "ring_nz", T(0, yr - 3 + 46, 14) @ Rx(-90), fdm=FZ); S.add("rf", "ring_nf", T(0, L[1][4] - 3, 0) @ Rx(-90), fdm=FZ); S.view(142, 22, fov=14, long=2200, key=1.1, env=1.15, skip=("cage",))
 
 
@@ -242,9 +253,9 @@ def _(S):                                                                       
 
 
 @sc("rail-flange")
-def _(S): S.add("cage", "cage"); R.rail(S); S.add("rail_ink", "rail_p", lines=False); S.view(158, 20, long=1800, key=1.15, env=1.2, skip=("cage",), margin=.10)
+def _(S): S.real("cage", "cage"); R.rail(S); S.add("rail_ink", "rail_p", lines=False); S.view(158, 20, long=1800, key=1.15, env=1.2, skip=("cage",), margin=.10)
 @sc("rail-flange-exploded")
-def _(S): S.add("cage", "cage"); S.add("rail", "rail", T(0, 34, 0), fdm=FZ); S.add("rail_ink", "rail_p", T(0, 34, 0), lines=False); [S.add("m4c%d" % i, "m4x10_csk", T(x, 62, -53.3) @ Rx(-90)) for i, x in enumerate((-14, 14))]; [(S.add("qw%d" % i, "washer_m6", T(x, 54, -51.3) @ Rx(-90)), S.add("q%d" % i, "q20_low", T(x, 64, -51.3) @ Rx(-90))) for i, x in enumerate((41.4, -44.9))]; S.view(156, 24, long=1800, key=1.15, env=1.2)
+def _(S): S.real("cage", "cage"); S.add("rail", "rail", T(0, 38, 0), fdm=FZ); S.add("rail_ink", "rail_p", T(0, 38, 0), lines=False); R.rail_scr(S, 66, 52, 66); S.view(156, 24, long=1800, key=1.15, env=1.2)
 @sc("rail-print")
 def _(S): S.add("rail", "rail", T(0, 0, 75), fdm=FZ); S.add("armr", "arm_r", T(17, 12, 0) @ Rx(90), fdm=FY); S.add("arml", "arm_l", T(-17, 12, 0) @ Rx(90), fdm=FY); bpy.context.view_layer.update(); [setattr(o, "location", o.location + Vector((0, 0, -min((o.matrix_world @ v.co).z for v in o.data.vertices)))) for i, o, l in S.objs]; V = S.points(); S.bed(V[:, 0].min() - 10, V[:, 1].min() - 10, V[:, 0].max() + 10, V[:, 1].max() + 10); S.view(-24, 40, floor=True)
 def ink(S, p, right, M): S.add(p + "_ink", "arm_r_p" if right else "arm_l_p", M, lines=False)          # гравіювання, залите білою фарбою
@@ -256,7 +267,7 @@ def _(S):                                                                       
     for i, k in enumerate((-1, 1)): S.add("z_m3l%d" % i, "m3x16_csk", T((D - 2) * u[0] + k * 20 * v[0], y0 + .4, (D - 2) * u[1] + k * 20 * v[1]) @ Rx(90))
     S.view(-10, 12, fov=12, long=1500, key=1.25, env=1.3)
 @sc("rail-test")
-def _(S): S.add("rt", "rail_test", T(0, 0, 75), fdm=FZ); S.bed(-66, -10, 66, 42); S.view(154, 34, floor=True, long=1300)
+def _(S): S.add("rt", "rail_test", T(0, 0, 75), fdm=FZ); S.bed(-66, -32, 66, 41); S.view(154, 34, floor=True, long=1300)
 @sc("rings")
 def _(S): [S.add(n, n, T(106 * (i // 2), -106 * (i % 2), 0), fdm=(0, 0, 1, .16)) for i, n in enumerate(("ring_nz", "ring_nf", "ring_lz", "ring_lf", "ring_oz", "ring_of"))]; S.view(0, 58, floor=True)
 
@@ -309,9 +320,9 @@ def _(S): S.add("shoe", "shoe", fdm=FY); S.view(30, 30, long=1300)
 @sc("handle-mount-bottom")
 def _(S): S.add("shoe", "shoe", fdm=FY); [S.add("m3sh%d" % i, "m3x8_csk", T(0, 13 * s, 0) @ Rx(180)) for i, s in enumerate((-1, 1))]; S.view(30, -34, long=1300, key=1.1, env=1.2, flip="below")
 @sc("handle-on-box")
-def _(S): S.add("shoe", "shoe", T(0, 0, 0), fdm=FY); box(S, W=T(0, 0, 4)); [S.add("m3sh%d" % i, "m3x8_csk", T(0, 13 * s, 0) @ Rx(180)) for i, s in enumerate((-1, 1))]; S.view(30, -26, long=1600, key=1.1, env=1.2, flip="below", fill=.25)
+def _(S): S.add("shoe", "shoe", Rz(180), fdm=FY); box(S, W=T(0, 0, 4)); [S.add("m3sh%d" % i, "m3x8_csk", T(0, 13 * s, 0) @ Rx(180)) for i, s in enumerate((-1, 1))]; S.view(30, -26, long=1600, key=1.1, env=1.2, flip="below", fill=.25)
 @sc("handle-exploded")
-def _(S): S.add("handle", "handle", T(-21, 81, -127.3)); S.add("shoe", "shoe", T(0, -44, 3.9), fdm=FY); [S.add("m3sh%d" % i, "m3x8_csk", T(0, -44 + 13 * s, -12) @ Rx(180)) for i, s in enumerate((-1, 1))]; box(S, W=T(0, -44, 26)); S.view(-38, 16, long=1900, key=1.15)
+def _(S): S.real("handle", "handle", T(*(-q for q in R.HB))); S.add("shoe", "shoe", T(0, -44, 3.9) @ Rz(180), fdm=FY); [S.add("m3sh%d" % i, "m3x8_csk", T(0, -44 + 13 * s, -12) @ Rx(180)) for i, s in enumerate((-1, 1))]; box(S, W=T(0, -44, 26)); S.view(-38, 16, long=1900, key=1.15)
 @sc("handle-print")
 def _(S): S.add("shoe", "shoe", Rx(90), fdm=FY); bpy.context.view_layer.update(); [setattr(o, "location", o.location + Vector((0, 0, -min((o.matrix_world @ v.co).z for v in o.data.vertices)))) for i, o, l in S.objs]; V = S.points(); S.bed(V[:, 0].min() - 14, V[:, 1].min() - 14, V[:, 0].max() + 14, V[:, 1].max() + 14); S.view(-30, 24, floor=True, long=1200)
 
@@ -324,13 +335,13 @@ def _(S): whole(S); S.view(146, 10, fov=15, long=2300, key=1.2, env=1.3, skip=("
 def _(S): whole(S); S.view(24, 24, fov=15, long=2300, key=1.2, env=1.3, skip=("stand", "c_pwr", "tie9"), margin=.02)
 @sc("overview-handle", 72)
 def _(S):
-    R.gear(S, stand=False, head=False); R.kit(S, cable=False); W = T(*R.HB); S.add("shoe", "shoe", W @ T(0, 0, 3.9), fdm=FY); box(S, W=W @ T(0, 0, 7.9), plugs=True); R.cables_handle(S); S.view(34, 22, fov=15, long=2100, key=1.25, env=1.3)
+    R.gear(S, stand=False, head=False); R.kit(S, cable=False); W = T(*R.HB); S.add("shoe", "shoe", W @ T(0, 0, 3.9) @ Rz(180), fdm=FY); box(S, W=W @ T(0, 0, 7.9), plugs=True); R.cables_handle(S); S.view(-38, 22, fov=15, long=2100, key=1.25, env=1.3)
 @sc("overview-hero", 80)
 def _(S):
-    R.gear(S, stand=False, head=False); R.kit(S, cable=False); W = T(*R.HB); S.add("shoe", "shoe", W @ T(0, 0, 3.9), fdm=FY); box(S, W=W @ T(0, 0, 7.9), plugs=True); R.cables_handle(S); S.view(66, 24, fov=15, long=2300, key=1.2, env=1.3)
+    R.gear(S, stand=False, head=False); R.kit(S, cable=False); W = T(*R.HB); S.add("shoe", "shoe", W @ T(0, 0, 3.9) @ Rz(180), fdm=FY); box(S, W=W @ T(0, 0, 7.9), plugs=True); R.cables_handle(S); S.view(66, 24, fov=15, long=2300, key=1.2, env=1.3)
 @sc("overview-handle-front", 72)
 def _(S):
-    R.gear(S, stand=False, head=False); R.kit(S, cable=False); W = T(*R.HB); S.add("shoe", "shoe", W @ T(0, 0, 3.9), fdm=FY); box(S, W=W @ T(0, 0, 7.9), plugs=True); R.cables_handle(S); S.view(146, 14, fov=15, long=2100, key=1.25, env=1.3)
+    R.gear(S, stand=False, head=False); R.kit(S, cable=False); W = T(*R.HB); S.add("shoe", "shoe", W @ T(0, 0, 3.9) @ Rz(180), fdm=FY); box(S, W=W @ T(0, 0, 7.9), plugs=True); R.cables_handle(S); S.view(216, 14, fov=15, long=2100, key=1.25, env=1.3)
 
 
 # ================================================================ модули по одному, сверху — для схемы соединений
@@ -343,7 +354,7 @@ def _(S): S.add("g", "dc_jack", I4); S.view(0, 90, ortho=True, long=700, margin=
 @sc("fasteners", 64)
 def _(S):                                                                       # весь крепёж в ряд, в одном масштабе
     x = 0; row = [("insert_m3", 0), ("m3x6_btn", 1), ("m3x6_cap", 1), ("m3x8_cap", 1), ("m3x8_csk", 1), ("m3x16_csk", 1), ("m4x10_csk", 1), ("m4x20_cap", 1), ("washer_m4", 0), ("nut_m4", 0), ("q20_low", 1), ("washer_m6", 0), ("nut_q", 0), ("q20_cap", 1), ("m5x45_cap", 1), ("nut_m5", 0)]
-    for n, s in row: me, _k = load(n); c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", c); c = c.reshape(-1, 3); w = max(c[:, 0].max() - c[:, 0].min(), 6); x += w / 2 + 4; S.add(n, n, T(x, 0, -c[:, 2].min()) if not s else T(x, 0, c[:, 2].max()) @ Rx(180)); x += w / 2 + 4
+    for n, s in row: lo, hi = bounds(n); w = max(hi[0] - lo[0], 6); x += w / 2 + 4; S.add(n, n, T(x, 0, -lo[2]) if not s else T(x, 0, hi[2]) @ Rx(180)); x += w / 2 + 4
     S.view(-8, 20, floor=0, long=2400, lim=(.4, 5))
 
 if __name__ == "__main__":

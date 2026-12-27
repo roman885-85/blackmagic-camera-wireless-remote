@@ -14,7 +14,7 @@ ORDER = "toc all sb on_leg on_handle block dims dims2 | order measure print_set 
 K = {q["key"]: q for q in fzdoc.PAGES if q["key"]}; miss = set(ORDER) ^ set(K)
 if miss and "FZ_ONLY" not in os.environ: raise SystemExit("порядок аркушів: зайві або пропущені ключі: %s" % " ".join(sorted(miss)))
 fzdoc.PAGES[:] = [q for q in fzdoc.PAGES if not q["key"]] + [K[k] for k in ORDER if k in K]
-out = os.path.abspath(sys.argv[1]); os.makedirs(fzdoc.W, exist_ok=True); h = fzdoc.W + "/FZ-1.html"; t = time.time(); fzdoc.write(h, {"uk": "26.12.2026", "en": "26 Dec 2026"}[L]); r = fzdoc.check(h)
+out = os.path.abspath(sys.argv[1]); os.makedirs(fzdoc.W, exist_ok=True); h = fzdoc.W + "/FZ-1.html"; t = time.time(); fzdoc.write(h, {"uk": "27.12.2026", "en": "27 Dec 2026"}[L]); r = fzdoc.check(h)
 bad = [l for l in r.split("\n") if "ВЫЛЕЗЛО" in l or "не сработала" in l]; print("\n".join(bad) or "нічого не вилізло"); print("вільно внизу, мм:", " ".join(l.split(": низ ")[1].split(" ")[0] for l in r.split("\n") if ": низ " in l))
 print("\n".join("УВАГА: " + w for w in fzdoc.WARN) or "зауважень до підписів немає")
 if "FZ_ONLY" not in os.environ:                                                # номери аркушів і таблиці — для малих інструкцій

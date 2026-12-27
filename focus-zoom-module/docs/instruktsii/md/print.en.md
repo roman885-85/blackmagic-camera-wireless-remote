@@ -1,18 +1,18 @@
 # FZ-1 — printing the parts
 
-How to place them on the bed, settings, inserts and fasteners. As of 26 Dec 2026.
+How to place them on the bed, settings, inserts and fasteners. As of 27 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
 
-All the STL files are already turned the way they go on the bed: the first face on the bed is the one in the table. **No part needs supports** (overhangs are 45° slopes). Plastic: PETG (graphite and orange), 0.4 mm nozzle. Any slicer will do (PrusaSlicer, Orca, Cura). Why each part lies the way it does: {L}.
+All the STL files are already turned the way they go on the bed: the first face on the bed is the one in the table. **No part needs supports** (overhangs are 45° slopes). Plastic: PETG (graphite and orange), 0.4 mm nozzle. Any slicer will do (PrusaSlicer, Orca, Cura); ready projects for Bambu Lab printers, multi-colour and single-colour: {B}. Why each part lies the way it does: {L}.
 
 The file names here are those of the print kit: the ending says how many to print (`_x2` — two). In the folder of the models, `cad/stl/`, the same parts have no quantity in the name: `box-base.stl`, `motor-body.stl`. One exception: `box-knob-lyska_x1` is `box-knob.stl` there.
 
 ## Order
 
-1. **Three test pieces** — about 60 g of plastic and 4–5 hours of printing in all (estimate); how to try them on: {A}, sheet {@print_set}. Until they are checked, do not print the motor pinions, the ring gears, the rail or the motor housings:
+1. **Three test pieces** — about 72 g of plastic and 3–4 hours of printing in all (slicer estimate); how to try them on: {A}, sheet {@print_set}. Until they are checked, do not print the motor pinions, the ring gears, the rail or the motor housings:
    - `test-mesh-kit` — the mesh of the module 0.8 teeth and the fit of the motor pinion on the shaft;
-   - `rail-test-flange` — the flange of the rail with a short guide: hold it against the front face of the cage bottom; the M4 and/or 1/4″ screws must reach the threads through the slots. An M4 nut {#nm4} must drop into pocket no. 1 by itself and take an M4 × 20 screw {#m4x20} from the side;
+   - `rail-test-flange` — the flange of the rail with a short guide: hold it against the front of the cage bottom. The side blocks must rest on the deeper faces, and the 1/4″ screws with M6 washers and the M4 screws must reach the threads through the slots. An M4 nut {#nm4} must drop into pocket no. 1 by itself and take an M4 × 20 screw {#m4x20} from the side;
    - `motor-test-slice` (once you have the motors) — the front 12 mm of the motor housing: the fit of the motor, its ears, the inserts, the shaft passage.
 2. **Box lid {#lid}** (≈ 1.5 h) — try it on the OLED module {#oled}: the encoder bushing goes through its hole, the plungers move freely, the posts match the holes in the board of the module, the window matches the screen. The module was measured from a photo (±0.3–0.5 mm). If it does not match, correct `enc_c`, `btns`, `mod_holes`, `aa_c` in `cad/control_box.scad` and export the STL again.
 3. **One ring gear as a trial** (for example the Nikon zoom) — check how it sits on the rubber (see “Ring gears” below), then the rest. With UNI rings, one band: cut it, fasten it on the lens, turn it ({A}, sheet {@uni}).
@@ -38,6 +38,8 @@ The file names here are those of the print kit: the ending says how many to prin
 - **Seam:** “aligned” or “nearest”, not “random”. On pinions and rings the slicer hides it in a tooth gap: check in the preview that the seam is not on a tip.
 
 **Common for PETG:** nozzle 240–250 °C (better layer bonding), bed 75–85 °C, fan 20–40 % (small parts — plungers, pinions, the encoder knob — with a minimum layer time of 8–10 s). Line width 0.45 mm, walls at 40–50 mm/s. Dry the filament for 4–6 h at 65 °C before printing. Elephant’s foot compensation 0.1–0.15 mm: on pinions and rings the teeth are on the bed, on the lid and covers it is the face.
+
+**Other plastics.** PETG is the main one. ABS and ASA stand more heat: ABS up to ~87 °C, ASA up to ~100 °C, and ASA also stands the sun. They need a closed printer with the door shut and a ventilated room; give large parts a 5–8 mm brim. They shrink by about 0.5 %: scale X and Y to 100.5 %, Z stays at 100 %. Melt the M3 inserts in at 240–260 °C. PLA is for a trial fit only: it softens near the motors. Ready projects for ABS, ASA and PLA on the X1 Carbon: {B}.
 
 ## Shoe (`handle-mount_x1`)
 
@@ -72,6 +74,8 @@ Print them flat, as an open arc. The UNI band {#band} is printed with a radius l
 
 ## Two colours with one nozzle
 
+A Bambu Lab printer with an AMS or two nozzles prints both colours by itself, ready files: {B}. For other printers:
+
 - **Box lid {#lid}:** start in **graphite** and change the filament to **orange** at **0.6 mm**. The face is graphite; the engraved letters (“FZ-1”, “НАЗАД”, “ОК”, “BMPCC”) and the edge are orange.
 - **Motor covers {#capz}, {#capf}:** start in **orange** and change to **graphite** at 0.6 mm: the letters “ЗУМ” (zoom) / “ФОКУС” (focus) come out black on orange.
 - In the slicer: “Add colour change” / M600 on the layer that starts at 0.6 mm; with 0.2 mm layers, after the third layer (PrusaSlicer and Orca label this layer 0.80). The parts are usable without the colour change too: the letters stay as engraving.
@@ -99,7 +103,7 @@ Print them flat, as an open arc. The UNI band {#band} is printed with a radius l
 | {#foam} | **{=foam}** double-sided, 1 mm | 22 × 17 mm | the MP1584 module on the bottom of the control box |
 | {#gx}, {#plug} | **{=gx} and GX12-4 plug** | 2 pairs | sockets ЗУМ (zoom) and ФОКУС (focus): right end of the control box; plugs: on the motor cables |
 | {#dc} | **{=dc}** 5.5 × 2.1, DC-099, M8 thread (if M11: `dc_d = 11.2` in `control_box.scad`) | 1 | left end of the control box: 9–12 V, centre positive |
-| {#czoom}, {#cfoc} | **{=czoom} and FOCUS cable** 4 × 0.2 mm² | 2 × ~1.5 m (box on the cage handle: 2 × ~0.5 m) | from the motor units to the control box |
+| {#czoom}, {#cfoc} | **{=czoom} and FOCUS cable** 4 × 0.2 mm² | 2 × ~1.5 m (box on the cage handle: ZOOM ~0.8 m, FOCUS ~0.6 m) | from the motor units to the control box |
 | {#tie} | **{=tie}** | 2 + ~10 | 2 on the cables inside the motor housings; the rest for the cables along the rig and the stand leg |
 
 **Tightening:** screws into inserts — to the stop plus ~¼ turn; screws straight into plastic (the OLED module) — by hand until they just seat. PETG settles during the first days (it loses 30–50 % of the tension): retighten the clamp, the rail flange and the brackets after a day or two.
@@ -108,9 +112,9 @@ Print them flat, as an open arc. The UNI band {#band} is printed with a radius l
 
 ## Old version of the rail and brackets
 
-The rail and brackets of issue 2 are kept separately, in the folder `4-old-rail-and-brackets`, in the models `cad/old-rail/stl/`: `old-rail_x1`, `old-arm-r_x1`, `old-arm-l_x1` and the test flange `old-rail-test-flange`. They take the places of rail {#rail} and brackets {#armr}, {#arml}, but **only all together**: an old bracket does not fit the new rail, nor the other way round.
+The rail and brackets of issue 2 are kept separately, in the folder `4-old-rail-and-brackets`, in the models `cad/old-rail/stl/`: `old-rail_x1`, `old-arm-r_x1`, `old-arm-l_x1`. They take the places of rail {#rail} and brackets {#armr}, {#arml}, but **only all together**: an old bracket does not fit the new rail, nor the other way round. Since 27 Dec 2026 the old rail has the same flange as the new one, so the test piece is shared: `rail-test-flange`.
 
-![Old version: nuts in one long slot](old-rail-exploded) ![New version: every nut in its own pocket](rail-exploded)
+![Old version: a steel strip with two M4 threads in one long slot](old-rail-exploded) ![New version: every nut in its own pocket](rail-exploded)
 
 **How it differs.** The old rail has one long slot on each side, so a bracket can stand anywhere along it. The old brackets have neither the “R 9” or “L 10” engraving nor the scale.
 

@@ -11,6 +11,7 @@ sp = importlib.util.spec_from_file_location("mdpdf_bridge", os.path.join(H, ".."
 HELP = os.path.join(H, "..", "..", "clients", "app", "shared", "src", "ua", "bmpcc", "control", "ui", "Help.kt")
 m.STEM, m.MD, m.PLAIN = "app", os.path.join(H, "md"), ("wiring",)
 m.NAME = {"uk": "7. BMPCC Control — інструкція", "en": "7. BMPCC Control — user guide"}
+m.T["uk"].update(iss="випуск 1 від ", date="26.12.2026"); m.T["en"].update(iss="issue 1 of ", date="26 Dec 2026")          # свій номер випуску: у ../bridge він інший
 m.REF = {"uk": {"B": "«Міст BMPCC — інструкція» (інструкція 6)"}, "en": {"B": "“BMPCC bridge — user guide” (instruction 6)"}}
 SIGN = {"uk": ("Напис", "Що означає"), "en": ("Sign", "What it means")}
 # ---- довідка програми: T("uk"[, "en"[, "ru"]]) → {"uk": …, "en": …}

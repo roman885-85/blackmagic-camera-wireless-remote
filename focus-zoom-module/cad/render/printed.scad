@@ -12,7 +12,7 @@ if (part == "lid") halfspace() lid_two_color();
 if (part == "knob") halfspace() gr() knob();
 if (part == "button") halfspace() color("#f07d00") button();
 if (part == "mbody") halfspace() gr() body();
-if (part == "mcap") halfspace() { color("#f07d00") intersection() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.6]); } color("#1d1f22") difference() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.6]); } }
+if (part == "mcap") halfspace() { color("#f07d00") intersection() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.59]); } color("#1d1f22") difference() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.59]); } }
 if (part == "pinion") halfspace() color("#f07d00") pinion_28byj48();
 if (part == "cbase") gr() jaw_base();
 if (part == "cjaw") gr() jaw_front();

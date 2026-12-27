@@ -1,0 +1,5 @@
+(version 1)
+# Одностороння плата: згори міді немає — лише дротяні перемички W1–W5 в ізоляції.
+(rule "copper on the bottom side only"
+  (layer "F.Cu")
+  (constraint disallow track via zone))

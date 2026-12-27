@@ -56,7 +56,30 @@ PBR = {
     "303338": dict(col="#30333a", m=.2, r=.32, coat=(.5, .12), bev=.2), "202226": dict(col="#23252a", r=.58, bev=.3, n=(.08, 3)),
 }
 WIRE = {"red": "#b3140f", "black": "#141415", "blue": "#123fb8", "pink": "#dc6fa4", "yellow": "#e8bb10", "orange": "#e8730c", "white": "#dedbd3", "green": "#1f8a3d", "violet": "#6a35a0", "grey": "#7d8186", "brown": "#5a3216", "cable": "#17181a", "copper": "#b56b35"}
-_mats, _mesh = {}, {}
+_mats, _mesh, _fzm = {}, {}, {}
+# материалы точных моделей (real/*.cpp): имя → свойства
+PBR.update({
+    "tin": dict(col="#c4c8cc", m=1, r=.24, n=(.16, 5)), "gold": dict(col="#d9a648", m=1, r=.24), "nickel": dict(col="#c6c8cb", m=1, r=.20, n=(.03, 9)), "steel": dict(col="#b4b8bc", m=1, r=.28, n=(.05, 8)), "can": dict(col="#b9bbbc", m=1, r=.36, n=(.05, 14)),
+    "mlcc": dict(col="#a8835a", r=.34, coat=(.3, .2)), "alumina": dict(col="#d5d4cc", r=.55), "respaste": dict(col="#101113", r=.22, coat=(.5, .12)), "epoxy": dict(col="#15161a", r=.50, n=(.10, 12)), "band": dict(col="#b6b8ba", r=.5),
+    "ledwhite": dict(col="#e6e5de", r=.34), "die": dict(col="#454860", m=.6, r=.2), "silicone": dict(col="#f1f0e2", r=.08, alpha=.22), "blackpl": dict(col="#17181a", r=.46, n=(.05, 9)), "stem": dict(col="#141416", r=.42), "stemw": dict(col="#e4e3dd", r=.42),
+    # камера: пластик с мелким зерном, резина, глянцевые кнопки, сетка решёток, кольцо байонета
+    "tilta": dict(col="#8f8379", m=.86, r=.40, n=(.12, 6)), "handblack": dict(col="#1b1c1e", m=.55, r=.3), "zifbody": dict(col="#1d1e20", r=.50, n=(.26, 34)), "zifpanel": dict(col="#101113", r=.30, n=(.03, 30)), "zifmet": dict(col="#1a1b1d", m=.45, r=.46, n=(.16, 40)), "zifsteel": dict(col="#c9cbce", m=1, r=.13, n=(.02, 8)), "zifknob": dict(col="#1f2022", r=.46, n=(.10, 40)), "bubble": dict(col="#a9d63a", r=.12, coat=(1, .03)), "anod": dict(col="#17181a", m=.62, r=.34, n=(.05, 40)), "legtube": dict(col="#1a1b1e", m=.55, r=.27, n=(.03, 30)), "castblk": dict(col="#1c1d1f", m=.30, r=.50, n=(.24, 30)), "grip": dict(col="#17181a", r=.78, n=(.20, 50)), "lensblk": dict(col="#222326", r=.43, n=(.20, 40)), "lensrub": dict(col="#1b1c1e", r=.60, n=(.05, 20)), "lensgloss": dict(col="#141517", r=.22, n=(.03, 20)), "lensbaf": dict(col="#141517", r=.55), "lensbaf2": dict(col="#131416", r=.5, n=(.06, 40)), "lensano": dict(col="#1e1f22", m=.6, r=.36, n=(.04, 30)), "lumblk": dict(col="#17181a", m=.35, r=.33, n=(.05, 40)), "lumrib": dict(col="#141517", m=.35, r=.30), "lensiris": dict(col="#191a1d", m=.7, r=.4), "lenswin": dict(col="#070708", r=.20), "lensplate": dict(col="#c3c6c8", m=.9, r=.34), "dotw": dict(col="#e6e6e2", r=.4), "dotred": dict(col="#c3201a", r=.3),
+    "lensgl1": dict(glass=("#b59cff", .028, "#f3f4fb")), "lensgl2": dict(glass=("#78dcae", .035, "#ecf4ef")), "lensgl3": dict(glass=("#ff9f63", .04, "#f0e8e1")), "lensgl4": dict(glass=("#6f9bff", .030, "#eef1fa")), "cambody": dict(col="#2b2c2f", r=.44, n=(.20, 46)), "cambezel": dict(col="#1c1d1f", r=.42, n=(.14, 46)), "camrub": dict(col="#222326", r=.58, n=(.12, 40)), "camgloss": dict(col="#08090a", r=.12, coat=(1, .05)), "cambtn": dict(col="#121315", r=.34, n=(.05, 30)),
+    "camgrid": dict(col="#8b8e92", m=1, r=.33), "camdark": dict(col="#0b0b0c", r=.8), "camdark2": dict(col="#0e0f10", r=.55), "camred": dict(col="#c01208", r=.3, emit=("#ff1c08", .85)), "camreddot": dict(col="#c5161f", r=.18, coat=(.6, .06)), "camring": dict(col="#d6d8da", m=1, r=.24, aniso=(.75, "Y")),
+    "camsensor": dict(col="#3a2f3a", r=.06, coat=(1, .02), film=(420, 1.7)), "glassblk": dict(col="#050506", r=.05, coat=(1, .02)),
+    "nylon": dict(col="#e6e3d8", r=.40, sss=.12), "foam": dict(col="#dcdcd6", r=.9), "lcdframe": dict(col="#e2e3e2", r=.42), "lcdcell": dict(col="#1b1e22", r=.10), "touch": dict(col="#050506", r=.09, coat=(1, .02)),
+    # модули и детали электроники FZ-1 (real/modules.cpp): рисунки плат — real/boards.py
+    "nano-pcb": dict(dim=.70, r=.34, coat=(.6, .14), relief=.14, maps=("nano-top", "nano-bot", (0, 0, 43.2, 17.8), "#8f7f55")), "tmc-pcb": dict(dim=.85, r=.40, coat=(.5, .18), relief=.14, maps=("tmc-top", "tmc-bot", (-10.16, -7.62, 20.32, 15.24), "#26241d")),
+    "mp-pcb": dict(dim=.66, r=.36, coat=(.6, .15), relief=.14, maps=("mp-top", "mp-bot", (0, 0, 22, 17), "#8f7f55")), "oled-pcb": dict(dim=.72, r=.34, coat=(.6, .14), relief=.14, maps=("oled-top", "oled-bot", (-32.25, -17.25, 64.5, 34.5), "#8f7f55")), "perf-pcb": dict(dim=.66, r=.40, coat=(.4, .2), relief=.14, maps=("perf-top", "perf-bot", (-43.3, -17, 73.3, 34), "#a8986a")),
+    "goldpin": dict(col="#d3a650", m=1, r=.22), "hdryel": dict(col="#e2b414", r=.42, n=(.05, 9)), "btnstem": dict(col="#d8cba2", r=.40), "ferr": dict(col="#37383b", r=.62, n=(.30, 9)), "oledback": dict(col="#0a0b0d", r=.07, coat=(1, .02)), "oledfilm": dict(col="#0a0910", r=.08, coat=(1, .02), film=(360, 1.5)),
+    "flex": dict(col="#7d4711", r=.24, coat=(.9, .08)), "foamblk": dict(col="#101012", r=.68, n=(.10, 12)), "encmet": dict(col="#b9b7ae", m=1, r=.30, n=(.05, 9)), "encshaft": dict(col="#d9cfae", r=.42, n=(.05, 12)), "keystem": dict(col="#e9e8e2", r=.36),
+    "resbody": dict(col="#cfb283", r=.30, coat=(.5, .16)), "capslv": dict(col="#111a3a", r=.30, coat=(.4, .16)), "capalu": dict(col="#c3c6ca", m=1, r=.30, n=(.04, 14)), "ptcyel": dict(col="#dba415", r=.36, coat=(.3, .2), n=(.08, 5)), "ptcgrn": dict(col="#1d5a2f", r=.42, coat=(.3, .2)),
+    "radio-pcb": dict(dim=.5, r=.34, coat=(.6, .16), relief=.10, maps=("radio-front", "radio-back", (0, 0, 12, 18), "#3a3428")),
+    # разъёмы, мотор, крепёж (real/hardware.cpp)
+    "blackox": dict(col="#222326", m=.86, r=.34, n=(.06, 9)), "brass2": dict(col="#c9a04b", m=1, r=.25, n=(.05, 8)), "silver": dict(col="#dcdcd8", m=1, r=.17, n=(.03, 8)), "bright": dict(col="#b3b6ba", m=1, r=.33, n=(.06, 5)),
+})
+TEX = os.environ.get("TEX", os.path.join(MESH.split(":")[0], "tex"))
+def _find(name, ext): return name if name.startswith("/") else next((q for q in (os.path.join(d, name + ext) for d in MESH.split(":")) if os.path.exists(q)), name + ext)
 
 
 def _node(nt, kind, **kw):
@@ -77,8 +100,22 @@ def material(key, fdm=None, **over):
         rc, k0, tr = d["glass"]; m = bpy.data.materials.new("g_" + k); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); L = nt.links.new; o = nt.nodes.new("ShaderNodeOutputMaterial"); mx = nt.nodes.new("ShaderNodeMixShader"); tb = nt.nodes.new("ShaderNodeBsdfTransparent"); gb = nt.nodes.new("ShaderNodeBsdfAnisotropic"); lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; pw = _node(nt, "ShaderNodeMath", op="POWER"); pw.inputs[1].default_value = 4.0; mp = nt.nodes.new("ShaderNodeMapRange"); mp.inputs[3].default_value = k0; mp.inputs[4].default_value = .75
         tb.inputs[0].default_value = (*lin(tr), 1); gb.inputs["Color"].default_value = (*lin(rc), 1); gb.inputs["Roughness"].default_value = .015; L(lw.outputs["Facing"], pw.inputs[0]); L(pw.outputs[0], mp.inputs[0]); L(mp.outputs[0], mx.inputs[0]); L(tb.outputs[0], mx.inputs[1]); L(gb.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs["Surface"]); _mats[ck] = m; return m
     m = bpy.data.materials.new("m_" + k); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; L = nt.links.new
+    if d.get("maps"):                                           # плата: (рисунок для +z, рисунок для −z, (x0, y0, ширина, высота мм), цвет торца)
+        up, dn, (x0, y0, w, h), core = d["maps"]; tc = _node(nt, "ShaderNodeTexCoord"); a_ = _node(nt, "ShaderNodeVectorMath", op="SUBTRACT"); a_.inputs[1].default_value = (x0, y0, 0); q_ = _node(nt, "ShaderNodeVectorMath", op="MULTIPLY"); q_.inputs[1].default_value = (1 / w, 1 / h, 0); L(tc.outputs["Object"], a_.inputs[0]); L(a_.outputs[0], q_.inputs[0])
+        sp = _node(nt, "ShaderNodeSeparateXYZ"); L(tc.outputs["Normal"], sp.inputs[0]); gt = _node(nt, "ShaderNodeMath", op="GREATER_THAN"); gt.inputs[1].default_value = 0; L(sp.outputs["Z"], gt.inputs[0]); ab = _node(nt, "ShaderNodeMath", op="ABSOLUTE"); L(sp.outputs["Z"], ab.inputs[0]); fl = _node(nt, "ShaderNodeMath", op="GREATER_THAN"); fl.inputs[1].default_value = .6; L(ab.outputs[0], fl.inputs[0])
+        def both(kind, data):
+            mx = _node(nt, "ShaderNodeMix", data_type="RGBA"); L(gt.outputs[0], mx.inputs[0])
+            for n_, i_ in ((dn, 6), (up, 7)): t = _node(nt, "ShaderNodeTexImage"); t.image = picture("%s.%s.png" % (n_, kind), data); t.interpolation = "Cubic"; t.extension = "EXTEND"; L(q_.outputs[0], t.inputs[0]); L(t.outputs[0], mx.inputs[i_])
+            return mx.outputs[2]
+        c_, m_, h_ = both("col", False), both("met", True), both("hgt", True); mx = _node(nt, "ShaderNodeMix", data_type="RGBA"); L(fl.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = (*lin(core), 1); L(c_, mx.inputs[7]); vs = _node(nt, "ShaderNodeVectorMath", op="SCALE"); vs.inputs["Scale"].default_value = d.get("dim", 1); L(mx.outputs[2], vs.inputs[0]); L(vs.outputs[0], b.inputs["Base Color"])
+        me_ = _node(nt, "ShaderNodeMath", op="MULTIPLY"); L(m_, me_.inputs[0]); L(fl.outputs[0], me_.inputs[1]); L(me_.outputs[0], b.inputs["Metallic"]); mr = _node(nt, "ShaderNodeMapRange"); mr.inputs[3].default_value = d.get("r", .36); mr.inputs[4].default_value = .26; L(me_.outputs[0], mr.inputs[0]); L(mr.outputs[0], b.inputs["Roughness"])
+        cw = _node(nt, "ShaderNodeMath", op="MULTIPLY_ADD"); cw.inputs[1].default_value = -d.get("coat", (.55, .16))[0]; cw.inputs[2].default_value = d.get("coat", (.55, .16))[0]; L(me_.outputs[0], cw.inputs[0]); L(cw.outputs[0], b.inputs["Coat Weight"]); b.inputs["Coat Roughness"].default_value = d.get("coat", (.55, .16))[1]
+        bp = _node(nt, "ShaderNodeBump"); bp.inputs["Strength"].default_value = .9; bp.inputs["Distance"].default_value = d.get("relief", .16) * SC; L(h_, bp.inputs["Height"]); L(bp.outputs[0], b.inputs["Normal"]); L(bp.outputs[0], b.inputs["Coat Normal"]); _mats[ck] = m; return m
+    if d.get("sss"): b.inputs["Subsurface Weight"].default_value = d["sss"]; b.inputs["Subsurface Radius"].default_value = (1, .8, .6); b.inputs["Subsurface Scale"].default_value = .8 * SC
     b.inputs["Base Color"].default_value = (*lin(d["col"]), 1); b.inputs["Metallic"].default_value = d.get("m", 0); b.inputs["Roughness"].default_value = d.get("r", .5)
     if d.get("coat"): b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = d["coat"]
+    if d.get("aniso"):                                          # точёный металл: блик тянется по кругу вокруг оси детали (центр её габарита)
+        tg = _node(nt, "ShaderNodeTangent", direction_type="RADIAL", axis=d["aniso"][1]); b.inputs["Anisotropic"].default_value = d["aniso"][0]; L(tg.outputs[0], b.inputs["Tangent"])
     if d.get("film"): b.inputs["Thin Film Thickness"].default_value, b.inputs["Thin Film IOR"].default_value = d["film"]
     if d.get("hatch"):                                          # штриховка разреза под 45°
         c2, st = d["hatch"]; tc = _node(nt, "ShaderNodeTexCoord"); dt = _node(nt, "ShaderNodeVectorMath", op="DOT_PRODUCT"); dt.inputs[1].default_value = (1 / st / 1.414, 1 / st / 1.414, 1 / st / 1.414); L(tc.outputs["Object"], dt.inputs[0])
@@ -118,9 +155,46 @@ def material(key, fdm=None, **over):
     _mats[ck] = m; return m
 
 
+def picture(p, data=False):
+    im = bpy.data.images.load(p if p.startswith("/") else next((q for q in (os.path.join(d, p) for d in [TEX] + [os.path.join(m, "tex") for m in MESH.split(":")] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "tex")]) if os.path.exists(q)), os.path.join(TEX, p)), check_existing=True)
+    if data: im.colorspace_settings.name = "Non-Color"
+    return im
+
+
+def decal(tex, r=.5, m=0.0, emit=0.0, coat=None):
+    """наклейка, гравировка, экран: PNG с прозрачностью. Имя вида «файл.png?r=.3&m=1&emit=2» — свойства прямо в имени"""
+    if "?" in tex:
+        tex, q = tex.split("?", 1); d = dict(a.split("=") for a in q.split("&")); r, m, emit = float(d.get("r", r)), float(d.get("m", m)), float(d.get("emit", emit)); coat = tuple(float(c) for c in d["coat"].split(",")) if "coat" in d else coat
+    ck = ("decal", tex, r, m, emit, coat)
+    if ck in _mats: return _mats[ck]
+    M = bpy.data.materials.new("d_" + os.path.basename(tex)); M.use_nodes = True; nt = M.node_tree; b = nt.nodes["Principled BSDF"]; t = nt.nodes.new("ShaderNodeTexImage"); t.image = picture(tex); t.interpolation = "Cubic"; t.extension = "EXTEND"
+    b.inputs["Roughness"].default_value = r; b.inputs["Metallic"].default_value = m; nt.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    if coat: b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = coat
+    if emit: nt.links.new(t.outputs[0], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = emit; b.inputs["Base Color"].default_value = (.004, .004, .005, 1)
+    else: nt.links.new(t.outputs[0], b.inputs["Base Color"])
+    _mats[ck] = M; return M
+
+
+def load_fzm(p):
+    """двоичная сетка из real/sdf.h: части с готовыми нормалями → {имя части: (сетка, ключ материала, картинка)}"""
+    b = open(p, "rb").read(); assert b[:4] == b"FZM1", p; pos = 4; r = {}
+    def i32():
+        nonlocal pos; v = int.from_bytes(b[pos:pos + 4], "little", signed=True); pos += 4; return v
+    def st():
+        nonlocal pos; n = i32(); v = b[pos:pos + n].decode(); pos += n; return v
+    def arr(t, n):
+        nonlocal pos; a = np.frombuffer(b, t, n, pos); pos += a.nbytes; return a
+    for _ in range(i32()):
+        nm, mat, tex = st(), st(), st(); nv, nt, uv = i32(), i32(), i32(); v = arr("<f4", nv * 3); t = arr("<i4", nt * 3); n = arr("<i2", nt * 9).astype(np.float32) / 32767; q = arr("<f4", nt * 6) if uv else None
+        me = bpy.data.meshes.new(nm); me.vertices.add(nv); me.vertices.foreach_set("co", v); me.loops.add(3 * nt); me.loops.foreach_set("vertex_index", t); me.polygons.add(nt); me.polygons.foreach_set("loop_start", np.arange(0, 3 * nt, 3, dtype=np.int32)); me.update(calc_edges=True)
+        if uv: me.uv_layers.new(name="uv").data.foreach_set("uv", q)
+        at = me.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER"); at.data.foreach_set("vector", n); me.materials.append(None); r[nm] = (me, mat, tex)
+    return r
+
+
 def load(name):
     if name in _mesh: return _mesh[name]
-    p = name if name.startswith("/") else os.path.join(MESH, name + ".off")
+    p = _find(name, ".off")
     with open(p) as f:
         f.readline(); nv, nf, _ = map(int, f.readline().split()); a = f.read()
     ls = a.split("\n"); v = np.array(" ".join(ls[:nv]).split(), np.float32).reshape(-1, 3); fl = [l.split() for l in ls[nv:nv + nf]]
@@ -131,6 +205,20 @@ def load(name):
     me.polygons.foreach_set("material_index", mi); me.update(calc_edges=True); me.validate(); me.polygons.foreach_set("use_smooth", np.ones(nf, bool)); me.set_sharp_from_angle(angle=math.radians(33)); _mesh[name] = (me, keys); return _mesh[name]
 
 
+# покупные детали: рядом с макетом <имя>.off лежит точная модель <имя>.fzm с теми же осями → сцена берёт её (OFF=1 — прежние макеты)
+EXACT = set("motor splice tape nano tmc mp1584 nrf24 oled perfboard r47k r10k r1k ecap ptc ss34 c1206 r1206 c0805 f1812 gx12_socket gx12_nut gx12_plug dc_jack dc_nut dc_plug m3x6_btn m3x8_csk m3x6_cap m3x8_cap m3x16_csk m3x16_cap m4x10_csk m4x20_cap m5x45_cap q20_low q20_cap nut_m4 nut_m5 nut_q washer_m6 washer_m4 washer_rub insert_m3 strip_m4".split()) if not os.environ.get("OFF") else set()
+def exact(name): return name in EXACT and os.path.exists(_find(name, ".fzm"))
+def bounds(name):
+    """габарит детали в её осях: (наименьшие x, y, z), (наибольшие)"""
+    if exact(name):
+        if name not in _fzm: _fzm[name] = load_fzm(_find(name, ".fzm"))
+        ms = [m for m, _k, _t in _fzm[name].values()]
+    else: ms = [load(name)[0]]
+    r = []
+    for me in ms: c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", c); c = c.reshape(-1, 3); r += [c.min(0), c.max(0)]
+    return np.min(r, 0), np.max(r, 0)
+
+
 class Scene:
     def __init__(self, name, size=(1800, 1300), samples=56):
         self.name, self.size, self.samples = name, size, samples; self.objs = []; self.ground = None; self.sc = bpy.context.scene
@@ -138,10 +226,28 @@ class Scene:
         self.col = self.sc.collection
 
     def add(self, oid, mesh, M=None, mat=None, fdm=None, lines=True, **over):
+        if mat is None and exact(mesh): return self.real(oid, mesh, M, fdm=fdm, lines=lines, **over)
         me, keys = load(mesh); ob = bpy.data.objects.new(oid, me); self.col.objects.link(ob); ob.matrix_world = Matrix.Scale(SC, 4) @ (M or Matrix())
         for i, k in enumerate(keys):
             s = ob.material_slots[i]; s.link = "OBJECT"; s.material = material(mat or k, fdm=fdm, **over)
         w = ob.modifiers.new("wn", "WEIGHTED_NORMAL"); w.keep_sharp = True; w.weight = 60; self.objs.append((oid, ob, lines)); return ob
+
+    def real(self, oid, name, M=None, only=None, skip=(), mats=None, fdm=None, lines=True, texs=None, **over):
+        """модель из real/*.cpp (mesh/<name>.fzm): каждая часть — свой объект «oid» с готовыми нормалями; mats — замена материалов {часть или ключ: ключ}"""
+        if name not in _fzm: _fzm[name] = load_fzm(_find(name, ".fzm"))
+        for nm, (me, mat, tex) in _fzm[name].items():
+            if (only and nm not in only) or nm in skip: continue
+            tex = (texs or {}).get(nm, tex)
+            ob = bpy.data.objects.new(oid + "." + nm, me); self.col.objects.link(ob); ob.matrix_world = Matrix.Scale(SC, 4) @ (M or Matrix()); k = (mats or {}).get(nm, (mats or {}).get(mat, mat)); sl = ob.material_slots[0]; sl.link = "OBJECT"; sl.material = decal(tex) if tex else material(k, fdm=fdm, bev=0, **over); self.objs.append((oid, ob, None if tex else lines))      # наклейка: в контурах её нет, край прозрачного листа не рисуется
+
+    def plate(self, oid, w, h, M, mat):
+        """прямоугольник w × h (мм) с наклейкой (имя PNG) или материалом; лицом к +z"""
+        me = bpy.data.meshes.new(oid); me.from_pydata([(-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(); uv.data.foreach_set("uv", [0, 0, 1, 0, 1, 1, 0, 1]); me.materials.append(decal(mat) if ".png" in mat else material(mat, bev=0)); ob = bpy.data.objects.new(oid, me); self.col.objects.link(ob); ob.matrix_world = Matrix.Scale(SC, 4) @ M; self.objs.append((oid, ob, False)); return ob
+
+    def move(self, oid, M):
+        """переставить деталь: все её части (у точных моделей их много)"""
+        q = [ob for o, ob, _l in self.objs if o == oid]; assert q, oid
+        for ob in q: ob.matrix_world = Matrix.Scale(SC, 4) @ M
 
     def tube(self, oid, pts, r, col="black", spline=True, lines=True, M=None, rough=.42, **over):
         """провод или кабель: сплайн через точки (мм)"""
@@ -252,15 +358,26 @@ class Scene:
 
     def _lines(self, w, h, threads, lw, crease):
         """контуры и точки для номеров: та же геометрия и камера — в fzrt"""
-        dg = bpy.context.evaluated_depsgraph_get(); p = os.path.join(OUT, self.name + ".fzb"); f = open(p, "wb"); f.write(b"FZB1"); f.write(np.array([len(self.objs)], np.int32).tobytes())
-        for oid, ob, li in self.objs:
+        dg = bpy.context.evaluated_depsgraph_get(); p = os.path.join(OUT, self.name + ".fzb"); f = open(p, "wb"); objs = [q for q in self.objs if q[2] is not None]; f.write(b"FZB1"); f.write(np.array([len(objs)], np.int32).tobytes())
+        for oid, ob, li in objs:
             ev = ob.evaluated_get(dg); me = ev.to_mesh(); me.calc_loop_triangles(); n = len(me.loop_triangles); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); tv = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get("vertices", tv); tl = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get("loops", tl); cn = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get("vector", cn); cn = cn.reshape(-1, 3)
             M = np.array(ob.matrix_world, np.float64) / SC; A = M[:3, :3]; tr = np.array(ob.matrix_world, np.float64)[:3, 3] / SC; V = (co[tv] @ A.T + tr).astype(np.float32); Nn = cn[tl] @ np.linalg.inv(A); Nn = (Nn / np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)).astype(np.float32); det = np.linalg.det(A)
             V = V.reshape(-1, 3, 3); Nn = Nn.reshape(-1, 3, 3)
             if det < 0: V = V[:, ::-1].copy(); Nn = Nn[:, ::-1].copy()
             nm = oid.encode(); f.write(np.array([len(nm), 1 if li else 0, n], np.int32).tobytes()); f.write(nm); f.write(np.concatenate([V.reshape(-1, 9), Nn.reshape(-1, 9)], 1).astype(np.float32).tobytes()); ev.to_mesh_clear()
         f.close(); c = self.cam; v = lambda q: "%.6g %.6g %.6g" % tuple(q); out = os.path.join(OUT, self.name + ".lines.png"); s = os.path.join(OUT, self.name + ".txt")
-        open(s, "w").write("size %d %d\nthreads %d\npure\nlines 1 %.2f %.0f\ncamera %s %s %s %s %g\nraw %s\nout %s\n" % (w, h, threads, lw, crease, "ortho" if c["ortho"] else "persp", v(c["eye"]), v(c["target"]), v(c["up"]), c["ortho"] or c["fov"], p, out)); subprocess.run([FZRT, s], check=True); os.replace(out[:-4] + ".json", os.path.join(OUT, self.name + ".json")); return out
+        open(s, "w").write("size %d %d\nthreads %d\npure\nlines 1 %.2f %.0f\ncamera %s %s %s %s %g\nraw %s\nout %s\n" % (w, h, threads, lw, crease, "ortho" if c["ortho"] else "persp", v(c["eye"]), v(c["target"]), v(c["up"]), c["ortho"] or c["fov"], p, out)); subprocess.run([FZRT, s], check=True)
+        j = json.load(open(out[:-4] + ".json")); os.remove(out[:-4] + ".json"); j["parts"] = joined(j["parts"]); json.dump(j, open(os.path.join(OUT, self.name + ".json"), "w"), ensure_ascii=False); return out
+
+
+def joined(parts):
+    """модель из многих частей (real) — одна запись: точка — на самой заметной части, число точек и рамка — общие"""
+    J = {}
+    for p in sorted(parts, key=lambda p: -p["n"]):
+        q = J.get(p["name"])
+        if q is None: J[p["name"]] = dict(p)
+        elif p["n"]: a, b = q["box"], p["box"]; q["n"] += p["n"]; q["box"] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+    return list(J.values())
 
 
 def compose(raw, lines, out, k, bg, keep_alpha=False):

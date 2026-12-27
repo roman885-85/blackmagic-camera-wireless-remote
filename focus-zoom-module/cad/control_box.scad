@@ -44,7 +44,8 @@ pcb_z = 9.5; pcb_t = 1.6; pcb_top = pcb_z + pcb_t;
 pin_up = 2.5;                          // пластик штыревой линейки: платы Nano и драйверов — на 2,5 мм над макеткой
 mod_z = pcb_top + pin_up;              // низ плат Nano и драйверов (13,6)
 pcb_scr = [gxy(0, 12), gxy(26, 12), gxy(26, 0)];   // винты платы — в отверстиях сетки (рассверлить до 3,2)
-pcb_sup = [-41.5, -14.8];              // упор без винта — под углом Nano у разъёма USB
+pcb_sup = [[-IX - 0.5, -17], [3.1, 4]];   // упор без винта — полка от левой стенки под углом платы (x до −41,0, y −17…−13);
+                                       // 27.12: был столбик Ø5 — на него попадала пайка вывода D13 (−38,6; −15,2)
 tail = 1.0;                            // выводы под платой откусить до 1 мм
 
 // ---- модули на плате ----
@@ -116,7 +117,7 @@ module base() {
       }
       for (p = posts) translate([p[0], p[1], 0]) cylinder(h = split, r = post_r, $fn = 40);
       for (p = pcb_scr) translate([p[0], p[1], 0]) cylinder(h = pcb_z, d = 6.5, $fn = 32);
-      translate([pcb_sup[0], pcb_sup[1], 0]) cylinder(h = pcb_z, d = 5, $fn = 24);
+      translate([pcb_sup[0][0], pcb_sup[0][1], 0]) cube([pcb_sup[1][0], pcb_sup[1][1], pcb_z]);
       cylinder(h = q_boss[1], d = q_boss[0], $fn = 48);
       for (s = [-1, 1]) translate([0, s * m3_y, 0]) cylinder(h = m3_boss[1], d = m3_boss[0], $fn = 32);
       nrf_posts();
@@ -413,9 +414,9 @@ module mod_placed(back = true) translate([mx, my, mod_top]) oled_module(back);
 module knob_placed(e = 0) translate([mx + enc_c[0], my + enc_c[1], H + 1.0 + e]) knob();
 module btns_placed(e = 0) for (b = btns) translate([mx + b[0], my + b[1], H + e]) button();
 
-module lid_two_color() {               // 0,6 мм от лица — графит, остальное — оранжевый (смена прутка)
-  color("#1d1f22") intersection() { lid(); translate([-60, -40, H - 0.6]) cube([120, 80, 1]); }
-  color("#f07d00") difference() { lid(); translate([-60, -40, H - 0.6]) cube([120, 80, 1]); }
+module lid_two_color() {               // 0,6 мм от лица — графит, остальное — оранжевый (смена прутка); 0,59 — чтобы дно букв (0,6) целиком было оранжевым
+  color("#1d1f22") intersection() { lid(); translate([-60, -40, H - 0.59]) cube([120, 80, 1]); }
+  color("#f07d00") difference() { lid(); translate([-60, -40, H - 0.59]) cube([120, 80, 1]); }
 }
 module paint() color("#e9e9e9") {
   for (c = gx) translate([L / 2 - 0.55, c[0], lbl_z]) rotate([90, 0, 90]) linear_extrude(0.05)

@@ -238,7 +238,7 @@ def glue(t):
     return re.sub(r"\b((?:[Bb]racket|[Кк]ронштейн(?:и|а|у|ом|ів)?|[Аа]ркуш[а-яії]*|[Ss]heets?|[Кк]рок[а-яії]*|[Ss]teps?)) (?=[RL\d]\b|\d)", "\\1\u00a0", t)
 
 
-NM = {"uk": ("FZ-1 — складальне креслення та документація", "Привід фокуса й зуму для BMPCC 4K", "Випуск 3 від", "Аркуш / аркушів"), "en": ("FZ-1 — assembly drawings and documentation", "Focus and zoom drive for the BMPCC 4K", "Issue 3 of", "Sheet / sheets")}[LANG]
+NM = {"uk": ("FZ-1 — складальне креслення та документація", "Привід фокуса й зуму для BMPCC 4K", "Випуск 4 від", "Аркуш / аркушів"), "en": ("FZ-1 — assembly drawings and documentation", "Focus and zoom drive for the BMPCC 4K", "Issue 4 of", "Sheet / sheets")}[LANG]
 def write(path, date, doc="FZ-1"):
     n = len(PAGES); o = ['<!DOCTYPE html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>%s</style><body>' % (LANG, NM[0], CSS)]
     for i, q in enumerate(PAGES):

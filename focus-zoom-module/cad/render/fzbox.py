@@ -24,6 +24,22 @@ def perfboard(S, z=0):
     cx, cy = gxy(9.5, 11)
     if os.path.exists(os.path.join(MESH, "c1206.off")): S.add("c3", "c1206", Z @ T(cx, cy + .55, PCB_Z) @ Rx(180)); S.add("c4", "c0805", Z @ T(cx, cy - 1.0, PCB_Z) @ Rx(180))
     for n, m, j, k in (("r1", "r47k", 3, 11), ("r2", "r10k", 6, 10), ("r3", "r10k", 11, 10), ("r4", "r10k", 12, 9), ("r5", "r1k", 12, 8)): x, y = gxy(j, k); S.add(n, m, Z @ T(x, y, PCB_TOP))
+def joints(S, oid, pts, z=PCB_Z, r=.98, h=1.0, rp=.44, up=False, M=None, seg=20, n=9):
+    """пайка: по конусу припоя на каждой точке (x, y[, r площадки]); z — плоскость площадок, up — с верхней стороны платы"""
+    V, F, k = [], [], (1 if up else -1)
+    for q in pts:
+        x, y = q[:2]; R0 = q[2] if len(q) > 2 else r; o = len(V); hh = h * (.94 + .12 * ((x * 7.3 + y * 3.1) % 1))
+        for i in range(n + 1):
+            t = i / n; R1 = rp + (R0 - rp) * (1 - t) ** 2.4; V += [(x + R1 * math.cos(2 * math.pi * j / seg), y + R1 * math.sin(2 * math.pi * j / seg), z + k * hh * t) for j in range(seg)]
+        V.append((x, y, z + k * (hh + .10))); c = len(V) - 1
+        for i in range(n):
+            for j in range(seg): a, b = o + i * seg + j, o + i * seg + (j + 1) % seg; F.append((a, b, b + seg, a + seg) if up else (a, a + seg, b + seg, b))
+        for j in range(seg): a, b = o + n * seg + j, o + n * seg + (j + 1) % seg; F.append((a, b, c) if up else (b, a, c))
+    me = bpy.data.meshes.new(oid); me.from_pydata(V, [], F); me.polygons.foreach_set("use_smooth", [True] * len(me.polygons)); me.materials.append(material("tin", bev=0)); ob = bpy.data.objects.new(oid, me); S.col.objects.link(ob); ob.matrix_world = Matrix.Scale(SC, 4) @ (M or Matrix()); S.objs.append((oid, ob, False))
+NANO_PINS = [(GX0 + GP * i, GY0 + 6 * GP * k) for k in (0, 1) for i in range(15)]
+TMC_PINS = [(GX0 + (17 + i) * GP, GY0 + (7 * m + 5 * k) * GP) for m in (0, 1) for k in (0, 1) for i in range(8)]
+CAP_PINS = [(x + s * GP / 2, 5.08) for x in (-19.54, -11.92) for s in (-1, 1)]
+RES_PINS = [(gxy(j, k)[0] + e * 4 * GP, gxy(j, k)[1]) for j, k in ((3, 11), (6, 10), (11, 10), (12, 9), (12, 8)) for e in (0, 1)]
 def mp1584(S, z=0, tape=True):
     if tape: S.add("tape", "tape", T(21.4, -8.5, 2.4 + z * .5))
     S.add("mp1584", "mp1584", T(21.4, -8.5, 3.4 + z))
@@ -56,7 +72,7 @@ def wires(S, lid_open=0, oledw=True):
         for i in range(9):
             x = MX - 19.9 + i * GP; j = round((x - GX0) / GP); p = gxy(j, 12); S.tube("w_oled%d" % i, [(x, 15.45, zt + 1.6), (x, 15.45, zt - .6), (x - .3, 14.6 - (i % 3) * .5, zt - 2.6), (p[0], p[1] - .9, PCB_TOP + 3.0), (p[0], p[1], PCB_TOP + 1.0), (p[0], p[1], PCB_TOP - .5)], .55, OC[i])
     for i in range(7):
-        p = gxy(9 + i, 11); x = -16 + 1.9 + i * 1.27; S.tube("w_nrf%d" % i, [(x, 19.6, 12.2), (x, 18.4, 12.0), (p[0], p[1] + 2.6, PCB_TOP + 1.9), (p[0], p[1] + .6, PCB_TOP + 1.5), (p[0], p[1], PCB_TOP + .3), (p[0], p[1], PCB_TOP - .6)], .38, NC[i])
+        p = gxy(9 + i, 11); x = -16 + 1.555 + i * 1.27; S.tube("w_nrf%d" % i, [(x, 19.6, 12.2), (x, 18.4, 12.0), (p[0], p[1] + 2.6, PCB_TOP + 1.9), (p[0], p[1] + .6, PCB_TOP + 1.5), (p[0], p[1], PCB_TOP + .3), (p[0], p[1], PCB_TOP - .6)], .38, NC[i])
     MC = ["orange", "pink", "yellow", "blue"]; gk = [(8, 10), (2, 4)]
     for n, y0 in enumerate((9, -9)):
         for i in range(4):

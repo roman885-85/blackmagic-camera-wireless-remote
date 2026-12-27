@@ -13,18 +13,18 @@ import parts as K
 TAB = {l: json.load(open(os.path.join(SB, "tablytsi-%s.json" % l), encoding="utf-8")) for l in ("uk", "en")}
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 REF = {"uk": {"G": "інструкції 1 «Складальне креслення та документація»", "A": "«Складальне креслення та документація» (інструкція 1)", "S": "«Список деталей комплекту» (інструкція 2)", "P": "«Друк деталей» (інструкція 3)",
-              "L": "«Навантаження і вибір боку» (інструкція 3, частина 2)", "R": "«Опис пристрою та прошивки» (інструкція 4)"},
+              "L": "«Навантаження і вибір боку» (інструкція 3, частина 2)", "R": "«Опис пристрою та прошивки» (інструкція 4)", "F": "«Заводська плата» (інструкція 8)", "B": "«Друк на Bambu Lab» (інструкція 9)"},
        "en": {"G": "instruction 1, “Assembly drawings and documentation”", "A": "“Assembly drawings and documentation” (instruction 1)", "S": "“Kit parts list” (instruction 2)", "P": "“Printing the parts” (instruction 3)",
-              "L": "“Loads and print orientation” (instruction 3, part 2)", "R": "“Device and firmware description” (instruction 4)"}}
-REFM = {"uk": {"G": "PDF «Складальне креслення та документація»", "A": "«Складальне креслення та документація» (PDF)", "S": "`СПИСОК-ДЕТАЛЕЙ.md`", "P": "`ДРУК.md`", "L": "`НАВАНТАЖЕННЯ.md`", "R": "`ЧИТАЙ.md`"},
-        "en": {"G": "the PDF “Assembly drawings and documentation”", "A": "“Assembly drawings and documentation” (PDF)", "S": "`PARTS-LIST.md`", "P": "`PRINTING.md`", "L": "`LOADS.md`", "R": "`README.md`"}}
+              "L": "“Loads and print orientation” (instruction 3, part 2)", "R": "“Device and firmware description” (instruction 4)", "F": "“Factory board” (instruction 8)", "B": "“Printing on Bambu Lab” (instruction 9)"}}
+REFM = {"uk": {"G": "PDF «Складальне креслення та документація»", "A": "«Складальне креслення та документація» (PDF)", "S": "`СПИСОК-ДЕТАЛЕЙ.md`", "P": "`ДРУК.md`", "L": "`НАВАНТАЖЕННЯ.md`", "R": "`ЧИТАЙ.md`", "F": "`pcb/ЧИТАЙ.md`", "B": "«Друк на Bambu Lab» (PDF)"},
+        "en": {"G": "the PDF “Assembly drawings and documentation”", "A": "“Assembly drawings and documentation” (PDF)", "S": "`PARTS-LIST.md`", "P": "`PRINTING.md`", "L": "`LOADS.md`", "R": "`README.md`", "F": "`pcb/README.md`", "B": "“Printing on Bambu Lab” (PDF)"}}
 FILES = {"device": ("ЧИТАЙ.md", "README.md"), "parts": ("СПИСОК-ДЕТАЛЕЙ.md", "PARTS-LIST.md"), "print": ("ДРУК.md", "PRINTING.md"), "loads": ("НАВАНТАЖЕННЯ.md", "LOADS.md"), "flash": ("ПРОШИВАННЯ.md", "FLASHING.md")}
 # ключ: (файли md, назва PDF укр, назва PDF англ, зміст?)
 DOCS = {"parts": (["parts"], "2. FZ-1 — список деталей комплекту", "2. FZ-1 — kit parts list", False),
         "print": (["print", "loads"], "3. FZ-1 — друк деталей", "3. FZ-1 — printing the parts", True),
         "device": (["device"], "4. FZ-1 — опис пристрою та прошивки", "4. FZ-1 — device and firmware description", True),
         "flash": (["flash"], "5. FZ-1 і міст — прошивання", "5. FZ-1 and the bridge — flashing", False)}
-T = {"uk": dict(toc="Зміст", part="Частина", iss="випуск 3 від ", date="26.12.2026", of="з"), "en": dict(toc="Contents", part="Part", iss="issue 3 of ", date="26 Dec 2026", of="of")}
+T = {"uk": dict(toc="Зміст", part="Частина", iss="випуск 4 від ", date="27.12.2026", of="з"), "en": dict(toc="Contents", part="Part", iss="issue 4 of ", date="27 Dec 2026", of="of")}
 CSS = """
 @page{size:A4;margin:15mm 16mm 17mm 17mm;@bottom-left{content:"%(foot)s";font:8pt "PT Sans";color:#6b737b}@bottom-right{content:counter(page) " / " counter(pages);font:8pt "PT Sans";color:#6b737b}}
 *{box-sizing:border-box}html{-webkit-print-color-adjust:exact}body{margin:0;font:10pt/1.42 "PT Sans",sans-serif;color:#22272b}

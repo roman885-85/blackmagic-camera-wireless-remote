@@ -5,14 +5,15 @@
    Картинки: shots/ — екран моста (tools/screens/make.sh), web/ — вебсторінка (tools/screens/webshots.py), pics/ і pics-en/ — креслення (draw/draw.py); інші теки — SHOTS, WEB.
    Для PDF потрібні macOS, Google Chrome і шрифти PT Sans / PT Mono (є в macOS); --md працює всюди.
    Вміє: # ## ###, абзаци, списки (вкладені), таблиці, блок коду, кілька ![підпис](картинка =ширина в мм) в одному рядку, жирне, `код`, адреси, \\*"""
-import concurrent.futures as cf, html, json, os, re, shutil, subprocess, sys, time
+import concurrent.futures as cf, html, importlib.util, json, os, re, shutil, subprocess, sys, time
 H = os.path.dirname(os.path.abspath(__file__)); MD = os.path.join(H, "md"); W = os.environ.get("FZ_WORK", "/tmp/bmpcc-bridge-instruktsiya"); os.makedirs(W, exist_ok=True)
 SHOTS, WEB = os.environ.get("SHOTS", os.path.join(H, "shots")), os.environ.get("WEB", os.path.join(H, "web")); PLAIN = ("chain", "wiring")
 STEM = "bridge"                                                          # інструкція до програми (../app/mdpdf.py) бере цей файл і підставляє своє
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 NAME = {"uk": "6. Міст BMPCC — інструкція", "en": "6. BMPCC bridge — user guide"}
-REF = {"uk": {"F": "«FZ-1 і міст — прошивання» (інструкція 5)"}, "en": {"F": "“FZ-1 and the bridge — flashing” (instruction 5)"}}
-T = {"uk": dict(toc="Зміст", iss="випуск 1 від ", date="26.12.2026"), "en": dict(toc="Contents", iss="issue 1 of ", date="26 Dec 2026")}
+REF = {"uk": {"F": "«FZ-1 і міст — прошивання» (інструкція 5)", "L": "«Друк на Bambu Lab» (інструкція 9)"}, "en": {"F": "“FZ-1 and the bridge — flashing” (instruction 5)", "L": "“Printing on Bambu Lab” (instruction 9)"}}
+T = {"uk": dict(toc="Зміст", iss="випуск 2 від ", date="27.12.2026"), "en": dict(toc="Contents", iss="issue 2 of ", date="27 Dec 2026")}
+CASE = os.path.join(H, "..", "..", "bridge-case")                        # корпус моста: знімки «case/…», номери й назви деталей {B1}, таблиці «%bcase print», «%bcase buy» — усе з bridge-case/parts.py
 CSS = """
 @page{size:A4;margin:15mm 16mm 17mm 17mm;@bottom-left{content:"%(foot)s";font:8pt "PT Sans";color:#6b737b}@bottom-right{content:counter(page) " / " counter(pages);font:8pt "PT Sans";color:#6b737b}}
 *{box-sizing:border-box}html{-webkit-print-color-adjust:exact}body{margin:0;font:10pt/1.42 "PT Sans",sans-serif;color:#22272b}
@@ -47,9 +48,11 @@ def inline(s, ref):
     if "**" in s or "{" in s: raise SystemExit("не розібрано: " + s[:160])
     while "\x00" in s: s = re.sub("\x00(\\d+)\x00", lambda m: keep[int(m.group(1))], s)
     return s
+def flat(n): return n.replace("/", "-")
 def path(name, lang):
+    if name.startswith("case/"): f = next((x for x in (os.path.join(CASE, "pics", l, name[5:] + ".jpg") for l in (lang, "uk")) if os.path.exists(x)), name); return f if os.path.exists(f) else sys.exit("немає картинки " + f)
     if name.startswith("web/"): f = os.path.join(WEB, name[4:] + "-%s.png" % lang)
-    elif name in PLAIN: f = next(x for x in (os.path.join(H, "pics-en" if lang == "en" else "pics", name + ".png"), os.path.join(H, "pics", name + ".png")) if os.path.exists(x))
+    elif name in PLAIN: f = next((x for d in ("pics-en" if lang == "en" else "pics", "pics") for e in (".png", ".jpg") for x in [os.path.join(H, d, name + e)] if os.path.exists(x)), name)
     else: f = os.path.join(SHOTS, "%s-%s.png" % (name, lang))
     if not os.path.exists(f): raise SystemExit("немає картинки " + f)
     return f
@@ -79,7 +82,7 @@ def blocks(lines, lang, ref, heads, first):
             out.append('<h%d id="%s"%s>%s</h%d>' % (k, a, ' class="next"' if k == 1 and not first else "", t, k)); i += 1; continue
         if re.match(r"(!\[.*?\]\([^)]+\)\s*)+$", s):
             f = re.findall(r"!\[(.*?)\]\((\S+?)(?: =(\d+))?\)", s); w = [int(x[2] or 0) for x in f]; w = [x or min(84, (176 - 5 * (len(f) - 1)) // len(f)) for x in w]
-            out.append('<div class="row">%s</div>' % "".join('<figure style="width:%dmm"><img class="%s" src="%s"><figcaption>%s</figcaption></figure>' % (k, "pg" if n.startswith("web/") else "" if n in PLAIN else "scr", picture(n, lang), inline(c, ref)) for (c, n, _), k in zip(f, w))); i += 1; continue
+            out.append('<div class="row">%s</div>' % "".join('<figure style="width:%dmm"><img class="%s" src="%s"><figcaption>%s</figcaption></figure>' % (k, "pg" if n.startswith("web/") else "" if n in PLAIN or n.startswith("case/") else "scr", picture(n, lang), inline(c, ref)) for (c, n, _), k in zip(f, w))); i += 1; continue
         if s.startswith("|"):
             r = []
             while i < n and lines[i].startswith("|"): r.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
@@ -102,8 +105,8 @@ def text(lang, dst):
     for l in s.split("\n"):
         f = re.findall(r"!\[(.*?)\]\((\S+?)(?: =(\d+))?\)", l)
         if not f: o.append(l); continue
-        for c, n, _ in f: shutil.copyfile(path(n, lang), os.path.join(d, n.replace("web/", "web-") + ".png"))
-        im = ["![%s](pics/%s/%s.png)" % (c, lang, n.replace("web/", "web-")) for c, n, _ in f]
+        for c, n, _ in f: shutil.copyfile(path(n, lang), os.path.join(d, flat(n) + os.path.splitext(path(n, lang))[1]))
+        im = ["![%s](pics/%s/%s)" % (c, lang, flat(n) + os.path.splitext(path(n, lang))[1]) for c, n, _ in f]
         if len(f) == 1: o += [im[0], "", "*%s*" % f[0][0]]
         else: o += ["| " + " | ".join(im) + " |", "|" + ":---:|" * len(f), "| " + " | ".join(c for c, _, _ in f) + " |"]
     return "\n".join(o)

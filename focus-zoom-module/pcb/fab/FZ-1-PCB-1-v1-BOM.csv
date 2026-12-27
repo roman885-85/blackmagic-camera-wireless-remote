@@ -1,0 +1,11 @@
+﻿Позначення / Designator;К-сть / Qty;Значення / Value;Що це;What it is;Виробник / Manufacturer;Позначення виробника / MPN;№ LCSC;Примітка;Note
+C1, C2;2;100uF 25V;електролітичний, Ø6,3 × 11, крок 2,5;electrolytic, Ø6.3 × 11, pitch 2.5;CX (Chengxing);KM107M025E11RR0VH2FP0;C26761;плюс — квадратна площадка;plus is the square pad
+C3;1;10uF;керамічний 1206, 50 В, X5R;ceramic 1206, 50 V, X5R;Samsung;CL31A106KBHNNNE;C13585;;
+C4, C5, C6;3;100nF;керамічний 1206, 50 В, X7R;ceramic 1206, 50 V, X7R;Samsung;CL31B104KBCNNNC;C24497;;
+D1;1;SS34;діод Шотткі 3 А 40 В, корпус SMA;Schottky diode 3 A 40 V, SMA case;MDD;SS34;C8678;смужка на корпусі (катод) — з боку риски на платі;band on the case (cathode) on the side of the bar printed on the board
+F1;1;0.5A PTC;самовідновний запобіжник 1812, 0,5 А, 24 В;resettable fuse 1812, 0.5 A, 24 V;Littelfuse;MINISMDC050F-2;C2649901;або вивідний MF-R050 (LCSC C208476) згори в ті самі площадки, нахилити;or a leaded MF-R050 (LCSC C208476) from the top into the same pads, tilted
+R1;1;47k;резистор 1206, 1 %, 0,25 Вт;resistor 1206, 1 %, 0.25 W;UNI-ROYAL;1206W4F4702T5E;C25833;;
+R2, R3, R4;3;10k;резистор 1206, 1 %, 0,25 Вт;resistor 1206, 1 %, 0.25 W;UNI-ROYAL;1206W4F1002T5E;C17902;;
+R5, R6, R7, R8, R9;5;1k;резистор 1206, 1 %, 0,25 Вт;resistor 1206, 1 %, 0.25 W;UNI-ROYAL;1206W4F1001T5E;C4410;;
+R10;1;0R;резистор 1206, 1 %, 0,25 Вт;resistor 1206, 1 %, 0.25 W;UNI-ROYAL;1206W4F0000T5E;C17888;перемичка 0 Ом;0 Ω link
+W1, W2, W3, W4, W5;5;—;"перемички: дріт 0,6 мм в ізоляції не товстішій за Ø1,1 або МГТФ 0,12; разом 10 см";"jumpers: 0.6 mm wire with insulation up to Ø1.1, or thin PTFE stranded wire 0.12 mm²; 10 cm in total";;;;прямі, лежать на платі згори, під модулями;straight, flat on top of the board, below the modules

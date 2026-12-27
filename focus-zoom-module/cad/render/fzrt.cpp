@@ -89,7 +89,7 @@ static string outp = "out.png"; static float groundFade = 0; static V3 shadowTin
 // ---------------------------------------------------------------- BVH8 (AVX2)
 struct AB { V3 lo{INF, INF, INF}, hi{-INF, -INF, -INF};
   void g(V3 p) { lo = {min(lo.x, p.x), min(lo.y, p.y), min(lo.z, p.z)}; hi = {max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z)}; }
-  void g(const AB& b) { g(b.lo); g(b.hi); }
+  void g(const AB& b) { if (b.lo.x > b.hi.x) return; g(b.lo); g(b.hi); }  // порожній кошик не розтягує коробку до безкінечності
   float area() const { V3 d = hi - lo; return d.x < 0 ? 0 : d.x * d.y + d.y * d.z + d.z * d.x; } };
 struct alignas(32) Node8 { float b[2][3][8]; int child[8]; };
 struct alignas(32) Tri8 { float v0[3][8], e1[3][8], e2[3][8]; int id[8]; };

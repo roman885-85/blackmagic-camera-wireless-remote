@@ -10,8 +10,10 @@
 |---|---|---|
 | `stl/old-rail.stl` | планка | низом, 5 стінок, 40 %, підтримки в пазах |
 | `stl/old-arm-r.stl`, `stl/old-arm-l.stl` | кронштейни R і L | пластиною на стіл, 5 стінок, 50 % |
-| `stl/old-rail-test-flange.stl` | пробний фланець: прикласти до клітки до друку планки | як є, 4 стінки, 30 % |
+| [`../stl/rail-test-flange.stl`](../stl/rail-test-flange.stl) | пробний фланець, спільний із новою планкою: прикласти до клітки до друку планки | як є, 4 стінки, 30 % |
 | `rail_old.scad` | модель | |
+
+**Фланець — новий, від 27.12.2026**, такий самий, як у нової планки: пласкому не було на що спертися з боків, бо дно клітки спереду має сходинку. Паз і кронштейни — ті самі, що в випуску 2. Як закрутити фланець — у [«Друк деталей»](../../ДРУК.md).
 
 **Чому його замінено.** Кронштейни відпадали. Губки паза друкуються в повітрі й провисають, а дві гайки M4 поруч не стають: між гвинтами 6 мм, гайка завширшки 7 мм.
 
@@ -32,8 +34,10 @@ Rail 8 and brackets 9, 10 of issue 2 (25 Dec 2026). The new version is [`../rail
 |---|---|---|
 | `stl/old-rail.stl` | the rail | underside down, 5 walls, 40 %, supports in the slots |
 | `stl/old-arm-r.stl`, `stl/old-arm-l.stl` | brackets R and L | plate on the bed, 5 walls, 50 % |
-| `stl/old-rail-test-flange.stl` | the test flange: hold it against the cage before printing the rail | as it is, 4 walls, 30 % |
+| [`../stl/rail-test-flange.stl`](../stl/rail-test-flange.stl) | the test flange, shared with the new rail: hold it against the cage before printing the rail | as it is, 4 walls, 30 % |
 | `rail_old.scad` | the model | |
+
+**The flange is new, from 27 Dec 2026**, the same as on the new rail: the flat one had nothing to rest on at the sides, because the bottom of the cage has a step at the front. The slot and the brackets are those of issue 2. How to fasten the flange: [“Printing the parts”](../../PRINTING.md).
 
 **Why it was replaced.** The brackets came off. The lips of the slot are printed in mid-air and sag, and two M4 nuts do not fit side by side: the screws are 6 mm apart and a nut is 7 mm wide.
 

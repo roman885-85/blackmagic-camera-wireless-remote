@@ -13,6 +13,10 @@ How everything is arranged is described in [“How it works”](how-it-works.en.
 | App for Android | `clients/app` | JDK 17, Node.js 18+, Android SDK 36 | Mac, Linux |
 | FZ-1 firmware | `focus-zoom-module/firmware` | avr-gcc from the “Arduino AVR Boards” package | Mac, Linux |
 | FZ-1 parts | `focus-zoom-module/cad` | OpenSCAD 2026.10 | anywhere |
+| Bridge case parts | `bridge-case/cad` | OpenSCAD 2026.10 | Mac, Linux |
+| FZ-1 factory boards | `focus-zoom-module/pcb` | KiCad 10, OpenSCAD, Python with numpy | Mac |
+| Files for Bambu Lab | `tools/bambu` | Bambu Studio 2.9.2, Python 3.9+ | Mac |
+| Pictures and 3D models | `focus-zoom-module/cad/render`, `bridge-case/render` | Blender 4.5 LTS, clang++ | Mac |
 | Flashing wizard | `tools/flash-wizard` | Python 3.9+ | anywhere |
 | PDF instructions | `docs`, `focus-zoom-module/docs` | Python 3.9+, Google Chrome | Mac (fonts PT Sans and PT Mono) |
 
@@ -78,7 +82,37 @@ cd focus-zoom-module/cad
 openscad --backend=manifold -D 'part="lid"' -o box-lid.stl control_box.scad
 ```
 
-The list of parts and checks is in the comment at the top of every file. The pictures for the instructions are rendered in Blender: [`cad/render/ЧИТАЙ.md`](../focus-zoom-module/cad/render/ЧИТАЙ.md) (in Ukrainian).
+The list of parts and checks is in the comment at the top of every file. The pictures for the instructions are rendered in Blender: [`cad/render/README.md`](../focus-zoom-module/cad/render/README.md).
+
+`cad/tools/voxfem.cpp` calculates whether a part is strong enough: a text file gives the forces and the supports, with an example in the comment at the top.
+
+## Bridge case
+
+```
+bridge-case/cad/build.sh                 # all the STL files
+bridge-case/cad/build.sh check           # collision checks: every line must say “порожньо” (empty)
+```
+
+Part numbers and names are in `bridge-case/parts.py`. More in [`bridge-case`](../bridge-case/README.md).
+
+## FZ-1 factory boards
+
+```
+focus-zoom-module/pcb/build.sh           # boards, checks, factory files, drawings, guide 8: ≈ 12 minutes
+focus-zoom-module/pcb/build.sh doc       # guide 8 only
+```
+
+The schematic and the layout are defined by the scripts in `pcb/tools`, not by the KiCad files, which the build overwrites. The connections are compared with the perfboard and `config.h`. More in [`pcb`](../focus-zoom-module/pcb/README.md).
+
+## Files for Bambu Lab
+
+```
+python3 -B tools/bambu/make.py out                 # .3mf for all printers; one: … out P1S
+python3 -B tools/bambu/make.py out P1S --plastic ABS   # for another plastic: ABS, ASA, PLA
+python3 -B tools/bambu/check.py out work           # slice them in Bambu Studio and check
+```
+
+The plates, colours, walls and infill are in `tools/bambu/plan.py`. More in [`tools/bambu`](../tools/bambu/README.md).
 
 ## Flashing wizard
 
@@ -94,11 +128,12 @@ Build the bridge firmware first: the wizard takes it from `.pio/build`. The resu
 ```
 python3 docs/bridge/mdpdf.py out         # bridge guide
 python3 docs/app/mdpdf.py out            # app guide
+python3 docs/bambu/mdpdf.py out          # printing on Bambu Lab
 python3 focus-zoom-module/docs/instruktsii/mdpdf.py out parts print device flash
 FZ_LANG=en python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # or FZ_LANG=uk
 ```
 
-The texts are in the `md` folders; the numbers and names of the FZ-1 parts are only in `focus-zoom-module/docs/sborka/parts.py`. The pictures of the bridge screen are made by `tools/screens/make.sh`, those of the web page by `tools/screens/webshots.py`, those of the app by `docs/app/shots/make.py`.
+The texts are in the `md` folders; the numbers and names of the FZ-1 parts are only in `focus-zoom-module/docs/sborka/parts.py`, those of the bridge case in `bridge-case/parts.py`. The pictures of the bridge screen are made by `tools/screens/make.sh`, those of the web page by `tools/screens/webshots.py`, those of the app by `docs/app/shots/make.py`.
 
 ## Tests without hardware
 

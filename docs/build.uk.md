@@ -13,6 +13,10 @@
 | Програма для Android | `clients/app` | JDK 17, Node.js 18+, Android SDK 36 | Mac, Linux |
 | Прошивка FZ-1 | `focus-zoom-module/firmware` | avr-gcc з пакета «Arduino AVR Boards» | Mac, Linux |
 | Деталі FZ-1 | `focus-zoom-module/cad` | OpenSCAD 2026.10 | будь-де |
+| Деталі корпуса моста | `bridge-case/cad` | OpenSCAD 2026.10 | Mac, Linux |
+| Заводські плати FZ-1 | `focus-zoom-module/pcb` | KiCad 10, OpenSCAD, Python із numpy | Mac |
+| Файли для Bambu Lab | `tools/bambu` | Bambu Studio 2.9.2, Python 3.9+ | Mac |
+| Знімки й 3D-моделі | `focus-zoom-module/cad/render`, `bridge-case/render` | Blender 4.5 LTS, clang++ | Mac |
 | Майстер прошивання | `tools/flash-wizard` | Python 3.9+ | будь-де |
 | Інструкції PDF | `docs`, `focus-zoom-module/docs` | Python 3.9+, Google Chrome | Mac (шрифти PT Sans і PT Mono) |
 
@@ -80,6 +84,36 @@ openscad --backend=manifold -D 'part="lid"' -o box-lid.stl control_box.scad
 
 Перелік деталей і перевірок — у коментарі вгорі кожного файла. Картинки для інструкцій рахує Blender: [`cad/render/ЧИТАЙ.md`](../focus-zoom-module/cad/render/ЧИТАЙ.md).
 
+Чи витримає деталь, рахує `cad/tools/voxfem.cpp`: сили й закріплення задає текстовий файл, приклад — у коментарі вгорі.
+
+## Корпус моста
+
+```
+bridge-case/cad/build.sh                 # усі STL
+bridge-case/cad/build.sh check           # перевірки перетинів: має бути «порожньо»
+```
+
+Номери й назви деталей — у `bridge-case/parts.py`. Докладніше — [`bridge-case`](../bridge-case/README.md).
+
+## Заводські плати FZ-1
+
+```
+focus-zoom-module/pcb/build.sh           # плати, перевірки, файли для фабрики, креслення, інструкція 8: ≈ 12 хвилин
+focus-zoom-module/pcb/build.sh doc       # лише інструкція 8
+```
+
+Схему й розведення задають скрипти в `pcb/tools`, а не файли KiCad: їх збірка перезаписує. З'єднання звіряються з макетною платою та `config.h`. Докладніше — [`pcb`](../focus-zoom-module/pcb/ЧИТАЙ.md).
+
+## Файли для Bambu Lab
+
+```
+python3 -B tools/bambu/make.py out                 # .3mf для всіх принтерів; один: … out P1S
+python3 -B tools/bambu/make.py out P1S --plastic ABS   # під інший пластик: ABS, ASA, PLA
+python3 -B tools/bambu/check.py out work           # нарізати в Bambu Studio й перевірити
+```
+
+Розкладка по столах, кольори, стінки й заповнення — у `tools/bambu/plan.py`. Докладніше — [`tools/bambu`](../tools/bambu/README.md).
+
 ## Майстер прошивання
 
 ```
@@ -94,11 +128,12 @@ tools/flash-wizard/test/all.sh flashing-wizard.html
 ```
 python3 docs/bridge/mdpdf.py out         # інструкція моста
 python3 docs/app/mdpdf.py out            # інструкція програми
+python3 docs/bambu/mdpdf.py out          # друк на Bambu Lab
 python3 focus-zoom-module/docs/instruktsii/mdpdf.py out parts print device flash
 FZ_LANG=uk python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # або FZ_LANG=en
 ```
 
-Тексти — у теках `md`, номери й назви деталей FZ-1 — лише у `focus-zoom-module/docs/sborka/parts.py`. Картинки екрана моста робить `tools/screens/make.sh`, вебсторінки — `tools/screens/webshots.py`, програми — `docs/app/shots/make.py`.
+Тексти — у теках `md`, номери й назви деталей FZ-1 — лише у `focus-zoom-module/docs/sborka/parts.py`, корпуса моста — у `bridge-case/parts.py`. Картинки екрана моста робить `tools/screens/make.sh`, вебсторінки — `tools/screens/webshots.py`, програми — `docs/app/shots/make.py`.
 
 ## Перевірки без заліза
 

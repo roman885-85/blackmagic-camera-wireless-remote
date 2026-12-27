@@ -2,7 +2,7 @@
 
 **English** · [Українська](%D0%A1%D0%9F%D0%98%D0%A1%D0%9E%D0%9A-%D0%94%D0%95%D0%A2%D0%90%D0%9B%D0%95%D0%99.md)
 
-What to print for the assembly, and how many. As of 26 Dec 2026.
+What to print for the assembly, and how many. As of 27 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of the PDF “Assembly drawings and documentation”; they are all together on sheet 3 there.
 
@@ -86,7 +86,10 @@ Graphite, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file n
 - the test pieces `test-mesh-kit`, `rail-test-flange`, `motor-test-slice`: not parts of the assembly but a check of the gear mesh, the rail flange and the motor housing before the main print; they are in a separate folder, `2-test-pieces`;
 - ring gears with other hole Ø (−1, +1 and +2 mm from the calculated one): in the folder `3-other-ring-sizes`, 24 files together with the calculated ones;
 - the old version of the rail and brackets, `old-rail_x1`, `old-arm-r_x1`, `old-arm-l_x1`: a separate folder; how it differs: [PRINTING.md](PRINTING.md), “Old version of the rail and brackets”;
-- `uni-plate`: the UNI band and spacer on one bed, the same as `uni-band` and `uni-spacer`.
+- `uni-plate`: the UNI band and spacer on one bed, the same as `uni-band` and `uni-spacer`;
+- ready projects for Bambu Lab printers: the same parts, already placed on the plates, with the two colours and the settings: “Printing on Bambu Lab” (PDF).
+
+A factory-made board can be ordered instead of the perfboard (`pcb/README.md`): the printed parts are the same.
 
 Spares, if you like: one more button plunger (4) and one more motor pinion (14).
 

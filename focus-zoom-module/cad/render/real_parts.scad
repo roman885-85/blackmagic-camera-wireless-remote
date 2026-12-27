@@ -190,8 +190,9 @@ module bbox3(s) hull() for (q = [[s[0], s[1] - 0.8, s[2] - 0.8], [s[0] - 0.8, s[
 module on_leg(as, rc) { circle(14.1, $fn = 90); for (q = as) rotate(q) translate([14.15 + rc, 0]) circle(rc + 0.03, $fn = 30); }
 module legtie() tieloop(4.8, 1.25, 75, 17.1) on_leg([6, 23.5], 2.27);
 module legtie_p() tieloop(4.8, 1.25, 75, 17.1) on_leg([178], 1.92);
-module posttie_r() tieloop(3.6, 1.1, 180, 6.6) { square([8, 16], center = true); for (y = [-2.6, 2.6]) translate([6.35, y]) circle(2.3, $fn = 30); }
-module posttie_l() tieloop(3.6, 1.1, 0, 6.6) { square([8, 14], center = true); translate([-5.95, -5.5]) circle(1.95, $fn = 30); }
+// стойки клетки со стороны разъёмов: передняя 7,6 × 11,8 с двумя кабелями моторов на лице, задняя 7,6 × 8,8 с кабелем питания снаружи
+module posttie_r() tieloop(3.6, 1.1, 180, 6.5) { square([7.6, 11.8], center = true); for (x = [-2.3, 2.3]) translate([x, 8.15]) circle(2.3, $fn = 30); }
+module posttie_l() tieloop(3.6, 1.1, -90, 6.9) { square([7.6, 8.8], center = true); translate([-5.75, 0]) circle(1.95, $fn = 30); }
 if (part == "strip") strip(); if (part == "legtie") legtie(); if (part == "legtie_p") legtie_p(); if (part == "posttie_r") posttie_r(); if (part == "posttie_l") posttie_l();
 
 if (part == "c1206") smd(3.2, 1.6, 1.4); if (part == "c0805") smd(2.0, 1.25, 0.9);          // C3 10 мкФ и C4 100 нФ — снизу платы у площадок радио

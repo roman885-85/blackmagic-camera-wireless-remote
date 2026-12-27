@@ -17,10 +17,11 @@ The bridge is a small board with a touch screen that sits next to a Blackmagic c
 | Camera | Blackmagic with Bluetooth. Tested with the Pocket Cinema Camera 4K |
 | Network | 2.4 GHz Wi-Fi. Without a network the bridge makes its own access point |
 | Radio module | nRF24L01+ mini. Only for the pan-tilt head and FZ-1, section 8 |
+| Case | Printed, with a mount for the camera cage, section 9 |
 
 According to Blackmagic, the Pocket 6K, 6K G2 and 6K Pro, Cinema Camera 6K, PYXIS, URSA Broadcast G2, URSA Cine, URSA Mini Pro 4.6K G2 and 12K are controlled the same way. The bridge has not been tested with them. Cameras without Bluetooth (Studio, Micro) do not work.
 
-**Where to put it:** 0.5–2 m from the camera, not behind metal. The antenna is at the edge of the board; do not cover it.
+**Where to put it:** 0.5–2 m from the camera, not behind metal. The antenna is at the edge of the board; do not cover it. On a Tilta cage the bridge is held by the case from section 9.
 
 # 2. Power, the LED and the BOOT button
 
@@ -33,7 +34,7 @@ There is no power switch: when there is power, the bridge runs. After switching 
 | Green | the camera is connected |
 | Red | recording |
 
-**The BOOT button** on the board: hold it for 3 seconds and the bridge forgets the camera it is paired with. The Wi-Fi networks and the calibration stay.
+**The BOOT button** on the board (in the case, through the hole in the lid): hold it for 3 seconds and the bridge forgets the camera it is paired with. The Wi-Fi networks and the calibration stay.
 
 # 3. The first start
 
@@ -158,6 +159,8 @@ The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R
 5. A module with an amplifier and a separate antenna (PA+LNA) draws more current: it needs its own 3.3 V regulator.
 6. Switch the bridge on. “MENU” → “Info”, row “PTZ head”: if it says that nRF24 is found, the module works.
 
+![The finished connection](case/bridge-nrf-wiring =168)
+
 ## Pan-tilt head
 
 The tested head is the **Zifon YT1500Pro**, with its remote on channel 00.
@@ -172,6 +175,8 @@ If the commands stop coming (Wi-Fi is gone, the app is closed), the head stops b
 
 ## The FZ-1 box
 
+![The bridge and FZ-1 on one camera](case/bridge-with-fz1-front =62) ![The same from the operator’s side](case/bridge-with-fz1-operator =109)
+
 There is nothing to set up: the bridge looks for the box by itself through the same radio module. When it finds it, the app and the page show the zoom and focus buttons of FZ-1 and the positions of the rings. The limits of the rings are set on the box itself.
 
 ⚠ The bridge and the FZ-1 box have only been checked together on a computer, with a simulator. Not yet with the real box and motors.
@@ -180,7 +185,71 @@ There is nothing to set up: the bridge looks for the box by itself through the s
 
 The controller does not talk to the bridge directly but through the BMPCC Control app on the computer. In the app: “Device” → “PTZ controller”, there are step-by-step instructions. In short: switch on “The controller finds this app (ONVIF)”, on the controller SEARCH → ONVIF → “BMPCC Control”. The stick turns the head, zoom and focus drive the lens, preset 1–10 is the head program with the same number.
 
-# 9. If something is wrong
+# 9. Bridge case
+
+The printed case protects the board and the radio module and holds the bridge on the right-hand bar of the Tilta TA-T01-B cage, on the grip side. The screen can face the operator, face right or stay anywhere in between, and it also tilts. If you do not need the swivel, there is a simpler lid.
+
+![The bridge on the cage, screen facing the operator](case/bridge-swivel-operator =132)
+
+![Swivel angle, seen from above](case/bridge-swivel-angles =168)
+
+⚠ The case has been checked only on the computer model; it has not been printed yet. The positions of the cage holes were taken from photographs, with an error of up to 0.5 mm. So print the {B3} first and try it on the cage.
+
+## What to print
+
+%bcase print
+
+PETG, 0.4 mm nozzle, 0.2 mm layers, no supports. If you do not need the swivel, one part replaces B2, B4, B5 and B6: {B7}.
+
+The lettering on the body is orange: the colour changes at a height of 0.6 mm and back at 1.0 mm. Ready two-colour and single-colour files for Bambu Lab printers: {L}.
+
+## What else you need
+
+%bcase buy
+
+Without the pan-tilt head and the FZ-1 you do not need B16, B17 and B18. Tools: soldering iron, 2 mm and 4 mm hex keys.
+
+## Assemble the case
+
+![Parts of the case](case/bridge-case-parts =146)
+
+1. **Try the template B3** on the right-hand bar of the cage: the round hole goes to the top hole of the bar, the slot to the fifth. If they do not line up, do not print the rest; correct `q0` in `bridge_case.scad` first.
+2. **Melt the inserts B9** into the four posts of the body B1: soldering iron at 220–240 °C, no pressure, flush.
+3. **Solder the radio module B16** as in the table in section 8. Wires from P4: 60 mm, from P3: 45 mm. The capacitor B17 sits on the module itself.
+4. **Lay in the board B15** screen down, USB-C socket at the cut-out. Push the plugs B18 into P3 and P4.
+5. **Insert the radio module** into the grooves by the long wall, antenna towards USB-C. Lay the wires alongside the board.
+6. **Test it while it is open.** Switch on the power: “MENU” → “Info”, the row “PTZ head” says that nRF24 is found. Switch off.
+7. **Close the lid B2** and drive in the four screws B8 with a 2 mm hex key. Do not overtighten.
+
+![Board, wires and radio module in place](case/bridge-case-open =82) ![The radio module stands in the grooves, antenna by the USB-C](case/bridge-case-radio =82)
+
+Press BOOT and RESET with a paper clip through the holes in the lid. The lid covers the LED on the board: the screen shows the state.
+
+## Mount it on the cage
+
+![Parts of the swivel mount](case/bridge-swivel-parts =102)
+
+1. Put the bolt B12 into the bracket B4 from below: the hex head sits in its pocket.
+2. Hold the spacer B3 against the bar and the bracket B4 on top of it. Fasten them with the two screws B10 and washers B11 in the top hole and the fifth hole. Tighten with a 4 mm hex key. Do not leave the spacer out and do not use longer screws: they would press on the camera grip.
+3. Put the first clamp B5 on the bolt, flat side down. Lay the neck of the lid B2 into it: the rib of the clamp goes into the groove of the neck.
+4. Add the second clamp B5, flat side up, then a washer B11.
+5. Put the nut B13 into the knob B6 from above and screw the knob onto the bolt.
+6. Set the screen and tighten the knob by hand.
+7. Connect the USB-C cable and tie it to the tongue of the lid with B14. Leave a loop so that the cable is not pulled when the case turns.
+8. Check that the memory card door opens fully.
+
+## Turn the screen or take the bridge off
+
+- **Turn:** loosen the knob B6 by half a turn, set the screen, tighten. It swivels from 0° (screen facing right) to 110° and tilts up to 40° both ways. Between 110° and 120° tilt it less: the card door and the right-hand FZ-1 motor are there.
+- **Take off:** unscrew the knob by three turns, lift the upper clamp and take the case out. It cannot fall out earlier: the ribs of the clamps hold the neck.
+
+## Without the swivel
+
+![The lid B7 sits directly on the bar](case/bridge-fixed-parts =86) ![The bridge without the swivel](case/bridge-fixed-front =76)
+
+Assemble the case in the same way, but with the lid B7. Hold the spacer B3 against the bar, the lid on top of it, and fasten them with the two screws B10 and washers B11.
+
+# 10. If something is wrong
 
 | What you see | What to do |
 |---|---|
@@ -200,7 +269,7 @@ The controller does not talk to the bridge directly but through the BMPCC Contro
 | The bridge is frozen | Switch the power off and on: everything saved stays |
 | The screen is dark after flashing | Flash it again over a USB cable, section 7 |
 
-# 10. For programmers
+# 11. For programmers
 
 The bridge answers over HTTP on port 80. The app and the page use the same.
 

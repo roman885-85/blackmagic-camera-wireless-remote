@@ -133,8 +133,8 @@ module pinion_placed() translate([0, shaft_off, pin_face]) mirror([0, 0, 1]) pin
 module unit(label = "ФОКУС", ex = 0, motor = true) {   // ex — разнос для «взрыв-схемы», мм
   color("#33363b") body();
   translate([0, 0, -CD - cap_t - 2.4 * ex]) {     // крышка в два цвета: смена прутка на 0,6 мм
-    color("#f07d00") intersection() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.6]); }
-    color("#1d1f22") difference() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.6]); }
+    color("#f07d00") intersection() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
+    color("#1d1f22") difference() { cap(label); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
   }
   if (motor) translate([0, 0, -1.4 * ex]) { motor_28byj48(); if (ex == 0) wiring(); }
   color("#f07d00") translate([0, 0, 0.8 * ex]) pinion_placed();
@@ -151,8 +151,8 @@ if (part == "assembly") rotate([90, 0, 0]) unit("ФОКУС");          // ос�
 if (part == "plate") {                           // как класть на стол принтера (корпус и шестерня — по 2 шт.)
   color("#33363b") translate([0, 0, FW]) mirror([0, 0, 1]) body();
   for (i = [0, 1]) translate([56 + i * 54, 0, 0]) {
-    color("#f07d00") intersection() { cap(i == 0 ? "ФОКУС" : "ЗУМ"); translate([-40, -40, -1]) cube([80, 80, 1.6]); }
-    color("#1d1f22") difference() { cap(i == 0 ? "ФОКУС" : "ЗУМ"); translate([-40, -40, -1]) cube([80, 80, 1.6]); }
+    color("#f07d00") intersection() { cap(i == 0 ? "ФОКУС" : "ЗУМ"); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
+    color("#1d1f22") difference() { cap(i == 0 ? "ФОКУС" : "ЗУМ"); translate([-40, -40, -1]) cube([80, 80, 1.59]); }
   }
   color("#f07d00") translate([0, -40, 0]) pinion_28byj48();
 }

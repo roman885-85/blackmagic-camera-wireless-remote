@@ -10,7 +10,7 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 - **Impact.** Assumed: someone catches it with a hand or a cable — 30 N at an arm of 50 mm = **1.5 N·m**. The rail, the brackets, the motor units and the box mount were checked for this case.
 - **Weight** is small: a motor unit ~60 g, the control box ~150–200 g with cables (estimates). What matters is impacts, screw tightening and heat.
 - **Tightening.** A screw can crush the plastic harder than any working load: the clamp, the nut pockets and the countersunk heads are designed for moderate tightening (details below, part by part). During the first days PETG loses 30–50 % of the tension: retighten after a day or two.
-- **Heat.** PETG softens at about 75–80 °C, and under a constant load it creeps already above 50–60 °C: do not leave the rig in a car in the sun. For summer outdoors, use ASA (250–260 °C, preferably in an enclosed printer).
+- **Heat.** PETG softens at about 75–80 °C, and under a constant load it creeps already above 50–60 °C: do not leave the rig in a car in the sun. For summer outdoors, use ASA (250–260 °C, closed printer only; for shrinkage and brim see {B}).
 
 ## The rules the parts follow
 
@@ -66,9 +66,10 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 
 **Rail {#rail}** (`rail_x1`)
 
-- Load: a cantilever of 104 mm forward from the flange with the motor units on it; an impact of 1.5 N·m at the root gives ~2 MPa along the layers, with the nut pockets taken into account. The flange between the screws and the guide bends across the layers, but the 110 × 6 section gives ~2.3 MPa (margin > 10).
-- Underside down on the bed, the flange stands: the long guide bends along the layers. It must not be printed on the flange: then the cantilever would bend across the layers. The lower side of the flange “wings” has 45° slopes from the bed (no supports), the outer corners of the flange R3, the top of the guide a 3 mm gusset to the flange (the M4 heads are next to it), edges 1 mm chamfers.
-- 5 walls, 40 %; seam on the back of the flange (towards the cage). Tightening the flange screws squeezes it across its thickness: this is within the layer, nothing is pulled apart. The nut pockets are open at the top, so nothing hangs in the air while printing; the nut presses on a solid 5 mm wall.
+- Load: a cantilever of 104 mm forward from the flange with the motor units on it; an impact of 1.5 N·m at the root gives ~2 MPa along the layers, with the nut pockets taken into account. The flange is held by two 1/4″ screws {#qlow} in the side blocks, 22.7 mm behind the middle; the M4 × 10 screws {#m4x10} in the middle are the second support.
+- The most loaded place is the 5 mm wall under the 1/4″ screw, and it is loaded across the layers. A finite-element calculation (`cad/tools/voxfem.cpp`; solid plastic, held by the 1/4″ screws only): a motor at its limit, 11 N: ~3 MPa; an impact of 1.5 N·m: ~3.5 MPa, a margin of ~7; 30 N at the very end of the rail: ~9 MPa, a margin of ~3, and the end gives by ~4 mm. With the M4 screws it is less.
+- Underside down on the bed, the flange stands: the long guide bends along the layers. It must not be printed on the flange: then the cantilever would bend across the layers. The underside of the blocks and the lower corners of the flange are 45° slopes from the bed (no supports), the upper corners of the flange R3, the blocks run into the flange over 45° slopes, the top of the guide a 3 mm gusset to the flange (the M4 heads are next to it), edges 1 mm chamfers.
+- 5 walls, 40 %; seam on the back of the flange, in the middle: there is a 0.6 mm gap to the cage there; not on the faces of the blocks that rest on the cage. Tightening the screws squeezes the walls across their thickness: this is within the layer, nothing is pulled apart. Do not close the gap in the middle: tighten the M4 screws only until they touch. The nut pockets are open at the top, so nothing hangs in the air while printing; the nut presses on a solid 5 mm wall.
 
 **Box base {#base}** (`box-base_x1`)
 

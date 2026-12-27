@@ -64,6 +64,9 @@ P = [
 
     # додано 26.12.2026 — у кінець, щоб номери 1–51 лишилися ті самі
     ("w4", "f", "Шайба M4", "M4 washer", "DIN 125, Ø9 × 0,8 | DIN 125, Ø9 × 0.8", dict(rail=4)),
+    # додано 27.12.2026: заводська плата замість макетної (№ 19), одна з двох на вибір — документ 8, папка pcb
+    ("pcb2", "e", "Плата заводська двостороння", "Factory board, two-layer", "", dict(alt=1)),
+    ("pcb1", "e", "Плата заводська одностороння", "Factory board, single-sided", "", dict(alt=1)),
 ]
 # без номера: дрібні деталі плати (їхнє ім'я — позначення на схемі), вузли, ваша техніка
 Q = {
@@ -89,7 +92,7 @@ num = lambda k: I[k].n if k in I else None
 SNAP = [(re.compile("^(?:%s)$" % a), b.split()) for a, b in (
     ("base", "base ubox"), ("lid", "lid"), ("knob2?", "knob"), (r"button\d", "button"), ("cbase|cb", "cbase uclamp"), ("cjaw|cj", "cjaw uclamp"), ("shoe", "shoe"), ("rail|rt", "rail"), ("armr", "armr"), ("arml", "arml"), ("band|tongue|ub_[a-z]", "band"), ("us_[a-z]", "spacer"),
     ("body", "mbody"), ("z_body", "mbody uz"), ("f_body", "mbody uf"), ("cap", "capz capf"), ("z_cap|capz", "capz uz"), ("f_cap|capf", "capf uf"), (r"(?:[zf]_)?pinion|pin-?\d+", "pinion"), ("rz|ring_.z", "ringz"), ("rf|ring_.f", "ringf"), ("ring", "ringz ringf"), ("ub.*|z_uni1|band|tongue", "band"), ("us.*", "spacer"),
-    ("perfboard", "board"), ("nano", "nano"), ("tmc_[zf]", "tmc"), ("mp1584", "mp"), ("nrf", "nrf"), ("oled|screen", "oled"), ("dc(?:_nut)?", "dc"), ("gx_[zf](?:_nut)?", "gx"), ("plug_[zf]", "plug"), ("plug_dc", "cpwr"), ("(?:[zf]_)?motor", "motor"),
+    ("perfboard", "board"), ("pcb", "pcb1 pcb2"), ("nano", "nano"), ("tmc_[zf]", "tmc"), ("mp1584", "mp"), ("nrf", "nrf"), ("oled|screen", "oled"), ("dc(?:_nut)?", "dc"), ("gx_[zf](?:_nut)?", "gx"), ("plug_[zf]", "plug"), ("plug_dc", "cpwr"), ("(?:[zf]_)?motor", "motor"),
     ("ins.*", "ins"), ("m3x6_btn", "m3x6b"), ("m3x6_cap", "m3x6"), ("m3x8_csk", "m3x8c"), ("m3x8_cap", "m3x8"), ("m3x16_csk", "m3x16"), ("m4x10_csk", "m4x10"), ("m4x20_cap", "m4x20"), ("nut_m4", "nm4"), (r"m5x\d+_cap", "m5"), ("nut_m5", "nm5"), ("q20_low", "qlow"), ("washer_m6", "w6"), ("washer_m4", "w4"), (r"[zf]_m4w\d", "w4"), ("q20_cap", "qcl"), (r"scr_pcb\d", "m3x6b"), (r"scr_mod\d|ear\d?", "m3x6"), (r"scr_lid\d|m3sh\d", "m3x8c"), (r"cscr\d|m3cl", "m3x8"), (r"[zf]_m3l\d", "m3x16"), (r"m4c\d", "m4x10"), (r"[zf]_m4f\d", "m4x20"), (r"[zf]_m4n\d", "nm4"), (r"m5s\d", "m5"), (r"m5n\d", "nm5"), (r"q\d", "qlow"), (r"qw\d", "w6"), ("q_cl", "qcl"), ("nut_q", "nq"),
     ("c_zoom|z_cable", "czoom"), ("c_foc|f_cable", "cfoc"), ("cable", "czoom cfoc"), ("c_pwr", "cpwr"), (r"tie\d|(?:[zf]_)?zip", "tie"), (r"(?:[zf]_)?spl\d", "shrink"), ("tape", "foam"), (r"strip.*|rub-?\d+", "rub"), ("rubw", "rubw"),
     ("f1", "f1"), ("d1", "d1"), ("c1", "c12 c1"), ("c2", "c12"), ("c[34]", "c34"), (r"r\d", "r15"), ("camera", "camera"), ("cage", "cage"), ("handle", "handle"), (r"lens(?:-?\d+)?", "lens"), ("head", "head"), ("stand", "leg stand"), ("leg", "leg"))]
@@ -105,7 +108,7 @@ STEM = {
     "mbody": ("корпус", "housing"), "capz": ("кришк|кришок|кришц", "cover"), "capf": ("кришк|кришок|кришц", "cover"), "pinion": ("шестерн", "pinion"), "ringz": ("кільц|кілец", "ring"), "ringf": ("кільц|кілец", "ring"), "band": ("стрічк|стрічок|стрічц", "band"), "spacer": ("проставк|проставок|проставц", "spacer"),
     "board": ("плат", "board"), "nano": ("nano", "nano"), "tmc": ("драйвер", "driver"), "mp": ("mp1584", "mp1584"), "nrf": ("радіомодул", "radio module"), "oled": ("oled", "oled"), "dc": ("гнізд", "socket"), "gx": ("гнізд|gx12", "socket|gx12"), "plug": ("вилк|вилок|вилц", "plug"), "motor": ("мотор", "motor"),
     "ins": ("вставк|вставок|вставц", "insert"), "m3x6b": ("m3 × 6", "m3 × 6"), "m3x6": ("m3 × 6", "m3 × 6"), "m3x8c": ("m3 × 8", "m3 × 8"), "m3x8": ("m3 × 8", "m3 × 8"), "m3x16": ("m3 × 16", "m3 × 16"), "m4x10": ("m4 × 10", "m4 × 10"), "m4x20": ("m4 × 20", "m4 × 20"), "nm4": ("гайк|гайок|гайц", "nut"), "m5": ("m5", "m5"), "nm5": ("гайк|гайок|гайц", "nut"),
-    "qlow": ("1/4″", "1/4″"), "w6": ("шайб", "washer"), "qcl": ("1/4″", "1/4″"), "nq": ("гайк|гайок|гайц", "nut"), "czoom": ("кабел", "cable"), "cfoc": ("кабел", "cable"), "cpwr": ("кабел", "cable"), "tie": ("стяжк|стяжок|стяжц", "tie"), "shrink": ("термоусад", "heat-shrink"), "foam": ("скотч", "tape"), "rub": ("гум", "rubber"), "rubw": ("шайб", "washer"), "w4": ("шайб", "washer")}
+    "qlow": ("1/4″", "1/4″"), "w6": ("шайб", "washer"), "qcl": ("1/4″", "1/4″"), "nq": ("гайк|гайок|гайц", "nut"), "czoom": ("кабел", "cable"), "cfoc": ("кабел", "cable"), "cpwr": ("кабел", "cable"), "tie": ("стяжк|стяжок|стяжц", "tie"), "shrink": ("термоусад", "heat-shrink"), "foam": ("скотч", "tape"), "rub": ("гум", "rubber"), "rubw": ("шайб", "washer"), "w4": ("шайб", "washer"), "pcb2": ("плат", "board"), "pcb1": ("плат", "board")}
 assert set(STEM) == set(I)
 def stem_ok(k, before): return bool(re.search(STEM[k][L_], before.lower()))
 

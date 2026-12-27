@@ -13,6 +13,8 @@ The code, models, drawings and texts of this project, except for what is listed 
 | Заголовки NDI SDK 6, Vizrt NDI AB · NDI SDK 6 headers | `clients/app/desktop/native/ndi-include` | MIT, текст у кожному файлі · MIT, text in each file |
 | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), модель пошуку облич · face detection model | `clients/app/desktop/win-resources/yunet.onnx` | [MIT](clients/app/desktop/win-resources/yunet.LICENSE.txt) |
 | [Gradle Wrapper](https://github.com/gradle/gradle) | `clients/app/desktop/gradlew`, `clients/app/android/gradlew`, `gradle/wrapper` | Apache-2.0 |
+| Налаштування друку у файлах `.3mf` · print settings in the `.3mf` files (у випусках · in the releases) | архіви · archives `Bambu-Lab-*` | профілі [Bambu Studio](https://github.com/bambulab/BambuStudio), AGPL-3.0 · Bambu Studio profiles, AGPL-3.0 |
+| 3D-моделі резисторів, конденсаторів і діода з бібліотеки [KiCad](https://www.kicad.org/libraries/license/) · 3D models of resistors, capacitors and a diode from the KiCad library | `*-populated.step`, `*-populated.glb` у випуску FZ-1 · in the FZ-1 release | CC-BY-SA 4.0 з винятком для готових проєктів · CC-BY-SA 4.0 with the exception for designs |
 | `boot_app0.bin` з [Arduino core for ESP32](https://github.com/espressif/arduino-esp32) · from the Arduino core for ESP32 | `tools/flash-wizard/boot_app0.bin` | LGPL-2.1 |
 
 ## Завантажується під час збірки · Downloaded during the build
@@ -42,6 +44,8 @@ The ready Windows app contains FFmpeg as separate files in the folder `ffmpeg`, 
 - Протокол камери — «Blackmagic SDI and Bluetooth Camera Control Protocol» з посібників Blackmagic Design; межі моделей — з посібників до цих камер. The camera protocol comes from the “Blackmagic SDI and Bluetooth Camera Control Protocol” in the Blackmagic Design manuals, and the limits of the models from the manuals of those cameras.
 - Команди голови Zifon — власний розбір ефіру; будову пакета спорідненої моделі описано в [zifon_pt5000](https://github.com/jdesbonnet/zifon_pt5000) (Apache-2.0). The commands of the Zifon head were worked out from the radio signal; the packet layout of a related model is described in zifon_pt5000.
 - Малюнки камер у програмі, на вебсторінці й в інструкціях — власні схематичні. The camera drawings in the app, on the web page and in the instructions are our own schematic ones.
+- Моделі камери, клітки, ручки, об'єктивів, голови, штатива й електронних модулів на знімках FZ-1 і моста — власні, зроблені за фотографіями та паспортами. Файлів виробників у репозиторії немає; для роботи з виробами ці моделі не призначені. The models of the camera, the cage, the handle, the lenses, the head, the tripod and the electronic modules in the pictures of FZ-1 and the bridge are our own, made from photographs and data sheets. There are no files of the manufacturers in the repository, and the models are for pictures only.
+- Програми, якими зроблено моделі, плати й знімки, — OpenSCAD, Blender, KiCad, Bambu Studio — до репозиторію не входять. The programs used for the models, the boards and the pictures (OpenSCAD, Blender, KiCad, Bambu Studio) are not part of the repository.
 
 ## Торгові марки · Trademarks
 

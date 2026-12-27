@@ -13,8 +13,8 @@
 "Документація FZ-1"
 "FZ-1 documentation"
 
-"Випуск 3 від 26.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
-"Issue 3 of 26 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
+"Випуск 4 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
+"Issue 4 of 27 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
 
 "Титул"
 "Title page"
@@ -34,8 +34,8 @@
 "<h2>⚠ Що ще не перевірено</h2>"
 "<h2>⚠ What has not been checked yet</h2>"
 
-"**Планку й кронштейни на камері ще не приміряно.** Розміри кілець, клітки, ручки клітки й модуля OLED — з фото та паспортів."
-"**The rail and brackets have not been tried on the camera yet.** The sizes of the rings, cage, cage handle and OLED module come from photos and data sheets."
+"**Планку й кронштейни на камері ще не приміряно.** Розміри кілець, клітки, ручки клітки й модуля OLED — з фото та паспортів. Заводські плати не виготовляли."
+"**The rail and brackets have not been tried on the camera yet.** The sizes of the rings, cage, cage handle and OLED module come from photos and data sheets. The factory boards have not been made."
 
 "**Посадки** — шестерня на вал, ручка енкодера, вставки, кільця-шестерні — перевіряють пробними деталями, аркуш {@print_set}."
 "**Fits** (pinion on the shaft, encoder knob, inserts, ring gears) are checked with the test pieces, sheet {@print_set}."
@@ -226,8 +226,11 @@
 "у дні блока, зсередини"
 "in the box bottom, from inside"
 
-"≈ 1,5 м; блок на ручці клітки — ≈ 0,5 м"
-"≈ 1.5 m; box on the cage handle: ≈ 0.5 m"
+"≈ 1,5 м; блок на ручці клітки — ≈ 0,8 м"
+"≈ 1.5 m; box on the cage handle: ≈ 0.8 m"
+
+"≈ 1,5 м; блок на ручці клітки — ≈ 0,6 м"
+"≈ 1.5 m; box on the cage handle: ≈ 0.6 m"
 
 "такий самий"
 "the same"
@@ -418,11 +421,11 @@
 "Кабелі й живлення"
 "Cables and power"
 
-"Кабелі моторів {#czoom} {#cfoc} — короткі, ≈ 0,5 м: вниз по задньому стояку клітки під стяжками {#tie}, далі під кліткою до моторів. Руків’я вільне."
-"Motor cables {#czoom} {#cfoc} are short, ≈ 0.5 m: down the rear post of the cage under cable ties {#tie}, then under the cage to the motors. The camera grip stays free."
+"Кабель ЗУМ {#czoom} ≈ 0,8 м, кабель ФОКУС {#cfoc} ≈ 0,6 м: перед блоком на лівий бік, вниз по передньому лівому стояку клітки під стяжками {#tie}, далі під клітку до моторів."
+"ZOOM cable {#czoom} ≈ 0.8 m, FOCUS cable {#cfoc} ≈ 0.6 m: in front of the box to the left side, down the front left post of the cage under cable ties {#tie}, then under the cage to the motors."
 
-"Кабель живлення {#cpwr} — по іншому стояку: від акумулятора на ризі або від повербанка через USB-C PD-тригер на 9 чи 12 В."
-"Power cable {#cpwr} goes along the other post: from a battery on the rig, or from a power bank through a 9 or 12 V USB-C PD trigger."
+"Кабель живлення {#cpwr} — по задньому лівому стояку: від акумулятора на ризі або від повербанка через USB-C PD-тригер на 9 чи 12 В."
+"Power cable {#cpwr} goes down the rear left post: from a battery on the rig, or from a power bank through a 9 or 12 V USB-C PD trigger."
 
 "Коли обирати"
 "When to choose it"
@@ -673,8 +676,8 @@
 "96,3 — кільце зуму"
 "96.3 — zoom ring"
 
-"110 — фланець"
-"110 — flange"
+"113 — фланець"
+"113 — flange"
 
 "обидва — шестернею вперед"
 "both — pinion forward"
@@ -967,14 +970,14 @@
 "чи вистачить мотора (для кільця Ø72): до 0,5 кг — так, понад 1 кг — ні"
 "whether the motor is strong enough (for a Ø72 ring): up to 0.5 kg — yes, over 1 kg — no"
 
-"Передня грань дна клітки"
-"Front face of the cage bottom"
+"Передній торець дна клітки"
+"Front end of the cage bottom"
 
-"Чи є різьба M4 і якої вона глибини; відстань між двома отворами 1/4″ та їхня висота. Простіше — прикласти пробну деталь `rail-test-flange`."
-"Whether there is an M4 thread and how deep it is; the distance between the two 1/4″ holes and their height. The easy way is to hold the test piece `rail-test-flange` against them."
+"На скільки грані з отворами 1/4″ глибші за середину (у моделі 22,7 мм); відстань між цими отворами, їхня висота; чи є різьба M4 і якої глибини. Простіше — прикласти пробну деталь `rail-test-flange`."
+"How much deeper the faces with the 1/4″ holes lie (22.7 mm in the model); spacing and height of these holes; depth of the M4 thread, if any. The easy way: try the test piece `rail-test-flange`."
 
-"отвори фланця планки {#rail} — аркуш {@rail_fl}"
-"holes in the flange of the rail {#rail}: sheet {@rail_fl}"
+"блоки й отвори фланця планки {#rail} — аркуш {@rail_fl}"
+"blocks and holes in the flange of the rail {#rail}: sheet {@rail_fl}"
 
 "Висота осі об’єктива"
 "Lens axis height"
@@ -1675,8 +1678,8 @@
 "Місце"
 "Place"
 
-"Плата {#board} — макетна, з кроком 2,54 мм, вирізати **73,3 × 34 мм** — 28 × 13 отворів; підійде і двостороння, і одностороння. Стовпці рахують зліва (j), ряди — знизу (k). Кружечки — площадки для проводів: помаранчеві — модуль OLED, радіомодуль і гніздо живлення, сині — модуль MP1584, зелені — гнізда моторів GX12 (1–4 — номери контактів)."
-"The board {#board} is perfboard with a 2.54 mm pitch, cut to **73.3 × 34 mm**, 28 × 13 holes; single- or double-sided will do. Columns are counted from the left (j), rows from the bottom (k). The circles are pads for wires: orange for the OLED module, radio module and power socket, blue for the MP1584 module, green for the GX12 motor sockets (1–4 are contact numbers)."
+"Плата {#board} — макетна, з кроком 2,54 мм, вирізати **73,3 × 34 мм** — 28 × 13 отворів; підійде і двостороння, і одностороння. Замість неї можна замовити заводську: двосторонню плату {#pcb2} або односторонню плату {#pcb1}, інструкція 8. Стовпці рахують зліва (j), ряди — знизу (k). Кружечки — площадки для проводів: помаранчеві — модуль OLED, радіомодуль і гніздо живлення, сині — модуль MP1584, зелені — гнізда моторів GX12 (1–4 — номери контактів)."
+"The board {#board} is perfboard with a 2.54 mm pitch, cut to **73.3 × 34 mm**, 28 × 13 holes; single- or double-sided will do. It can be replaced by a factory-made one, the two-layer board {#pcb2} or the single-sided board {#pcb1}: instruction 8. Columns are counted from the left (j), rows from the bottom (k). The circles are pads for wires: orange for the OLED module, radio module and power socket, blue for the MP1584 module, green for the GX12 motor sockets (1–4 are contact numbers)."
 
 "Так плата лягає в блок: ліворуч USB, праворуч гнізда моторів"
 "This is how the board lies in the box: USB on the left, motor sockets on the right"
@@ -1897,8 +1900,8 @@
 "Кабель"
 "Cable"
 
-"Кабель ЗУМ {#czoom} і кабель ФОКУС {#cfoc} — однакові: сигнальний, 4 × 0,2 мм², по ≈ 1,5 м; для блока на ручці клітки — ≈ 0,5 м."
-"ZOOM cable {#czoom} and FOCUS cable {#cfoc} are identical: signal cable, 4 × 0.2 mm², ≈ 1.5 m each; for the box on the cage handle ≈ 0.5 m."
+"Кабель ЗУМ {#czoom} і кабель ФОКУС {#cfoc} — однакові: сигнальний, 4 × 0,2 мм², по ≈ 1,5 м; для блока на ручці клітки — ЗУМ ≈ 0,8 м, ФОКУС ≈ 0,6 м."
+"ZOOM cable {#czoom} and FOCUS cable {#cfoc} are identical: signal cable, 4 × 0.2 mm², ≈ 1.5 m each; for the box on the cage handle ZOOM ≈ 0.8 m, FOCUS ≈ 0.6 m."
 
 "На кінці кабелю — вилка GX12-4 {#plug}, вона накручується на гніздо GX12-4 {#gx} блока."
 "The end of the cable has a GX12-4 plug {#plug}, which screws onto the GX12-4 socket {#gx} of the box."
@@ -2185,8 +2188,8 @@
 "Планка і кільця"
 "Rail and rings"
 
-"фланцем — до передньої грані дна клітки"
-"flange against the front face of the cage bottom"
+"фланцем — спереду на дно клітки"
+"flange on the front of the cage bottom"
 
 "{@nikon}, {@lumix}, {@oly} — де який стоїть"
 "{@nikon}, {@lumix}, {@oly}: where each one goes"
@@ -2266,26 +2269,26 @@
 "Зняти камеру з голови: доступ потрібен спереду й знизу."
 "Take the camera off the head: you need access from the front and from below."
 
-"Прикласти фланець планки {#rail} до **передньої грані дна клітки**, напрямною вперед, номерами гнізд угору."
-"Hold the flange of the rail {#rail} against the **front face of the cage bottom**, guide forward, pocket numbers up."
+"Прикласти фланець планки {#rail} спереду до дна клітки, напрямною вперед, номерами гнізд угору. Бічні блоки мають **лягти на глибші грані** з отворами 1/4″; посередині лишається щілина 0,6 мм — так і треба."
+"Hold the flange of the rail {#rail} against the front of the cage bottom, guide forward, pocket numbers up. The side blocks must **rest on the deeper faces** with the 1/4″ holes; a gap of 0.6 mm stays in the middle, as it should."
 
-"Наживити два гвинти M4 × 10 {#m4x10} у середні отвори, потім два гвинти 1/4″ {#qlow} з шайбами {#w6} — у крайні."
-"Start two M4 × 10 screws {#m4x10} in the middle holes, then two 1/4″ screws {#qlow} with washers {#w6} in the outer ones."
+"Наживити два гвинти 1/4″ {#qlow} з шайбами {#w6} у кишенях блоків, потім два гвинти M4 × 10 {#m4x10} посередині."
+"Start two 1/4″ screws {#qlow} with washers {#w6} in the pockets of the blocks, then two M4 × 10 screws {#m4x10} in the middle."
 
-"Прорізи дають запас: ±2,5 мм у гвинтів M4, ±4 мм у гвинтів 1/4″. Поставити напрямну **по середині об’єктива**."
-"The slots give some room: ±2.5 mm at the M4 screws, ±4 mm at the 1/4″ screws. Set the guide **to the middle of the lens**."
+"Поставити напрямну **по середині об’єктива**. Прорізи дають запас: ±3,2 мм у гвинтів 1/4″, ±1,2 мм у гвинтів M4."
+"Set the guide **to the middle of the lens**. The slots give some room: ±3.2 mm at the 1/4″ screws, ±1.2 mm at the M4 screws."
 
-"Затягнути по черзі: M4, потім 1/4″, потім знову M4. Без важеля — навантаження тримають чотири гвинти."
-"Tighten in turn: M4, then 1/4″, then M4 again. No lever: the four screws share the load."
+"Затягнути **спочатку гвинти 1/4″** — вони тримають планку. Потім M4 — лише до легкого дотику: щілину 0,6 мм не стягувати."
+"Tighten **the 1/4″ screws first**: they hold the rail. Then the M4 screws, only until they touch: do not close the 0.6 mm gap."
 
 "Через день-два підтягнути: пластик під гвинтами осідає."
 "Retighten after a day or two: plastic settles under screws."
 
-"⚠ **Перевірити до друку всієї планки:** надрукуйте пробну деталь `rail-test-flange` (аркуш {@print_set}) і прикладіть до клітки. Отвори взято з фото: різьба M4, її глибина, висота і крок отворів 1/4″ можуть відрізнятися."
-"⚠ **Check before printing the whole rail:** print the test piece `rail-test-flange` (sheet {@print_set}) and hold it against the cage. The holes were taken from photos: the M4 thread, its depth, the height and spacing of the 1/4″ holes may differ."
+"⚠ **Перевірити до друку всієї планки:** надрукуйте пробну деталь `rail-test-flange` (аркуш {@print_set}) і прикладіть до клітки. Сходинку й отвори взято з фото: глибина граней, різьба M4, висота і крок отворів 1/4″ можуть відрізнятися.\n⚠ Гвинт 1/4″ {#qlow} вперся в дно отвору й не притискає планку — підкласти під його головку другу шайбу M6 {#w6}."
+"⚠ **Check before printing the whole rail:** print the test piece `rail-test-flange` (sheet {@print_set}) and hold it against the cage. The step and the holes were taken from photos: the depth of the faces, the M4 thread, the height and spacing of the 1/4″ holes may differ.\n⚠ If a 1/4″ screw {#qlow} reaches the bottom of its hole and does not clamp the rail, put a second M6 washer {#w6} under its head."
 
-"Чотири гвинти в різьбові отвори клітки Tilta TA-T01-B: два M4 посередині, два 1/4″ по краях"
-"Four screws into the threaded holes of the Tilta TA-T01-B cage: two M4 in the middle, two 1/4″ at the sides"
+"Клітка Tilta TA-T01-B, торець дна — сходинкою. Два гвинти 1/4″ по боках — основне кріплення, два M4 посередині — друга опора"
+"Tilta TA-T01-B cage; the end of its bottom is a step. Two 1/4″ screws at the sides are the main fastening, two M4 in the middle the second support"
 
 "Праворуч і ліворуч — якщо дивитися з-за камери: праворуч її руків’я"
 "Right and left are as seen from behind the camera: its grip is on the right"
@@ -2713,8 +2716,8 @@
 "низом"
 "underside down"
 
-"зад фланця"
-"back of the flange"
+"зад фланця, середина"
+"back of the flange, middle"
 
 "пластиною, лапою вгору"
 "plate down, foot up"
@@ -2791,8 +2794,8 @@
 "Шов"
 "Seam"
 
-"PETG, сопло 0,4 мм, без підтримок. «_x2» у назві файлу — скільки штук. Увесь комплект — близько 300 г і 25–30 годин (оцінка)"
-"PETG, 0.4 mm nozzle, no supports. “_x2” in a file name is how many to print. The whole kit is about 300 g and 25–30 hours (estimate)"
+"PETG, сопло 0,4 мм, без підтримок. «_x2» у назві файлу — скільки штук. Увесь комплект — близько 335 г і 18–21 год (розрахунок слайсера)"
+"PETG, 0.4 mm nozzle, no supports. “_x2” in a file name is how many to print. The whole kit is about 335 g and 18–21 h (slicer estimate)"
 
 "Пластик"
 "Plastic"
@@ -2887,8 +2890,8 @@
 "`motor-test-slice`: лицем, шар 0,2, 4 стінки, 40 %"
 "`motor-test-slice`: face down, 0.2, 4 walls, 40 %"
 
-"Перевіряє планку {#rail}: прикласти до передньої грані дна клітки — чи збіглися чотири отвори."
-"Checks the rail {#rail}: hold it against the front face of the cage bottom and see whether the four holes line up."
+"Перевіряє планку {#rail}: прикласти спереду до дна клітки. Бічні блоки мають лягти на глибші грані, чотири гвинти — зайти в різьбу."
+"Checks the rail {#rail}: hold it against the front of the cage bottom. The side blocks must rest on the deeper faces, the four screws must fit their threads."
 
 "Гайка M4 {#nm4} має сама впасти у гніздо № 1, а гвинт M4 × 20 {#m4x20} збоку — вкрутитися в неї."
 "An M4 nut {#nm4} must drop into pocket no. 1 by itself and take an M4 × 20 screw {#m4x20} from the side."
@@ -2902,8 +2905,8 @@
 "⚠ Ще до основи блока {#base} надрукуйте **кришку блока** {#lid} і прикладіть модуль OLED {#oled}: чотири отвори, екран, енкодер і кнопки мають збігтися."
 "⚠ Before the box base {#base}, print the **box lid** {#lid} and try the OLED module {#oled} on it: four holes, the screen, the encoder and the buttons must line up."
 
-"Три пробні деталі — близько 60 г пластику і 4–5 годин друку (оцінка) — перевіряють усе найнеточніше"
-"Three test pieces, about 60 g of plastic and 4–5 hours of printing (estimate), check everything that is least certain"
+"Три пробні деталі — близько 72 г пластику і 3–4 години друку — перевіряють усе найнеточніше"
+"Three test pieces, about 72 g of plastic and 3–4 hours of printing, check everything that is least certain"
 
 ""
 ""
@@ -2962,8 +2965,8 @@
 "Плата: макетна 6 × 8 см, крок 2,54"
 "Board: perfboard 6 × 8 cm, 2.54 pitch"
 
-"вирізати 73,3 × 34 мм; 5 × 7 закоротка"
-"cut to 73.3 × 34 mm; 5 × 7 is too short"
+"вирізати 73,3 × 34 мм; або заводська — інструкція 8"
+"cut to 73.3 × 34 mm; or a factory board: instruction 8"
 
 "самовідновний, вивідний"
 "resettable, leaded"
@@ -3616,11 +3619,11 @@
 "запас понад 5"
 "safety factor over 5"
 
-"Планка і фланець"
-"Rail and flange"
+"Планка, стінка під гвинтом 1/4″"
+"Rail, wall under the 1/4″ screw"
 
-"запас понад 10"
-"safety factor over 10"
+"удар — запас близько 7; 30 Н на самому кінці — близько 3"
+"knock: safety factor about 7; 30 N at the very end: about 3"
 
 "Лапа кронштейна при ударі 30 Н"
 "Bracket foot, 30 N knock"
@@ -3806,3 +3809,33 @@
 
 "Блок мотора ЗУМ на Nikon: середина головок — на 51,6, трохи не доходячи до 52"
 "ZOOM motor unit for the Nikon: the middle of the screw heads is at 51,6, just short of 52"
+
+"`focus-zoom-module/pcb`"
+"`focus-zoom-module/pcb`"
+
+"Плата на замовлення замість макетної — у репозиторії, інструкція 8"
+"Board to order instead of the perfboard, in the repository, instruction 8"
+
+"`Bambu-Lab`"
+"`Bambu-Lab`"
+
+"Готові проєкти для принтерів Bambu Lab, інструкція 9"
+"Ready projects for Bambu Lab printers, instruction 9"
+
+"`Bridge-case`"
+"`Bridge-case`"
+
+"Корпус для моста на правий бік клітки, інструкція 6"
+"Case for the bridge on the right side of the cage, instruction 6"
+
+"за бажанням, замість плати {#board}; інструкція 8"
+"optional, instead of the board {#board}; instruction 8"
+
+"те саме, проста: доріжки з одного боку"
+"the same, the simple one: tracks on one side"
+
+"Праворуч кабелів немає: там руків’я, міст і кришка карт пам’яті."
+"No cables on the right: the camera grip, the bridge and the memory card door are there."
+
+"Принтер Bambu Lab з AMS або двома соплами міняє колір сам: готові файли — інструкція 9."
+"A Bambu Lab printer with an AMS or two nozzles changes colour by itself: instruction 9."

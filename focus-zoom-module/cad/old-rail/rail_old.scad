@@ -1,18 +1,13 @@
 // СТАРЫЙ ВАРИАНТ планки и кронштейнов (выпуск 2, 25.12.2026) — лежит рядом с новым ../rail.scad. Подходят только друг к другу.
-// Чем хуже нового и что сделать, чтобы держал, — README.md в этой папке. Модель та же, изменены только пути к общим файлам.
+// Чем хуже нового и что сделать, чтобы держал, — README.md в этой папке. Старое здесь — брусок с Т-пазами и кронштейны, они не менялись.
+// ФЛАНЕЦ с 27.12.2026 — от новой планки (../rail.scad): прежний плоский 110 × 6 не доставал до пары 1/4" — передний торец дна
+// клетки ступенчатый. Проба фланца — общая с новой планкой: ../stl/rail-test-flange.stl.
 //
 // FZ-1 · планка под клетку, кронштейны блоков мотора, кольца-шестерни на объективы.
 // Оси: X — вправо (со стороны оператора, к рукоятке камеры), Y — вперёд по объективу, Z — вверх; 0 — ось объектива,
 // y = 0 — передний торец дна клетки, байонет камеры — y ≈ 3.
 //
-// Клетка Tilta TA-T01 (по фото Tilta и чертежу BMPCC 4K — СВЕРИТЬ пробником test_flange): на переднем торце дна клетки
-// посередине — блок опоры объектива с двумя отверстиями Ø4,4 через 28 мм (M4), по краям — пара 1/4"-20 через ~86 мм
-// (рядом отверстия штифтов Ø3,7), под дном — «ласточкин хвост» площадки. Сверху места нет (ручка, держатель SSD), справа —
-// мост, слева — разъёмы камеры: планка уходит ВПЕРЁД ПОД объектив и ничего из этого не занимает.
-// Фланец 110 × 6 встаёт на передний торец: 2 × M4×10 потай DIN 7991 в блок (пазы ±2,5 мм) и/или 2 × 1/4"-20 × 1/2" с
-// шайбой М6 в пару 1/4" (пазы ±4,25 мм — ловят резьбу при любой ошибке оценки). Головки M4 — заподлицо: перед фланцем
-// может стоять кронштейн. Тыльная сторона ниже −57,4 выбрана на 1,5 мм — не ложится на «ласточкин хвост».
-// Низ фланца — скосы 45° от стола к крыльям: печать без поддержек.
+// Клетка, фланец и чем он держится — в шапке ../rail.scad.
 // Блоки мотора: кронштейн — пластина за крышкой блока (2 × M3×16 через пазы кронштейна и крышку в задние стойки
 // блока; пазы радиальные — блок двигают к объективу, пока шестерня не войдёт в зацепление с малым люфтом).
 // Лапа кронштейна — под блоком мотора, на боковине планки: 2 × M4×20 в гайки M4 в Т-пазу (гайки — с переднего торца).
@@ -34,10 +29,11 @@
 //     идёт над кольцом зума.
 include <../lib/gears.scad>
 include <../lib/style.scad>
+use <../rail.scad>        // отсюда: rail_part (из неё — фланец), rail_screws, rail_pips, cage_stub
 use <../motor_unit.scad>
 use <../uni_ring.scad>
 
-part = "assembly";   // rail | test_flange | arm_r | arm_l | ring | ring_set | assembly | check | plate
+part = "assembly";   // rail | arm_r | arm_l | ring | ring_set | assembly | check | plate
 lens_i = 0;          // 0 Nikon 16-85, 1 Lumix 35-100, 2 Olympus 14-45 — сцена, проверки и part="ring"
 drv = 0;             // для part="ring": 0 — кольцо зума, 1 — кольцо фокуса
 ring_id = 0;         // для part="ring": свой Ø отверстия кольца, мм (0 — из lenses[])
@@ -46,13 +42,6 @@ uni = false;         // true — вместо подогнанных колец 
                      // толстое (где у подогнанного стенка 7+) — лента на проставке +4; блоки мотора — на их межосевом
 uni_detail = false;  // для картинок: UNI подробно (лента, замок, проставка); в проверках — оболочка с запасом на замок
 
-// ---- клетка Tilta TA-T01 и камера (z — от оси объектива; по фото и чертежам — сверить) ----
-cam_bot = -47.7;                 // низ камеры = верх дна клетки
-pl_bot = -54.9;                  // низ переднего торца дна клетки
-blk_z = [-57.0, -50.1]; blk_w = 43;   // блок опоры объектива на переднем торце
-m4_x = 14; m4_z = -53.3;         // 2 отверстия в блоке (M4 — проверить резьбу и глубину)
-qtr_x = [41.4, -44.9]; qtr_z = -51.3;   // пара 1/4"-20 на переднем торце (по фото; точность ±3 мм)
-dov_z = [-61.7, -57.4]; dov_x = [-56.7, 38.6];   // «ласточкин хвост» под дном клетки
 m = 0.8; zp = 18;    // модуль и шестерня мотора
 
 // ---- скосы 45° (см. НАВАНТАЖЕННЯ.md): внутренние углы под нагрузкой — косынками, наружные рёбра — фасками ----
@@ -60,11 +49,8 @@ ch_o = 1.0;                           // наружные рёбра
 ch_b = 0.6;                           // рёбра на столе принтера («слоновья нога»)
 
 // ---- планка ----
-fl_w = 110; fl_t = 6; fl_top = -45;  // фланец на передний торец дна клетки: ширина, толщина, верх
-fl_wb = -57.6;                        // низ «крыльев» с пазами 1/4" (ниже — скосы 45° к столу)
-m4_sl = 2.5; csk_h = 2.3;             // пазы M4: ход ±; глубина потайной фаски (головка Ø8 — на 0,5 ниже лица)
-qtr_c = 43.15; qtr_sl = 4.25;         // пазы 1/4": середина и ход ± (ловят и 41,4 / 44,9, и зеркальную ошибку)
-rel = 1.5;                            // выемка тыльной стороны ниже «ласточкиного хвоста»
+fl_t = 6;                             // лицевая плоскость фланца (y), от неё начинается брусок — как в ../rail.scad
+qtr_c = 43.15; qtr_z = -51.3; qtr_sl = 4.25;   // выемка кронштейна у винта 1/4" прежнего фланца (деталь не меняем)
 g_top = 3; g_w = 14;                  // скос верх направляющей — фланец, только |x| ≤ 7: рядом головки M4, а у Olympus
                                       // кронштейн зума стоит вплотную к фланцу (поэтому и боковых скосов нет)
 bar_w = 30; bar_h = 14; bar_l = 104;  // направляющая (y 6…110)
@@ -118,30 +104,16 @@ lenses = [
 LS = lenses[lens_i];
 
 // ======================= планка =======================
-// контур фланца (плоскость XZ): крылья с пазами 1/4" сверху, ниже — скосы 45° до стола; наружные углы R3
-module flange2d() {
-  zb = bar_top - bar_h; xb = fl_w / 2 - (fl_wb - zb);
-  offset(r = 3) offset(delta = -3)
-    polygon([[-fl_w / 2, fl_top], [fl_w / 2, fl_top], [fl_w / 2, fl_wb], [xb, zb], [-xb, zb], [-fl_w / 2, fl_wb]]);
-}
-module slot_y(x, z, d, sl, y0, h) translate([x, y0, z]) rotate([-90, 0, 0])   // паз вдоль X, отверстие — вдоль Y
-  hull() for (dx = [-sl, sl]) translate([dx, 0, 0]) cylinder(h = h, d = d, $fn = 32);
-module rail_part(len = bar_l) {
+module tbar_part(len = bar_l) {        // брусок с Т-пазами — от лица фланца вперёд
   zb = bar_top - bar_h;               // низ планки — на столе принтера
   difference() {
-    union() {
-      translate([0, fl_t, 0]) rotate([90, 0, 0]) ext_ch(fl_t, ch_o, ch_o) flange2d();               // фланец (тыл — y 0)
-      translate([-bar_w / 2, fl_t / 2, zb]) ccube([bar_w, len + fl_t / 2, bar_h], ch_o);              // направляющая (корень — в фланце)
-      translate([-g_w / 2, fl_t, bar_top]) rotate([90, 0, 90]) gusset(g_top, g_w);                // скос верх — фланец
+    intersection() {
+      union() {
+        translate([-bar_w / 2, fl_t / 2, zb]) ccube([bar_w, len + fl_t / 2, bar_h], ch_o);
+        translate([-g_w / 2, fl_t, bar_top]) rotate([90, 0, 90]) gusset(g_top, g_w);                // скос верх — фланец
+      }
+      translate([-50, fl_t, zb - 1]) cube([100, len + 1, 60]);
     }
-    for (s = [-1, 1]) {
-      slot_y(s * m4_x, m4_z, 4.5, m4_sl, -1, fl_t + 2);                                             // M4 потай, паз ±2,5
-      translate([s * m4_x, fl_t - csk_h, m4_z]) rotate([-90, 0, 0])
-        hull() for (dx = [-m4_sl, m4_sl]) translate([dx, 0, 0]) cylinder(h = csk_h + 0.01, d1 = 4.5, d2 = 4.5 + 2 * csk_h, $fn = 32);
-      slot_y(s * qtr_c, qtr_z, 6.6, qtr_sl, -1, fl_t + 2);                                          // 1/4"-20, паз ±4,25
-    }
-    translate([-fl_w / 2 - 1, 0, 0]) rotate([90, 0, 90]) linear_extrude(fl_w + 2)                 // выемка тыла у «хвоста»
-      polygon([[-1, dov_z[1] + 1], [0, dov_z[1]], [rel, dov_z[1] - rel], [rel, zb - 1], [-1, zb - 1]]);
     for (s = [-1, 1]) {
       translate([s * (bar_w / 2 - ts_lip / 2), fl_t + len / 2 + 1, ts_z]) cube([ts_lip + 0.02, len + 2, ts_w], center = true);
       translate([s * (bar_w / 2 - ts_lip - ts_d / 2), fl_t + len / 2 + 1, ts_z]) cube([ts_d + 0.02, len + 2, ts_ch], center = true);
@@ -150,6 +122,10 @@ module rail_part(len = bar_l) {
       text("FZ-1", size = 4, font = font_b, halign = "center", valign = "center");
     for (k = [0 : 10 : len - 10]) translate([-bar_w / 2 + 3, fl_t + 10 + k, bar_top - 0.4]) cube([3, 0.6, 0.5]);  // шкала 10 мм
   }
+}
+module rail_t(len = bar_l) {           // старая планка: фланец новой + свой брусок
+  intersection() { rail_part(len); translate([-100, -60, -120]) cube([200, 60 + fl_t + 0.02, 120]); }
+  tbar_part(len);
 }
 
 // ======================= кронштейн (правый, канонический: пластина y 0..6, лапа y 0..20 — под блок мотора) =======================
@@ -208,26 +184,6 @@ function ring_label(L, r, id) = str(L[3], " · ", r[0], " · Ø", id, " · Z", r
 // ======================= сцена =======================
 module lens() for (s = LS[1]) color(len(s) > 3 ? "#b9bcc0" : "#7a7f87")   // объектив условно (на картинках светлее)
   translate([0, s[0], 0]) rotate([-90, 0, 0]) cylinder(h = s[1], d = s[2], $fn = 96);
-module cage_stub() {                  // дно клетки и камера — условно (по фото Tilta и чертежу BMPCC 4K)
-  color("#a9adb3") {
-    translate([-77, -85, pl_bot]) cube([196, 85, cam_bot - pl_bot]);                              // дно клетки
-    translate([-blk_w / 2, -12, blk_z[0]]) cube([blk_w, 12, blk_z[1] - blk_z[0]]);                 // блок опоры объектива
-    translate([dov_x[0], -85, dov_z[0]]) cube([dov_x[1] - dov_x[0], 85, dov_z[1] - dov_z[0]]);    // «ласточкин хвост»
-  }
-  color("#8d9198") {
-    translate([-68, -76, cam_bot]) cube([178, 73, 96]);                                            // корпус камеры
-    translate([70, -3, cam_bot]) cube([40, 16, 80]);                                               // рукоятка (до y 13)
-    translate([0, -3, 0]) rotate([-90, 0, 0]) cylinder(h = 6, d = 58, $fn = 64);                  // байонет
-  }
-}
-// винты фланца (для картинки и проверки chk 2): M4 потай заподлицо; 1/4"-20 — НИЗКАЯ головка (полукруглая / плоская
-// «фото» Ø11–12 × ≤ 3,5) с шайбой М6: у Olympus в 1 мм перед ней — блок мотора зума (винт под шестигранник 9,5 × 6,4 не встанет)
-module rail_screws() color("#2b2d31") for (s = [-1, 1]) {
-  translate([s * m4_x, fl_t - 0.5, m4_z]) rotate([90, 0, 0]) cylinder(h = csk_h - 0.5, d1 = 8, d2 = 4, $fn = 24);
-  translate([s * qtr_c, fl_t, qtr_z]) rotate([-90, 0, 0]) {
-    cylinder(h = 1.6, d = 12, $fn = 32); translate([0, 0, 1.6]) cylinder(h = 3.5, d1 = 11, d2 = 8, $fn = 32);
-  }
-}
 // блок мотора: th — угол, D — межосевое, yr — плоскость шестерни, rev — шестерней к камере
 module unit_at(th, D, yr, rev, label) {
   if (!rev) translate([(D + 8) * cos(th), yr - 11.5, (D + 8) * sin(th)]) rotate([0, 90 - th, 0]) rotate([-90, 0, 0]) unit(label);
@@ -265,7 +221,7 @@ module fz_arms() for (r = LS[2]) arm_of(r);
 module fz_rings(lbl = false) for (r = LS[2]) ring_at(r, lbl ? ring_label(LS, r, r[2]) : "");
 
 module fz_kit() {                     // всё FZ-1 у объектива: планка, кронштейны, кольца, блоки мотора, винты кронштейнов
-  color("#33363b") rail_part();
+  color("#33363b") rail_t();
   rail_screws();
   color("#3d4046") fz_arms();
   fz_rings(true);
@@ -275,8 +231,7 @@ module fz_kit() {                     // всё FZ-1 у объектива: пл
 module scene() { cage_stub(); lens(); fz_kit(); }
 
 RL = LS[2][drv];
-if (part == "rail") translate([0, 0, -(bar_top - bar_h)]) rail_part();                 // печать: низом на стол
-if (part == "test_flange") translate([0, 0, -(bar_top - bar_h)]) rail_part(15);        // пробник крепления
+if (part == "rail") translate([0, 0, -(bar_top - bar_h)]) rail_t();                 // печать: низом на стол
 if (part == "arm_r") rotate([90, 0, 0]) arm_part();                                     // пластиной на стол, лапа вверх
 if (part == "arm_l") rotate([90, 0, 0]) arm_l_part();
 if (part == "ring") let(id = ring_id > 0 ? ring_id : RL[2]) ring_gear(id, RL[4], RL[3], ring_label(LS, RL, id));
@@ -284,7 +239,7 @@ if (part == "assembly") scene();
 if (part == "ring_set") for (i = [0 : 2], j = [0, 1]) let(L = lenses[i], r = L[2][j])   // для картинки: столбец — объектив
   translate([i * 100, -j * 100, 0]) color("#3a3d42") ring_gear(r[2], r[4], r[3], ring_label(L, r, r[2]));
 if (part == "plate") {
-  color("#33363b") translate([0, 0, -(bar_top - bar_h)]) rail_part();
+  color("#33363b") translate([0, 0, -(bar_top - bar_h)]) rail_t();
   color("#3d4046") for (s = [0, 1]) translate([s == 0 ? 30 : 150, 30, 0]) rotate([90, 0, 0])
     { if (s == 0) arm_part(); else arm_l_part(); }
 }
@@ -303,11 +258,12 @@ module fov() let(f = LS[4]) hull() {           // поле зрения: от п
   translate([0, f[0], 0]) rotate([-90, 0, 0]) cylinder(h = 0.01, r = f[1], $fn = 96);
   translate([0, f[0] + 200, 0]) cube([2 * (f[1] + 200 * 9.48 / f[2]), 0.01, 2 * (f[1] + 200 * 5 / f[2])], center = true);
 }
-if (part == "check" && chk == 1) intersection() { rail_part(); union() { fz_arms(); fz_units(); fz_rings(); lens(); } }
+if (part == "check" && chk == 1) intersection() { rail_t(); union() { fz_arms(); fz_units(); fz_rings(); lens(); } }
 if (part == "check" && chk == 2) {
   intersection() { fz_arms(); union() { fz_units(); fz_rings(); lens(); } }
   intersection() { rail_screws(); union() { fz_arms(); fz_units(); } }
-  intersection() { translate([0, 0.02, 0]) rail_part(); cage_stub(); }   // тыл фланца прижат к клетке (y 0)
+  intersection() { translate([0, 0.02, 0]) rail_t(); difference() { cage_stub(); rail_pips(); } }   // блоки прижаты к клетке (y −22,7)
+  intersection() { rail_t(); rail_screws(); }
 }
 if (part == "check" && chk == 3) {
   intersection() { fz_units(); lens(); }
@@ -318,4 +274,4 @@ if (part == "check" && chk == 4) {
   intersection() { unit_of(LS[2][0]); unit_of(LS[2][1]); }
   intersection() { arm_of(LS[2][0]); arm_of(LS[2][1]); }
 }
-if (part == "check" && chk == 5) intersection() { fov(); union() { fz_units(); fz_arms(); rail_part(); } }
+if (part == "check" && chk == 5) intersection() { fov(); union() { fz_units(); fz_arms(); rail_t(); } }

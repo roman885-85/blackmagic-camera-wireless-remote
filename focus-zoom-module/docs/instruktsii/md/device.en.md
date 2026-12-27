@@ -1,6 +1,6 @@
 # FZ-1 — device and firmware description
 
-A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 26 Dec 2026.
+A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 27 Dec 2026.
 
 The drive turns both rings of the lens, focus and zoom. You can control it by hand on the control box, from BMPCC Control (the app and the web page of the bridge, over the nRF24 radio) and from the Fomako KC608 Pro controller. All parts are freely available in Ukraine; the housings and the mechanics are 3D-printed, and the models are ready to print. The sizes of the cage, the cage handle, the lens rings and the stand leg are estimates from photos and descriptions: check them by measuring and with the test pieces before printing (the list is in “What to measure before printing”).
 
@@ -11,25 +11,28 @@ The numbers and names of the parts are the same as in the other instructions; al
 - assembly, soldering, wiring diagram, first power-up, troubleshooting — {A}, {@pages} sheets;
 - what to print and how many — {S};
 - how to print — {P}; why the parts lie on the bed the way they do — {L};
+- a factory-made board instead of the perfboard: drawings, order files, assembly — {F};
+- printing on Bambu Lab printers — {B};
+- the case of the bridge on the right side of the cage — “BMPCC bridge — user guide” (instruction 6), section “Bridge case”;
 - paths such as `cad/…` and `firmware/…` are in the source folder `focus-zoom-module`.
 
 ## How it sits on the camera
 
 - The camera is in a Tilta TA-T01-B cage on a Zifon YT-1500 Pro head (FZ-1 is light: the head is already near its limit of 2–2.2 kg).
-- **The rail {#rail}** is fixed by its flange to the front face of the cage bottom and runs forward under the lens. The underside of the cage stays free: the plate of the head goes on as before.
+- **The rail {#rail}** is fixed by its flange to the front of the cage bottom and runs forward under the lens. The underside of the cage stays free: the plate of the head goes on as before.
 - **Two motor units** sit under the lens on either side: seen from behind the camera, ZOOM is at the lower right (−45°), FOCUS at the lower left (−135°). On every lens the motors turn **both** rings: for three lenses that makes 6 ring gears and the same 2 motor units.
 - **The control box** is on a stand leg, on the clamp ({A}, sheet {@on_leg}), or on the cage handle, on the shoe {#shoe} (sheet {@on_handle}).
-- The top of the cage (cage handle, SSD holder) is taken, the bridge is on the right, the camera sockets are on the left: FZ-1 uses only the front face of the cage bottom.
+- The top of the cage (cage handle, SSD holder) is taken, the bridge is on the right, the camera sockets are on the left: FZ-1 uses only the front end of the cage bottom.
 
 ![The control box on a stand leg](overview-operator)
 
 ## Mounting to the cage — the rail (`cad/rail.scad`)
 
-- The 110 × 6 mm flange sits against the front face of the cage bottom ({A}, sheet {@rail_fl}):
-  - **two M4 × 10 countersunk screws {#m4x10}** (DIN 7991) in the middle, into the lens support block of the cage (slots ±2.5 mm; the heads are flush, because a bracket may stand in front of the flange);
-  - **and/or two 1/4″ rail screws {#qlow}** (1/4″-20 × 1/2″, low head — button or flat camera type, Ø11–12, up to 3.5 mm high) **with M6 washers {#w6}** at the ends, into the pair of 1/4″ holes (the ±4 mm slots reach the threads whatever the estimation error). A screw with a tall cylindrical head will not fit: with the Olympus, the ZOOM motor unit is 1 mm in front of it.
-- First the test piece `rail-test-flange` (the flange of the rail with a short guide): hold it in place and check the screws.
-- At the back, the lower part of the flange, from the level of the cage dovetail down, is recessed by 1.5 mm, so the flange does not rest on the dovetail.
+- The 113 × 6 mm flange goes on the front of the cage bottom ({A}, sheet {@rail_fl}). The front end of the bottom is a step: the middle stands forward, and the faces with the 1/4″ holes lie 22.7 mm deeper. So the flange has a block on each side that reaches these faces:
+  - **two 1/4″ rail screws {#qlow}** (1/4″-20 × 1/2″) **with M6 washers {#w6}** are the main fastening. Their heads are sunk in the pockets of the blocks, under them is a 5 mm wall, and ≈ 6 mm of thread goes into the cage; slots ±3.2 mm. The head is low (button or flat camera type, Ø11–12); an ordinary cap head fits too;
+  - **two M4 × 10 countersunk screws {#m4x10}** (DIN 7991) in the middle are the second support; slots ±1.2 mm, heads ≈ 1.2 mm below the face. A gap of 0.6 mm stays here between the flange and the cage: do not close it.
+- Order: the 1/4″ screws finger-tight → M4 finger-tight → the guide to the middle of the lens → tighten the 1/4″ screws (≈ 1–1.3 N·m) → M4 until they just touch. If a 1/4″ screw bottoms in its hole and does not clamp, add a second M6 washer.
+- First the test piece `rail-test-flange` (the flange of the rail with a short guide): the blocks must rest on the deeper faces and the screws must go into the threads. The sizes of the step and the holes are from photos, ±0.5 mm.
 - The guide is 30 × 14 × 104 mm. On its top are the pockets for the M4 nuts {#nm4}: nine on each side, every 10 mm, numbered 1–9. Between the nut and the bracket there is a solid 5 mm wall.
 
 ## Motor units and brackets (`cad/motor_unit.scad`, `cad/rail.scad`)
@@ -136,7 +139,7 @@ A thin band cut “at 74” fits both the Nikon focus and the Olympus zoom.
 
 - **92 × 52 × 34 mm** (50 mm with the encoder knob; the GX12 sockets stick out by 9 mm): the box base {#base}; the box lid {#lid}, which is also the front panel (graphite with orange letters and edge); the encoder knob {#knob}, Ø15, for a knurled or a flatted shaft; the button plungers {#button} BACK (marked НАЗАД) and OK.
 - **Inside, everything is soldered:**
-  - the board {#board} — a 6 × 8 cm perfboard cut to **73.3 × 34 mm** (28 × 13 holes), on 3 posts with M3 inserts (three M3 × 6 button-head screws {#m3x6b}). Soldered to it: the Nano {#nano} (LGT8F328P) on its own pins (USB-C in the window of the left end), two TMC2209 drivers {#tmc} (V985; pins along the board; both turned the same way), capacitors C1, C2 100 µF, resistors R1–R5 lying flat;
+  - the board {#board} — a 6 × 8 cm perfboard cut to **73.3 × 34 mm** (28 × 13 holes), on 3 posts with M3 inserts (three M3 × 6 button-head screws {#m3x6b}). Soldered to it: the Nano {#nano} (LGT8F328P) on its own pins (USB-C in the window of the left end), two TMC2209 drivers {#tmc} (V985; pins along the board; both turned the same way), capacitors C1, C2 100 µF, resistors R1–R5 lying flat. A factory board can be ordered instead of the perfboard, two-layer {#pcb2} or single-sided {#pcb1}: {F};
   - under the board: a resettable fuse F1 0.5 A and the diode D1 (SS34);
   - the MP1584 module {#mp} (9–12 → 5 V) on the bottom, on foam tape {#foam}, under the end of the board;
   - the nRF24 radio module {#nrf} (mini, SMD) standing in the grooves of two ribs at the rear wall, 7 wires soldered to the board;
@@ -212,9 +215,9 @@ A 128×64 screen, the encoder knob {#knob}, the buttons OK and BACK (marked ОК
 - **Motors:** two 28BYJ-48 motors {#motor} (5 V) converted to bipolar: under the blue cap of the motor, cut the track that joins the centre taps of the windings (the red wire is no longer needed); the coils are orange–pink and yellow–blue. They are driven by the TMC2209 drivers {#tmc} in the control box: the quiet StealthChop mode, the current set by the firmware over UART (do not turn the VREF trimmer), no heatsinks needed (0.12–0.3 A). If a ring turns out to be too stiff, the fallback is a NEMA 17 17HS4023 with the same drivers (it needs another motor housing). The PM15S-020 (NMB) was rejected: its torque is ~2.5 mN·m at most.
 - **Gearing:** module 0.8 (the follow-focus standard). The motor pinion {#pinion} has 18 teeth, the ring gears have 80–111, ratio 4.4–6.2.
 - **nRF24 radio module {#nrf}** (nRF24L01+ mini, SMD): 3.3 V from the 3V3 pin of the Nano. If there is no 3V3 or it sags, use a mini AMS1117-3.3 module from +5 V (not included in the model; there is ~6 mm of height under the board).
-- **OLED module — Estardyn / РКС 210991** (SH1106, I2C, EC11, buttons BACK and CONFIRM). Pins on the back (from the seller’s photo): CONFIRM, OLED_SDA, OLED_SCL, ENCODER_PUSH, ENCODER_TRA, ENCODER_TRB, BAK, GND, 3V3-5V. The “3V3-5V” supply pin has its own regulator: feed it from +5 V. Dimensions taken from a photo (±0.3–0.5 mm): holes ±29.65 / ±14.7 from the centre of the 64.9 × 35 board; encoder axis (21.1; −0.5); BACK (20.7; 12.0); CONFIRM (20.9; −12.5); visible area 31.4 × 16.7 centred at (−10.9; 1.7). The screen works in text mode (a 1 KB buffer would not fit into 2 KB of RAM).
+- **OLED module — Estardyn / РКС 210991** (SH1106, I2C, EC11, buttons BACK and CONFIRM). Pins on the back (from the seller’s photo): CONFIRM, OLED_SDA, OLED_SCL, ENCODER_PUSH, ENCODER_TRA, ENCODER_TRB, BAK, GND, 3V3-5V. The “3V3-5V” supply pin has its own regulator: feed it from +5 V. Dimensions taken from a photo (±0.3–0.5 mm): holes ±29.5 / ±14.5 from the centre of the 64.5 × 34.5 board; encoder axis (21.3; 0); BACK (21.2; 12.2); CONFIRM (21.2; −11.9); visible area 31.4 × 16.7 centred at (−11.0; 1.5). The screen works in text mode (a 1 KB buffer would not fit into 2 KB of RAM).
 - **Motor unit:** the motor goes in from behind until its ears rest on the front wall of the motor housing {#mbody} (two M3 × 6 cap screws {#m3x6} into the inserts), the motor cover is held by two screws in the rear posts; the cable enters FROM THE SIDE near the cover (straight away from the lens and the camera) and is held by a cable tie {#tie} inside: if the cable is pulled, the tie and the wall take the load and not the solder joints. The motor pinion is pushed onto the shaft to the bottom of its hole.
-- **Cables:** 4 × 0.2 mm² from each motor unit to a GX12-4 plug {#plug} at the control box. With the control box on a stand leg, ~1.5 m: up the leg to the head (cable ties every 15–20 cm), with a loop of slack at the head for ±180° of rotation (do not turn the head more than one turn in one direction); the 9–12 V supply runs down the leg. With the control box on the cage handle ~0.5 m is enough and no loop is needed (the box turns together with the camera); power comes from a battery on the rig or a power bank with a PD 9/12 V trigger board.
+- **Cables:** 4 × 0.2 mm² from each motor unit to a GX12-4 plug {#plug} at the control box. With the control box on a stand leg, ~1.5 m: up the leg to the head (cable ties every 15–20 cm), with a loop of slack at the head for ±180° of rotation (do not turn the head more than one turn in one direction); the 9–12 V supply runs down the leg. With the control box on the cage handle: ZOOM ~0.8 m, FOCUS ~0.6 m, in front of the box to the left side of the cage, down the front left post, then under the cage to the motors; no loop is needed (the box turns together with the camera); power comes from a battery on the rig or a power bank with a PD 9/12 V trigger board.
 - **Look:** graphite + orange. The motor covers are orange with black letters; the box lid is graphite with orange letters and edge (both in the same plastic, with a filament change at 0.6 mm); the plungers are orange; the connector labels on the ends are engraved and filled with white paint.
 
 ## Parts
@@ -231,7 +234,7 @@ The full list with numbers, quantities and what is already there is in {A}, shee
 The same with pictures is in {A}, sheet {@measure}; here the names of the parameters in the models are added.
 
 1. **Lens rings** (all 6): Ø over the rubber with calipers (in two places), the width of the ribbed part, the distance from the front face of the cage bottom to the middle of the ring; whether the ring moves along the axis when zooming or focusing; the “bag test”: the weight of a bag on a thread wound around the ring at which the ring starts to move.
-2. **Cage, front face of the bottom:** whether the lens support block has M4 threads and how deep they are; the distance between the two 1/4″ holes and their height; the height of the lens axis above the underside of the cage (`h_ax`); how far the camera grip sticks out on the right. The easiest way is to print `rail-test-flange` and hold it in place, plus a photo of the front face with a ruler.
+2. **Cage, front end of the bottom:** how much deeper than the middle the faces with the 1/4″ holes lie (22.7 mm in the model); the distance between these holes (85.9 mm), their height and thread depth; whether there are M4 threads in the middle, how deep they are and how far apart (27.3 mm); the height of the lens axis above the underside of the cage (`h_ax`); how far the camera grip sticks out on the right. The easiest way is to print `rail-test-flange` and hold it in place, plus photos of the front end with a ruler, from the front and from below.
 3. **TA-QRTH cage handle:** the thickness of the lips of its receiver (the neck of the shoe is 2.0 mm), whether there is a stop pin; whether there is a free 1/4″ thread (for the stud).
 4. **Stand leg:** its Ø where the control box will be (→ the length of the M5 screws {#m5}).
 5. **OLED module** (its layout was taken from a photo): the height of the encoder body above the board (`enc_h`, 6.5 mm in the model) and of the buttons (`sw_h`, 2.5 mm); the encoder shaft: its length and type, flatted or knurled (one of the two encoder knob files fits it); 15 mm is fine, 20 mm must be shortened by 4–5 mm. The easiest way is to print the box lid `box-lid_x1` and hold it in place.
@@ -244,16 +247,19 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 **`cad/`** — OpenSCAD models (OpenSCAD 2026.10.11):
 
 - `rail.scad` — the rail, brackets, ring gears, the assembly at the lens and the checks. `part`: rail | test_flange | arm_r | arm_l | ring | ring_set | assembly | check | plate | echo (table of rings); `lens_i` 0 Nikon / 1 Lumix / 2 Olympus; `drv` 0 zoom / 1 focus; `ring_id` — your own hole Ø; `chk` 1–7; `uni = true` — UNI rings instead of the ring gears (`uni_detail = true` — in detail, for pictures).
-- `old-rail/` — the old version of the rail and brackets (issue 2): `rail_old.scad` and `stl/`; it does not fit the new one.
+- `old-rail/` — the old version of the rail and brackets (issue 2, with the new flange of 27 Dec 2026): `rail_old.scad` and `stl/`; parts of the two versions do not fit each other.
 - `uni_ring.scad` — UNI rings. `part`: band | spacer | plate (printing) | wrap | pair | joint (pictures) | echo (numbers, pitch, strain, which number for which Ø) | check (the lock; `D_use`, `tail_x`).
 - `motor_unit.scad` — the motor unit (motor housing, motor covers “ЗУМ” (zoom) and “ФОКУС” (focus), test piece); assembly notes in the header.
 - `control_box.scad` — the control box; assembly notes in the header; checks `chk` 1–6.
 - `leg_clamp.scad` — the clamp for a stand leg: base | jaw | assembly | with_box | exploded | plate.
 - `handle_mount.scad` — the shoe for the cage handle: print | assembly | with_box | check.
-- `render/` — detailed models of the bought parts, the camera, the cage and the lenses, and the Blender scenes for all pictures (the printed parts are taken straight from the models in this folder).
+- `render/` — exact models of the bought parts, the camera, the cage, the lenses, the head and the stand (`real/`), and the Blender scenes for all pictures; the printed parts are taken straight from the models in this folder.
+- `tools/voxfem.cpp` — a strength calculation of a printed part straight from its STL (finite elements).
 - `pinion_28byj48.scad` — the motor pinion (18 teeth); `test_mesh.scad` — the test piece for the mesh and the shaft fit (distances between the axes 39.05 / 39.2 / 39.35 mm, holes A/B/C 5.05 × 3.0 / 5.15 × 3.1 / 5.25 × 3.2); `lib/` — gears and style (chamfers, gussets, inserts).
 - `stl/` — everything to print, `stl/rings/` — 24 ring gears (6 rings × 4 hole Ø).
 - Export: `openscad --backend=manifold --export-format binstl -D 'part="…"' -o stl/….stl file.scad`.
+
+**`pcb/`** — the factory board of the control box, two-layer and single-sided: KiCad projects, order files (`fab/`), drawings (`drawings/`), instruction 8 (`docs/`), and the programs that made and checked all this (`tools/`).
 
 **`firmware/`** — the firmware of the control box: `FZ1/` (the sketch: `FZ1.ino`, movement `motion.*`, screen and menu `ui.*`, `oled.*`, radio `radio.*`, drivers `tmc.*`, settings `store.*`, pins `config.h`), `build.sh`, `upload.sh`, `test/` (movement simulation and screen check), `vendor/lgt8fx-3.2.2/` (the board core; `get-core.sh` downloads it).
 
@@ -261,8 +267,8 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 
 ## Status
 
-- Checked in the models: nothing intersects (rail: 21 checks with the ring gears and the same 21 with UNI; control box 6; motor unit; shoe; UNI lock 9; the detailed models of the bought parts against the printed ones); the mesh of the 18/80 pair over the whole pitch (`test_mesh.scad`).
+- Checked in the models: nothing intersects (rail: 21 checks with the ring gears and the same 21 with UNI; control box 6; motor unit; shoe; UNI lock 9; the exact models of the camera, the cage and the bought parts against the printed ones); the mesh of the 18/80 pair over the whole pitch (`test_mesh.scad`).
 - The board connections were compared by a script with the pins in the firmware (`firmware/FZ1/config.h`): 21 out of 21 match.
 - The firmware was checked with the movement simulation and the screen check; the chain “KC608 controller → app → bridge” with the box was checked against a bridge simulator. Firmware version 1 was written into a real Nano on 8 Dec 2026.
-- ⏳ Not verified on hardware: the rail {#rail} and the brackets {#armr}, {#arml} in their present form have not been printed yet. The sizes of the rings, the cage, the cage handle and the camera grip are estimates; the pin layout of the modules is the typical one; the radio, the screen, the buttons, the 12 V supply, and the speed and current of the 28BYJ-48 on a real ring have not been tried; firmware version 2 has not been run on the board.
-- ⏳ To find out from the test pieces: on which axle the pair turns easily and almost without play; which hole, A, B or C, fits the shaft tightly; whether the rail flange matches the cage; whether the box lid fits the OLED module.
+- ⏳ Not verified on hardware: the rail {#rail} and the brackets {#armr}, {#arml} in their present form have not been printed yet; the factory boards have not been made or switched on. The sizes of the rings, the cage, the cage handle and the camera grip are estimates; the pin layout of the modules is the typical one; the radio, the screen, the buttons, the 12 V supply, and the speed and current of the 28BYJ-48 on a real ring have not been tried; firmware version 2 has not been run on the board.
+- ⏳ To find out from the test pieces: on which axle the pair turns easily and almost without play; which hole, A, B or C, fits the shaft tightly; whether the blocks of the rail flange rest on the cage and the screws go into the threads; whether the box lid fits the OLED module.
