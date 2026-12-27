@@ -77,7 +77,7 @@ def files(pdf):
     for f in sorted(os.listdir(os.path.join(H, "cad", "stl"))):
         if f.endswith(".stl"): W["STL/" + f] = os.path.join(H, "cad", "stl", f)
     assert {os.path.basename(k) for k in W} == {v.stl for v in parts.I.values() if v.stl}, "STL и parts.py расходятся"
-    for f in ("bridge_case.scad", "style.scad", "build.sh"): W["OpenSCAD/" + f] = os.path.join(H, "cad", f)
+    for f in ("bridge_case.scad", "style.scad", "glyphs.scad", "build.sh"): W["OpenSCAD/" + f] = os.path.join(H, "cad", f)
     for n, k in enumerate(MAIN, 1):
         W["Зображення/%02d-%s.jpg" % (n, k)] = os.path.join(H, "pics", "uk", k + ".jpg")
         if k.endswith(("-parts", "-angles", "-wiring")): W["Зображення/English/%02d-%s.jpg" % (n, k)] = os.path.join(H, "pics", "en", k + ".jpg")
