@@ -143,7 +143,7 @@ In detail, with all commands and packets: [how it works](docs/how-it-works.en.md
 | 5 | FZ-1 and the bridge — flashing | [FLASHING.md](focus-zoom-module/FLASHING.md) | in the FZ-1 and bridge releases |
 | 6 | BMPCC bridge — user guide, with the case | [bridge.en.md](docs/bridge/bridge.en.md) | in the bridge release |
 | 7 | BMPCC Control — user guide | [app.en.md](docs/app/app.en.md) | in the app release |
-| 8 | FZ-1 — factory board, 26 sheets | [sources](focus-zoom-module/pcb) | in the FZ-1 release |
+| 8 | FZ-1 — factory board, 27 sheets | [sources](focus-zoom-module/pcb) | in the FZ-1 release |
 | 9 | Printing on Bambu Lab | [bambu.en.md](docs/bambu/bambu.en.md) | in the FZ-1 release |
 
 All of them are in Ukrainian and English. For developers: [how it works](docs/how-it-works.en.md), [building and tests](docs/build.en.md).

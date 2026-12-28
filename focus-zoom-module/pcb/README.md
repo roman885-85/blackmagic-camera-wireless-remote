@@ -12,25 +12,25 @@ Two boards to choose from. Either one takes the place of the perfboard (19) in t
 | Can be made at home | no | yes, with the 1:1 template |
 | Best for | **anyone ordering from a factory** | those who make the board themselves or cannot order a two-layer one |
 
-**Status on 27.12.2026: checked in the model only.** No board has been made, soldered or powered yet.
+**Status on 28.12.2026: checked in the model only.** No board has been made, soldered or powered yet.
 
 ## Where to start
 
-Document no. 8: `8-FZ-1-factory-board-en.pdf` in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), 26 sheets. It covers everything step by step: choosing the board, ordering, parts, soldering, wires, fitting into the box, first switch-on, faults.
+Document no. 8: `8-FZ-1-factory-board-en.pdf` in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), 27 sheets. It covers everything step by step: choosing the board, ordering, parts, soldering, wires, fitting into the box, first switch-on, faults.
 
 ## How to order
 
-1. Upload one archive to the factory’s site without unpacking it: `fab/FZ-1-PCB-2-v1-gerber.zip` or `fab/FZ-1-PCB-1-v1-gerber.zip`.
+1. Upload one archive to the factory’s site without unpacking it. For PCBWay: `fab/FZ-1-PCB-2-v1-PCBWay.zip` or `fab/FZ-1-PCB-1-v1-PCBWay.zip`. For JLCPCB and other factories: `fab/FZ-1-PCB-2-v1-gerber.zip` or `fab/FZ-1-PCB-1-v1-gerber.zip`. The board in both is the same; only the file names and the way the pad shapes are written differ, so that the preview on the PCBWay site is complete.
 2. Parameters: FR-4, 1.6 mm thick, 35 µm copper (1 oz), 73.3 × 34 mm, green mask, white silkscreen, lead-free HASL. Layers: 2 for PCB-2, 1 for PCB-1.
-3. To have JLCPCB fit the small parts of PCB-2, add `fab/FZ-1-PCB-2-v1-BOM-JLCPCB.csv` and `fab/FZ-1-PCB-2-v1-CPL-JLCPCB.csv`.
+3. To have the factory fit the small parts of PCB-2, add its two files. PCBWay: `fab/FZ-1-PCB-2-v1-BOM-PCBWay.csv` and `fab/FZ-1-PCB-2-v1-Centroid-PCBWay.csv`. JLCPCB: `fab/FZ-1-PCB-2-v1-BOM-JLCPCB.csv` and `fab/FZ-1-PCB-2-v1-CPL-JLCPCB.csv`.
 
-The field names of the JLCPCB and PCBWay forms are in document no. 8, sheets 11–13.
+The PCBWay and JLCPCB forms, field by field, are in document no. 8, sheets 11–14.
 
 ## What is in the folder
 
 | Folder | Contents |
 |---|---|
-| `fab/` | gerber archives with drill files, parts lists (BOM), SMD placement (CPL), IPC-356 netlist (`.d356`) for the factory’s electrical test |
+| `fab/` | gerber archives with drill files, parts lists (BOM), SMD placement (CPL, Centroid), IPC-356 netlist (`.d356`) for the factory’s electrical test |
 | `drawings/` | PDF: A3 schematic, layout 2:1 and layers 1:1, fabrication drawing with the drill table, assembly drawings, 1:1 template for making PCB-1 at home |
 | `docs/` | the scripts and pictures document no. 8 is built from; the build puts it in `docs/uk` and `docs/en` |
 | `3d/` | GLB models of the empty boards; the STEP models and the boards with their parts are in the [release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); `placement.json` gives the positions of parts, pads and links in the box coordinates |

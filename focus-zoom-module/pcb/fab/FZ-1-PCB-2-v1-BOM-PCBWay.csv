@@ -1,0 +1,9 @@
+Item #,Designator,Qty,Manufacturer,Mfg Part #,Description / Value,Package/Footprint,Type,Your Instructions / Notes
+1,C3,1,Samsung,CL31A106KBHNNNE,"10uF, ceramic 1206, 50 V, X5R",1206,SMD,LCSC C13585
+2,"C4,C5,C6",3,Samsung,CL31B104KBCNNNC,"100nF, ceramic 1206, 50 V, X7R",1206,SMD,LCSC C24497
+3,D1,1,MDD,SS34,"SS34, Schottky diode 3 A 40 V, SMA case",SMA,SMD,LCSC C8678. Cathode band towards the bar printed on the board.
+4,F1,1,Littelfuse,MINISMDC050F-2,"0.5A PTC, resettable fuse 1812, 0.5 A, 24 V",1812,SMD,LCSC C2649901. No polarity.
+5,R1,1,UNI-ROYAL,1206W4F4702T5E,"47k, resistor 1206, 1 %, 0.25 W",1206,SMD,LCSC C25833
+6,"R2,R3,R4",3,UNI-ROYAL,1206W4F1002T5E,"10k, resistor 1206, 1 %, 0.25 W",1206,SMD,LCSC C17902
+7,"R5,R6,R7,R8,R9",5,UNI-ROYAL,1206W4F1001T5E,"1k, resistor 1206, 1 %, 0.25 W",1206,SMD,LCSC C4410
+8,"C1,C2",2,CX (Chengxing),KM107M025E11RR0VH2FP0,"100uF 25V, electrolytic, dia. 6.3 x 11, pitch 2.5","radial 6.3 x 11, pitch 2.5",DNS,Do not fit. The customer solders it by hand.

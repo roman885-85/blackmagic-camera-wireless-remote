@@ -37,7 +37,7 @@ def boards():
 
 
 def verify(): py("звірка з макетною платою", "verify.py", show="з'єднань|помилок"); py("звірка: чи ловить помилки", "verify.py", "--selftest", show="[Пп]іймано|САМО")
-def fab(): py("файли для фабрики", "export.py", "fab"); py("файли прочитано назад", "check_fab.py", os.path.join(K.WORK, "fab-img"), show="gerber.zip|контур|отвори|кола з|ФАЙЛИ")
+def fab(): py("файли для фабрики", "export.py", "fab"); py("файли прочитано назад", "check_fab.py", os.path.join(K.WORK, "fab-img"), show="gerber.zip|PCBWay|контур|отвори|кола з|ФАЙЛИ")
 def three(): py("3D", "export.py", "3d")
 def box(): py("плата в коробці", "check_cad.py", show="полиця|ПЕРЕВІРКИ"); py("коробка: чи ловить зіткнення", "check_cad.py", "--selftest", show="САМО")
 def pics(): py("шари й схема", "export.py", "svg"); py("знімки, яких бракує", "render.py", show=".")

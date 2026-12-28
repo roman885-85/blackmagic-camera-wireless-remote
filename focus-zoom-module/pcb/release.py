@@ -3,7 +3,7 @@
 """заводська плата FZ-1 — готовий набір: python3 -B release.py <куди> [--folder папка]
 Архіви gerber, креслення, KiCad, знімки, інструкція 8 двома мовами, README; 3D-моделі — другим архівом (разом більше 30 МіБ). --folder — усе просто папкою."""
 import os, sys, zipfile, hashlib, shutil, subprocess
-H = os.path.dirname(os.path.abspath(__file__)); NAME, DATE = "FZ-1-zavodska-plata-2026-12-27-v7", ("27.12.2026", "27 Dec 2026")
+H = os.path.dirname(os.path.abspath(__file__)); NAME, DATE = "FZ-1-zavodska-plata-2026-12-28-v7", ("28.12.2026", "28 Dec 2026")
 UK = """FZ-1 — ЗАВОДСЬКА ПЛАТА ЗАМІСТЬ МАКЕТНОЇ
 Українською — тут, English — below.
 
@@ -15,9 +15,11 @@ PCB-2 — двостороння (53). Радимо всім, хто замов�
 PCB-1 — одностороння (54). Для тих, хто робить плату сам або не може замовити двосторонню.
 
 ЯК ЗАМОВИТИ
-1. Завантажити на сайт фабрики один архів, не розпаковуючи: fab/FZ-1-PCB-2-v1-gerber.zip або fab/FZ-1-PCB-1-v1-gerber.zip.
+1. Завантажити на сайт фабрики один архів, не розпаковуючи.
+   PCBWay: fab/FZ-1-PCB-2-v1-PCBWay.zip або fab/FZ-1-PCB-1-v1-PCBWay.zip.
+   JLCPCB та інші: fab/FZ-1-PCB-2-v1-gerber.zip або fab/FZ-1-PCB-1-v1-gerber.zip.
 2. Параметри: FR-4, товщина 1,6 мм, мідь 35 мкм (1 oz), 73,3 × 34 мм, шарів 2 для PCB-2 або 1 для PCB-1, маска зелена, написи білі, покриття HASL без свинцю.
-3. Щоб дрібні деталі PCB-2 поставила фабрика JLCPCB, додати файли BOM-JLCPCB і CPL-JLCPCB з папки fab.
+3. Щоб дрібні деталі PCB-2 поставила фабрика, додати з папки fab: для PCBWay — BOM-PCBWay і Centroid-PCBWay, для JLCPCB — BOM-JLCPCB і CPL-JLCPCB.
 Усе по кроках, до першого вмикання, — «8. FZ-1 — заводська плата.pdf».
 
 ПАПКИ
@@ -30,7 +32,7 @@ kicad — вихідні проєкти для KiCad 10.
 ВАЖЛИВО
 Плати перевірено лише на комп’ютері: жодної ще не виготовлено, не спаяно й не ввімкнено.
 До паяння порівняйте написи на своїх модулях із написами на платі.
-Лишаєте старий корпус блока, а його основу (1) надруковано до 27.12.2026? Тоді підріжте в ній один стовпчик: інструкція 8, аркуш 23.
+Лишаєте старий корпус блока, а його основу (1) надруковано до 27.12.2026? Тоді підріжте в ній один стовпчик: інструкція 8, аркуш 24.
 """ % DATE[0]
 EN = """FZ-1 — FACTORY BOARD INSTEAD OF THE PERFBOARD
 
@@ -42,9 +44,11 @@ PCB-2, two-layer (53). Recommended for anyone ordering from a factory: plated ho
 PCB-1, single-sided (54). For those who make the board themselves or cannot order a two-layer one.
 
 HOW TO ORDER
-1. Upload one archive to the factory’s site without unpacking it: fab/FZ-1-PCB-2-v1-gerber.zip or fab/FZ-1-PCB-1-v1-gerber.zip.
+1. Upload one archive to the factory’s site without unpacking it.
+   PCBWay: fab/FZ-1-PCB-2-v1-PCBWay.zip or fab/FZ-1-PCB-1-v1-PCBWay.zip.
+   JLCPCB and others: fab/FZ-1-PCB-2-v1-gerber.zip or fab/FZ-1-PCB-1-v1-gerber.zip.
 2. Parameters: FR-4, 1.6 mm thick, 35 µm copper (1 oz), 73.3 × 34 mm, 2 layers for PCB-2 or 1 for PCB-1, green mask, white silkscreen, lead-free HASL.
-3. To have JLCPCB fit the small parts of PCB-2, add the BOM-JLCPCB and CPL-JLCPCB files from the fab folder.
+3. To have the factory fit the small parts of PCB-2, add from the fab folder: for PCBWay, BOM-PCBWay and Centroid-PCBWay; for JLCPCB, BOM-JLCPCB and CPL-JLCPCB.
 Everything step by step, up to the first switch-on: “8. FZ-1 — factory board.pdf”.
 
 FOLDERS
@@ -57,7 +61,7 @@ kicad — source projects for KiCad 10.
 IMPORTANT
 The boards have been checked on a computer only: none has been made, soldered or powered yet.
 Before soldering, compare the names on your modules with those on the board.
-Keeping the old control box, with a base (1) printed before 27 Dec 2026? Then trim one post in it: instruction 8, sheet 23.
+Keeping the old control box, with a base (1) printed before 27 Dec 2026? Then trim one post in it: instruction 8, sheet 24.
 """ % DATE[1]
 PICS = ["pcb-three", "pcb2-top", "pcb2-bottom", "pcb1-top", "pcb1-bottom", "pcb2-box", "pcb1-box", "pcb2-wired", "pcb1-wired"]
 def files(tmp):
@@ -77,7 +81,7 @@ def files(tmp):
     return W
 def pack(p, top, W, text):
     with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        if text: i = zipfile.ZipInfo(top + "/ПРОЧИТАЙТЕ — README.txt", (2026, 12, 27, 12, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, text)
+        if text: i = zipfile.ZipInfo(top + "/ПРОЧИТАЙТЕ — README.txt", (2026, 12, 28, 12, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, text)
         for k, v in W.items(): i = zipfile.ZipInfo.from_file(v, top + "/" + k); i.compress_type = zipfile.ZIP_STORED if v.endswith((".jpg", ".zip")) else zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, open(v, "rb").read())
     with zipfile.ZipFile(p) as z:
         assert z.testzip() is None

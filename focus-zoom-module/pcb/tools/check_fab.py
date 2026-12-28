@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Файли для фабрики, прочитані назад: архіви fab/*.zip розбирає власний код (gerb.py), без KiCad, і звіряє з netlist, вивантаженим зі схеми.
 #   python3 check_fab.py [тека для картинок]        потрібен numpy (якщо його немає — береться Python із Blender)
-import math, os, re, subprocess, sys, zipfile
+import csv, math, os, re, subprocess, sys, zipfile
 sys.dont_write_bytecode = True; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 try: import numpy as np
 except ImportError:
@@ -134,6 +134,28 @@ def board(num, view, say=print):
     return bad
 
 
+def pcbway(num, say=print):                           # набір для PCBWay: ті самі шари й отвори; назви — за таблицею фабрики; площадки — без параметрів у макросах
+    n = NAME[num]; bad = []; rd = lambda s: {f[len(n) + 1:]: z.read(f).decode("utf-8") for z in (zipfile.ZipFile(os.path.join(K.PCB, "fab", n + s)),) for f in z.namelist()}
+    A, B = rd("-gerber.zip"), rd("-PCBWay.zip"); A = {f.rsplit(".", 1)[0]: t for f, t in A.items()}; want = ["B_Cu.gbr", "B_Mask.gbr", "B_Silkscreen.gbr", "Edge_Cuts.gbr"] + (["F_Cu.gbr", "F_Mask.gbr", "F_Paste.gbr"] if num == 2 else []) + ["F_Silkscreen.gbr", "NPTH.drl"] + (["PTH.drl"] if num == 2 else []) + ["job.gbrjob"]; dif = 0
+    if sorted(B) != want or {f.rsplit(".", 1)[0] for f in B} != set(A): bad.append("PCBWay, перелік файлів: %s" % sorted(B))
+    for f, t in B.items():
+        o = A.get(f.rsplit(".", 1)[0], "")
+        if "/Users/" in t or "/private/" in t: bad.append("PCBWay, шляхи комп'ютера: " + f)
+        if f.endswith(".gbr"):
+            if "$" in t or "RoundRect," in t: bad.append("PCBWay, макрос із параметрами: " + f)
+            a, b = gerb.gerber(o, BOX)[0].a, gerb.gerber(t, BOX)[0].a; k = int((a != b).sum()); dif += k
+            if k or not b.any(): bad.append("PCBWay, шар не той: %s, точок %d" % (f, k))
+        elif f.endswith(".drl"):
+            a, b = gerb.excellon(o), gerb.excellon(t)
+            if a[1] != b[1] or sorted(a[0]) != sorted(b[0]): bad.append("PCBWay, отвори не ті: " + f)
+    if num == 2:
+        L = lambda s, **k: list(csv.reader(open(os.path.join(K.PCB, "fab", n + s), encoding="utf-8-sig", newline=""), **k))[1:]; mine = {r: (q[4], q[7]) for q in L("-BOM-PCBWay.csv") for r in q[1].split(",")}; main = {r: q[6] for q in L("-BOM.csv", delimiter=";") for r in q[0].split(", ")}; pos = {q[0]: (q[2], q[3], q[4], float(q[5])) for q in L("-Centroid-PCBWay.csv")}
+        if {r: v[0] for r, v in mine.items()} != main: bad.append("PCBWay, список деталей не збігається з основним")
+        if {r for r, v in mine.items() if v[1] == "SMD"} != set(pos) or {r for r, v in mine.items() if v[1] != "SMD"} != {"C1", "C2"}: bad.append("PCBWay, не ті деталі для фабрики")
+        if pos != {q[0]: (q[1], q[2], "T", float(q[4])) for q in L("-CPL-JLCPCB.csv")}: bad.append("PCBWay, розстановка не та")
+    say("%s-PCBWay.zip: файлів %d, відмінних точок у шарах %d, отвори ті самі%s" % (n, len(B), dif, "; деталей для фабрики %d" % len(pos) if num == 2 else "")); return bad
+
+
 def picture(view, num, G, I, drill):                  # вигляд готової плати з прочитаних файлів: верх і низ (низ — як у руках, дзеркально)
     base, MASK, CU, PAD, SILK = [np.array(c, float) for c in ((168, 156, 104), (18, 92, 45), (30, 118, 62), (208, 210, 214), (244, 244, 240))]; os.makedirs(view, exist_ok=True); h = np.zeros(I["B"].shape, bool); H = gerb.Pic(*BOX); O = gerb.Pic(*BOX)
     for x, y, d in drill: H.cap(x, y, x, y, d / 2)
@@ -146,5 +168,5 @@ def picture(view, num, G, I, drill):                  # вигляд готов�
 
 if __name__ == "__main__":
     v = [a for a in sys.argv[1:] if a[0] != "-"]; bad = []
-    for n in (2, 1): b = board(n, v[0] if v else None); bad += b; print("   " + ("зауважень немає" if not b else "ПОМИЛКИ:\n      " + "\n      ".join(b)))
+    for n in (2, 1): b = board(n, v[0] if v else None) + pcbway(n); bad += b; print("   " + ("зауважень немає" if not b else "ПОМИЛКИ:\n      " + "\n      ".join(b)))
     print("ФАЙЛИ ДЛЯ ФАБРИКИ: %s" % ("помилок немає" if not bad else "помилок %d" % len(bad))); sys.exit(1 if bad else 0)

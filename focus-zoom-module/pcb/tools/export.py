@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Вивантаження з KiCad: об'ємні моделі (3d/), файли для фабрики (fab/), шари для креслень.   python3 export.py 3d|fab|svg
+# Вивантаження з KiCad: об'ємні моделі (3d/), файли для фабрики (fab/), шари для креслень.   python3 export.py 3d|fab|pcbway|svg
 import csv, io, json, math, os, re, shutil, sys, zipfile
 sys.dont_write_bytecode = True
 import kicad as K, glb
@@ -138,19 +138,56 @@ def bom(num):                                         # деталі плати:
 def swap(path, a, b): t = open(path, encoding="utf-8").read(); assert t.count(a) == 1, (path, a); open(path, "w", encoding="utf-8").write(t.replace(a, b))
 
 
+def plot(num, src, own, g, *opt):                     # шари, свердління і файл завдання — в одну теку
+    n = NAME[num]; os.makedirs(g, exist_ok=True)
+    for f in os.listdir(g): os.remove(os.path.join(g, f))
+    K.cli("pcb", "export", "gerbers", "-o", g + "/", "-l", LAY[num], "--use-drill-file-origin", "--subtract-soldermask", "--precision", "6", *opt, own)      # шари — зі звичайної копії: у її площадок лишаються номери й кола; отвори — з копії без металізації
+    K.cli("pcb", "export", "drill", "-o", g + "/", "--format", "excellon", "--drill-origin", "plot", "-u", "mm", "--excellon-zeros-format", "decimal", "--excellon-separate-th", "--generate-report", "--report-path", os.path.join(K.WORK, n + "-drill.rpt"), src)
+    if num == 1:                                      # PTH порожній: металізованих отворів у односторонньої плати немає
+        os.remove(os.path.join(g, n + "-PTH.drl")); cu, = [f for f in os.listdir(g) if "-B_Cu." in f]; swap(os.path.join(g, cu), "TF.FileFunction,Copper,L2,Bot*", "TF.FileFunction,Copper,L1,Bot*"); swap(os.path.join(g, n + "-NPTH.drl"), "TF.FileFunction,NonPlated,1,2,NPTH", "TF.FileFunction,NonPlated,1,1,NPTH")
+    job(os.path.join(g, n + "-job.gbrjob"), num)
+
+
+def pack(g, z):
+    fs = sorted(os.listdir(g))
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as q:
+        for f in fs: q.write(os.path.join(g, f), f)
+    print("%s: %s" % (os.path.basename(z), ", ".join(fs)))
+
+
+def flat(t):                                          # заокруглені площадки: макрос KiCad із параметрами → макрос із готовими числами на кожну форму
+    """Переглядач на сайті PCBWay не читає від'ємних параметрів макросу, а KiCad пише їх завжди: шар на картинці пропадає. Форма й числа не змінюються."""
+    m = re.search(r"^%AMRoundRect\*\n(.*?)\*%\n", t, re.M | re.S)
+    if not m: return t
+    body = [l.rstrip("*").split(",") for l in m.group(1).split("\n") if l[:2] != "0 "]; new = []; assert all(re.fullmatch(r"\$\d(\+\$\d)?|\d+", e) for a in body for e in a), body
+
+    def tool(q):
+        v = [float(a) for a in q.group(2).split("X")]; num = lambda e: "%.6f" % sum(v[int(k) - 1] for k in re.findall(r"\$(\d)", e)) if "$" in e else e
+        new.append("%%AMRoundRect%s*\n%s%%\n" % (q.group(1), "\n".join(",".join([num(e) for e in a] + ["0"] * (a[0] == "1" and len(a) == 5)) + "*" for a in body))); return "%%ADD%sRoundRect%s*%%" % (q.group(1), q.group(1))
+    t = re.sub(r"^%ADD(\d+)RoundRect,([-\d.X]+)\*%", tool, t, flags=re.M); t = t.replace(m.group(0), "".join(new)); assert "RoundRect," not in t and "$" not in t; return t
+
+
+def pcbway(num, src, own):                            # набір для PCBWay: назви файлів — за таблицею фабрики (F_Cu.gbr … PTH.drl), без X2
+    out = os.path.join(K.PCB, "fab"); n = NAME[num]; g = os.path.join(K.WORK, "pcbway%d" % num); plot(num, src, own, g, "--no-protel-ext", "--no-x2")
+    for f in os.listdir(g):
+        if f.endswith(".gbr"): p = os.path.join(g, f); t = flat(open(p, encoding="utf-8").read()); open(p, "w", encoding="utf-8").write(t)
+    pack(g, os.path.join(out, n + "-PCBWay.zip"))
+    if num == 1: return
+    en = lambda s: s.replace("Ø", "dia. ").replace(" × ", " x "); hand = "Do not fit. The customer solders it by hand."; rows = [["Item #", "Designator", "Qty", "Manufacturer", "Mfg Part #", "Description / Value", "Package/Footprint", "Type", "Your Instructions / Notes"]]
+    for i, (rs, v) in enumerate(sorted(bom(num), key=lambda q: q[1][1] == "CP")): c = v[1] == "CP"; rows.append([i + 1, ",".join(rs), len(rs), v[4], v[5], "%s, %s" % (v[0], en(v[3])), "radial 6.3 x 11, pitch 2.5" if c else v[1].lstrip("RCF") if v[1] != "SMA" else "SMA", "DNS" if c else "SMD", hand if c else "LCSC %s%s" % (v[6], ". Cathode band towards the bar printed on the board." if rs[0] == "D1" else ". No polarity." if rs[0] == "F1" else "")])
+    table(os.path.join(out, n + "-BOM-PCBWay.csv"), rows); smd = {r: v for rs, v in bom(num) if v[1] != "CP" for r in rs}; q = place(src, n, set(smd))
+    table(os.path.join(out, n + "-Centroid-PCBWay.csv"), [["Designator", "Footprint", "Mid X", "Mid Y", "TB", "Rotation", "Comment"]] + [[r["Ref"], smd[r["Ref"]][1], "%.3fmm" % float(r["PosX"]), "%.3fmm" % float(r["PosY"]), "T", "%.2f" % (float(r["Rot"]) % 360), smd[r["Ref"]][0]] for r in q])
+
+
+def place(src, n, want):                              # центри й кути SMD від KiCad, у порядку позначень
+    p = os.path.join(K.WORK, n + "-pos.csv"); K.cli("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front", "--smd-only", "--use-drill-file-origin", "-o", p, src); q = list(csv.DictReader(open(p, encoding="utf-8"))); assert {r["Ref"] for r in q} == want, [r["Ref"] for r in q]
+    return sorted(q, key=lambda r: ("CDFR".index(r["Ref"][0]), int(r["Ref"][1:])))
+
+
 def fab():
     out = os.path.join(K.PCB, "fab"); os.makedirs(out, exist_ok=True)
     for num in (2, 1):
-        src, own, n = twin(num), twin(num, plain=True), NAME[num]; g = os.path.join(K.WORK, "fab%d" % num); os.makedirs(g, exist_ok=True); w = lambda e: os.path.join(K.WORK, n + e)
-        for f in os.listdir(g): os.remove(os.path.join(g, f))
-        K.cli("pcb", "export", "gerbers", "-o", g + "/", "-l", LAY[num], "--use-drill-file-origin", "--subtract-soldermask", "--precision", "6", own)      # шари — зі звичайної копії: у її площадок лишаються номери й кола; отвори — з копії без металізації
-        K.cli("pcb", "export", "drill", "-o", g + "/", "--format", "excellon", "--drill-origin", "plot", "-u", "mm", "--excellon-zeros-format", "decimal", "--excellon-separate-th", "--generate-report", "--report-path", w("-drill.rpt"), src)
-        if num == 1:
-            os.remove(os.path.join(g, n + "-PTH.drl")); swap(os.path.join(g, n + "-B_Cu.gbl"), "%TF.FileFunction,Copper,L2,Bot*%", "%TF.FileFunction,Copper,L1,Bot*%"); swap(os.path.join(g, n + "-NPTH.drl"), "TF.FileFunction,NonPlated,1,2,NPTH", "TF.FileFunction,NonPlated,1,1,NPTH")      # PTH порожній: металізованих отворів у односторонньої плати немає
-        job(os.path.join(g, n + "-job.gbrjob"), num); fs = sorted(os.listdir(g)); z = os.path.join(out, n + "-gerber.zip")
-        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as q:
-            for f in fs: q.write(os.path.join(g, f), f)
-        print("%s: %s" % (os.path.basename(z), ", ".join(fs)))
+        src, own, n = twin(num), twin(num, plain=True), NAME[num]; g = os.path.join(K.WORK, "fab%d" % num); plot(num, src, own, g); pack(g, os.path.join(out, n + "-gerber.zip")); pcbway(num, src, own)
         ipc = os.path.join(out, n + ".d356"); K.cli("pcb", "export", "ipcd356", "-o", ipc, own)
         if num == 1: d356(ipc)
         rows = [["Позначення / Designator", "К-сть / Qty", "Значення / Value", "Що це", "What it is", "Виробник / Manufacturer", "Позначення виробника / MPN", "№ LCSC", "Примітка", "Note"]]
@@ -159,8 +196,8 @@ def fab():
         table(os.path.join(out, n + "-BOM.csv"), rows, ";")
         if num == 2:
             smd = [(rs, v) for rs, v in bom(num) if v[1] != "CP"]; table(os.path.join(out, n + "-BOM-JLCPCB.csv"), [["Comment", "Designator", "Footprint", "LCSC Part #"]] + [[v[0], ",".join(rs), {"R1206": "R1206", "C1206": "C1206", "SMA": "SMA", "F1812": "F1812"}[v[1]], v[6]] for rs, v in smd])
-            p = w("-pos.csv"); K.cli("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front", "--smd-only", "--use-drill-file-origin", "-o", p, src); q = list(csv.DictReader(open(p, encoding="utf-8"))); assert {r["Ref"] for r in q} == {r for rs, v in smd for r in rs}, [r["Ref"] for r in q]
-            table(os.path.join(out, n + "-CPL-JLCPCB.csv"), [["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]] + [[r["Ref"], "%.3fmm" % float(r["PosX"]), "%.3fmm" % float(r["PosY"]), "Top", "%g" % (float(r["Rot"]) % 360)] for r in sorted(q, key=lambda r: ("CDFR".index(r["Ref"][0]), int(r["Ref"][1:])))])
+            q = place(src, n, {r for rs, v in smd for r in rs})
+            table(os.path.join(out, n + "-CPL-JLCPCB.csv"), [["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]] + [[r["Ref"], "%.3fmm" % float(r["PosX"]), "%.3fmm" % float(r["PosY"]), "Top", "%g" % (float(r["Rot"]) % 360)] for r in q])
 
 
 NOTE = {"C1": ("плюс — квадратна площадка", "plus is the square pad"), "D1": ("смужка на корпусі (катод) — з боку риски на платі", "band on the case (cathode) on the side of the bar printed on the board"), "F1": ("сторони однакові", "no polarity"),
@@ -186,4 +223,4 @@ def svg():
 
 
 if __name__ == "__main__":
-    for a in sys.argv[1:]: {"3d": threed, "fab": fab, "svg": svg}[a]()
+    for a in sys.argv[1:]: {"3d": threed, "fab": fab, "pcbway": lambda: [pcbway(n, twin(n), twin(n, plain=True)) for n in (2, 1)], "svg": svg}[a]()

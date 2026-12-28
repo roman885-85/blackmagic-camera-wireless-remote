@@ -142,7 +142,7 @@
 | 5 | FZ-1 і міст — прошивання | [ПРОШИВАННЯ.md](focus-zoom-module/ПРОШИВАННЯ.md) | у випусках FZ-1 і моста |
 | 6 | Міст BMPCC — інструкція, разом із корпусом | [bridge.uk.md](docs/bridge/bridge.uk.md) | у випуску моста |
 | 7 | BMPCC Control — інструкція | [app.uk.md](docs/app/app.uk.md) | у випуску програми |
-| 8 | FZ-1 — заводська плата, 26 аркушів | [вихідні файли](focus-zoom-module/pcb) | у випуску FZ-1 |
+| 8 | FZ-1 — заводська плата, 27 аркушів | [вихідні файли](focus-zoom-module/pcb) | у випуску FZ-1 |
 | 9 | Друк на Bambu Lab | [bambu.uk.md](docs/bambu/bambu.uk.md) | у випуску FZ-1 |
 
 Усі — українською та англійською. Для розробників: [як це працює](docs/how-it-works.uk.md), [збірка й перевірки](docs/build.uk.md).
