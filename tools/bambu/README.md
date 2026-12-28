@@ -6,7 +6,7 @@
 
 Скрипти, які складають проєкти Bambu Studio (`.3mf`) з готових STL приводу FZ-1 і корпуса моста. Готові файли для 16 принтерів — чотири архіви за серіями (A, P, X, H) у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27). Який узяти і як друкувати — [«Друк на Bambu Lab»](../../docs/bambu/bambu.uk.md).
 
-Для кожного принтера — п’ять файлів на одну котушку, AMS не потрібна: усі деталі FZ-1, усі деталі корпуса моста, кільця під інші діаметри, пробні деталі та старий варіант планки. Кожен стіл — одного кольору: спершу чорні, потім помаранчеві, колір — на початку назви стола. Помаранчеві літери й лінії — окремі деталі, які вставляють у чорні. Пластик — PETG; для X1 Carbon є ще набори під ABS, ASA і PLA (папки `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). Налаштування ABS для X1 Carbon перевірено друком 26.12.2026. Самі файли нарізано й перевірено в Bambu Studio 2.9.2, на принтері їх ще не друкували.
+Для кожного принтера — шість файлів на одну котушку, AMS не потрібна: усі деталі FZ-1, усі деталі корпуса моста, друковане кріплення до них, кільця під інші діаметри, пробні деталі та старий варіант планки. Кожен стіл — одного кольору: спершу чорні, потім помаранчеві, колір — на початку назви стола. Помаранчеві літери й лінії — окремі деталі, які вставляють у чорні. Пластик — PETG; для X1 Carbon є ще набори під ABS, ASA і PLA (папки `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). Налаштування ABS для X1 Carbon перевірено друком 26.12.2026. Самі файли нарізано й перевірено в Bambu Studio 2.9.2, на принтері їх ще не друкували.
 
 | Файл | Що робить |
 |---|---|
@@ -32,7 +32,7 @@ python3 -B check.py out/P1S work          # нарізати й перевіри
 
 Scripts that build Bambu Studio projects (`.3mf`) from the ready STL files of the FZ-1 drive and the bridge case. Ready files for 16 printers are in four archives, one per series (A, P, X, H), in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27). Which one to take and how to print: [“Printing on Bambu Lab”](../../docs/bambu/bambu.en.md).
 
-There are five one-spool files for each printer, no AMS needed: all FZ-1 parts, all parts of the bridge case, rings for other diameters, the test pieces and the old version of the rail. Every plate is one colour: black plates first, then orange, with the colour at the start of the plate name. The orange letters and lines are separate parts that go into the black ones. The plastic is PETG; for the X1 Carbon there are also sets for ABS, ASA and PLA (folders `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). The ABS settings for the X1 Carbon were proven by printing on 26 Dec 2026. The files themselves have been sliced and checked in Bambu Studio 2.9.2 but not printed yet.
+There are six one-spool files for each printer, no AMS needed: all FZ-1 parts, all parts of the bridge case, the printed fasteners for them, rings for other diameters, the test pieces and the old version of the rail. Every plate is one colour: black plates first, then orange, with the colour at the start of the plate name. The orange letters and lines are separate parts that go into the black ones. The plastic is PETG; for the X1 Carbon there are also sets for ABS, ASA and PLA (folders `X1C/ABS`, `X1C/ASA`, `X1C/PLA`). The ABS settings for the X1 Carbon were proven by printing on 26 Dec 2026. The files themselves have been sliced and checked in Bambu Studio 2.9.2 but not printed yet.
 
 | File | What it does |
 |---|---|

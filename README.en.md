@@ -33,7 +33,7 @@ the camera and opens it to the whole network.
 | **BMPCC Control** | app for Mac, Windows and Android: live video, focus by the picture, tracking, PTZ controller | [`clients/app/`](clients/app) | [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.12) |
 | **FZ-1** | motor drive for the focus and zoom rings: printed parts, board (perfboard or factory-made), firmware | [`focus-zoom-module/`](focus-zoom-module) | [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27) |
 | **Bridge case** | a printed case for the bridge board and the radio module: sits on the camera cage, the screen swivels | [`bridge-case/`](bridge-case) | in the bridge release |
-| **Files for Bambu Lab** | ready projects for 16 printers: all parts of FZ-1 and the bridge case, one spool per plate, no AMS needed. PETG, for the X1 Carbon also ABS, ASA and PLA | [`tools/bambu/`](tools/bambu) | in the FZ-1 release |
+| **Files for Bambu Lab** | ready projects for 16 printers: all parts of FZ-1 and the bridge case and the printed fasteners for them, one spool per plate, no AMS needed. PETG, for the X1 Carbon also ABS, ASA and PLA | [`tools/bambu/`](tools/bambu) | in the FZ-1 release |
 | **Flashing wizard** | one page for Chrome or Edge that writes the firmware on Windows, Mac and Linux | [`tools/flash-wizard/`](tools/flash-wizard) | in the bridge and FZ-1 releases |
 
 Only the bridge is required. The app, the case, the head, FZ-1 and the controller are optional, in any combination.
@@ -145,6 +145,7 @@ In detail, with all commands and packets: [how it works](docs/how-it-works.en.md
 | 7 | BMPCC Control — user guide | [app.en.md](docs/app/app.en.md) | in the app release |
 | 8 | FZ-1 — factory board, 27 sheets | [sources](focus-zoom-module/pcb) | in the FZ-1 release |
 | 9 | Printing on Bambu Lab | [bambu.en.md](docs/bambu/bambu.en.md) | in the FZ-1 release |
+| 10 | FZ-1 — printed fasteners, 4 sheets | [sources](focus-zoom-module/docs/sborka/a9_abs.py) | in the FZ-1 release |
 
 All of them are in Ukrainian and English. For developers: [how it works](docs/how-it-works.en.md), [building and tests](docs/build.en.md).
 
@@ -154,6 +155,8 @@ All of them are in Ukrainian and English. For developers: [how it works](docs/ho
 
 FZ-1 is for lenses whose zoom or focus the camera cannot turn by itself. Two 28BYJ-48 motors sit under the lens, the control box with a screen and a dial sits on a stand leg. Every part is one colour: the orange letters and lines are separate parts that go into the black ones. The housings, the rail, the brackets and the
 gears are 3D-printed, the rest are ordinary parts from a shop. The models fit the Tilta TA-T01-B cage and three lenses: Nikon 16-85, Lumix 35-100 and Olympus 14-45. For others there is a universal toothed band. The rail with its brackets comes in two versions: the new one and the [old one](focus-zoom-module/cad/old-rail).
+
+No steel screws and nuts at hand? Most of them can be printed from ABS: the studs and nuts of the brackets, the 1/4″ screws, the box nut, the bolts and nuts of the clamp. The M3 screws, the M3 inserts and the M4 × 10 screws of the rail stay steel. Steel fasteners are stronger; what replaces what and how to tighten it is in instruction 10.
 
 The board of the control box is either soldered by hand on a 73 × 34 mm perfboard or ordered from a factory: there is a [two-layer and a single-sided one](focus-zoom-module/pcb), with gerber files, parts lists, a schematic and a guide.
 
@@ -190,7 +193,7 @@ Everything you need for that, the simulators and the tests: [building](docs/buil
 | `clients/web/` | the bridge web page, the parameter table and the protocol codec |
 | `clients/app/` | the app in Kotlin and Compose: shared part, Mac and Windows, Android |
 | `clients/tools/` | bridge simulator, camera drawings, release key for Android |
-| `focus-zoom-module/` | FZ-1: OpenSCAD models, STL files, firmware, factory boards (`pcb/`), instructions 1–5 and 8 |
+| `focus-zoom-module/` | FZ-1: OpenSCAD models, STL files, firmware, factory boards (`pcb/`), instructions 1–5, 8 and 10 |
 | `bridge-case/` | the bridge case: OpenSCAD model, STL files, pictures |
 | `docs/` | guides of the bridge, the app and printing on Bambu Lab, how it works, building |
 | `tools/` | flashing wizard, files for Bambu Lab, simulators of the screen, the head and the web server, nRF24 radio analysis |

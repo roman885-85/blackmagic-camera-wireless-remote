@@ -18,12 +18,15 @@ R = ["Папка `1-control-box` — блок керування",
      "Папка `5-lens-rings` — кільця-шестерні на свої об’єктиви, аркуш {@rings}",
      ("ringz", "`nikon-zoom-…`, `lumix-zoom-…`, `oly-zoom-…`", "1 на об’єктив", "плазом, написом угору", GR, "0,12–0,16", "4", "40 %", "западина зуба"), ("ringf", "`nikon-focus-…`, `lumix-focus-…`, `oly-focus-…`", "1 на об’єктив", "плазом, написом угору", GR, "0,12–0,16", "4", "40 %", "западина зуба"),
      "Папка `6-uni-rings` — UNI, замість кілець-шестерень, аркуш {@uni}",
-     ("band", None, "2 на об’єктив", "плазом, числами вгору", GR, "0,12–0,16", "4", "100 %", "кінці стрічки"), ("spacer", None, "1 на об’єктив", "плазом, «+4» угору", GR, "0,12–0,16", "4", "100 %", "кінці")]
+     ("band", None, "2 на об’єктив", "плазом, числами вгору", GR, "0,12–0,16", "4", "100 %", "кінці стрічки"), ("spacer", None, "1 на об’єктив", "плазом, «+4» угору", GR, "0,12–0,16", "4", "100 %", "кінці"),
+     "Папка `7-printed-fasteners` — друковане кріплення з ABS, замість сталевого; інструкція 10",
+     ("astud", None, "4", "плоским боком", GR, "0,12", "5", "100 %", "—"), ("anut", None, "4", "гладким торцем", GR, "0,12", "5", "100 %", "—"), ("acomb", None, "2", "плазом", GR, "0,12", "5", "100 %", "—"), ("akey", None, "1", "плазом, шестигранником угору", GR, "0,12", "5", "100 %", "—"),
+     ("pscr", None, "3", "плоским боком", GR, "0,12", "5", "100 %", "—"), ("pnut", None, "1", "плазом", GR, "0,12", "5", "100 %", "—"), ("pbolt", "`clamp-bolt-37_x2`, `clamp-bolt-44_x2` або `clamp-bolt-52_x2`", "2", "плоским боком", GR, "0,12", "5", "100 %", "—"), ("pcnut", None, "2", "плазом", GR, "0,12", "5", "100 %", "—")]
 assert sorted(r[0] for r in R if not isinstance(r, str)) == sorted(k for k in I if I[k].g == "p")
-RT = [r if isinstance(r, str) else (nb(r[0]), I[r[0]].name, r[1] or F(r[0])) + r[2:] for r in R]
+RT = [r if isinstance(r, str) else (nb(r[0]), I[r[0]].name, r[1] or F(r[0])) + r[2:] for r in R if isinstance(r, str) or r[0] not in ("astud", "anut", "acomb", "akey", "pscr", "pnut", "pbolt", "pcnut")]   # їхня таблиця — в інструкції 10
 DATA["kit"] = [r if isinstance(r, str) else [r[0], I[r[0]].name, r[1] or F(r[0])] + list(r[2:]) for r in R]
 PC = [("control-box-print", "base lid frame dial knob button"), ("clamp-print", "cbase cjaw"), ("handle-print", "shoe"), ("rail-print", "rail armr arml"), ("motor-unit-print", "mbody capz capf insz insf pinion"), ("uni-print", "band spacer")]
-page("Друк: таблиця деталей", table(["№", "Назва", "Файл у комплекті", "К-сть", "На стіл", "Колір", "Шар, мм", "Стінки", "Заповнення", "Шов"], RT, [9, 36, 74, 18, 46, 20, 16, 12, 18, "auto"], "sm c1 ic dn tt") + '<div style="height:1.4mm"></div><div style="display:flex;justify-content:space-between;align-items:flex-end">%s</div>' % "".join('<div>%s<div style="display:flex;justify-content:center;gap:.8mm;margin-top:.8mm">%s</div></div>' % (Fig(n, 44, 17), " ".join(nb(k) for k in q.split())) for n, q in PC),
+page("Друк: таблиця деталей", table(["№", "Назва", "Файл у комплекті", "К-сть", "На стіл", "Колір", "Шар, мм", "Стінки", "Заповнення", "Шов"], RT, [9, 36, 74, 18, 46, 20, 16, 12, 18, "auto"], "sm c1 ic dn tt") + '<div style="height:1.4mm"></div><div style="display:flex;justify-content:space-between;align-items:flex-end">%s</div>' % "".join('<div>%s<div style="display:flex;justify-content:center;gap:.8mm;margin-top:.8mm">%s</div></div>' % (Fig(n, 44, 14.5), " ".join(nb(k) for k in q.split())) for n, q in PC),
      "PETG або ABS, сопло 0,4 мм, без підтримок, кожна деталь — одним кольором. «_x2» — скільки штук. Увесь комплект — близько 335 г і 19 год (розрахунок, PETG)", PART, key="print_tab")
 
 # ------------------------------------------------------------------ налаштування і пробні деталі

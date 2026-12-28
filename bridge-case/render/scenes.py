@@ -180,17 +180,21 @@ LOOP = {0: [(124.2, 160, -28.5), (121, 170, -35), (112, 176, -47), (98, 174, -56
         90: [(276, 7.6, -28.5), (285, 9, -35), (290, 14, -46), (285, 21, -56), (268, 30, -60), (232, 44, -60.3), (180, 60, -60.3), (120, 70, -60.3), (50, 70, -60.3), (-30, 56, -60.3), (-90, 20, -60.3), (-120, -40, -60.3)]}
 
 
-def joint(S, M, yaw=0, d=None):
-    """вузол без корпуса: кронштейн, болт, два затискачі, шайба, ручка з гайкою; d — на скільки розсунуто деталі вздовж болта (болт, нижній затискач, верхній, шайба, ручка, гайка)"""
+def joint(S, M, yaw=0, d=None, own=False):
+    """вузол без корпуса: кронштейн, болт, два затискачі, шайба, ручка з гайкою; d — на скільки розсунуто деталі вздовж болта (болт, нижній затискач, верхній, шайба, ручка, гайка); own — друковані болт, гайка й шайба (cad/abs_fasteners.scad)"""
     b, c0, c1, w, k, n = d or (0,) * 6; R = M @ turned(yaw)
-    S.add("кронштейн", "case-bracket", M, fdm=(0, 0, -1, .2)); S.add("болт", "m6x45", M @ T(XA, YT + HB + 5 + b, ZT) @ Rx(-90) @ Rz(30))
+    S.add("кронштейн", "case-bracket", M, fdm=(0, 0, -1, .2)); FL, FT = (0, 1, 0, .12), (0, 0, 1, .12)          # шари: болт і гвинт друкуються лежачи, гайка й шайба — торцем
+    S.add("болт", "abs-bolt", M @ T(XA, YT + HB + 5 + b, ZT) @ Rx(90) @ Rz(90), fdm=FL) if own else S.add("болт", "m6x45", M @ T(XA, YT + HB + 5 + b, ZT) @ Rx(-90) @ Rz(30))
     S.add("зажим.0", "case-clamp", R @ T(XA, YT + HB - c0, ZT) @ Rx(90), fdm=(0, 0, 1, .2)); S.add("зажим.1", "case-clamp", R @ T(XA, YT - HB - c1, ZT) @ Rx(-90), fdm=(0, 0, 1, .2))
-    S.add("шайба.b", "washer_m6", M @ T(XA, YT - HB - w, ZT) @ Rx(90)); S.add("ручка.b", "case-knob", M @ T(XA, YT - HB - 1.6 - k, ZT) @ Rx(90) @ Rz(12), fdm=(0, 0, 1, .2)); S.add("гайка", "nut_m6", M @ T(XA, YT - HB - 4.6 - n, ZT) @ Rx(90) @ Rz(12))
+    S.add("шайба.b", "abs-washer" if own else "washer_m6", M @ T(XA, YT - HB - w, ZT) @ Rx(90), fdm=FT if own else None); S.add("ручка.b", "case-knob", M @ T(XA, YT - HB - 1.6 - k, ZT) @ Rx(90) @ Rz(12), fdm=(0, 0, 1, .2)); S.add("гайка", "abs-nut" if own else "nut_m6", M @ T(XA, YT - HB - 4.6 - n, ZT) @ Rx(90) @ Rz(12), fdm=FT if own else None)
 
 
-def cage_screws(S, M, screw=0, spacer=0):
+def cage_screws(S, M, screw=0, spacer=0, own=False):
     """гвинти 1/4″ з шайбами і прокладка B3 між кронштейном і стійкою"""
     S.add("прокладка", "case-test", M @ T(0, 0, ZO - spacer))
+    if own:
+        for i, d in enumerate((0, 40.53)): x, y = QP(d); S.add("винтQ.%d" % i, "abs-screw", M @ T(x, y, ZF - screw) @ Rz(160 if d else -20), fdm=(0, 1, 0, .12))
+        return
     for i, d in enumerate((0, 40.53)): x, y = QP(d); S.add("шайба.%d" % i, "washer_m6", M @ T(x, y, ZF - 1.6 - screw * .6)); S.add("винтQ.%d" % i, "q20_low", M @ T(x, y, ZF - 1.6 - screw) @ Rx(180))
 
 
@@ -239,6 +243,12 @@ for _a in (0, 45, 90, 120): sc("bridge-swivel-%d" % _a)(lambda S, a=_a: top(S, a
 def _(S):
     M = STAND; joint(S, M, 0, d=(26, 0, 44, 56, 66, 92)); K = M @ T(34, -22, 0) @ cased(0); shell(S, K); module(S, K)
     S.view(-32, 16, fov=12, floor=False, long=2000, margin=.05, key=.9, env=.8); return S
+
+
+@sc("bridge-swivel-printed")                     # друковане кріплення: той самий вузол без корпуса, гвинти й прокладку теж відсунуто
+def _(S):
+    M = STAND; joint(S, M, 0, d=(26, 0, 44, 56, 66, 92), own=True); cage_screws(S, M, screw=34, spacer=-16, own=True)
+    S.view(42, 18, fov=12, floor=False, long=2000, margin=.05, key=.95, env=.9); return S
 
 
 @sc("bridge-fixed-front")                        # варіант без повороту (кришка B7): спереду праворуч

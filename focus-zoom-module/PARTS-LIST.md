@@ -2,7 +2,7 @@
 
 **English** · [Українська](%D0%A1%D0%9F%D0%98%D0%A1%D0%9E%D0%9A-%D0%94%D0%95%D0%A2%D0%90%D0%9B%D0%95%D0%99.md)
 
-What to print for the assembly, and how many. As of 27 Dec 2026.
+What to print for the assembly, and how many. As of 28 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of the PDF “Assembly drawings and documentation”; they are all together on sheet 3 there.
 
@@ -10,7 +10,7 @@ The kit holds **only what the assembly needs**. The number of copies is at the e
 
 - **Status.** The rail and the brackets have been checked on a computer but not yet tried on the camera. The sizes of the rings, the cage, the TA-QRTH cage handle and the OLED module are estimates from photos and data sheets.
 
-**In total:** the main kit has 24 parts (folders 1, 3, 4, 5), plus the mounting of the control box (folder 2: the clamp — 2 parts, or the shoe — 1) and, if you like, the UNI rings (folder 6: 3 parts).
+**In total:** the main kit has 24 parts (folders 1, 3, 4, 5), plus the mounting of the control box (folder 2: the clamp — 2 parts, or the shoe — 1) and, if you like, the UNI rings (folder 6: 3 parts) and the printed fasteners (folder 7: 19 parts; the clamp bolts in one length out of three).
 
 ## 1-control-box — control box
 
@@ -84,6 +84,26 @@ Black, flat, lettering up, layer 0.12–0.16 mm, 4 walls, 40 %. In the file name
 - Thin ring: the UNI band (17) on rubber; thick ring: the band on the UNI spacer (18). They fasten without screws and are cut at a number on the band (Ø under the band, mm), so the rings hardly need exact measuring. A lens with UNI rings does not need the ring gears from folder 5.
 - A UNI ring can turn by ~300° at most. For focus by wire on the Lumix and the Olympus (the ring turns without stops) the ring gears are better.
 - Under the band and under the spacer: 1 mm rubber without glue. A second lens needs one more such set.
+
+## 7-printed-fasteners — printed fasteners (optional)
+
+| No. | Name | File | Qty | On the bed | Colour | Layer, mm | Walls | Infill |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 60 | Bracket stud | `arm-stud_x4` | 4 | flat side | black | 0.12 | 5 | 100 % |
+| 61 | Stud nut | `arm-nut_x4` | 4 | plain end down | black | 0.12 | 5 | 100 % |
+| 62 | Lock comb | `arm-lock_x2` | 2 | flat | black | 0.12 | 5 | 100 % |
+| 63 | Nut key | `arm-key_x1` | 1 | flat, hexagon up | black | 0.12 | 5 | 100 % |
+| 64 | Printed screw | `printed-screw_x3` | 3 | flat side | black | 0.12 | 5 | 100 % |
+| 65 | Box nut | `box-nut_x1` | 1 | flat | black | 0.12 | 5 | 100 % |
+| 66 | Clamp bolt | `clamp-bolt-37_x2`, `clamp-bolt-44_x2` or `clamp-bolt-52_x2` | 2 | flat side | black | 0.12 | 5 | 100 % |
+| 67 | Clamp nut | `clamp-nut_x2` | 2 | flat | black | 0.12 | 5 | 100 % |
+
+- **Brackets to the rail.** The bracket stud (60), the stud nut (61) and the lock comb (62) replace the M4 × 20 screws (36), M4 nuts (37) and M4 washers (52). The quantity is for both brackets. They fit only the rail with the numbers 1–9 on top, not the old version.
+- **Rail to the cage.** Two printed screws (64) replace the 1/4″ rail screws (40) with M6 washers (41), and only together with the two steel M4 × 10 screws (35).
+- **Clamp and control box.** The third printed screw (64) replaces the 1/4″ clamp screw (42), the box nut (65) replaces the 1/4″ nut (43), the clamp bolt (66) and the clamp nut (67) replace the M5 screws (38) and M5 nuts (39). Take bolts of one length out of three, to suit the stand leg.
+- The M3 screws, the M3 inserts and the M4 × 10 screws stay steel.
+- Print them from ABS. Steel fasteners are stronger: if you have them, use them.
+- How to assemble them, which pockets to use and how to tighten: “Printed fasteners” (PDF).
 
 ## Left out of the kit on purpose
 

@@ -1,7 +1,7 @@
 ДРУК НА BAMBU LAB — FZ-1 І КОРПУС МОСТА
 Українською — тут, English — below.
 
-Випуск 7 від 27.12.2026.
+Випуск 7 від 28.12.2026.
 
 ДВА КОЛЬОРИ — ОКРЕМИМИ ДЕТАЛЯМИ
 Кожна деталь — одного кольору. Помаранчеві літери й лінії тепер окремі деталі із суцільного пластику, їх вставляють у чорні зсередини. Під час друку котушку не міняти, пауз у файлах немає.
@@ -14,6 +14,7 @@
 FZ-1_usi-detali — усі деталі FZ-1: 31 шт. на 11 столах
 FZ-1_probni-detali — пробні деталі, друкувати першими
 FZ-1_inshi-kiltsia — кільця з іншим отвором, якщо кільця з комплекту не підійшли
+FZ-1-i-mist_kriplennia — друковане кріплення FZ-1 і корпуса моста замість сталевого: 42 шт. на трьох столах, із запасом. Для роботи — з ABS, з іншого пластику — лише для примірки
 FZ-1_staryi-variant — планка й кронштейни старого зразка
 Korpus-mosta_usi-detali — усі деталі корпуса моста: 9 шт. на 6 столах
 
@@ -43,11 +44,13 @@ FZ-1: файл FZ-1_probni-detali. Столи 1 і 2 — проба літер, 
 FZ-1 — надрукувати столи 1, 2 і 10. Старі основа, кришка, ручка й кнопки (1–4) з новими не поєднуються, а на старі кришки моторів (12, 13) не стають помаранчеві вставки.
 Корпус моста — надрукувати столи 2 і 4.
 Решта підходить, крім стрічки UNI (17) і планки (8), якщо їх надруковано до 27.12.2026: столи 9 і 4.
+Хомут (5, 6) завширшки 50 мм підходить лише до ніжок Ø16–31 мм. Ніжка товща — надрукувати стіл 3: новий хомут завширшки 54 мм, до Ø35 мм.
 
 ЩО НОВОГО У ВИПУСКУ 7
 Новий корпус блока FZ-1: тонка лицьова плита, заокруглені борти, гвинтів на лиці немає. Замість чотирьох гвинтів M3 × 8 кришку тримають зачепи і два потайні гвинти M3 × 25 (59) знизу.
 Помаранчеве — окремі суцільні деталі: рамка блока (55), вставки кришок моторів (57, 58), вставка лиця моста (B20). Заповнення 100 %, літера — 19 шарів по 0,16 мм.
-Назва файлу закінчується на v7, у корпуса моста — на v8. Інші файли старі, їх не використовувати.
+Друковане кріплення: шпильки, гвинти, болти й гайки з ABS замість сталевих — для FZ-1 і корпуса моста.
+Номер випуску — в кінці назви файлу: FZ-1_usi-detali і Korpus-mosta_usi-detali — v8, FZ-1-i-mist_kriplennia — v9, решта — v7. Файли з меншим номером старі, їх не використовувати.
 
 ЯКИЙ ПЛАСТИК
 PETG — основний. ABS та ASA — де гаряче або надворі: лише закритий принтер, усадку 0,5 % і кайму в файлах уже враховано. PLA — лише для примірки. Клей на стіл не обов’язковий.
@@ -67,7 +70,7 @@ PETG — основний. ABS та ASA — де гаряче або надво�
 
 PRINTING ON BAMBU LAB — FZ-1 AND THE BRIDGE CASE
 
-Issue 7 of 27 Dec 2026.
+Issue 7 of 28 Dec 2026.
 
 TWO COLOURS ARE NOW SEPARATE PARTS
 Every part has one colour. The orange letters and lines are now separate parts of solid plastic that go into the black ones from the inside. The spool is not changed during a print, and there are no pauses in the files.
@@ -80,6 +83,7 @@ WHICH FILE TO TAKE
 FZ-1_usi-detali — all FZ-1 parts: 31 pcs on 11 plates
 FZ-1_probni-detali — test pieces, print them first
 FZ-1_inshi-kiltsia — rings with another bore, if the rings from the kit do not fit
+FZ-1-i-mist_kriplennia — printed fasteners for the FZ-1 and the bridge case instead of steel ones: 42 pcs on three plates, with spares. For real use from ABS, from another plastic only to try the fit
 FZ-1_staryi-variant — the old version of the rail and brackets
 Korpus-mosta_usi-detali — all parts of the bridge case: 9 pcs on 6 plates
 
@@ -109,11 +113,13 @@ IF SOME PARTS ARE ALREADY PRINTED
 FZ-1: print plates 1, 2 and 10. The old base, lid, knob and buttons (1–4) do not go together with the new ones, and the old motor covers (12, 13) do not take the orange inserts.
 Bridge case: print plates 2 and 4.
 Everything else fits, except a UNI band (17) or a rail (8) printed before 27 Dec 2026: plates 9 and 4.
+A clamp (5, 6) 50 mm wide fits only legs of Ø16–31 mm. For a thicker leg print plate 3: the new clamp is 54 mm wide, up to Ø35 mm.
 
 WHAT IS NEW IN ISSUE 7
 A new housing for the FZ-1 unit: a thin face plate, rounded sides, no screws on the face. Instead of four M3 × 8 screws the lid is held by hooks and by two countersunk M3 × 25 screws (59) from below.
 Everything orange is a separate solid part: the box frame (55), the inserts of the motor covers (57, 58), the face insert of the bridge case (B20). 100 % infill, a letter is 19 layers of 0.16 mm.
-The file name ends in v7, for the bridge case in v8. Other files are old, do not use them.
+Printed fasteners: studs, screws, bolts and nuts of ABS instead of steel, for the FZ-1 and the bridge case.
+The issue number is at the end of the file name: FZ-1_usi-detali and Korpus-mosta_usi-detali are v8, FZ-1-i-mist_kriplennia is v9, the rest are v7. Files with a lower number are old, do not use them.
 
 WHICH PLASTIC
 PETG is the main one. ABS and ASA are for hot places or outdoors: closed printer only, the 0.5 % shrinkage and the brim are already in the files. PLA is for a trial fit only. Glue on the plate is optional.

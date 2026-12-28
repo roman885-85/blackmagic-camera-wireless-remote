@@ -2,7 +2,7 @@
 
 **English** · [Українська](%D0%94%D0%A0%D0%A3%D0%9A.md)
 
-How to place them on the bed, settings, inserts and fasteners. As of 27 Dec 2026.
+How to place them on the bed, settings, inserts and fasteners. As of 28 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of the PDF “Assembly drawings and documentation”; they are all together on sheet 3 there.
 
@@ -53,6 +53,15 @@ The file names here are those of the print kit: the ending says how many to prin
 | | **Folder `6-uni-rings`: UNI, instead of the ring gears** |  |  |  |  |  |  |  |  |
 | 17 | UNI band | `uni-band_x2` | 2 per lens | flat, numbers up | black | 0.12–0.16 | 4 | 100 % | ends of the band |
 | 18 | UNI spacer | `uni-spacer_x1` | 1 per lens | flat, “+4” up | black | 0.12–0.16 | 4 | 100 % | ends |
+| | **Folder `7-printed-fasteners` — printed ABS fasteners, instead of steel; instruction 10** |  |  |  |  |  |  |  |  |
+| 60 | Bracket stud | `arm-stud_x4` | 4 | flat side | black | 0.12 | 5 | 100 % | — |
+| 61 | Stud nut | `arm-nut_x4` | 4 | plain end down | black | 0.12 | 5 | 100 % | — |
+| 62 | Lock comb | `arm-lock_x2` | 2 | flat | black | 0.12 | 5 | 100 % | — |
+| 63 | Nut key | `arm-key_x1` | 1 | flat, hexagon up | black | 0.12 | 5 | 100 % | — |
+| 64 | Printed screw | `printed-screw_x3` | 3 | flat side | black | 0.12 | 5 | 100 % | — |
+| 65 | Box nut | `box-nut_x1` | 1 | flat | black | 0.12 | 5 | 100 % | — |
+| 66 | Clamp bolt | `clamp-bolt-37_x2`, `clamp-bolt-44_x2` or `clamp-bolt-52_x2` | 2 | flat side | black | 0.12 | 5 | 100 % | — |
+| 67 | Clamp nut | `clamp-nut_x2` | 2 | flat | black | 0.12 | 5 | 100 % | — |
 
 **Test pieces** are in the folder `2-test-pieces`; they are not part of the drive, so they have no numbers:
 
@@ -68,6 +77,7 @@ The file names here are those of the print kit: the ending says how many to prin
 - **Bracket R (9) and bracket L (10)** — one of each is enough for all three lenses (which goes where: [README.md](README.md), “Layout for each lens”). The back must be engraved with “R 9” and “L 10”. Without the engraving they are the old version and do not fit the new rail.
 - **UNI rings for one lens** — two UNI bands (17) and one UNI spacer (18). That lens then does not need the ring gears. The folder of the models also has `uni-plate.stl`: a band and a spacer on one bed, the same thing.
 - **Mounting the control box:** on a stand leg, the clamp, that is the clamp base and jaw (5, 6); on the cage handle, the shoe (7) or a bought ball head.
+- **The printed fasteners** (folder `7-printed-fasteners`) are needed only if you have no steel screws, nuts and washers. ABS only, 100 %, a 4–5 mm brim, X and Y scale 100.5 %. Do not turn them: the bracket stud (60), the printed screw (64) and the clamp bolt (66) are printed lying down, across the layers they would break. Assembly: “Printed fasteners” (PDF).
 - **Spares, if you like:** one more dial button (4) and one more motor pinion (14).
 - **Seam:** “aligned” or “nearest”, not “random”. On pinions and rings the slicer hides it in a tooth gap: check in the preview that the seam is not on a tip.
 

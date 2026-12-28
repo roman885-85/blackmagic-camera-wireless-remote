@@ -85,7 +85,7 @@ VD = lambda d: d / 2 / sd(60)
 ZB = lambda d: VD(d) + 12
 def clamp(S, W, d=28, ex=0, strips=True):
     zb, vd = ZB(d), VD(d); S.add("cbase", "cbase", W @ T(0, 0, zb + ex) @ Ry(180), fdm=FZ); S.add("cjaw", "cjaw", W @ T(0, 0, -vd - 8 - ex), fdm=FZ, mat="3d4046")
-    for i, x in enumerate((-18.5, 18.5)): S.add("m5s%d" % i, "m5x45_cap", W @ T(x, 0, -vd - 5 - 2 * ex) @ Rx(180)); S.add("m5n%d" % i, "nut_m5", W @ T(x + (1 if x > 0 else -1) * (ex * .6), 0, zb - 13.85 + ex))
+    for i, x in enumerate((-20.5, 20.5)): S.add("m5s%d" % i, "m5x45_cap", W @ T(x, 0, -vd - 5 - 2 * ex) @ Rx(180)); S.add("m5n%d" % i, "nut_m5", W @ T(x + (1 if x > 0 else -1) * (ex * .6), 0, zb - 13.85 + ex))
     S.add("q_cl", "q20_cap", W @ T(0, 0, zb - 4 - ex * .15) @ Rx(180)); S.add("rubw", "washer_rub", W @ T(0, 0, zb + 1.35 * ex)); S.add("m3cl", "m3x8_cap", W @ T(0, 13, zb - 4 - ex * .15) @ Rx(180))
     if strips:
         for s in (-1, 1):

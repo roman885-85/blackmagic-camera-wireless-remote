@@ -10,19 +10,20 @@ Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file hold
 
 # 1. Which file to take
 
-1. Open the folder of your printer (list in section 7). The printer is also in the file name: `FZ-1_usi-detali_X1C_v7.3mf`.
-2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS_v7.3mf`.
+1. Open the folder of your printer (list in section 7). The printer is also in the file name: `FZ-1_usi-detali_X1C_v8.3mf`.
+2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS_v8.3mf`.
 3. Take a file from the table.
 
-| File | What is in it |
-|---|---|
-| `FZ-1_usi-detali` | all FZ-1 parts: 31 pcs on 11 plates |
-| `FZ-1_probni-detali` | FZ-1 test pieces: print them first |
-| `FZ-1_inshi-kiltsia` | 18 rings with another bore, for when the rings from the kit do not fit |
-| `FZ-1_staryi-variant` | the old version of the rail and brackets. They do not fit the new ones |
-| `Korpus-mosta_usi-detali` | all parts of the bridge case: 9 pcs on 6 plates |
+| File | What is in it | Issue |
+|---|---|---|
+| `FZ-1_usi-detali` | all FZ-1 parts: 31 pcs on 11 plates | `v8` |
+| `FZ-1_probni-detali` | FZ-1 test pieces: print them first | `v7` |
+| `FZ-1_inshi-kiltsia` | 18 rings with another bore, for when the rings from the kit do not fit | `v7` |
+| `FZ-1-i-mist_kriplennia` | printed fasteners for the FZ-1 and the bridge case instead of steel ones: 42 pcs on three plates, with spares | `v9` |
+| `FZ-1_staryi-variant` | the old version of the rail and brackets. They do not fit the new ones | `v7` |
+| `Korpus-mosta_usi-detali` | all parts of the bridge case: 9 pcs on 6 plates | `v8` |
 
-⚠ The name ends in `v7`, the bridge case file in `v8`: this is the issue number. Other files are old, do not use them.
+⚠ The issue number is at the end of the file name and must match the table. A file with a lower number is old, do not use it.
 
 ⚠ There are several plates in a file. To see all of them, zoom out with the mouse wheel. In the object list every plate has its own line.
 
@@ -34,6 +35,7 @@ The colour is at the start of the plate name. The black plates come first, the o
 |---|---|---|
 | `FZ-1_usi-detali` | 1–9 | 10 and 11 |
 | `FZ-1_probni-detali` | 1, 3 and 4 | 2 |
+| `FZ-1-i-mist_kriplennia` | 1, 2 and 3 | none |
 | `Korpus-mosta_usi-detali` | 1, 2 and 3 | 4, 5 and 6 |
 
 The program shows all plates in one colour, because the file has one spool. A part gets the colour that is loaded in the printer.
@@ -101,6 +103,7 @@ For other printers the files are for PETG only. To switch your file to ABS or AS
 - **FZ-1, sizes:** plates 3 and 4 of the same file. Try the pieces on as described in “FZ-1 — printing the parts” (instruction 3), and only then print the rest.
 - **Bridge case:** plate 1, Template spacer (B3). Hold it against the cage: the holes must line up. Then plates 2–5.
 - If the case does not need to swivel, print plate 6, Lid without swivel (B7), instead of plates 3 and 5.
+- **Printed fasteners:** one pair first, for example Bracket stud (60) and Stud nut (61) from plate 1. Take the brim off after printing: the nut must run along the whole length by hand.
 
 # 5. How to print
 
@@ -123,10 +126,11 @@ Only the old rail needs supports: its file has them switched on, clean them out 
 | **FZ-1** | 1, 2 and 10 | the new unit housing and the motor covers with their inserts |
 | **Bridge case** | 2 and 4 | Body (B1) and Face insert (B20) |
 
-All other parts fit, except two if they were printed before 27 Dec 2026:
+All other parts fit, except these:
 
-- Rail (8): plate 4. Brackets engraved “R 9” and “L 10” fit: delete them from this plate.
-- UNI band (17): plate 9.
+- Rail (8), if printed before 27 Dec 2026: plate 4. Brackets engraved “R 9” and “L 10” fit: delete them from this plate.
+- UNI band (17), if printed before 27 Dec 2026: plate 9.
+- Clamp base (5) and Clamp jaw (6), if the clamp is 50 mm wide and the stand leg is thicker than 31 mm: plate 3. The new clamp is 54 mm wide.
 
 The old parts of the unit (1–4) do not go together with the new ones.
 
@@ -198,6 +202,27 @@ The bore is counted from the ring in the kit. How to measure the lens and choose
 | Plate 3. Black — tooth test kit | Plate 4. Black — rail and motor housing tests |
 
 
+## `FZ-1-i-mist_kriplennia`
+
+For real use print it from ABS, from another plastic only to try the fit. Delete the plates and parts you do not need.
+
+| Plate | What it holds | How many you need |
+|---|---|---|
+| 1 | the FZ-1 brackets on the rail | Bracket stud (60): 4; Stud nut (61): 4; Lock comb (62): 2; Nut key (63): 1 |
+| 2 | the FZ-1 rail, clamp and box | Printed screw (64): 3; Box nut (65): 1; Clamp bolt (66): 2 of one length, 37, 44 or 52 mm; Clamp nut (67): 2 |
+| 3 | the bracket of the bridge | Printed screw (B21): 2; Printed bolt (B22): 1; Printed nut (B23): 1; Printed washer (B24): 1 |
+
+The rest are spares. Assembly of the FZ-1: “FZ-1 — printed fasteners” (instruction 10), of the bridge: “BMPCC bridge — user guide” (instruction 6).
+
+| ![Plate 1. Black — FZ-1 brackets. Studs, nuts, lock combs, keys (with spares)](pics/en/FZ-1-i-mist_kriplennia-1.jpg) | ![Plate 2. Black — FZ-1 rail, clamp and box. Screws, bolts in three lengths, nuts](pics/en/FZ-1-i-mist_kriplennia-2.jpg) |
+|:---:|:---:|
+| Plate 1. Black — FZ-1 brackets. Studs, nuts, lock combs, keys (with spares) | Plate 2. Black — FZ-1 rail, clamp and box. Screws, bolts in three lengths, nuts |
+
+![Plate 3. Black — bridge case bracket. Screws, bolts, nuts, washers (with spares)](pics/en/FZ-1-i-mist_kriplennia-3.jpg)
+
+*Plate 3. Black — bridge case bracket. Screws, bolts, nuts, washers (with spares)*
+
+
 ## `FZ-1_staryi-variant`
 
 ![Plate 1. Black — old rail (supports in the slots) and brackets](pics/en/FZ-1_staryi-variant-1.jpg)
@@ -229,7 +254,7 @@ Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 | §`FZ-1_usi-detali` | | | | | | | | |
 | 1. Black — box lid, dial, knobs (two to choose from), motor covers | 27.5 | 1:41 | 1:43 | 1:25 | 1:28 | 1:26 | 1:28 | 1:32 |
 | 2. Black — box base | 30.9 | 2:20 | 2:23 | 2:03 | 2:10 | 2:04 | 2:11 | 2:13 |
-| 3. Black — clamp and shoe | 46.7 | 2:51 | 2:53 | 2:24 | 2:44 | 2:25 | 2:44 | 2:51 |
+| 3. Black — clamp and shoe | 49.9 | 2:59 | 3:02 | 2:31 | 2:54 | 2:32 | 2:53 | 3:01 |
 | 4. Black — rail and brackets | 101.5 | 5:03 | 5:08 | 4:06 | 4:28 | 4:07 | 4:29 | 4:39 |
 | 5. Black — motor housings | 47.4 | 2:24 | 2:28 | 1:55 | 2:10 | 1:57 | 2:10 | 2:15 |
 | 6. Black — rings for Nikon 16-85 | 18.9 | 1:21 | 1:22 | 1:11 | 1:15 | 1:12 | 1:15 | 1:18 |
@@ -262,13 +287,18 @@ Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 | 4. ORANGE — face insert | 1.9 | 0:13 | 0:13 | 0:12 | 0:12 | 0:13 | 0:11 | 0:11 |
 | 5. ORANGE — lid with neck, bracket, knob | 42.1 | 2:12 | 2:14 | 1:49 | 1:58 | 1:50 | 1:58 | 2:02 |
 | 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6) | 24.5 | 1:09 | 1:10 | 0:57 | 1:05 | 0:58 | 1:04 | 1:07 |
+| §`FZ-1-i-mist_kriplennia` | | | | | | | | |
+| 1. Black — FZ-1 brackets. Studs, nuts, lock combs, keys (with spares) | 8.2 | 0:57 | 0:59 | 0:52 | 0:56 | 0:53 | 0:56 | 0:56 |
+| 2. Black — FZ-1 rail, clamp and box. Screws, bolts in three lengths, nuts | 12.7 | 1:18 | 1:20 | 1:10 | 1:12 | 1:11 | 1:13 | 1:14 |
+| 3. Black — bridge case bracket. Screws, bolts, nuts, washers (with spares) | 8.6 | 0:56 | 0:57 | 0:50 | 0:52 | 0:51 | 0:52 | 0:53 |
 
 ## Other plastics on the X1 Carbon
 
 | | PETG | ABS | ASA | PLA |
 |---|---|---|---|---|
-| FZ-1, plates 1–11 | 19:19, 334 g | 22:53, 285 g | 22:33, 285 g | 18:36, 337 g |
+| FZ-1, plates 1–11 | 19:26, 338 g | 23:02, 288 g | 22:43, 288 g | 18:42, 340 g |
 | Bridge case, plates 1–5 | 3:39, 76 g | 4:29, 65 g | 4:29, 65 g | 3:31, 76 g |
+| Printed fasteners, plates 1–3 | 2:55, 30 g | 4:12, 27 g | 4:10, 27 g | 2:52, 30 g |
 
 # 10. If something is wrong
 
@@ -278,7 +308,7 @@ Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 | The letters are clearly below the face | The insert is not pressed in fully: remove plastic strings under it and press again |
 | “The filament type setting of external spool is different from the filament in the slicing file” | Set the external spool in the printer to the plastic of the file (section 5) |
 | Bambu Studio closed by itself while slicing | Open the file and slice again. This is a random fault of the program, the file is fine |
-| “Floating cantilever” | An old file is open. The `v7` and `v8` files give no such warnings |
+| “Floating cantilever” | An old file is open. The files with the numbers from section 1 give no such warnings |
 | Not all the parts are visible in the program | They are on the neighbouring plates: zoom out with the mouse wheel |
 | A part comes off the plate | Wash the plate with soap. If that does not help, add a 5 mm brim; for ABS and ASA also warm up the chamber longer |
 | ABS or ASA: cracks between layers | Shut the door, warm up the chamber longer, reduce the fan speed |
@@ -292,7 +322,10 @@ Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 - **A new housing for the FZ-1 unit:** a thin face plate, rounded sides, Control dial (56). There are no screws on the face: instead of four M3 × 8 screws the lid is held by hooks and two countersunk M3 × 25 screws (59) from below.
 - **Motor covers:** the large Z and F are where the bracket does not hide them.
 - **The lettering test** is in the file `FZ-1_probni-detali`.
-- **The issue number** is in the file name: `v7`. The bridge case file is `v8`: the letters on B1 and B20 are now solid and can be read from a distance. Print these two parts from the same file.
+- **The issue number** is in the file name, the list is in section 1. What has changed since `v7`:
+- `Korpus-mosta_usi-detali`, `v8`: the letters on B1 and B20 are now solid and can be read from a distance. Print these two parts from the same file.
+- `FZ-1_usi-detali`, `v8`: a wider clamp, Clamp base (5) and Clamp jaw (6), for legs of Ø16–35 mm. The other parts are the same.
+- `FZ-1-i-mist_kriplennia`, `v9`: all printed fasteners are now in one file.
 
 # 12. What has been checked
 

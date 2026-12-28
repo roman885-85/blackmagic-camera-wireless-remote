@@ -3,6 +3,8 @@ part = "rail"; id = 72.5; rim = 7; lab = ""; D = 74; a0 = 0; sp = 0; th = -45;
 use <../rail.scad>
 use <../uni_ring.scad>
 use <../test_mesh.scad>
+use <../abs_fasteners.scad>
+use <../abs_screws.scad>
 module gr() color("#33363b") children();
 function az(D) = 360 * uni_zone() / (PI * D);                                  // зона замка UNI, градусы
 if (part == "rail") gr() rail_part();
@@ -31,3 +33,19 @@ if (part == "uj_tongue") let(a = 90 - dg((uni_zone() - 2) / Rt(D)) / 2, at = dg(
 if (part == "tm_plate") gr() plate();
 if (part == "tm_gear") gr() big_gear();
 if (part == "tm_pin") gr() small_gear();
+// друковане кріплення кронштейнів — на картинках світле, щоб його було видно; вісь шпильки — X, z 0; _j — розріз через цю вісь
+module lt() color("#d9d3c4") children();
+module lj() intersection() { lt() children(); color("#e0a070") translate([-200, 0, -200]) cube([400, 400, 400]); }
+if (part == "astud") lt() stud();
+if (part == "anut") lt() nut();
+if (part == "acomb") lt() translate([0, 0, 68]) comb();
+if (part == "akey") lt() key();
+if (part == "anut_j") lj() nut();
+if (part == "acomb_j") lj() translate([0, 0, 68]) comb();
+// решта друкованого кріплення: гвинт 64, гайка блока 65, болти хомута 66, гайка хомута 67 — у своїх осях (стрижень — уздовж +z, головка — нижче z 0)
+if (part == "pscr") lt() screw();
+if (part == "pnut") lt() qnut();
+if (part == "pbolt37") lt() cbolt(37);
+if (part == "pbolt44") lt() cbolt(44);
+if (part == "pbolt52") lt() cbolt(52);
+if (part == "pcnut") lt() cnut();

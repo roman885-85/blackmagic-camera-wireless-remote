@@ -1,6 +1,6 @@
 # FZ-1 — device and firmware description
 
-A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 27 Dec 2026.
+A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 28 Dec 2026.
 
 The drive turns both rings of the lens, focus and zoom. You can control it by hand on the control box, from BMPCC Control (the app and the web page of the bridge, over the nRF24 radio) and from the Fomako KC608 Pro controller. All parts are freely available in Ukraine; the housings and the mechanics are 3D-printed, and the models are ready to print. The sizes of the cage, the cage handle, the lens rings and the stand leg are estimates from photos and descriptions: check them by measuring and with the test pieces before printing (the list is in “What to measure before printing”).
 
@@ -249,6 +249,8 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 **`cad/`** — OpenSCAD models (OpenSCAD 2026.10.11):
 
 - `rail.scad` — the rail, brackets, ring gears, the assembly at the lens and the checks. `part`: rail | test_flange | arm_r | arm_l | ring | ring_set | assembly | check | plate | echo (table of rings); `lens_i` 0 Nikon / 1 Lumix / 2 Olympus; `drv` 0 zoom / 1 focus; `ring_id` — your own hole Ø; `chk` 1–7; `uni = true` — UNI rings instead of the ring gears (`uni_detail = true` — in detail, for pictures).
+- `abs_fasteners.scad` — the printed ABS bracket fasteners. `ap`: stud | nut | comb (the lock) | key; it takes the sizes of the pockets and slots from `rail.scad`.
+- `abs_screws.scad` — the printed screw, box nut, clamp bolt and clamp nut. `ap`: screw | qnut | bolt | cnut; `bl` — bolt length 37 | 44 | 52. The threads and the 1/4″ screw itself are in `lib/abs_screw.scad`; the models of the bridge case have the same file.
 - `old-rail/` — the old version of the rail and brackets (issue 2, with the new flange of 27 Dec 2026): `rail_old.scad` and `stl/`; parts of the two versions do not fit each other.
 - `uni_ring.scad` — UNI rings. `part`: band | spacer | plate (printing) | wrap | pair | joint (pictures) | echo (numbers, pitch, strain, which number for which Ø) | check (the lock; `D_use`, `tail_x`).
 - `motor_unit.scad` — the motor unit (motor housing, motor covers Z (zoom) and F (focus), their inserts, test piece); assembly notes in the header.

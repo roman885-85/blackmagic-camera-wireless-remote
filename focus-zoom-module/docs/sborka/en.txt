@@ -595,8 +595,8 @@
 "Основа {#cbase} і притиск {#cjaw} хомута"
 "Clamp base {#cbase} and jaw {#cjaw}"
 
-"50 × 40 × 19 і 50 × 40 × 15"
-"50 × 40 × 19 and 50 × 40 × 15"
+"54 × 40 × 19 і 54 × 40 × 15"
+"54 × 40 × 19 and 54 × 40 × 15"
 
 "для ніжки Ø16–35 мм"
 "for a Ø16–35 mm leg"
@@ -2432,7 +2432,7 @@
 "M5 nuts {#nm5} into the side slots of the clamp base {#cbase}. Strips of sheet rubber {#rub} into the V-grooves of the base and the jaw."
 
 "Гвинт 1/4″ {#qcl} і гвинт M3 × 8 циліндричний {#m3x8} вставити в основу хомута **з боку V-паза** і пригвинтити її до дна блока керування, між ними гумова шайба {#rubw}. Блок — довгою стороною впоперек ніжки."
-"Put the 1/4″ screw {#qcl} and the M3 × 8 cap screw {#m3x8} into the clamp base **from the V-groove side** and screw it to the bottom of the control box, with the rubber washer {#rubw} in between. The long side of the box goes across the leg."
+"Put the 1/4″ screw {#qcl} and the M3 × 8 cap screw {#m3x8} into the clamp base **from the V-groove side** and screw it to the bottom of the control box, with the rubber washer {#rubw} in between. Box: long side across the leg."
 
 "Прикласти основу до ніжки, накрити притиском хомута {#cjaw}, два гвинти M5 {#m5} — крізь притиск у гайки."
 "Hold the base against the leg, cover it with the clamp jaw {#cjaw}, two M5 screws {#m5} through the jaw into the nuts."
@@ -2443,8 +2443,8 @@
 "Через день-два підтягнути."
 "Retighten after a day or two."
 
-"⚠ **Гумову шайбу {#rubw} не пропускати:** без неї гвинт 1/4″ {#qcl} дістає до плати. Немає гумової — покласти шайбу M6 під головку цього гвинта.\n⚠ Не перетягувати: сильне затягування ламає притиск. Ковзає — перевірте гуму, а не тягніть сильніше."
-"⚠ **Do not leave out the rubber washer {#rubw}:** without it the 1/4″ screw {#qcl} reaches the board. If you have no rubber washer, put an M6 washer under the head of this screw.\n⚠ Do not overtighten: too much force breaks the jaw. If it slips, check the rubber instead of pulling harder."
+"⚠ **Гумову шайбу {#rubw} не пропускати:** без неї гвинт 1/4″ {#qcl} дістає до плати. Немає гумової — покласти шайбу M6 під головку цього гвинта.\n⚠ Не перетягувати: сильне затягування ламає притиск. Ковзає — перевірте гуму, а не тягніть сильніше.\n⚠ Хомут завширшки 50 мм, надрукований до 28.12.2026, підходить лише до ніжок Ø16–31 мм; новий, 54 мм, — до Ø35 мм."
+"⚠ **Do not leave out the rubber washer {#rubw}:** without it the 1/4″ screw {#qcl} reaches the board. If you have no rubber washer, put an M6 washer under the head of this screw.\n⚠ Do not overtighten: too much force breaks the jaw. If it slips, check the rubber instead of pulling harder.\n⚠ A 50 mm wide clamp (printed before 28 Dec 2026) fits only Ø16–31 mm legs, the 54 mm one up to Ø35 mm."
 
 "Перший спосіб поставити блок керування. Ніжка — Ø16–35 мм"
 "First way of mounting the control box. Leg Ø16–35 mm"
@@ -3919,3 +3919,254 @@
 
 "Припаяти до плати проводи: 4 — до MP1584, по ~6 см; 7 — до радіомодуля {#nrf}, по ~5 см; 9 — до модуля OLED {#oled}, по ~7 см. Кінці біля модуля OLED паяють останніми, у кроці 6: на рисунку вони вже припаяні."
 "Solder the wires to the board: 4 to the MP1584, ~6 cm each; 7 to the radio module {#nrf}, ~5 cm each; 9 to the OLED module {#oled}, ~7 cm each. The ends at the OLED module are soldered last, in step 6; in the picture they are already soldered."
+
+# ---- 28.12.2026: друковане кріплення кронштейнів (інструкція 10)
+"**Немає гвинтів і гайок M4?** Їх замінить друковане кріплення з ABS — інструкція 10. Гвинти M3 × 16 {#m3x16} — лише сталеві."
+"**No M4 screws and nuts?** Printed ABS fasteners can replace them: instruction 10. The M3 × 16 screws {#m3x16} must be steel."
+
+"**Немає гвинтів і гайок M5 або гвинта 1/4″?** Їх можна надрукувати з ABS — інструкція 10. Гвинт M3 × 8 {#m3x8} — лише сталевий."
+"**No M5 screws and nuts, or no 1/4″ screw?** They can be printed from ABS: instruction 10. The M3 × 8 screw {#m3x8} must be steel."
+
+"гладким торцем"
+"plain end down"
+
+"плазом"
+"flat"
+
+"Файл"
+"File"
+
+"плазом, шестигранником угору"
+"flat, hexagon up"
+
+"Замість гвинтів M4"
+"Instead of M4 screws"
+
+"крізь проріз лапи й отвір планки в гніздо; прапорець не дає крутитися"
+"through the slot of the foot and the hole of the rail into the pocket; the flag stops it turning"
+
+"стягує лапу з планкою; гніздо під ключ — назовні"
+"clamps the foot to the rail; the key socket faces outwards"
+
+"згори у два гнізда; тримає обидві шпильки за шийки"
+"into two pockets from above; holds both studs by their necks"
+
+"шестигранник — у гайку, плаский кінець — підняти замок"
+"the hexagon goes into the nut, the flat end lifts the comb"
+
+"Друковане кріплення кронштейнів"
+"Printed bracket fasteners"
+
+"На кожен кронштейн — дві шпильки, дві гайки, один замок. Помаранчеві лінії — куди що йде"
+"Each bracket takes two studs, two nuts and one lock comb. The orange lines show what goes where"
+
+"Складене, розріз по шпильці: замок тримає її за шийку, гайка притискає лапу до планки"
+"The same assembled, section through a stud: the comb holds it by the neck, the nut presses the foot to the rail"
+
+"Так деталі лежать на столі принтера: за рисунком їх легко розпізнати"
+"This is how the parts lie on the print bed; the picture helps to tell them apart"
+
+"Що надрукувати — на обидва кронштейни"
+"What to print for both brackets"
+
+"⚠ **Тільки для планки {#rail} з номерами 1–9 і гніздами зверху.** До планки з довгими пазами по боках не підходить.\n⚠ **Сталеві гвинти M4 × 20 {#m4x20} з гайками й шайбами M4 міцніші.** Друковане розраховано на роботу мотора й випадковий поштовх рукою. Перевірено на моделі й розрахунком, на камері — ще ні."
+"⚠ **Only for the rail {#rail} with numbers 1–9 and pockets on top.** They do not fit the rail with long slots along its sides.\n⚠ **Steel M4 × 20 screws {#m4x20} with M4 nuts and washers are stronger.** The printed ones are designed for the load of the motor and an accidental push by hand. Checked on the model and by calculation, not on the camera yet."
+
+"Друк"
+"Printing"
+
+"**Bambu Lab:** файл `FZ-1-i-mist_kriplennia`, стіл 1: 6 шпильок, 6 гайок, 3 замки, 2 ключі — із запасом. Друк — близько 1 год 20 хв."
+"**Bambu Lab:** file `FZ-1-i-mist_kriplennia`, plate 1: 6 studs, 6 nuts, 3 combs and 2 keys, spares included. Printing takes about 1 h 20 min."
+
+"**Інший слайсер:** ABS, шар 0,12 мм, 5 стінок, 100 %, кайма 4 мм, без підтримок, масштаб X і Y 100,5 %. Деталі не повертати: у файлах вони лежать правильно."
+"**Another slicer:** ABS, 0.12 mm layers, 5 walls, 100 %, 4 mm brim, no supports, X and Y scaled to 100.5 %. Do not rotate the parts: in the files they already lie the right way."
+
+"**Після друку** обламати кайму, особливо біля різьби. Гайка {#anut} має накручуватися на шпильку {#astud} пальцями, без зусилля."
+"**After printing** break the brim off, above all near the thread. The nut {#anut} has to run onto the stud {#astud} by hand, without force."
+
+"Замість гвинтів M4 × 20, гайок і шайб M4; планка й кронштейни ті самі. На рисунках кріплення світле, щоб його було видно, друкувати чорним"
+"Instead of the M4 × 20 screws, M4 nuts and washers; the rail and the brackets stay the same. The fasteners are drawn light to be visible, print them in black"
+
+"Шпильки — у кронштейн"
+"Studs into the bracket"
+
+"Мотор уже на кронштейні — інструкція 1, аркуш «Кронштейн на планці»."
+"The motor is already on the bracket: instruction 1, sheet “Bracket on the rail”."
+
+"Дві шпильки {#astud} — ззовні крізь прорізи лапи, різьбою назовні. Прапорець лягає в проріз: на кронштейні R — **від пластини**, на кронштейні L — **до пластини**."
+"Put two studs {#astud} through the slots of the foot from outside, thread outwards. The flag lies in the slot: on bracket R **away from the plate**, on bracket L **towards the plate**."
+
+"Гайки {#anut} навернути на **1,5–2 оберти**, гніздом під ключ назовні."
+"Run the nuts {#anut} on by **1.5–2 turns**, the key socket facing outwards."
+
+"Кронштейн — на планку, замок — згори"
+"Bracket to the rail, comb from above"
+
+"Прикласти збоку: лапа — до боковини, полиця — на верх. Шпильки входять в отвори своїх гнізд — таблиця нижче."
+"Bring it from the side: foot against the side of the rail, lip on top. The studs enter the holes of their pockets, see the table below."
+
+"Натиснути на гайки, щоб шпильки дійшли до дна."
+"Press on the nuts so that the studs reach the bottom."
+
+"Замок {#acomb} опустити в ті самі два гнізда, язичком до середини планки, **до клацання**. Не сідає — ще раз натиснути на гайки."
+"Lower the lock comb {#acomb} into the same two pockets, its tab towards the middle of the rail, **until it clicks**. If it does not go down, press on the nuts again."
+
+"Зазор і затягування"
+"Gear gap and tightening"
+
+"Зсунути кронштейн: шестерня — навпроти кільця, у зубах зазор на товщину паперу."
+"Slide the bracket: the pinion opposite the ring, a gap of one sheet of paper between the teeth."
+
+"Гайки — пальцями до упору, потім ключем {#akey} **ще на 30°**, це пів грані. Більше ніж на 45° не тягнути."
+"Nuts finger-tight, then **30° more** with the key {#akey}, which is half a flat. Never more than 45°."
+
+"Похитати рукою: кронштейн не рухається."
+"Try it by hand: the bracket does not move."
+
+"Друковане кріплення: складання і знімання"
+"Printed fasteners: fitting and removal"
+
+"У які гнізда — шпильки й замок"
+"Which pockets take the studs and the comb"
+
+"**Olympus, ЗУМ:** підводити кронштейн, зсунувши його вздовж планки на 2 мм від кільця, інакше зуби чіпляються. Потім повернути."
+"**Olympus, ZOOM:** bring the bracket in shifted 2 mm along the rail, away from the ring, otherwise the teeth catch. Then slide it back."
+
+"Зняти"
+"Removal"
+
+"Відпустити обидві гайки на 2–3 оберти."
+"Loosen both nuts by 2–3 turns."
+
+"Плаский кінець ключа {#akey} — під язичок замка {#acomb}, підняти замок."
+"Put the flat end of the key {#akey} under the tab of the comb {#acomb} and lift the comb."
+
+"Кронштейн разом зі шпильками зняти збоку."
+"Take the bracket off sideways together with the studs."
+
+"⚠ **Підтягнути через день і через тиждень:** ABS під натягом осідає. Потім — разом з оглядом перед зйомкою.\n⚠ **Фіксатор різьби, ацетон, розчинники — не можна:** ABS від них тріскається. Тріщина або білий слід на деталі — замінити, у файлі є запас."
+"⚠ **Tighten again after a day and after a week:** ABS settles under tension. Later do it together with the check before shooting.\n⚠ **No thread locker, acetone or solvents:** they make ABS crack. A crack or a white mark on a part means: replace it, the file has spares."
+
+"На рисунках — кронштейн R на Nikon 16-85; кронштейн L — так само, з іншого боку планки. Замок для обох боків один"
+"The pictures show bracket R on the Nikon 16-85; bracket L goes on the same way on the other side of the rail. The comb is the same for both sides"
+
+# ---- 28.12.2026: друковані гвинти 1/4″ і M5 (інструкція 10)
+"Замість гвинтів 1/4″ і M5"
+"Instead of 1/4″ and M5 screws"
+
+"Друковані гвинти планки й гайка блока"
+"Printed rail screws and box nut"
+
+"Замість гвинтів 1/4″, шайб M6 і гайки 1/4″; планка, клітка й блок ті самі"
+"Instead of the 1/4″ screws, M6 washers and 1/4″ nut; the rail, the cage and the box stay the same"
+
+"Планка на клітку: по боках — друковані гвинти, посередині — сталеві M4 × 10"
+"Rail to the cage: printed screws at the sides, steel M4 × 10 in the middle"
+
+"Що надрукувати"
+"What to print"
+
+"два — планка на клітку, третій — блок на хомут"
+"two hold the rail on the cage, the third the box on the clamp"
+
+"у дно блока керування"
+"in the floor of the control box"
+
+"стягують хомут; довжина — за ніжкою, аркуш {@abs_cl}"
+"pull the clamp together; length to suit the leg, sheet {@abs_cl}"
+
+"Так деталі лежать на столі принтера, пласким боком донизу. Болти хомута — трьох довжин, потрібна одна"
+"This is how the parts lie on the print bed, flat side down. The clamp bolts come in three lengths, you need one"
+
+"Планка на клітку"
+"Rail to the cage"
+
+"Наживити гвинти {#pscr} у кишенях блоків, **без шайб M6**, тоді два сталеві гвинти M4 × 10 {#m4x10} посередині."
+"Start the screws {#pscr} in the pockets of the blocks, **without M6 washers**, then the two steel M4 × 10 screws {#m4x10} in the middle."
+
+"Різьба йде пальцями на всю довжину. Заїдає — викрутити й почати знову."
+"The thread runs in by hand over its full length. If it binds, take the screw out and start again."
+
+"Затягнути друковані гвинти {#pscr}: ключ 4 мм — **довгим кінцем у гніздо**, за короткий кінець — двома пальцями, до упору й не далі."
+"Tighten the printed screws {#pscr}: 4 mm hex key, **long end in the socket**, two fingers on the short end, until it stops and no further."
+
+"Гвинти M4 × 10 — до легкого дотику. Похитати планку рукою."
+"M4 × 10 screws: until they just touch. Try the rail by hand."
+
+"Гайку {#pnut} вкласти в гніздо дна зсередини, **до плати**. До сталевого гвинта 1/4″ вона теж підходить"
+"Put the nut {#pnut} into its seat in the floor from inside, **before the board**. It also takes a steel 1/4″ screw"
+
+"**Bambu Lab:** файл `FZ-1-i-mist_kriplennia`, стіл 2: 4 гвинти, 2 гайки блока, по 2 болти кожної довжини, 3 гайки хомута. Близько 1 год 45 хв."
+"**Bambu Lab:** file `FZ-1-i-mist_kriplennia`, plate 2: 4 screws, 2 box nuts, 2 bolts of each length, 3 clamp nuts. About 1 h 45 min."
+
+"**Інший слайсер** і масштаб — як на аркуші {@abs_jt}, кайма 5 мм."
+"**Another slicer** and scaling: as on sheet {@abs_jt}, 5 mm brim."
+
+"**Після друку** обламати кайму. Іде туго — вкрутити й викрутити кілька разів."
+"**After printing** break the brim off. If a thread is tight, screw it in and out a few times."
+
+"⚠ **Друковані гвинти планки — тільки разом із двома сталевими M4 × 10 {#m4x10}:** вони не дають планці повернутися.\n⚠ **Камера над людьми — тільки сталеві гвинти 1/4″ {#qlow} з шайбами M6 {#w6}.** Сталеві міцніші завжди. Друковані перевірено на моделі й розрахунком, на камері — ще ні."
+"⚠ **Printed rail screws only together with the two steel M4 × 10 screws {#m4x10}:** they keep the rail from turning.\n⚠ **Camera above people: only the steel 1/4″ screws {#qlow} with M6 washers {#w6}.** Steel is always stronger. The printed screws are checked on the model and by calculation, not yet on the camera."
+
+"Хомут на ніжку з друкованим кріпленням"
+"Leg clamp with printed fasteners"
+
+"Гвинт M3 × 8 циліндричний — за основою хомута, на рисунку його не видно: він іде поруч із друкованим гвинтом"
+"The M3 × 8 cap screw is behind the clamp base and cannot be seen here: it goes next to the printed screw"
+
+"Гайка блока {#pnut} — уже в дні блока, аркуш {@abs_rail}."
+"The box nut {#pnut} is already in the floor of the box, sheet {@abs_rail}."
+
+"Гайки хомута {#pcnut} — плазом у бічні пази основи {#cbase}. Смужки гуми {#rub} — у V-пази основи й притиску."
+"Clamp nuts {#pcnut} go flat into the side slots of the base {#cbase}. Rubber strips {#rub} go into the V grooves of the base and the jaw."
+
+"Друкований гвинт {#pscr} і гвинт M3 × 8 циліндричний {#m3x8} — з боку V-паза в дно блока, між ними гумова шайба {#rubw}. Блок — довгою стороною впоперек ніжки."
+"Printed screw {#pscr} and M3 × 8 cap screw {#m3x8}: from the V groove side into the floor of the box, with the rubber washer {#rubw} between clamp and box. The long side of the box goes across the leg."
+
+"Основу — до ніжки, накрити притиском {#cjaw}. Болти {#pbolt} — крізь притиск у гайки, пальцями, порівну."
+"Put the base against the leg and cover it with the jaw {#cjaw}. Bolts {#pbolt} go through the jaw into the nuts, by hand, evenly."
+
+"Затягнути по черзі: ключ 4 мм — **довгим кінцем у гніздо**, за короткий кінець — двома пальцями. Досить, коли блок не провертається рукою, а щілини з обох боків однакові."
+"Tighten in turn: 4 mm hex key, **long end in the socket**, two fingers on the short end. It is enough when the box cannot be turned by hand and the gaps on both sides are equal."
+
+"Складання"
+"Assembly"
+
+"Довжина болтів"
+"Bolt length"
+
+"Болт хомута"
+"Clamp bolt"
+
+"Кінець болта має пройти крізь гайку, але не стирчати з основи. Стирчить — узяти коротший."
+"The end of the bolt must pass through the nut but not stick out of the base. If it does, take the shorter one."
+
+"⚠ **Хомут завширшки 50 мм, надрукований до 28.12.2026, — лише для ніжок до Ø31 мм:** на товстіших болти впираються в ніжку. Новий хомут завширшки 54 мм — до Ø35 мм. Болти й гайки підходять до обох.\n⚠ **Тугіше, ніж двома пальцями за короткий кінець ключа, не тягнути:** болт обірветься. Ковзає — перевірити гуму.\n⚠ **Підтягнути через день і через тиждень:** ABS під натягом осідає. Фіксатор різьби, ацетон, розчинники — не можна."
+"⚠ **A clamp 50 mm wide, printed before 28 Dec 2026, only takes legs up to Ø31 mm:** on thicker ones the bolts run into the leg. The new clamp is 54 mm wide and takes up to Ø35 mm. The bolts and nuts fit both.\n⚠ **Never tighter than with two fingers on the short end of the key:** the bolt would break. If the clamp slips, check the rubber.\n⚠ **Tighten again after a day and after a week:** ABS settles under tension. No thread locker, acetone or solvents."
+
+"Що лишається сталевим"
+"What stays steel"
+
+"**Усі гвинти M3 і вставки M3** {#ins}: друкована різьба такого розміру зривається від руки."
+"**All M3 screws and the M3 inserts** {#ins}: a printed thread of this size strips under hand force."
+
+"**Два гвинти M4 × 10 потайні** {#m4x10} на планці: вони не дають їй повернутися."
+"**The two M4 × 10 countersunk screws** {#m4x10} on the rail: they keep it from turning."
+
+"**Гвинти M5 {#m5} з гайками {#nm5} і гвинт 1/4″ {#qcl}** міцніші за друковані. Є сталеві — ставте їх."
+"**The M5 screws {#m5} with nuts {#nm5} and the 1/4″ screw {#qcl}** are stronger than the printed ones. If you have them, use them."
+
+"Замість гвинтів M5, гайок M5 і гвинта 1/4″. Ніжка — Ø16–35 мм"
+"Instead of the M5 screws, M5 nuts and 1/4″ screw. Leg Ø16–35 mm"
+
+"**Друковане кріплення** — за бажанням, замість сталевого; куди кожна деталь — інструкція 10"
+"**Printed fasteners** — optional, instead of the steel ones; where each part goes: instruction 10"
+
+"Папка `7-printed-fasteners` — друковане кріплення з ABS, замість сталевого; інструкція 10"
+"Folder `7-printed-fasteners` — printed ABS fasteners, instead of steel; instruction 10"
+
+"`clamp-bolt-37_x2`, `clamp-bolt-44_x2` або `clamp-bolt-52_x2`"
+"`clamp-bolt-37_x2`, `clamp-bolt-44_x2` or `clamp-bolt-52_x2`"
+
+"**Немає гвинтів 1/4″?** Їх можна надрукувати з ABS — інструкція 10. Гвинти M4 × 10 {#m4x10} — лише сталеві."
+"**No 1/4″ screws?** They can be printed from ABS: instruction 10. The M4 × 10 screws {#m4x10} must be steel."

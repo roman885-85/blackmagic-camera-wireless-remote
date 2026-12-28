@@ -208,7 +208,7 @@ Every part is one colour, so there is no filament change while printing. The let
 
 %bcase buy
 
-Without the pan-tilt head and the FZ-1 you do not need B16, B17 and B18. Tools: soldering iron, 2 mm and 4 mm hex keys.
+Without the pan-tilt head and the FZ-1 you do not need B16, B17 and B18. The printed parts B21–B24 can replace B10–B13: see “Printed fasteners instead of steel”. Tools: soldering iron, 2 mm and 4 mm hex keys.
 
 ## Assemble the case
 
@@ -239,6 +239,26 @@ Press BOOT and RESET with a paper clip through the holes in the lid. The lid cov
 6. Set the screen and tighten the knob by hand.
 7. Connect the USB-C cable and tie it to the tongue of the lid with B14. Leave a loop so that the cable is not pulled when the case turns.
 8. Check that the memory card door opens fully.
+
+## Printed fasteners instead of steel
+
+![The same joint with printed fasteners](case/bridge-swivel-printed-parts =128)
+
+If you have no steel screws, bolt and nut, you can print them from ABS. Such fasteners hold in normal use and when you touch the screen, but not against a blow: the steel ones (B10–B13) are stronger.
+
+%bcase opt
+
+All these parts lie on plate 3 of the file `FZ-1-i-mist_kriplennia`: 0.12 mm layers, 5 walls, 100 % infill, black, no supports. The screws and the bolt are printed lying down, which makes them strong in tension; do not print them upright. The lid screws B8 stay steel: an M3 thread made of plastic strips.
+
+1. **Try the thread by hand.** The nut B23 must run along the whole thread of the bolt B22 with your fingers. If it is tight, screw it on and off a few times and cut the strings off the thread.
+2. **Fasten the bracket B4** (or the lid B7) with the spacer B3 using the two screws B21, without washers. Screw them in with your fingers, then use a 4 mm hex key: long end in the screw, turn the short end with two fingers until it stops, and no further.
+3. **Assemble the swivel** just as with the steel fasteners: the bolt B22 into the bracket B4 from below, the washer B24 under the knob, the nut B23 in the knob B6.
+4. **Tighten the knob B6** with two fingers until it stops, then no more than another 1/8 of a turn. The case must not turn when you touch the screen.
+5. **Tighten again after a day and after a week:** ABS settles a little under load.
+
+The thread pitch of the bolt B22 is 2 mm, twice that of M6. To turn the screen, loosen the knob B6 by a quarter of a turn, not by half; to take the bridge off, unscrew it by one and a half turns, not by three.
+
+⚠ Do not print longer screws instead of B21: the camera grip is right behind the bar of the cage. If a head cracks or a thread is crushed, replace the part; do not glue it.
 
 ## Turn the screen or take the bridge off
 

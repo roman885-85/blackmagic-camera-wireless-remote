@@ -5,7 +5,7 @@ one() { local f=$1 n=$2 o=$3; shift 3; $BG nice -n 15 openscad --backend=manifol
 BG=$(command -v taskpolicy >/dev/null && echo 'taskpolicy -b'); export BG; export -f one; export M
 REAL="motor splice ziptie nano tmc mp1584 nrf24 oled perfboard r47k r10k r1k ecap ptc ss34 gx12_socket gx12_nut gx12_plug dc_jack dc_nut dc_plug tape m3x6_btn m3x8_csk m3x6_cap m3x8_cap m3x16_csk m3x25_csk m4x10_csk m4x20_cap m5x45_cap q20_low q20_cap nut_m4 nut_m5 nut_q washer_m6 washer_m4 washer_rub insert_m3 strip legtie legtie_p posttie_r posttie_l c1206 c0805"
 CAM="camera cage handle nikon lumix olympus head stand"
-P1="base lid frame dial knob button mbody pinion cbase cjaw shoe mslice paint"; P2="rail rail_test arm_r arm_l rail_j arm_j rail_p rail_jp arm_r_p arm_l_p uni_band uni_spacer uj_band uj_tongue tm_plate tm_gear tm_pin"
+P1="base lid frame dial knob button mbody pinion cbase cjaw shoe mslice paint"; P2="rail rail_test arm_r arm_l rail_j arm_j rail_p rail_jp arm_r_p arm_l_p uni_band uni_spacer astud anut acomb akey anut_j acomb_j pscr pnut pbolt37 pbolt44 pbolt52 pcnut uj_band uj_tongue tm_plate tm_gear tm_pin"
 want() { [ -z "$ONLY" ] || [[ " $ONLY " == *" $1 "* ]]; }; ONLY="$*"
 { for p in $REAL; do want $p && printf '%s\0' "one real_parts.scad $p $p -D 'part=\"$p\"'"; done
   for p in $CAM; do want $p && printf '%s\0' "one real_cam.scad $p $p -D 'part=\"$p\"'"; done

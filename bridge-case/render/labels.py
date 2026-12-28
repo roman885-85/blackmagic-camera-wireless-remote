@@ -92,7 +92,19 @@ def explode(P, lang, w, h):
     return "".join(o)
 
 
-MARGIN = {"bridge-case-explode": (640, 760), "bridge-fixed-explode": (640, 0)}        # поля ліворуч і праворуч від знімка — під назви
+def printed(P, lang, w, h):
+    """поворотний вузол на друкованому кріпленні B21–B24: порядок той самий, що й зі сталевим"""
+    o = []; D = P.dx; X = D + P.w + 50; k = 1.6
+    def c(x, y, tx, ty, key, side=1, n=""): call(o, x, y, tx, ty, key, lang, side, n, k)
+    for names, dx, key in ((("гайка",), 40, "B23"), (("ручка.b",), 120, "B6"), (("шайба.b",), 45, "B24")): x, y = spot(P, *names); c(x + dx, y, X, y - 10, key)
+    x, y = spot(P, "зажим.1"); u, v = spot(P, "зажим.0"); m = (y + v) / 2 + 10; o.append(lead(u + 108, v + 10, X, m)); c(x + 125, y + 50, X, m, "B5", 1, "2")
+    x, y = spot(P, "винтQ.0"); u, v = spot(P, "винтQ.1"); m = (y + v) / 2; o.append(lead(u - 40, v, D - 70, m)); c(x - 40, y, D - 70, m, "B21", -1, "2")
+    x, y = spot(P, "прокладка"); c(D + 560, 1050, D + 330, 975, "B3", -1)
+    x, y = spot(P, "кронштейн"); c(D + 690, 1640, X, 1650, "B4"); x, y = spot(P, "болт"); c(x + 18, y + 24, X, y + 50, "B22")
+    return "".join(o)
+
+
+MARGIN = {"bridge-swivel-printed": (720, 740), "bridge-case-explode": (640, 760), "bridge-fixed-explode": (640, 0)}        # поля ліворуч і праворуч від знімка — під назви
 
 
 def case(P, lang, w, h):
@@ -124,8 +136,8 @@ def angles(src, lang):
         o += text(i * cw + cw / 2, 896, 74, "%d°" % a, "middle", 700, halo=False) + text(i * cw + cw / 2, 958, 46, t, "middle", 400, "#4a5259", False)
         if i: o += '<path d="M%d 60V930" stroke="#dfe3e6" stroke-width="2"/>' % (i * cw)
     return o, W_, H_
-OUT = {"bridge-nrf": "bridge-nrf-wiring", "bridge-swivel-explode": "bridge-swivel-parts", "bridge-case-explode": "bridge-case-parts", "bridge-fixed-explode": "bridge-fixed-parts"}        # знімок → ім’я підписаної картинки
-PIC = {"bridge-nrf": lambda P, lang, w, h: nrf(P, W[lang], w, h), "bridge-swivel-explode": explode, "bridge-swivel-angles": None, "bridge-case-explode": case, "bridge-fixed-explode": fixed}
+OUT = {"bridge-swivel-printed": "bridge-swivel-printed-parts", "bridge-nrf": "bridge-nrf-wiring", "bridge-swivel-explode": "bridge-swivel-parts", "bridge-case-explode": "bridge-case-parts", "bridge-fixed-explode": "bridge-fixed-parts"}        # знімок → ім’я підписаної картинки
+PIC = {"bridge-nrf": lambda P, lang, w, h: nrf(P, W[lang], w, h), "bridge-swivel-explode": explode, "bridge-swivel-angles": None, "bridge-swivel-printed": printed, "bridge-case-explode": case, "bridge-fixed-explode": fixed}
 
 
 if __name__ == "__main__":

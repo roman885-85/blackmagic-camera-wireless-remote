@@ -73,6 +73,16 @@ P = [
     ("insz", "p", "Вставка Z (зум)", "Insert Z (zoom)", "motor-insert-z_x1", dict(motor=.5)),
     ("insf", "p", "Вставка F (фокус)", "Insert F (focus)", "motor-insert-f_x1", dict(motor=.5)),
     ("m3x25", "f", "Гвинт M3 × 25 потайний", "M3 × 25 countersunk screw", "DIN 7991", dict(box=2)),
+    # додано 28.12.2026: друковане кріплення кронштейнів (ABS) — замість гвинтів, гайок і шайб M4, на вибір — документ 10
+    ("astud", "p", "Шпилька кронштейна", "Bracket stud", "arm-stud_x4", dict(alt=4)),
+    ("anut", "p", "Гайка шпильки", "Stud nut", "arm-nut_x4", dict(alt=4)),
+    ("acomb", "p", "Замок-гребінка", "Lock comb", "arm-lock_x2", dict(alt=2)),
+    ("akey", "p", "Ключ гайок", "Nut key", "arm-key_x1", dict(alt=1)),
+    # і решта кріплення, більшого за M3: гвинти 1/4″, гайка 1/4″, гвинти й гайки M5 — теж на вибір
+    ("pscr", "p", "Гвинт друкований", "Printed screw", "printed-screw_x3", dict(alt=3)),
+    ("pnut", "p", "Гайка блока", "Box nut", "box-nut_x1", dict(alt=1)),
+    ("pbolt", "p", "Болт хомута", "Clamp bolt", "clamp-bolt-37_x2 | clamp-bolt-44_x2 | clamp-bolt-52_x2", dict(alt=2)),
+    ("pcnut", "p", "Гайка хомута", "Clamp nut", "clamp-nut_x2", dict(alt=2)),
 ]
 # без номера: дрібні деталі плати (їхнє ім'я — позначення на схемі), вузли, ваша техніка
 Q = {
@@ -99,7 +109,7 @@ SNAP = [(re.compile("^(?:%s)$" % a), b.split()) for a, b in (
     ("base", "base ubox"), ("lid", "lid"), ("knob2?", "knob"), (r"button\d", "button"), ("frame", "frame"), ("dial", "dial"), ("z_ins|insz", "insz uz"), ("f_ins|insf", "insf uf"), ("cbase|cb", "cbase uclamp"), ("cjaw|cj", "cjaw uclamp"), ("shoe", "shoe"), ("rail|rt", "rail"), ("armr", "armr"), ("arml", "arml"), ("band|tongue|ub_[a-z]", "band"), ("us_[a-z]", "spacer"),
     ("body", "mbody"), ("z_body", "mbody uz"), ("f_body", "mbody uf"), ("cap", "capz capf"), ("capi", "insz insf"), ("capiz", "insz"), ("capif", "insf"), ("z_cap|capz", "capz uz"), ("f_cap|capf", "capf uf"), (r"(?:[zf]_)?pinion|pin-?\d+", "pinion"), ("rz|ring_.z", "ringz"), ("rf|ring_.f", "ringf"), ("ring", "ringz ringf"), ("ub.*|z_uni1|band|tongue", "band"), ("us.*", "spacer"),
     ("perfboard", "board"), ("pcb", "pcb1 pcb2"), ("nano", "nano"), ("tmc_[zf]", "tmc"), ("mp1584", "mp"), ("nrf", "nrf"), ("oled|screen", "oled"), ("dc(?:_nut)?", "dc"), ("gx_[zf](?:_nut)?", "gx"), ("plug_[zf]", "plug"), ("plug_dc", "cpwr"), ("(?:[zf]_)?motor", "motor"),
-    ("ins.*", "ins"), ("m3x6_btn", "m3x6b"), ("m3x6_cap", "m3x6"), ("m3x8_csk", "m3x8c"), ("m3x8_cap", "m3x8"), ("m3x16_csk", "m3x16"), ("m4x10_csk", "m4x10"), ("m4x20_cap", "m4x20"), ("nut_m4", "nm4"), (r"m5x\d+_cap", "m5"), ("nut_m5", "nm5"), ("q20_low", "qlow"), ("washer_m6", "w6"), ("washer_m4", "w4"), (r"[zf]_m4w\d", "w4"), ("q20_cap", "qcl"), (r"scr_pcb\d", "m3x6b"), (r"scr_mod\d|ear\d?", "m3x6"), (r"scr_lid\d", "m3x25"), (r"m3sh\d", "m3x8c"), (r"cscr\d|m3cl", "m3x8"), (r"[zf]_m3l\d", "m3x16"), (r"m4c\d", "m4x10"), (r"[zf]_m4f\d", "m4x20"), (r"[zf]_m4n\d", "nm4"), (r"m5s\d", "m5"), (r"m5n\d", "nm5"), (r"q\d", "qlow"), (r"qw\d", "w6"), ("q_cl", "qcl"), ("nut_q", "nq"),
+    (r"astud\d?", "astud"), (r"anut\d?", "anut"), ("acomb", "acomb"), ("akey", "akey"), (r"pscr\d?", "pscr"), ("pnut", "pnut"), (r"pbolt\d*", "pbolt"), (r"pcnut\d?", "pcnut"), ("ins.*", "ins"), ("m3x6_btn", "m3x6b"), ("m3x6_cap", "m3x6"), ("m3x8_csk", "m3x8c"), ("m3x8_cap", "m3x8"), ("m3x16_csk", "m3x16"), ("m4x10_csk", "m4x10"), ("m4x20_cap", "m4x20"), ("nut_m4", "nm4"), (r"m5x\d+_cap", "m5"), ("nut_m5", "nm5"), ("q20_low", "qlow"), ("washer_m6", "w6"), ("washer_m4", "w4"), (r"[zf]_m4w\d", "w4"), ("q20_cap", "qcl"), (r"scr_pcb\d", "m3x6b"), (r"scr_mod\d|ear\d?", "m3x6"), (r"scr_lid\d", "m3x25"), (r"m3sh\d", "m3x8c"), (r"cscr\d|m3cl", "m3x8"), (r"[zf]_m3l\d", "m3x16"), (r"m4c\d", "m4x10"), (r"[zf]_m4f\d", "m4x20"), (r"[zf]_m4n\d", "nm4"), (r"m5s\d", "m5"), (r"m5n\d", "nm5"), (r"q\d", "qlow"), (r"qw\d", "w6"), ("q_cl", "qcl"), ("nut_q", "nq"),
     ("c_zoom|z_cable", "czoom"), ("c_foc|f_cable", "cfoc"), ("cable", "czoom cfoc"), ("c_pwr", "cpwr"), (r"tie\d|(?:[zf]_)?zip", "tie"), (r"(?:[zf]_)?spl\d", "shrink"), ("tape", "foam"), (r"strip.*|rub-?\d+", "rub"), ("rubw", "rubw"),
     ("f1", "f1"), ("d1", "d1"), ("c1", "c12 c1"), ("c2", "c12"), ("c[34]", "c34"), (r"r\d", "r15"), ("camera", "camera"), ("cage", "cage"), ("handle", "handle"), (r"lens(?:-?\d+)?", "lens"), ("head", "head"), ("stand", "leg stand"), ("leg", "leg"))]
 # кронштейн на знімку: z_arm / f_arm — під мотор ЗУМ / ФОКУС; який із двох файлів там стоїть — залежить від об'єктива (cad/render/fzrig.py, arm())
@@ -114,7 +124,9 @@ STEM = {
     "mbody": ("корпус", "housing"), "capz": ("кришк|кришок|кришц", "cover"), "capf": ("кришк|кришок|кришц", "cover"), "pinion": ("шестерн", "pinion"), "ringz": ("кільц|кілец", "ring"), "ringf": ("кільц|кілец", "ring"), "band": ("стрічк|стрічок|стрічц", "band"), "spacer": ("проставк|проставок|проставц", "spacer"),
     "board": ("плат", "board"), "nano": ("nano", "nano"), "tmc": ("драйвер", "driver"), "mp": ("mp1584", "mp1584"), "nrf": ("радіомодул", "radio module"), "oled": ("oled", "oled"), "dc": ("гнізд", "socket"), "gx": ("гнізд|gx12", "socket|gx12"), "plug": ("вилк|вилок|вилц", "plug"), "motor": ("мотор", "motor"),
     "ins": ("вставк|вставок|вставц", "insert"), "m3x6b": ("m3 × 6", "m3 × 6"), "m3x6": ("m3 × 6", "m3 × 6"), "m3x8c": ("m3 × 8", "m3 × 8"), "m3x8": ("m3 × 8", "m3 × 8"), "m3x16": ("m3 × 16", "m3 × 16"), "m4x10": ("m4 × 10", "m4 × 10"), "m4x20": ("m4 × 20", "m4 × 20"), "nm4": ("гайк|гайок|гайц", "nut"), "m5": ("m5", "m5"), "nm5": ("гайк|гайок|гайц", "nut"),
-    "qlow": ("1/4″", "1/4″"), "w6": ("шайб", "washer"), "qcl": ("1/4″", "1/4″"), "nq": ("гайк|гайок|гайц", "nut"), "czoom": ("кабел", "cable"), "cfoc": ("кабел", "cable"), "cpwr": ("кабел", "cable"), "tie": ("стяжк|стяжок|стяжц", "tie"), "shrink": ("термоусад", "heat-shrink"), "foam": ("скотч", "tape"), "rub": ("гум", "rubber"), "rubw": ("шайб", "washer"), "w4": ("шайб", "washer"), "pcb2": ("плат", "board"), "pcb1": ("плат", "board")}
+    "qlow": ("1/4″", "1/4″"), "w6": ("шайб", "washer"), "qcl": ("1/4″", "1/4″"), "nq": ("гайк|гайок|гайц", "nut"), "czoom": ("кабел", "cable"), "cfoc": ("кабел", "cable"), "cpwr": ("кабел", "cable"), "tie": ("стяжк|стяжок|стяжц", "tie"), "shrink": ("термоусад", "heat-shrink"), "foam": ("скотч", "tape"), "rub": ("гум", "rubber"), "rubw": ("шайб", "washer"), "w4": ("шайб", "washer"), "pcb2": ("плат", "board"), "pcb1": ("плат", "board"),
+    "astud": ("шпильк|шпильок|шпильц", "stud"), "anut": ("гайк|гайок|гайц", "nut"), "acomb": ("замк|замок|замц|гребін", "comb"), "akey": ("ключ", "key"),
+    "pscr": ("гвинт", "screw"), "pnut": ("гайк|гайок|гайц", "nut"), "pbolt": ("болт", "bolt"), "pcnut": ("гайк|гайок|гайц", "nut")}
 assert set(STEM) == set(I)
 def stem_ok(k, before): return bool(re.search(STEM[k][L_], before.lower()))
 

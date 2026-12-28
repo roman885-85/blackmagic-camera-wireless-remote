@@ -45,7 +45,7 @@ use <../handle_mount.scad>
 vd = 28 / 2 / sin(60); zb = vd + 12;                                   // як у fzrig.clamp()
 module cb() translate([0, 0, zb]) rotate([0, 180, 0]) jaw_base();
 module cj() translate([0, 0, -vd - 8]) jaw_front();
-module m5h() for (x = [-18.5, 18.5]) { translate([x, 0, -vd - 5 - e]) rotate([180, 0, 0]) D("m5x45_cap"); translate([x, 0, zb - 13.85]) D("nut_m5"); }
+module m5h() for (x = [-20.5, 20.5]) { translate([x, 0, -vd - 5 - e]) rotate([180, 0, 0]) D("m5x45_cap"); translate([x, 0, zb - 13.85]) D("nut_m5"); }
 if (n == 19) intersection() { union() { cb(); cj(); rotate([90, 0, 0]) cylinder(h = 200, d = 28, center = true, $fn = 64); } m5h(); }
 if (n == 20) intersection() { union() { cb(); rotate([90, 0, 0]) cylinder(h = 200, d = 28, center = true, $fn = 64); m5h(); } union() { translate([0, 0, zb - 4 - e]) rotate([180, 0, 0]) D("q20_cap"); translate([0, 13, zb - 4 - e]) rotate([180, 0, 0]) D("m3x8_cap"); } }
 if (n == 21) intersection() { mount(); for (s = [-1, 1]) translate([0, s * 13, 0.15 - e]) rotate([180, 0, 0]) D("m3x8_csk"); }

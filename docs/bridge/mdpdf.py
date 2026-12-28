@@ -12,7 +12,7 @@ STEM = "bridge"                                                          # ін�
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 NAME = {"uk": "6. Міст BMPCC — інструкція", "en": "6. BMPCC bridge — user guide"}
 REF = {"uk": {"F": "«FZ-1 і міст — прошивання» (інструкція 5)", "L": "«Друк на Bambu Lab» (інструкція 9)"}, "en": {"F": "“FZ-1 and the bridge — flashing” (instruction 5)", "L": "“Printing on Bambu Lab” (instruction 9)"}}
-T = {"uk": dict(toc="Зміст", iss="випуск 7 від ", date="27.12.2026"), "en": dict(toc="Contents", iss="issue 7 of ", date="27 Dec 2026")}
+T = {"uk": dict(toc="Зміст", iss="випуск 7 від ", date="28.12.2026"), "en": dict(toc="Contents", iss="issue 7 of ", date="28 Dec 2026")}
 CASE = os.path.join(H, "..", "..", "bridge-case")                        # корпус моста: знімки «case/…», номери й назви деталей {B1}, таблиці «%bcase print», «%bcase buy» — усе з bridge-case/parts.py
 CSS = """
 @page{size:A4;margin:15mm 16mm 17mm 17mm;@bottom-left{content:"%(foot)s";font:8pt "PT Sans";color:#6b737b}@bottom-right{content:counter(page) " / " counter(pages);font:8pt "PT Sans";color:#6b737b}}

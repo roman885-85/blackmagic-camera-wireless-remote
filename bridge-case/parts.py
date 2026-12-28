@@ -3,7 +3,7 @@
 # Нову деталь додавати В КІНЕЦЬ, щоб номери вже надрукованих сторінок не зсунулися.
 import os
 LANG = os.environ.get("FZ_LANG", "uk"); L_ = 0 if LANG == "uk" else 1
-GROUPS = {"p": ("Друковані деталі", "Printed parts"), "f": ("Кріплення", "Fasteners"), "e": ("Електроніка й кабелі", "Electronics and cables")}
+GROUPS = {"p": ("Друковані деталі", "Printed parts"), "f": ("Кріплення", "Fasteners"), "e": ("Електроніка й кабелі", "Electronics and cables"), "o": ("Друковане кріплення — замість сталевого", "Printed fasteners — instead of steel")}
 # група, назва (укр., англ.), файл STL або стандарт (укр., англ.), скільки: з поворотом / без повороту
 P = [
     ("p", "Корпус", "Body", "B1-bridge-body.stl", "", 1, 1),
@@ -27,15 +27,22 @@ P = [
     ("e", "Кабель USB-C", "USB-C cable", "живлення 5 В", "5 V power", 1, 1),
     # додано 27.12.2026, випуск 7: помаранчева рамка вікна з літерами — окрема суцільна деталь
     ("p", "Вставка лиця", "Face insert", "B20-face-insert.stl", "", 1, 1),
+    # додано 28.12.2026: друковане кріплення кронштейна (cad/abs_fasteners.scad) — на вибір, замість сталевих B10–B13
+    ("o", "Гвинт друкований", "Printed screw", "B21-printed-screw-x2.stl", "", 2, 2),
+    ("o", "Болт друкований", "Printed bolt", "B22-printed-bolt.stl", "", 1, 0),
+    ("o", "Гайка друкована", "Printed nut", "B23-printed-nut.stl", "", 1, 0),
+    ("o", "Шайба друкована", "Printed washer", "B24-printed-washer.stl", "", 1, 0),
 ]
+INSTEAD = {"B21": ("B10", "B11"), "B22": ("B12",), "B23": ("B13",), "B24": ("B11",)}                    # друкована деталь → що вона замінює
 
-BED = {"B1": ("екраном на стіл", "screen side down"), "B20": ("рівним боком на стіл, літерами вгору", "flat side down, letters up"), "B2": ("зовнішнім боком на стіл", "outer side down"), "B3": ("як є", "as it is"), "B4": ("спинкою на стіл", "back down"), "B5": ("плоским боком на стіл", "flat side down"), "B6": ("дном на стіл", "bottom down"), "B7": ("зовнішнім боком на стіл", "outer side down")}        # як друкувати; без підтримок
+BED = {"B1": ("екраном на стіл", "screen side down"), "B20": ("рівним боком на стіл, літерами вгору", "flat side down, letters up"), "B2": ("зовнішнім боком на стіл", "outer side down"), "B3": ("як є", "as it is"), "B4": ("спинкою на стіл", "back down"), "B5": ("плоским боком на стіл", "flat side down"), "B6": ("дном на стіл", "bottom down"), "B7": ("зовнішнім боком на стіл", "outer side down"),
+       "B21": ("зрізаним боком на стіл", "cut side down"), "B22": ("зрізаним боком на стіл", "cut side down"), "B23": ("торцем на стіл", "end face down"), "B24": ("плазом", "flat")}        # як друкувати; без підтримок
 
 
 class Item:
     def __init__(s, i, g, uk, en, a, b, sw, fx):
         s.n, s.g, s.uk, s.en, s.swivel, s.fixed = "B%d" % i, g, uk, en, sw, fx; s.name = (uk, en)[L_]
-        s.a, s.b = a, b; s.stl = a if g == "p" else ""; s.std = "" if g == "p" else (a, b)[L_]
+        s.a, s.b = a, b; s.stl = a if g in "po" else ""; s.std = "" if g in "po" else (a, b)[L_]
 
 
 I = {"B%d" % (i + 1): Item(i + 1, *r) for i, r in enumerate(P)}

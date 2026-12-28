@@ -65,6 +65,21 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 - 5 walls, 50 %; seam in the lens cut-out. Tighten the M4 × 20 screws {#m4x20} with two fingers on the long arm of an L-shaped key: ~0.5 N·m, ~600 N per screw. The plastic under the M4 washer {#w4} and under the nut is pressed at ~25 MPa; without the washer it would be almost three times that and the PETG would be crushed, so the washer is required.
 - Will it hold? The two screws press the foot to the wall of the rail: friction ~300 N, and ~150 N once the PETG has settled. Prying the foot off takes ~9 N·m, or ~4 N·m after settling. An impact is 1.5 N·m, a stalled motor gives up to 0.5 N·m.
 
+**Printed bracket fasteners: bracket stud {#astud}, stud nut {#anut}, lock comb {#acomb}, nut key {#akey}** (`arm-stud_x4`, `arm-nut_x4`, `arm-lock_x2`, `arm-key_x1`)
+
+- Load: the stud is stretched by the nut, ~100 N after tightening by 30°; the key takes a torque of up to ~0.5 N·m.
+- A finite-element calculation, ABS: at 107 N the highest stress in the stud is ~36 MPa, in the root of the thread. It breaks at about 270 N, so do not tighten by more than 45°.
+- The stud lies on its flat side on the bed: the pull goes along the layers. The nut stands, the lock lies on its back, the key lies flat. 5 walls and 100 % everywhere.
+- The friction here is several times lower than with steel screws, so a hard impact can shift the bracket. It cannot come off: the studs stay in the pockets as long as the lock is in place. ABS settles under load, so tighten the nuts again after a day and after a week.
+
+**The printed screw {#pscr}, box nut {#pnut}, clamp bolt {#pbolt} and clamp nut {#pcnut}** (`printed-screw_x3`, `box-nut_x1`, `clamp-bolt-37_x2`, `clamp-bolt-44_x2`, `clamp-bolt-52_x2`, `clamp-nut_x2`)
+
+- Load: the pull from tightening, ~100 N per screw, and the torque of the key, up to ~0.2 N·m for the screw and ~0.15 N·m for the bolt. That is two fingers on the short end of the key.
+- A finite-element calculation, ABS: a pull of 100 N gives ~15 MPa along the layers and 6–8 MPa across them; the key in its worst position gives up to ~31 MPa along and ~21 MPa across. The limits of ABS are 35–40 and 20–25 MPa, so do not tighten harder.
+- The screw and the bolt lie on their flat side on the bed: the pull goes along the layers. The key socket is shifted by 1.2 mm away from that side so that the wall of the head does not crack. This is why the key moves in a small circle while turning; that is how it should be.
+- The rail: two printed screws alone resist turning only up to ~0.7 N·m, while an impact is 1.5 N·m. So they work only together with the two steel M4 × 10 screws {#m4x10}.
+- The clamp: two bolts at 100 N each keep the box from turning on the leg up to ~3.9 N·m, and up to ~1.9 N·m after the ABS has settled; an impact is 1.5 N·m.
+
 **Rail {#rail}** (`rail_x1`)
 
 - Load: a cantilever of 104 mm forward from the flange with the motor units on it; an impact of 1.5 N·m at the root gives ~2 MPa along the layers, with the nut pockets taken into account. The flange is held by two 1/4″ screws {#qlow} in the side blocks, 22.7 mm behind the middle; the M4 × 10 screws {#m4x10} in the middle are the second support.
@@ -96,7 +111,7 @@ The part numbers and names are the same as in {G}, sheet {@all}.
 
 **Stand-leg clamp: clamp base {#cbase} and clamp jaw {#cjaw}** (`clamp-base_x1`, `clamp-jaw_x1`)
 
-- Load: the tightening of the M5 screws {#m5}. To keep the box from turning on the leg on rubber, ~100–200 N per screw is enough; the jaw (8 mm under the groove, 37 mm span) then bends at ~4–9 MPa. It is easy to overtighten: at ~1 kN per screw it is ~40 MPa, the limit of PETG. Tighten both evenly, with a hex key and no extra leverage.
+- Load: the tightening of the M5 screws {#m5}. To keep the box from turning on the leg on rubber, ~100–200 N per screw is enough; the jaw (8 mm under the groove, 41 mm span) then bends at ~5–10 MPa. It is easy to overtighten: at ~1 kN per screw it is ~45 MPa, the limit of PETG. Tighten both evenly, with a hex key and no extra leverage.
 - Flat back down on the bed, V-groove up: the M5 screws run along the Z axis (tightening squeezes the layers), and the jaws bend along the layers. The M5 nut {#nm5} in the side slot of the base presses on 5 mm of plastic above it: compression and bending within the layer. The bottom of the V-groove is cut off by 0.8 mm (no sharp notch), the profile of the jaws has R2. 4 walls, 40 %; seam on a rear corner.
 - The M3 × 8 screw {#m3x8} in the insert in the box bottom keeps the box from turning around the 1/4″ screw {#qcl}.
 

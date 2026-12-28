@@ -4,15 +4,15 @@
 STL, вихідні моделі OpenSCAD, картинки з підписами, інструкція 6 двома мовами, README; окремим архівом — 3D-моделі для перегляду. --folder — усе разом просто папкою."""
 import os, sys, zipfile, hashlib, shutil
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import parts
-NAME, DATE = "Korpus-mosta-2026-12-27-v7", "27.12.2026"
-MAIN = ["bridge-swivel-operator", "bridge-swivel-front", "bridge-swivel-close", "bridge-swivel-parts", "bridge-swivel-angles", "bridge-case-parts", "bridge-case-front", "bridge-case-back", "bridge-case-open", "bridge-case-radio", "bridge-board-front", "bridge-board-back", "bridge-radio", "bridge-nrf-wiring", "bridge-fixed-parts", "bridge-fixed-front", "bridge-with-fz1-front", "bridge-with-fz1-operator"]
+NAME, DATE = "Korpus-mosta-2026-12-28-v7", "28.12.2026"
+MAIN = ["bridge-swivel-operator", "bridge-swivel-front", "bridge-swivel-close", "bridge-swivel-parts", "bridge-swivel-angles", "bridge-case-parts", "bridge-case-front", "bridge-case-back", "bridge-case-open", "bridge-case-radio", "bridge-board-front", "bridge-board-back", "bridge-radio", "bridge-nrf-wiring", "bridge-fixed-parts", "bridge-fixed-front", "bridge-with-fz1-front", "bridge-with-fz1-operator", "bridge-swivel-printed-parts"]
 
 D3 = {"Міст на клітці камери": "bridge-on-cage", "Міст у корпусі, рознесений": "bridge-case-exploded", "Плата моста з радіомодулем nRF24": "bridge-board-nrf24"}          # 3d/*.usdz — render/usd.sh
 
 
 def table(l):
     r = []
-    for g in ("p", "f", "e"):
+    for g in ("p", "f", "e", "o"):
         r.append(parts.GROUPS[g][l].upper())
         for v in parts.I.values():
             if v.g != g: continue
@@ -37,11 +37,12 @@ UK = """КОРПУС МОСТА BMPCC НА КЛІТКУ TILTA TA-T01-B
 1. Надрукувати B3 і прикласти до правої стійки клітки: круглий отвір — до верхнього отвору, паз — до п’ятого.
 2. Збіглися — друкувати решту: PETG, шар 0,2 мм, без підтримок. B20 — помаранчевим, шар 0,16 мм, заповнення 100 %%.
 3. Складання, підключення nRF24 і кріплення — «6. Міст BMPCC — інструкція.pdf», розділи 8 і 9.
+4. Немає сталевих гвинтів — у розділі 9 є друковане кріплення B21–B24. Його друкувати з ABS, лежачи: шар 0,12 мм, 5 стінок, заповнення 100 %%, кайма 5 мм. Сталеве міцніше.
 
 ПАПКИ
 STL — деталі для друку. Файли для Bambu Lab — в окремих архівах «Bambu-Lab».
 Зображення — вигляд на клітці, окремо й разом із FZ-1, деталі, підключення nRF24.
-OpenSCAD — вихідна модель, щоб змінити розміри.
+OpenSCAD — вихідні моделі, щоб змінити розміри.
 3D-модель — три моделі, які можна крутити: на Mac — пробіл у Finder, на iPhone просто відкрити. Якщо цієї папки тут немає — вона в окремому архіві Korpus-mosta-3D.
 
 ВАЖЛИВО
@@ -49,7 +50,7 @@ OpenSCAD — вихідна модель, щоб змінити розміри.
 """
 EN = """THE BMPCC BRIDGE CASE FOR THE TILTA TA-T01-B CAGE
 
-Issue 7 of 27 Dec 2026.
+Issue 7 of 28 Dec 2026.
 
 WHAT HAS CHANGED. Every part is one colour. The orange screen frame and the lettering “BMPCC BRIDGE” are a separate solid part, B20: it goes into the black body B1 from the inside, no glue is needed. Print B1 and B20 again, both from this folder or both from the Bambu Lab file …_v8.3mf: the letters of the v7 file do not fit these. The other parts printed earlier will do: cut off hanging strings on B2, B4 and B7 with a knife.
 
@@ -60,11 +61,12 @@ WHERE TO START
 1. Print B3 and hold it against the right-hand bar of the cage: the round hole to the top hole, the slot to the fifth.
 2. If they line up, print the rest: PETG, 0.2 mm layers, no supports. B20 in orange, 0.16 mm layers, 100 %% infill.
 3. Assembly, nRF24 wiring and mounting: “6. BMPCC bridge — user guide.pdf”, sections 8 and 9.
+4. No steel screws? Section 9 describes the printed fasteners B21–B24. Print them from ABS, lying down: 0.12 mm layers, 5 walls, 100 %% infill, a 5 mm brim. Steel ones are stronger.
 
 FOLDERS
 STL — parts to print. Files for Bambu Lab are in the separate “Bambu-Lab” archives.
 Зображення (pictures) — on the cage, alone and together with FZ-1, the parts, the nRF24 wiring. Labels in English are in the folder “English”.
-OpenSCAD — the source model, to change the sizes.
+OpenSCAD — the source models, to change the sizes.
 3D-модель (3D models) — three models you can turn around: on a Mac press Space in Finder, on an iPhone just open the file. If this folder is not here, it is in a separate archive, Korpus-mosta-3D.
 
 IMPORTANT
@@ -77,7 +79,7 @@ def files(pdf):
     for f in sorted(os.listdir(os.path.join(H, "cad", "stl"))):
         if f.endswith(".stl"): W["STL/" + f] = os.path.join(H, "cad", "stl", f)
     assert {os.path.basename(k) for k in W} == {v.stl for v in parts.I.values() if v.stl}, "STL и parts.py расходятся"
-    for f in ("bridge_case.scad", "style.scad", "glyphs.scad", "build.sh"): W["OpenSCAD/" + f] = os.path.join(H, "cad", f)
+    for f in ("bridge_case.scad", "abs_fasteners.scad", "abs_screw.scad", "style.scad", "glyphs.scad", "build.sh"): W["OpenSCAD/" + f] = os.path.join(H, "cad", f)
     for n, k in enumerate(MAIN, 1):
         W["Зображення/%02d-%s.jpg" % (n, k)] = os.path.join(H, "pics", "uk", k + ".jpg")
         if k.endswith(("-parts", "-angles", "-wiring")): W["Зображення/English/%02d-%s.jpg" % (n, k)] = os.path.join(H, "pics", "en", k + ".jpg")
@@ -90,7 +92,7 @@ def files(pdf):
 
 def pack(p, top, W, text):
     with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
-        if text: i = zipfile.ZipInfo(top + "/ПРОЧИТАЙТЕ — README.txt", (2026, 12, 27, 12, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, text)
+        if text: i = zipfile.ZipInfo(top + "/ПРОЧИТАЙТЕ — README.txt", (2026, 12, 28, 12, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, text)
         for k, v in W.items(): i = zipfile.ZipInfo.from_file(v, top + "/" + k); i.compress_type = zipfile.ZIP_STORED if v.endswith(".jpg") else zipfile.ZIP_DEFLATED; i.external_attr = (0o755 if v.endswith(".sh") else 0o644) << 16; z.writestr(i, open(v, "rb").read())
     with zipfile.ZipFile(p) as z:
         assert z.testzip() is None

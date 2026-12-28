@@ -271,6 +271,42 @@ def _(S):                                                                       
     S.add("z_m4n0", "nut_m4", T(6.79, y, R.RW + .04) @ Ry(90)); S.add("z_m4w0", "washer_m4", T(R.XW, y, R.RW) @ Ry(90)); S.add("z_m4f0", "m4x20_cap", T(R.XW + .8, y, R.RW) @ Ry(90)); S.view(-20, 24, fov=12, long=1700, key=1.1, env=1.2)
 
 
+# друковане кріплення кронштейнів (abs_fasteners.scad); кронштейн R під мотор ЗУМ на Nikon: гнізда 5 і 7
+FX = (1, 0, 0, .12); AY0 = R.LENS["nikon"][0][4] - 40.5 - R.ARM; AYS = R.npy(AY0, 1)
+def alock(S, dx=0, ds=0, dn=0, dc=0, rail=True, arm=True, comb=True, nut=True):  # dx — кронштейн від планки, ds і dn — шпильки й гайки ще далі назовні, dc — замок угору
+    if rail: S.add("rail", "rail", fdm=FZ); S.add("rail_ink", "rail_p", lines=False)
+    if arm: S.add("z_arm", "arm_r", T(dx, AY0, 0), fdm=FY); S.add("z_arm_ink", "arm_r_p", T(dx, AY0, 0), lines=False)
+    if comb: S.add("acomb", "acomb", T(0, AYS[0], R.RW + dc), fdm=FX)
+    for i, y in enumerate(AYS):
+        S.add("astud%d" % i, "astud", T(dx + ds, y, R.RW), fdm=(0, 0, 1, .12))
+        if nut: S.add("anut%d" % i, "anut", T(dx + dn, y, R.RW), fdm=FX)
+@sc("arm-lock-joint", 64)
+def _(S):                                                                       # усе окремо: куди що йде
+    alock(S, 34, 28, 34, 24)
+    for i, y in enumerate(AYS): S.tube("ax_n%d" % i, [(8.4, y, R.RW + 19), (8.4, y, -60.6)], .22, "orange", spline=False); S.tube("ax_s%d" % i, [(93, y, R.RW), (15.2, y, R.RW)], .22, "orange", spline=False)
+    S.view(124, 34, fov=14, long=1900, key=1.15, env=1.25)
+@sc("arm-lock-cut", 64)
+def _(S):                                                                       # складене, розріз через вісь шпильки
+    S.add("rail", "rail_j", fdm=FZ); S.add("rail_ink", "rail_jp", lines=False); S.add("z_arm", "arm_j", T(0, AY0, 0), fdm=FY); M = T(0, AYS[0], R.RW)
+    S.add("astud0", "astud", M, fdm=(0, 0, 1, .12)); S.add("anut0", "anut_j", M, fdm=FX); S.add("acomb", "acomb_j", M, fdm=FX); S.view(-20, 24, fov=12, long=1700, key=1.1, env=1.2)
+@sc("arm-lock-s1", 64)
+def _(S):                                                                       # на столі: шпильки ззовні у прорізи, гайки — на різьбу
+    alock(S, 0, 17, 32, rail=False, comb=False)
+    for i, y in enumerate(AYS): S.tube("ax_s%d" % i, [(60, y, R.RW), (24, y, R.RW)], .22, "orange", spline=False)
+    S.view(120, 24, fov=14, long=1900, key=1.15, env=1.25)
+@sc("arm-lock-s2", 64)
+def _(S):                                                                       # кронштейн до планки, замок — згори
+    alock(S, 0, 0, 3.4, 20)
+    for i, y in enumerate(AYS): S.tube("ax_n%d" % i, [(8.4, y, R.RW + 15), (8.4, y, -60.6)], .22, "orange", spline=False)
+    S.view(124, 40, fov=14, long=1500, key=1.15, env=1.25)
+@sc("arm-lock-s3", 64)
+def _(S): alock(S); S.add("akey", "akey", T(0, AYS[1], R.RW) @ Rx(-60), fdm=FX); S.view(110, 28, fov=14, long=1500, key=1.15, env=1.25)          # ключ у гайці
+@sc("arm-lock-parts", 64)
+def _(S):                                                                       # чотири деталі так, як вони лежать на столі принтера
+    S.add("astud", "astud", T(-30, 9, 0) @ T(-4.3, 0, 1.85), fdm=(0, 0, 1, .12)); S.add("anut", "anut", T(-17, -7, 0) @ Ry(-90) @ T(-25.05, 0, 0), fdm=FX)
+    S.add("acomb", "acomb", T(12, 0, 0) @ Ry(90) @ T(-10, -10, -2), fdm=FX); S.add("akey", "akey", T(33, 4, 0) @ Ry(90) @ T(-34.75, 0, 8), fdm=FX); S.view(-16, 44, floor=True, long=1700)
+
+
 @sc("rail-flange")
 def _(S): S.real("cage", "cage"); R.rail(S); S.add("rail_ink", "rail_p", lines=False); S.view(158, 20, long=1800, key=1.15, env=1.2, skip=("cage",), margin=.10)
 @sc("rail-flange-exploded")
@@ -325,12 +361,36 @@ def _(S):
 def _(S):
     W = I4; ex = 26; cyl(S, "leg", 28, 150, W @ T(0, 0, 0) @ Rx(90) @ T(0, 0, -75), "#2a2d33", .32, m=.2, coat=(.5, .12)); zb, vd = R.ZB(28), R.VD(28)
     S.add("cbase", "cbase", W @ T(0, 0, zb + ex) @ Ry(180), fdm=FZ); S.add("cjaw", "cjaw", W @ T(0, 0, -vd - 8 - ex), fdm=FZ, mat="3d4046")
-    for i, x in enumerate((-18.5, 18.5)): S.add("m5s%d" % i, "m5x45_cap", W @ T(x, 0, -vd - 5 - ex - 44) @ Rx(180)); S.add("m5n%d" % i, "nut_m5", W @ T(x + (18 if x > 0 else -18), 0, zb - 13.85 + ex))
+    for i, x in enumerate((-20.5, 20.5)): S.add("m5s%d" % i, "m5x45_cap", W @ T(x, 0, -vd - 5 - ex - 44) @ Rx(180)); S.add("m5n%d" % i, "nut_m5", W @ T(x + (18 if x > 0 else -18), 0, zb - 13.85 + ex))
     S.add("q_cl", "q20_cap", W @ T(0, 0, zb - 4 + ex - 20) @ Rx(180)); S.add("m3cl", "m3x8_cap", W @ T(0, 13, zb - 4 + ex - 20) @ Rx(180)); S.add("rubw", "washer_rub", W @ T(0, 0, zb + ex + 12))
     for s in (-1, 1): S.add("strip%d" % s, "strip", W @ T(0, 0, -ex * .55) @ Ry(180) @ Ry(-60 * s) @ T(0, 0, 14)); S.add("stript%d" % s, "strip", W @ T(0, 0, ex * .2) @ Ry(-60 * s) @ T(0, 0, 14))
     box(S, W=T(0, 0, zb + ex + 30)); S.view(34, 14, fov=13, long=2100)
+# друковане кріплення замість сталевого 1/4″ і M5 (abs_screws.scad): лежачі деталі — шари вздовж осі
+FQ = (0, 1, 0, .12); FN = (0, 0, 1, .12)
+@sc("abs-rail", 64)
+def _(S):                                                                       # планка на клітку: два друковані гвинти 1/4″ по краях, два сталеві M4 × 10 посередині
+    S.real("cage", "cage"); S.add("rail", "rail", T(0, 38, 0), fdm=FZ); S.add("rail_ink", "rail_p", T(0, 38, 0), lines=False)
+    for i, x in enumerate((-13.65, 13.65)): S.add("m4c%d" % i, "m4x10_csk", T(x, 70, -51.7) @ Rx(-90)); S.tube("ay%d" % i, [(x, 62, -51.7), (x, 4, -51.7)], .3, "orange", spline=False)
+    for i, x in enumerate((41.5, -44.4)): S.add("pscr%d" % i, "pscr", T(x, 72, -51.8) @ Rx(90), fdm=FQ); S.tube("ax%d" % i, [(x, 62, -51.8), (x, -14, -51.8)], .3, "orange", spline=False)
+    S.view(156, 24, long=1800, key=1.15, env=1.2)
+@sc("abs-clamp", 64)
+def _(S):                                                                       # хомут: друковані гвинт 1/4″, два болти, дві гайки
+    W = I4; ex = 26; cyl(S, "leg", 28, 150, W @ Rx(90) @ T(0, 0, -75), "#2a2d33", .32, m=.2, coat=(.5, .12)); zb, vd = R.ZB(28), R.VD(28)
+    S.add("cbase", "cbase", W @ T(0, 0, zb + ex) @ Ry(180), fdm=FZ); S.add("cjaw", "cjaw", W @ T(0, 0, -vd - 8 - ex), fdm=FZ, mat="3d4046")
+    for i, x in enumerate((-20.5, 20.5)): S.add("pbolt%d" % i, "pbolt44", W @ T(x, 0, -vd - 5 - ex - 44), fdm=FQ); S.add("pcnut%d" % i, "pcnut", W @ T(x + (18 if x > 0 else -18), 0, zb - 14 + ex), fdm=FN)
+    S.add("pscr", "pscr", W @ T(0, 0, zb - 4 + ex - 20), fdm=FQ); S.add("m3cl", "m3x8_cap", W @ T(0, 13, zb - 4 + ex - 20) @ Rx(180)); S.add("rubw", "washer_rub", W @ T(0, 0, zb + ex + 12))
+    for s in (-1, 1): S.add("strip%d" % s, "strip", W @ T(0, 0, -ex * .55) @ Ry(180) @ Ry(-60 * s) @ T(0, 0, 14)); S.add("stript%d" % s, "strip", W @ T(0, 0, ex * .2) @ Ry(-60 * s) @ T(0, 0, 14))
+    box(S, W=T(0, 0, zb + ex + 30)); S.view(34, 14, fov=13, long=2100)
+@sc("abs-box-nut", 64)
+def _(S):                                                                       # гайка блока — у кишеню основи, до плати
+    B.base(S); S.add("paint", "paint", lines=False); S.add("pnut", "pnut", T(0, 0, 34), fdm=FN); S.tube("ax", [(0, 0, 32), (0, 0, 9)], .3, "orange", spline=False); S.view(-24, 52, floor=True, long=1500)
+@sc("abs-screws-parts", 64)
+def _(S):                                                                       # деталі так, як вони лежать на столі принтера
+    L = lambda x, y, e: T(x, y, e) @ Rz(90) @ Rx(90)
+    for l, y in ((37, 29), (44, 15), (52, 1)): S.add("pbolt%d" % l, "pbolt%d" % l, L(-20, y, 2.0), fdm=FQ)
+    S.add("pscr", "pscr", L(-20, -14, 2.7), fdm=FQ); S.add("pnut", "pnut", T(14, -14, 0), fdm=FN); S.add("pcnut", "pcnut", T(32, -14, 0), fdm=FN); S.view(-16, 44, floor=True, long=1700)
 @sc("clamp-print")
-def _(S): S.add("cb", "cbase", fdm=FZ); S.add("cj", "cjaw", T(66, 0, 0), fdm=FZ, mat="3d4046"); bpy.context.view_layer.update(); [setattr(o, "location", o.location + Vector((0, 0, -min((o.matrix_world @ v.co).z for v in o.data.vertices)))) for i, o, l in S.objs]; V = S.points(); S.bed(V[:, 0].min() - 9, V[:, 1].min() - 9, V[:, 0].max() + 9, V[:, 1].max() + 9); S.view(-26, 40, floor=True, long=1500)
+def _(S): S.add("cb", "cbase", fdm=FZ); S.add("cj", "cjaw", T(70, 0, 0), fdm=FZ, mat="3d4046"); bpy.context.view_layer.update(); [setattr(o, "location", o.location + Vector((0, 0, -min((o.matrix_world @ v.co).z for v in o.data.vertices)))) for i, o, l in S.objs]; V = S.points(); S.bed(V[:, 0].min() - 9, V[:, 1].min() - 9, V[:, 0].max() + 9, V[:, 1].max() + 9); S.view(-26, 40, floor=True, long=1500)
 
 
 SH = I4                                                                          # башмак: подошва вниз, площадка 0…3,9 → дно блока

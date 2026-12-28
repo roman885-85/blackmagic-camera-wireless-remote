@@ -26,4 +26,8 @@ clamp_ ../render/mesh/case-clamp.off
 knob_ ../render/mesh/case-knob.off
 lid_fixed_ ../render/mesh/case-lid-fixed.off
 LIST
+for a in screw:B21-printed-screw-x2 bolt:B22-printed-bolt nut:B23-printed-nut washer:B24-printed-washer; do   # друковане кріплення кронштейна — abs_fasteners.scad
+  nice -n 19 openscad --backend=manifold -q --export-format binstl -D "ap=\"${a%%:*}\"" -o "stl/${a#*:}.stl" abs_fasteners.scad
+  nice -n 19 openscad --backend=manifold -q -D "ap=\"${a%%:*}_\"" -o "../render/mesh/abs-${a%%:*}.off" abs_fasteners.scad
+done
 ls -la stl

@@ -1,6 +1,6 @@
 # FZ-1 — printing the parts
 
-How to place them on the bed, settings, inserts and fasteners. As of 27 Dec 2026.
+How to place them on the bed, settings, inserts and fasteners. As of 28 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
 
@@ -37,6 +37,7 @@ The file names here are those of the print kit: the ending says how many to prin
 - **Bracket R {#armr} and bracket L {#arml}** — one of each is enough for all three lenses (which goes where: {R}, “Layout for each lens”). The back must be engraved with “R 9” and “L 10”. Without the engraving they are the old version and do not fit the new rail.
 - **UNI rings for one lens** — two UNI bands {#band} and one UNI spacer {#spacer}. That lens then does not need the ring gears. The folder of the models also has `uni-plate.stl`: a band and a spacer on one bed, the same thing.
 - **Mounting the control box:** on a stand leg, the clamp, that is the clamp base and jaw {#cbase}, {#cjaw}; on the cage handle, the shoe {#shoe} or a bought ball head.
+- **The printed fasteners** (folder `7-printed-fasteners`) are needed only if you have no steel screws, nuts and washers. ABS only, 100 %, a 4–5 mm brim, X and Y scale 100.5 %. Do not turn them: the bracket stud {#astud}, the printed screw {#pscr} and the clamp bolt {#pbolt} are printed lying down, across the layers they would break. Assembly: {J}.
 - **Spares, if you like:** one more dial button {#button} and one more motor pinion {#pinion}.
 - **Seam:** “aligned” or “nearest”, not “random”. On pinions and rings the slicer hides it in a tooth gap: check in the preview that the seam is not on a tip.
 

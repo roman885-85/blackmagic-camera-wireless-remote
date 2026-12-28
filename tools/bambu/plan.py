@@ -86,6 +86,22 @@ for _k, _n, _full, _f, _d, _v in OTHER:
         for _q, _ref, _kind, _id, _t in (("z", "ringz", "zoom", _z, _zt), ("f", "ringf", "focus", _fo, _ft)): P[_k + _q + _s] = (_ref, "%s Ø%s" % (_n, _id.replace(".", ",")), "%s Ø%s" % (_n, _id), "%s/%s-%s-id%s-z%d.stl" % (FZR, _f, _kind, _id, _t), GR, st(.16, 4, 40, **TOOTH))
         RINGS.append(("Чорне — кільця %s, отвір %s мм" % (_full, _s), "Black — rings for %s, bore %s mm" % (_full, _s), [(_k + "z" + _s, -_d, -_d), (_k + "f" + _s, _d, _d)]))
 # виріб: (назва, name, [стіл: (назва, name, [(деталь, x, y)…])…]); x, y — центр деталі, мм від центра розкладки; на одному столі всі деталі — одного кольору або з однаковою зміною кольорів
+P.update({          # друковане кріплення FZ-1: замість гвинтів, гайок і шайб M4 на кронштейнах; гвинтів 1/4″ на планці й хомуті; гайки 1/4″ блока; гвинтів і гайок M5 хомута
+    "astud": ("astud", None, None, FZS + "/arm-stud.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "anut": ("anut", None, None, FZS + "/arm-nut.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "acomb": ("acomb", None, None, FZS + "/arm-lock.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "akey": ("akey", None, None, FZS + "/arm-key.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "pscr": ("pscr", None, None, FZS + "/printed-screw.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "pnut": ("pnut", None, None, FZS + "/box-nut.stl", GR, st(.12, 5, 100, **TOOTH)),
+    **{"pbolt%d" % n: ("pbolt", "%d мм" % n, "%d mm" % n, FZS + "/clamp-bolt-%d.stl" % n, GR, st(.12, 5, 100, **TOOTH)) for n in (37, 44, 52)},
+    "pcnut": ("pcnut", None, None, FZS + "/clamp-nut.stl", GR, st(.12, 5, 100, **TOOTH)),
+})
+P.update({          # друковане кріплення кронштейна моста: замість гвинтів 1/4″, болта, гайки й шайб M6
+    "B21": ("B21", None, None, BRS + "/B21-printed-screw-x2.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "B22": ("B22", None, None, BRS + "/B22-printed-bolt.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "B23": ("B23", None, None, BRS + "/B23-printed-nut.stl", GR, st(.12, 5, 100, **TOOTH)),
+    "B24": ("B24", None, None, BRS + "/B24-printed-washer.stl", GR, st(.12, 5, 100, **TOOTH)),
+})
 SETS = {
     "FZ-1_usi-detali": ("FZ-1 — усі деталі", "FZ-1 — all parts", [
         ("Чорне — кришка блока, диск, ручки (дві на вибір), кришки моторів", "Black — box lid, dial, knobs (two to choose from), motor covers", [("lid", -30, -46), ("dial", 40, -58), ("knob-n", 34, -30), ("knob-l", 58, -30), ("mcapz", -36, 26), ("mcapf", 30, 26)]),
@@ -118,6 +134,14 @@ SETS = {
         ("ПОМАРАНЧЕВЕ — кришка з шийкою, кронштейн, ручка", "ORANGE — lid with neck, bracket, knob", [("B2", 0, -32), ("B4", -36, 32), ("B6", 22, 32)]),
         ("ПОМАРАНЧЕВЕ — кришка без повороту (замість B2, B4, B5, B6)", "ORANGE — lid without swivel (instead of B2, B4, B5, B6)", [("B7", 0, 0)]),
     ]),
+    "FZ-1-i-mist_kriplennia": ("FZ-1 і корпус моста — друковане кріплення", "FZ-1 and bridge case — printed fasteners", [
+        ("Чорне — кронштейни FZ-1. Шпильки, гайки, замки, ключі (із запасом)", "Black — FZ-1 brackets. Studs, nuts, lock combs, keys (with spares)",
+         [("astud", x, y) for y in (-38, -20, -2) for x in (-20, 20)] + [("anut", x, 16) for x in (-45, -27, -9, 9, 27, 45)] + [("acomb", x, 42) for x in (-42, -18, 6)] + [("akey", 36, 34), ("akey", 36, 52)]),
+        ("Чорне — планка, хомут і блок FZ-1. Гвинти, болти трьох довжин, гайки", "Black — FZ-1 rail, clamp and box. Screws, bolts in three lengths, nuts",
+         [("pscr", x, -30) for x in (-39, -13, 13, 39)] + [("pbolt%d" % n, x, y) for y in (-8, 10) for n, x in ((37, -54), (44, 0), (52, 58))] + [("pnut", -42, 30), ("pnut", -20, 30), ("pcnut", 4, 30), ("pcnut", 22, 30), ("pcnut", 40, 30)]),
+        ("Чорне — кронштейн корпуса моста. Гвинти, болти, гайки, шайби (із запасом)", "Black — bridge case bracket. Screws, bolts, nuts, washers (with spares)",
+         [("B22", -32, -23), ("B22", 32, -23)] + [("B21", x, 0) for x in (-39, -13, 13, 39)] + [("B23", -33, 22), ("B23", -11, 22), ("B24", 11, 22), ("B24", 33, 22)]),
+    ]),
 }
 
 
@@ -147,7 +171,7 @@ OWN = json.load(open(os.path.join(HERE, "own/X1C-ABS.json"), encoding="utf-8"))[
 SLOW = dict({k: ",".join(v) for k, v in _g.items() if k.endswith("_speed") and v != _h[k]}, seam_position="aligned")      # зуби: повільніше, шов — у западині між зубами, а не на задньому зубі
 # деталь → (стінки, заповнення %) для ABS та ASA: корпуси 4 і 30, кришки 5 і 40, планка 5 і 30, кронштейни й затискачі 5 і 50
 HOT = dict({k: (4, 30) for k in ("base", "mbody", "t-motor", "B1")}, **{k: (5, 100) for k in ("lid", "mcapz", "mcapf")}, B7=(5, 40), **{k: (5, 30) for k in ("rail", "o-rail", "t-rail")}, **{k: (5, 50) for k in ("armr", "arml", "o-armr", "o-arml", "cbase", "cjaw", "shoe", "B2", "B4", "B5")})
-BRIM = dict({k: "8" for k in HOT}, B3="8", pinion="5")          # кайма для ABS та ASA, мм
+BRIM = dict({k: "8" for k in HOT}, B3="8", pinion="5", astud="4", anut="3", acomb="4", akey="4", pscr="4", pnut="3", pbolt37="5", pbolt44="5", pbolt52="5", pcnut="3", B21="4", B22="5", B23="3", B24="3")          # кайма для ABS та ASA, мм
 
 
 def par(k, plastic="PETG"):
@@ -162,7 +186,7 @@ def par(k, plastic="PETG"):
 
 
 ISSUE = "v7"                                                            # випуск — у кінці назви файлу, щоб не сплутати зі старими
-ISSUES = {"Korpus-mosta_usi-detali": "v8"}                              # корпус моста: нові літери на деталях B1 і B20
+ISSUES = {"Korpus-mosta_usi-detali": "v8", "FZ-1_usi-detali": "v8", "FZ-1-i-mist_kriplennia": "v9"}          # v8: корпус моста — нові літери на B1 і B20; FZ-1 — ширший хомут (для ніжок до Ø35); кріплення — гніздо під ключ далі від плоского боку головки
 def issue(f): return ISSUES.get(f, ISSUE)
 def fname(f, printer, plastic): return "%s_%s%s_%s.3mf" % (f, printer, tail(plastic), issue(f))
 def tail(plastic): return "" if plastic == "PETG" else "_" + plastic          # у назві файлу; PETG — без позначки

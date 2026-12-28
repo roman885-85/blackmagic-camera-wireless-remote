@@ -269,6 +269,103 @@
    "4",
    "100 %",
    "ends"
+  ],
+  "Folder `7-printed-fasteners` — printed ABS fasteners, instead of steel; instruction 10",
+  [
+   "astud",
+   "Bracket stud",
+   "`arm-stud_x4`",
+   "4",
+   "flat side",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "anut",
+   "Stud nut",
+   "`arm-nut_x4`",
+   "4",
+   "plain end down",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "acomb",
+   "Lock comb",
+   "`arm-lock_x2`",
+   "2",
+   "flat",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "akey",
+   "Nut key",
+   "`arm-key_x1`",
+   "1",
+   "flat, hexagon up",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "pscr",
+   "Printed screw",
+   "`printed-screw_x3`",
+   "3",
+   "flat side",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "pnut",
+   "Box nut",
+   "`box-nut_x1`",
+   "1",
+   "flat",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "pbolt",
+   "Clamp bolt",
+   "`clamp-bolt-37_x2`, `clamp-bolt-44_x2` or `clamp-bolt-52_x2`",
+   "2",
+   "flat side",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
+  ],
+  [
+   "pcnut",
+   "Clamp nut",
+   "`clamp-nut_x2`",
+   "2",
+   "flat",
+   "black",
+   "0,12",
+   "5",
+   "100 %",
+   "—"
   ]
  ],
  "fast": [
