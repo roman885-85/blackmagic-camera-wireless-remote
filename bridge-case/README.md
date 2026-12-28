@@ -25,7 +25,7 @@
 | `B23-printed-nut.stl` | B23 Гайка друкована — замість гайки M6 B13 | 1 |
 | `B24-printed-washer.stl` | B24 Шайба друкована — замість шайби M6 B11 | 1 |
 
-PETG, сопло 0,4 мм, шар 0,2 мм (B20 — 0,16 мм, 100 %), без підтримок. Кожна деталь — одного кольору. B21–B24 потрібні, лише якщо немає сталевого кріплення; друкувати їх з ABS: шар 0,12 мм, 5 стінок, 100 %, кайма 5 мм. Файли для принтерів Bambu Lab — у [випуску FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), як їх друкувати — [«Друк на Bambu Lab»](../docs/bambu/bambu.uk.md).
+PETG, сопло 0,4 мм, шар 0,2 мм (B20 — 0,16 мм, 100 %), без підтримок. Кожна деталь — одного кольору. B21–B24 потрібні, лише якщо немає сталевого кріплення; друкувати їх з ABS: шар 0,12 мм, 5 стінок, 100 %, кайма 5 мм. Файли для принтерів Bambu Lab — у [`print-files/`](../print-files) і [випуску з файлами для друку](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28), як їх друкувати — [«Друк на Bambu Lab»](../docs/bambu/bambu.uk.md).
 
 Три 3D-моделі, які можна крутити, — міст на клітці, корпус рознесено, плата з радіомодулем — у `bridge-case-3d.zip` у [випуску моста](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12).
 
@@ -74,7 +74,7 @@ Printing, assembly, nRF24 wiring and mounting: [bridge guide](../docs/bridge/bri
 | `B23-printed-nut.stl` | B23 Printed nut, instead of the M6 nut B13 | 1 |
 | `B24-printed-washer.stl` | B24 Printed washer, instead of the M6 washer B11 | 1 |
 
-PETG, 0.4 mm nozzle, 0.2 mm layers (B20: 0.16 mm, 100 %), no supports. Every part is one colour. B21–B24 are only needed if you have no steel fasteners; print them from ABS: 0.12 mm layers, 5 walls, 100 %, a 5 mm brim. Files for Bambu Lab printers are in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); how to print them: [“Printing on Bambu Lab”](../docs/bambu/bambu.en.md).
+PETG, 0.4 mm nozzle, 0.2 mm layers (B20: 0.16 mm, 100 %), no supports. Every part is one colour. B21–B24 are only needed if you have no steel fasteners; print them from ABS: 0.12 mm layers, 5 walls, 100 %, a 5 mm brim. Files for Bambu Lab printers are in [`print-files/`](../print-files) and the [print files release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28); how to print them: [“Printing on Bambu Lab”](../docs/bambu/bambu.en.md).
 
 Three 3D models you can turn around (the bridge on the cage, the case taken apart, the board with the radio module) are in `bridge-case-3d.zip` in the [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12).
 

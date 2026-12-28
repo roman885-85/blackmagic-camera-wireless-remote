@@ -2,6 +2,10 @@
 
 **Українська** · [English](README.en.md)
 
+> **Файли для друку, нові від 28.12.2026:** [завантажити для свого принтера](print-files/README.md) · [випуск на GitHub](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) · [опис моделей, PDF](print-files/models-description.uk.pdf)
+>
+> Bambu Lab X1C, X1, X1E, X2D, P1S, P1P, P2S, P3C, A1, A1 mini, A2L; для решти принтерів — STL. Привід FZ-1, корпус моста, друковане кріплення.
+
 Саморобна система, яка робить із кінокамери **Blackmagic Pocket Cinema Camera 4K** камеру з дистанційним керуванням. Камера стоїть де завгодно, а запис, експозицію, фокус, зум і повороти
 веде людина за столом: з комп'ютера, телефона, браузера або зі звичайного PTZ-пульта.
 
@@ -33,7 +37,7 @@
 | **BMPCC Control** | програма для Mac, Windows і Android: живе відео, фокус за картинкою, стеження, PTZ-пульт | [`clients/app/`](clients/app) | [випуск програми](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.12) |
 | **FZ-1** | привід кілець фокуса й зуму: деталі для друку, плата (макетна або заводська), прошивка | [`focus-zoom-module/`](focus-zoom-module) | [випуск FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27) |
 | **Корпус моста** | друкований корпус для плати моста й радіомодуля: на клітку камери, екран повертається | [`bridge-case/`](bridge-case) | у випуску моста |
-| **Файли для Bambu Lab** | готові проєкти для 16 принтерів: усі деталі FZ-1 і корпуса моста та друковане кріплення до них, одна котушка на стіл, AMS не потрібна. PETG, для X1 Carbon — ще ABS, ASA і PLA | [`tools/bambu/`](tools/bambu) | у випуску FZ-1 |
+| **Файли для Bambu Lab** | готові проєкти для X1 Carbon, схожих принтерів і серії A: усі деталі FZ-1 і корпуса моста та друковане кріплення до них, одна котушка на стіл, AMS не потрібна. PETG і ABS, для X1 Carbon — ще ASA і PLA | [`tools/bambu/`](tools/bambu) | [`print-files/`](print-files), [випуск із файлами для друку](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
 | **Майстер прошивання** | одна сторінка для Chrome або Edge: пише прошивки на Windows, Mac і Linux | [`tools/flash-wizard/`](tools/flash-wizard) | у випусках моста й FZ-1 |
 
 Потрібен лише міст. Програма, корпус, голова, FZ-1 і пульт — за бажанням, у будь-якому поєднанні.
