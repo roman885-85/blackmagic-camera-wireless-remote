@@ -2,9 +2,11 @@
 
 **Українська** · [English](README.en.md)
 
-> **Файли для друку, нові від 28.12.2026:** [завантажити для свого принтера](print-files/README.md) · [випуск на GitHub](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) · [опис моделей, PDF](print-files/models-description.uk.pdf)
+> **Файли для друку у форматі Bambu Lab (`.3mf`), нові від 28.12.2026: тека [`Bambu-Lab-3mf`](Bambu-Lab-3mf).** Усі деталі FZ-1, корпус моста, друковане кріплення, пробні деталі; картинка кожного стола.
 >
-> Bambu Lab X1C, X1, X1E, X2D, P1S, P1P, P2S, P3C, A1, A1 mini, A2L; для решти принтерів — STL. Привід FZ-1, корпус моста, друковане кріплення.
+> Свій принтер: [X1C](Bambu-Lab-3mf/X1C) · [X1](Bambu-Lab-3mf/X1) · [X1E](Bambu-Lab-3mf/X1E) · [X2D](Bambu-Lab-3mf/X2D) · [P1S](Bambu-Lab-3mf/P1S) · [P1P](Bambu-Lab-3mf/P1P) · [P2S](Bambu-Lab-3mf/P2S) · [P3C](Bambu-Lab-3mf/P3C) · [A1](Bambu-Lab-3mf/A1) · [A1 mini](Bambu-Lab-3mf/A1-mini) · [A2L](Bambu-Lab-3mf/A2L). Або [одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28). [Опис кожної моделі, PDF](Bambu-Lab-3mf/models-description.uk.pdf).
+>
+> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/uk/all-FZ-1.jpg" width="49%" alt="Усі деталі FZ-1 на 11 столах"></a> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/uk/all-Korpus-mosta.jpg" width="49%" alt="Усі деталі корпуса моста на 6 столах"></a>
 
 Саморобна система, яка робить із кінокамери **Blackmagic Pocket Cinema Camera 4K** камеру з дистанційним керуванням. Камера стоїть де завгодно, а запис, експозицію, фокус, зум і повороти
 веде людина за столом: з комп'ютера, телефона, браузера або зі звичайного PTZ-пульта.
@@ -37,7 +39,7 @@
 | **BMPCC Control** | програма для Mac, Windows і Android: живе відео, фокус за картинкою, стеження, PTZ-пульт | [`clients/app/`](clients/app) | [випуск програми](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.12) |
 | **FZ-1** | привід кілець фокуса й зуму: деталі для друку, плата (макетна або заводська), прошивка | [`focus-zoom-module/`](focus-zoom-module) | [випуск FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27) |
 | **Корпус моста** | друкований корпус для плати моста й радіомодуля: на клітку камери, екран повертається | [`bridge-case/`](bridge-case) | у випуску моста |
-| **Файли для Bambu Lab** | готові проєкти для X1 Carbon, схожих принтерів і серії A: усі деталі FZ-1 і корпуса моста та друковане кріплення до них, одна котушка на стіл, AMS не потрібна. PETG і ABS, для X1 Carbon — ще ASA і PLA | [`tools/bambu/`](tools/bambu) | [`print-files/`](print-files), [випуск із файлами для друку](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
+| **Файли для Bambu Lab** | готові проєкти для X1 Carbon, схожих принтерів і серії A: усі деталі FZ-1 і корпуса моста та друковане кріплення до них, одна котушка на стіл, AMS не потрібна. PETG і ABS, для X1 Carbon — ще ASA і PLA | [`tools/bambu/`](tools/bambu) | [`Bambu-Lab-3mf/`](Bambu-Lab-3mf), [випуск із файлами для друку](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
 | **Майстер прошивання** | одна сторінка для Chrome або Edge: пише прошивки на Windows, Mac і Linux | [`tools/flash-wizard/`](tools/flash-wizard) | у випусках моста й FZ-1 |
 
 Потрібен лише міст. Програма, корпус, голова, FZ-1 і пульт — за бажанням, у будь-якому поєднанні.

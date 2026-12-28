@@ -2,9 +2,11 @@
 
 [Українська](README.md) · **English**
 
-> **Print files, new on 28 Dec 2026:** [download for your printer](print-files/README.md#english) · [GitHub release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) · [description of the models, PDF](print-files/models-description.en.pdf)
+> **Print files in the Bambu Lab format (`.3mf`), new on 28 Dec 2026: the folder [`Bambu-Lab-3mf`](Bambu-Lab-3mf/README.en.md).** All FZ-1 parts, the bridge case, the printed fasteners, the test pieces; a picture of every plate.
 >
-> Bambu Lab X1C, X1, X1E, X2D, P1S, P1P, P2S, P3C, A1, A1 mini, A2L; STL files for any other printer. The FZ-1 drive, the bridge case, the printed fasteners.
+> Your printer: [X1C](Bambu-Lab-3mf/X1C) · [X1](Bambu-Lab-3mf/X1) · [X1E](Bambu-Lab-3mf/X1E) · [X2D](Bambu-Lab-3mf/X2D) · [P1S](Bambu-Lab-3mf/P1S) · [P1P](Bambu-Lab-3mf/P1P) · [P2S](Bambu-Lab-3mf/P2S) · [P3C](Bambu-Lab-3mf/P3C) · [A1](Bambu-Lab-3mf/A1) · [A1 mini](Bambu-Lab-3mf/A1-mini) · [A2L](Bambu-Lab-3mf/A2L). Or [as one archive](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28). [Description of every model, PDF](Bambu-Lab-3mf/models-description.en.pdf).
+>
+> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/en/all-FZ-1.jpg" width="49%" alt="All FZ-1 parts on 11 plates"></a> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/en/all-Korpus-mosta.jpg" width="49%" alt="All parts of the bridge case on 6 plates"></a>
 
 A home-made system that turns the **Blackmagic Pocket Cinema Camera 4K** into a remotely controlled camera. The camera stands wherever it has to; recording, exposure, focus, zoom and movement are
 run by a person at a desk, from a computer, a phone, a browser or an ordinary PTZ controller.
@@ -37,7 +39,7 @@ the camera and opens it to the whole network.
 | **BMPCC Control** | app for Mac, Windows and Android: live video, focus by the picture, tracking, PTZ controller | [`clients/app/`](clients/app) | [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.12) |
 | **FZ-1** | motor drive for the focus and zoom rings: printed parts, board (perfboard or factory-made), firmware | [`focus-zoom-module/`](focus-zoom-module) | [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27) |
 | **Bridge case** | a printed case for the bridge board and the radio module: sits on the camera cage, the screen swivels | [`bridge-case/`](bridge-case) | in the bridge release |
-| **Files for Bambu Lab** | ready projects for the X1 Carbon, printers like it and the A series: all parts of FZ-1 and the bridge case and the printed fasteners for them, one spool per plate, no AMS needed. PETG and ABS, for the X1 Carbon also ASA and PLA | [`tools/bambu/`](tools/bambu) | [`print-files/`](print-files), [print files release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
+| **Files for Bambu Lab** | ready projects for the X1 Carbon, printers like it and the A series: all parts of FZ-1 and the bridge case and the printed fasteners for them, one spool per plate, no AMS needed. PETG and ABS, for the X1 Carbon also ASA and PLA | [`tools/bambu/`](tools/bambu) | [`Bambu-Lab-3mf/`](Bambu-Lab-3mf/README.en.md), [print files release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
 | **Flashing wizard** | one page for Chrome or Edge that writes the firmware on Windows, Mac and Linux | [`tools/flash-wizard/`](tools/flash-wizard) | in the bridge and FZ-1 releases |
 
 Only the bridge is required. The app, the case, the head, FZ-1 and the controller are optional, in any combination.
