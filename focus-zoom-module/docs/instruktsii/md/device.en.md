@@ -1,6 +1,6 @@
 # FZ-1 — device and firmware description
 
-A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 28 Dec 2026.
+A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 29 Dec 2026.
 
 The drive turns both rings of the lens, focus and zoom. You can control it by hand on the control box, from BMPCC Control (the app and the web page of the bridge, over the nRF24 radio) and from the Fomako KC608 Pro controller. All parts are freely available in Ukraine; the housings and the mechanics are 3D-printed, and the models are ready to print. The sizes of the cage, the cage handle, the lens rings and the stand leg are estimates from photos and descriptions: check them by measuring and with the test pieces before printing (the list is in “What to measure before printing”).
 
@@ -169,48 +169,68 @@ A thin band cut “at 74” fits both the Nikon focus and the Olympus zoom.
 
 ## Manual control on the control box
 
-A 128×64 screen, the encoder knob {#knob}, the dial buttons OK (at the dot) and BACK (at the arrow). This describes firmware version 2: the menu is in Ukrainian and English, and the language is chosen in the menu item “МОВА / LANGUAGE”. Firmware version 1 (of 8 Dec 2026) has the same functions, with the menu in Russian.
+A 128×64 screen, the encoder knob {#knob}, the dial buttons OK (by the dot) and BACK (by the arrow). This describes **firmware 3**: the menu is in Ukrainian and English, the language is chosen in “МОВА / LANGUAGE”. It is written over USB the first time, after that the box is updated over the radio from the app (guide 5).
 
-- Main screen: “RADIO” (highlighted: the bridge was in contact during the last second) or “NO RADIO”, the supply voltage of the motors (or “USB”); the lines FOCUS and ZOOM show the position in % between the limits and a bar (without limits: steps and “LIMITS NOT SET”); ► marks the ring that the encoder knob turns, • a moving ring; the status line shows: no motor power, no contact with a driver, “CHECK POSITION”, bridge commands switched off, or the knob step.
-- The encoder knob turns the selected ring: 40 / 160 / 640 microsteps per click (≈ 0.16° / 0.6° / 2.6° of the ring at 1:5.5), quick clicks ×2 and ×4; a press switches focus ↔ zoom; holding it (0.7 s) changes the knob step (fine / medium / coarse).
-- OK opens the menu; BACK stops both motors; **holding BACK switches the bridge commands off / on** (app, web page, controller).
-- The encoder knob has priority over the bridge: for 1 s after the last click the bridge does not move that ring.
+- **Splash screen** for the first 2 seconds after switching on: a gear ring with an iris, the name and the firmware version. Next to it the box says what it has found: “MOTORS OK” or “NO 12 V”, “RADIO OK”, “BRIDGE OK” or “NO RADIO”, and its mode. After an update it also says “UPDATED”. Any button or a turn of the knob removes it at once.
+- **Main screen.** At the top, the link (“BRIDGE OK”; “NO BRIDGE”: the radio is there but the bridge is not heard; “NO RADIO”: there is no radio module) and the motor supply voltage (“USB” when there is no 12 V). Below, FOCUS and ZOOM: position in per cent between the limits and a bar (“LIMITS NOT SET” until the limits are saved). ► marks the ring the knob turns, • means the ring is moving. The line before last shows a warning or the knob step.
+- **The encoder knob** turns the chosen ring: 40 / 160 / 640 microsteps per click (≈ 0.16° / 0.6° / 2.6° of the ring at 1:5.5), fast clicks count ×2 and ×4; a press switches focus ↔ zoom; a long press (0.7 s) changes the knob step (fine / medium / coarse).
+- **OK** opens the menu; **BACK** stops both motors; **a long BACK switches the bridge commands off or on** (app, web, controller): the screen says “REMOTE OFF” or “REMOTE ON”.
+- The knob has priority over the bridge: for 1 s after the last click the bridge does not move that ring.
 
-**Menu** (turn the encoder knob to choose; OK or a press on it to enter / change; BACK to go back; changes are saved on exit):
+**Menu**, 23 items (the knob chooses, OK or a press on the knob enters or changes, BACK goes back without changes). A change is saved by itself about a second after the rings have stopped. Items of a switched-off axis are hidden.
 
-- FOCUS LIMITS / ZOOM LIMITS — “1. ONE END”: bring the ring to its end with the encoder knob (just before the stop), OK; “2. OTHER END” — the same (“TOO CLOSE” means less than 200 microsteps from the first). The box itself keeps the limits: it brakes before a limit and does not overshoot.
-- FOCUS / ZOOM DIRECTION — **set it so that “Focus farther” in the app goes towards infinity and “Zoom T · closer” zooms in.**
-- FOCUS / ZOOM SPEED — 100–1500 steps/s (default 500); FOCUS / ZOOM CURRENT — 0–15 (3 ≈ 120 mA, half of it at rest); ACCELERATION — 200–5000 steps/s² (1500); KNOB STEP; KNOB DIRECTION.
-- RADIO CHANNEL (10), RADIO RATE (1M / 2M / 250K; default 250K, the same as for the head in the bridge); BRIGHTNESS; SCREEN ROTATION.
-- МОВА / LANGUAGE — УКР (Ukrainian) or ENG (default УКР; resetting the settings does not change the language).
-- POSITION IS CORRECT — confirm the position of the rings after “CHECK POSITION”; INFO; RESET SETTINGS; EXIT.
+| Item | What it does | Values (default) |
+|---|---|---|
+| FOCUS LIMITS, ZOOM LIMITS | “1. ONE END”: bring the ring close to its end with the knob, not hard against it, OK; “2. OTHER END”, the same. “TOO CLOSE” means less than 200 microsteps from the first | not set |
+| MODE | what is connected to the box: both motors or one. The other axis is switched off and its items disappear from the menu | FOCUS+ZOOM / FOCUS / ZOOM (FOCUS+ZOOM) |
+| FOCUS SPEED, ZOOM SPEED | the highest speed of the ring: what a fully deflected joystick, controller rocker or button gives | 100–1500 steps/s (500) |
+| FOCUS SMOOTHNESS, ZOOM SMOOTHNESS | how softly a move starts and ends: 0 is abrupt, 3 is soft, 10 is a very long ramp (4 s) | 0–10 (3) |
+| ACCELERATION | the acceleration limit of both rings | 200–5000 steps/s² (1500) |
+| FOCUS DIRECTION, ZOOM DIRECTION | **set them so that “Focus farther” in the app leads to infinity and “Zoom T · closer” zooms in** | FWD / REV (FWD) |
+| FOCUS CURRENT, ZOOM CURRENT | motor current; half of it at rest | 31–500 mA, shown in mA (≈ 120 mA) |
+| KNOB STEP, KNOB DIRECTION | how far the ring goes per click; which way to turn | MEDIUM; FWD |
+| RADIO CHANNEL, RADIO RATE | the frequency of the link with the bridge: **82, 1M** is the box’s own channel, the head on its channel 10 does not disturb it | 0–125 (82); 1M / 2M / 250K (1M) |
+| BRIGHTNESS, SCREEN ROTATION | the screen | 1–10; NO / 180 |
+| МОВА / LANGUAGE | menu language; resetting the settings does not change it | УКР / ENG (УКР) |
+| POSITION IS CORRECT | confirm the ring positions after “CHECK POSITION” | — |
+| INFO | version, supply, drivers, radio, packet counter | — |
+| RESET SETTINGS | everything except the language; the ring limits are erased too | — |
+| EXIT | main screen | — |
 
-**Position and power.** The settings and the position are kept in EEPROM in two copies (written in turn; the newest intact one is read). If the motor supply drops below 6.8 V, the motors stop at once and the position is saved. If the box was switched off in the middle of a move without saving, the screen shows “CHECK POSITION” (and the app shows a warning): check the rings and confirm “POSITION IS CORRECT”, or set the limits again. The watchdog timer is 1 s; the drivers are checked over UART every 2 s and after the power comes back.
+Mode, speed, smoothness and acceleration can also be changed in the app or on the bridge’s web page. They are the same settings: they are stored in the box, so they are equal everywhere.
+
+**Position and power.** Settings and position are kept in non-volatile memory in two copies (written in turn, the newest intact one is read). If the motor supply drops below 6.8 V, the motors stop at once and the position is saved. If the box was switched off in mid-move without saving, the screen says “CHECK POSITION” (and the app shows a warning): check the rings and confirm “POSITION IS CORRECT”, or set the limits again. The watchdog is 2 s; the drivers are checked over UART every 2 s and after the supply comes on.
 
 ## What to control it with
 
-- **BMPCC Control** (Mac, Windows, Android): the “Control” tab and the “Head” block on the “Shoot” tab have the buttons **“Zoom W · wider”, “Zoom T · closer”, “Focus nearer”, “Focus farther”** (hold to move) and the line “FZ-1 · zoom % · focus %” or a warning; “Radio…” shows “FZ-1 unit found…”. The speed is the “Max speed” share of the ring speed set in the menu of the box.
-- **Web page of the bridge:** the same buttons and line on the “Control” page.
-- **KC608 Pro controller** (through the app, “Device” → “PTZ controller”): zoom moves the zoom ring; focus far / near moves the focus ring if the box is found (without the box, the camera focus); “focus to position” (VISCA 04 48) moves to a point between the limits; zoom and focus inquiries return the ring positions of the box. The “Control” tab does not have to be open for this.
-- The app has a switch **“FZ-1 / Camera”** (for lenses with electronics; also in “Device” → “Lens”): the buttons, the focus wheel, the slider, the arrow keys and the controller move whichever is selected. Points A/B/C and focusing by the picture work only with “Camera”. Controller presets start head programs; they do not move the FZ-1 rings.
+- **BMPCC Control** (Mac, Windows, Android) notices by itself that the box is on: the message “FZ-1 connected” and a mark at the top of the window with the mode: “focus and zoom”, “focus only” or “zoom only”. “Control” and the “Head” block on “Shoot” have the levers **“W – T”** (zoom) and **“near – far”** (focus): the further you push, the faster; while a lever is held the ring moves without pauses, focus and zoom together or one at a time, and the head as well. “Device” → “FZ-1 unit” sets the mode, speed, smoothness and acceleration of the rings.
+- **The bridge’s web page:** the same levers and line in “Control”; a click on the FZ-1 mark at the top opens the same settings.
+- **The bridge’s screen** tells when the box appears and when it is gone.
+- **KC608 Pro controller** (through the app, “Device” → “PTZ controller”): the zoom rocker turns the zoom ring, the further it is pushed the faster; focus far / near turns the focus ring if the box is found (without the box, the camera’s focus); zoom and focus to a position go to a point between the limits; the app answers inquiries with the ring positions. The “Control” screen does not have to be open for this.
+- The app has a switch **“FZ-1 / Camera”** (for lenses with electronics; also in “Device” → “Lens”): the buttons, focus wheel, slider, arrow keys and controller move whatever is chosen. Points A/B/C and focusing by the picture work with “Camera” only. Controller presets start head programs; they do not move the FZ-1 rings.
 
 ## Firmware (`firmware/`)
 
-**Building and flashing (Mac):**
+**Two parts.** Firmware 3 has a permanent part (3 KB: it receives updates over the radio and shows the splash screen and the progress of an update) and the main program. Only the main program is replaced over the radio, the permanent part stays. An interrupted update therefore cannot ruin the box: when switched on, it waits for the bridge and takes the program again.
 
-- The easiest way is the flashing wizard for Windows, Mac and Linux: see instruction 5. Next to it are the ready files `FZ1-fw2-2026-12-25.hex` (version 2, Ukrainian + English) and `FZ1-fw1-2026-12-08.hex` (version 1).
-- `firmware/build.sh` builds it without the Arduino IDE (avr-gcc from “Arduino AVR Boards”; the lgt8fx 3.2.2 core is in `vendor/`; if it is not there, the script downloads it and checks the checksum). The result is `build/FZ1.hex`; version 2 takes 28,490 of 29,696 bytes of flash (96 %) and 1,072 of 2,048 bytes of RAM.
-- `firmware/upload.sh /dev/cu.<Nano port>` flashes it through the bootloader (avrdude: 57,600, then 115,200). To find the port, connect the Nano over USB-C and look at `ls /dev/cu.*`: a new `cu.usbserial-…` or `cu.wchusbserial-…` appears. ⚠ Do not confuse it with the bridge (ESP32, CH340): opening its port restarts the bridge.
-- Arduino IDE: package lgt8fx, board LGT8F328, 328P-LQFP32, Internal 32 MHz, divider 1, E2PROM 1 KB; the sketch is the folder `firmware/FZ1/`. The screen texts are stored in the CP1251 encoding, so the compiler needs the option `-fexec-charset=CP1251`; without it the build stops with an explanation. `build.sh` is simpler.
-- Without a board: `firmware/test/run.sh` simulates the movement on the computer (20 kHz ticks, 1 kHz loop): going to a point, limits, the dead-man stop, the knob against the bridge, commands switched off, setting the limits, reversed direction, power loss, EC11 decoding. `firmware/test/ui.sh` draws every menu screen in both languages and checks that all characters exist and that no labels touch.
+**The first time**, write it over USB with the flashing wizard (guide 5). **After that**, use the app: “Device” → “Updates” → “Update” or “Update all”; the bridge’s web page does the same from a file. The bridge is updated first, then the box.
 
-**Console** (USB, 115,200, a line + Enter): `?` — status; `z N` / `f N` — zoom / focus speed −100…100 %; `gz N` / `gf N` — go to position 0…10000 (limits required); `x` — stop; `lz A B` / `lf A B` — limits in microsteps; `r1 HEX` / `r2 HEX` — feed in a v1 / v2 radio packet as if from the bridge; `nrf`, `tmc` — registers of the radio and the drivers; `addr HEX10`, `ch N` — address and channel; `save`; `dry` — count steps without motor power (a bench test).
+**Building (Mac):**
 
-**Link to the bridge** (the radio is set as for the Zifon head in the bridge: channel 10, 250 kbit/s, 2-byte CRC, auto-acknowledge):
+- `firmware/build.sh` builds without the Arduino IDE (avr-gcc 7.3 from “Arduino AVR Boards”). The results are `build/FZ1.hex` for USB and `build/FZ1.fz1` for updating over the radio. Firmware 3.0.0: the permanent part takes 3,052 of 3,072 B, the program 23,336 of 26,624 B.
+- `firmware/upload.sh /dev/cu.<Nano port>` writes it over USB (avrdude: 57,600, then 115,200). To find the port, connect the Nano by USB-C and look at `ls /dev/cu.*`: a new `cu.usbserial-…` or `cu.wchusbserial-…` appears. ⚠ Do not mix it up with the bridge (ESP32, CH340): opening its port restarts the bridge.
+- Without a board: `firmware/sim/` is a simulator of the LGT8F328P chip together with the radio, the drivers and the screen: the firmware runs instruction by instruction, as in the board. `sim/build.sh` builds it, `sim/boot_all.sh` checks updating (power loss, broken links, wrong files), `sim/run_app.sh` checks motion, limits, menu and radio.
 
-- v1 is the zoom module protocol: address 42 5A 4F 4F 4D, 5 bytes `[B2, command, speed, counter, XOR]`; zoom only.
-- v2 has the same address with the last byte ^ 0x7F (42 5A 4F 4F 32), a variable length, and the reply of the box in the ACK: `[B3, number, command, arguments…, XOR]`: MOVE (1) — zoom and focus speeds + axis mask; STOP (2) — mask; GOTO (3) — axis, position 0…10000, speed %; POLL (4). The reply has 11 bytes: `[B4, number, flags, zoom u16, focus u16, supply ×10, version, flags2, XOR]`.
-- The bridge sends commands every 20 ms; without commands for 300 ms the ring stops. The bridge finds the box by itself (it looks every 2 s; once found, it polls 4 times a second): `/api/ptz` → `fz` (positions, supply, drivers, whether commands are switched off); speeds: `/api/ptz/move?…&zoom=&focus=` and BMPCC Link 'M' (focus is an i16 at offset 14); to a position: `/api/ptz/lens?axis=zoom|focus&pos=0..1&speed=%`; stop: `/api/ptz/lens?stop=1`.
+**This is not an ordinary Nano.** The board carries an LGT8F328P, a compatible clone of the ATmega328P with important differences: 32 MHz instead of 16, a different way of writing flash memory (4 bytes at a time, 1 KB pages), 29.7 KB for the program instead of 30.7, a different ADC (12 bits). Firmware 3 is written for this very chip: it will not start on an ordinary Nano with an ATmega328P.
+
+**Console** (USB, 115,200, a line + Enter): `?` shows the state; `z N` / `f N` set the zoom / focus speed −100…100 %; `gz N` / `gf N` go to a position 0…10000 (limits needed); `x` stops; `lz A B` / `lf A B` set the limits in microsteps; `r1 HEX` / `r2 HEX` feed in a v1 / v2 radio packet as if from the bridge; `nrf`, `tmc` show the radio and driver registers; `addr HEX10`, `ch N` set the address and channel; `set`, `save` are for the settings; `dry` counts steps without motor power (for a check on the table).
+
+**The link with the bridge** uses the box’s own channel **82 (2482 MHz), 1 Mbit/s**, 2-byte CRC, automatic acknowledgement; the head works on channel 10 at 250 kbit/s through the same radio module of the bridge. The bridge puts the box’s packet into the pause right after a head packet, so the head’s motion is not delayed.
+
+- Address 42 5A 4F 4F 32, variable length, the box answers inside the ACK. Bridge → box: `[B3, number, command, arguments…, XOR]`: MOVE (1), STOP (2), GOTO (3), POLL (4); from firmware 3 also the fine MOVE16 (5) and GOTO16 (6: position ×10000, speed 0.01 %, smoothness), SET (7) for settings, INFO (8), UPDATE (9). Box → bridge: state `B4`, information about the box `B8`.
+- While a button or a rocker is held, the bridge sends a command every 20 ms; without commands for 400 ms the ring stops smoothly. The link is alive while the box answers; after 3 s of silence the bridge says that the box is gone.
+- The new bridge finds boxes with firmware 1 and 2 (channel 10, 250 kbit/s) by itself. Not the other way round: **a bridge with firmware older than 2.2.13 does not see a box with firmware 3**, so the bridge is updated first. If the bridge is still old, set channel 10 and 250K in the box’s menu.
+- HTTP: `/api/fz` gives the state and settings of the box; `/api/ptz/move?…&zoom=&focus=&who=lens` moves while commands keep coming; `/api/ptz/lens?axis=zoom|focus&pos=0..1&speed=%&smooth=0..10` goes to a position, `…&stop=1` stops one ring smoothly, `/api/ptz/lens?stop=1` stops both.
 
 ## Decisions
 
@@ -265,14 +285,20 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 
 **`pcb/`** — the factory board of the control box, two-layer and single-sided: KiCad projects, order files (`fab/`), drawings (`drawings/`), instruction 8 (`docs/`), and the programs that made and checked all this (`tools/`).
 
-**`firmware/`** — the firmware of the control box: `FZ1/` (the sketch: `FZ1.ino`, movement `motion.*`, screen and menu `ui.*`, `oled.*`, radio `radio.*`, drivers `tmc.*`, settings `store.*`, pins `config.h`), `build.sh`, `upload.sh`, `test/` (movement simulation and screen check), `vendor/lgt8fx-3.2.2/` (the board core; `get-core.sh` downloads it).
+**`firmware/`** — firmware 3 of the control box:
+
+- `boot/` — the loader: radio, screen and writing the memory, in assembler, 3 KB; `app/` — the program: movement `motion.cpp` and `step.S`, screen and menu `ui.cpp`, radio `radio.cpp`, drivers `tmc.cpp`, settings `store.cpp`; `common/fz1.h` — the shared part: pins, memory map, settings.
+- `build.sh` builds it (only avr-gcc is needed), `upload.sh` writes it over USB, `release/` holds the ready files of firmware 1, 2 and 3.
+- `sim/` — the test bench: a model of the LGT8F328P runs the real firmware code, next to it are models of the radio, the drivers and the screen, and the real code of the bridge. `sim/build.sh` builds it; `sim/boot_all.sh` tests the loader and USB; `sim/run_app.sh "ramp 1" "both 1"` tests the program.
+- `tools/` — making the firmware files, the start screen and the screen pictures for the instructions; `old/fw2/` — firmware 2 (an Arduino sketch).
 
 **`docs/`** — `arkushi/` — the documentation sheets as pictures; `sborka/` — the sources of instruction 1 in Ukrainian and English (`build.py`, sheets `a*.py`, numbers and names of the parts `parts.py`, English texts `en.txt`, board connections `board_net.py`, pictures `snimki/`, with the English screen `snimki-en/`); `instruktsii/` — the texts of instructions 2–5 and the program that turns them into PDF (`mdpdf.py`: it takes the numbers, names, sheets and tables from `sborka/`).
 
 ## Status
 
 - Checked in the models: nothing intersects (rail: 21 checks with the ring gears and the same 21 with UNI; control box 12; motor unit; shoe; UNI lock 9; the exact models of the camera, the cage and the bought parts against the printed ones); the mesh of the 18/80 pair over the whole pitch (`test_mesh.scad`).
-- The board connections were compared by a script with the pins in the firmware (`firmware/FZ1/config.h`): 21 out of 21 match.
-- The firmware was checked with the movement simulation and the screen check; the chain “KC608 controller → app → bridge” with the box was checked against a bridge simulator. Firmware version 1 was written into a real Nano on 8 Dec 2026.
+- The board connections were compared by a script with the pins in the firmware (`firmware/common/fz1.h`): 21 out of 21 match.
+- Firmware 3 was tested on the bench: 192 checks of the loader and the updates (lost packets, power cut in the middle of writing, a wrong file), 33 of writing over USB, 231 of the program (movement, smoothness, limits, modes, menu, old settings, the radio together with the head). No errors. The bench follows the chips’ documentation; a real chip may behave differently.
+- ⏳ **Firmware 3 has not run on a real box yet:** the first time it is written over USB, {W}. On a real board only the writing of firmware 1 was checked. The bridge supports firmware 3 from version 2.2.13.
 - ⏳ Not verified on hardware: the rail {#rail} and the brackets {#armr}, {#arml} in their present form have not been tried on a camera yet; the factory boards have not been made or switched on. The sizes of the rings, the cage, the cage handle and the camera grip are estimates; the pin layout of the modules is the typical one; the radio, the screen, the buttons, the 12 V supply, and the speed and current of the 28BYJ-48 on a real ring have not been tried; firmware version 2 has not been run on the board.
 - ⏳ To find out from the test pieces: on which axle the pair turns easily and almost without play; which hole, A, B or C, fits the shaft tightly; whether the blocks of the rail flange rest on the cage and the screws go into the threads; whether the box lid fits the OLED module.

@@ -75,11 +75,11 @@ Back: the arrow at the top left, or swipe to the right. An ordinary button acts 
 
 **Focus & zoom.** The focus slider; “<<” and “>>” are large steps, “<” and “>” small ones; AF. Hold “W wide” or “T tele” until the framing is right. TINT is the tint of the white balance. “Zebra”, “Focus assist” and “False color” are shown only on the camera’s own screen; they do not get into the HDMI signal.
 
-![Settings](settings =66) ![Info](info =66)
+![Settings](settings =66) ![Info](info-fz =66)
 
 **Settings.** Brightness; auto-dim without touches (not while recording); turning the screen by 180°; inverted colours; splash screen; touch calibration; language, Ukrainian or English.
 
-**Info.** The name of the bridge (touch it to change it; takes effect after a restart), address, network and signal, MAC, camera, state of the radio module of the head. At the bottom there are “Forget camera” and “Reboot”; both ask before acting.
+**Info.** The name of the bridge (touch it to change it; takes effect after a restart), address, network and signal, MAC, camera, firmware version, the radio module of the head, the FZ-1 box: its version, mode and supply. At the bottom there are “Forget camera” and “Reboot”; both ask before acting.
 
 ![Wi-Fi: connected](wifi) ![Wi-Fi: wrong password](wifi-bad) ![Wi-Fi: own access point](wifi-ap)
 
@@ -110,19 +110,21 @@ You can work from several places: a value changed in the camera, on the bridge o
 
 # 7. Flashing
 
-The easiest way is the page **`flashing-wizard.html`** from the releases page of the project on GitHub: it works on Windows, Mac and Linux, in Chrome or Edge, without internet. The firmware is already inside.
-
 ⚠ Flash only when nothing is on air or recording: for about a minute there is no control of the camera and the head. Do not switch off the power.
 
-**Over Wi-Fi, the usual way.** The computer must be in the same network as the bridge.
+**From the BMPCC Control app, the usual way.** The app already contains the bridge firmware; no internet is needed.
 
-1. Open the wizard, choose “BMPCC bridge” → “Over Wi-Fi”, the firmware, “Next”.
-2. Type the address from the bridge screen, press “Check the link”.
-3. Press “Write”. The bridge screen shows “Firmware update”, then the bridge restarts.
+1. “Device” → **“Updates”**. You see which version the bridge has and which one the app carries.
+2. “Update” next to the bridge, or “Update all”: the bridge, then the FZ-1 box.
+3. The first time the app asks for the **bridge key**: the password of the bridge’s own Wi-Fi access point. You find it on the bridge: “MENU” → “Help”, part “Wi-Fi”.
 
-![While flashing](ota =50)
+The same in a browser: “System” → “Updates” → type the key → “From a file…”, a `.bin` file.
 
-**Over USB, for a new board or if the bridge does not start.** You need a USB cable that carries data.
+![While the bridge is being updated](ota =50) ![Updates on the bridge page](web/sys =94)
+
+After writing, the bridge restarts and checks itself for up to 20 seconds. If the new firmware does not work, the bridge returns to the previous one by itself.
+
+**Over USB, for a new board or if the bridge does not start.** You need a USB cable that carries data and the page **`flashing-wizard.html`** from the releases page of the project on GitHub: it works on Windows, Mac and Linux, in Chrome or Edge, without internet.
 
 1. Connect the board to the computer, in the wizard choose “BMPCC bridge” → “By USB cable”.
 2. “Choose the port”, in the browser window the row with “USB Serial” or “CH340”, “Connect”.
@@ -134,9 +136,22 @@ All the details, errors and older firmware are in {F}.
 
 # 8. Pan-tilt head, FZ-1 and controller
 
-The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R1 chip). The KC608 Pro controller itself does not need it.
+The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R1 chip). The head and FZ-1 work at the same time, each on its own channel; a second module is not needed. The KC608 Pro controller does not need it either.
 
 ## Connecting the radio module
+
+**What to buy: {B18}, 2 pieces: MX1.25, 4-pin, female, 10–20 cm long.** One for P3, the other for P4.
+
+| Header on the board | Plug for the cable |
+|---|---|
+| **P3**, marked “SPI”, 4 pins | MX1.25 4-pin female, 1.25 mm pitch (Molex PicoBlade): housing 51021-0400 |
+| **P4**, marked “Expand Pin”, 4 pins | the same |
+
+- Ready cables are sold as “MX1.25 4 pin” or “JST 1.25 4 pin”. To crimp them yourself: Molex housing 51021-0400 and contacts 50079 (26–28 AWG wire) or 50058 (28–32 AWG).
+- These look alike but do not fit: JST GH 1.25, SH 1.0, ZH 1.5, PH 2.0, XH 2.54.
+- Where they are: lay the board with the components towards you and USB-C on the left. P3 and P4 are on the top edge, to the right of SPEAKER. Pin 1 is marked with a triangle and is the rightmost one.
+
+⚠ On the bottom edge of the board there is an identical header, **UART (P2), and it carries 5 V**. Do not plug the radio module in there: it will burn.
 
 ⚠ Switch off the power of the bridge first. The module runs on 3.3 V: 5 V will burn it.
 
@@ -154,12 +169,12 @@ The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R
 
 1. Connect by the labels on the boards, not by the colour of the wires or the order of the pins: the order differs between modules.
 2. A 10–47 µF capacitor goes right on the module, between +3.3V and GND.
-3. Before switching on, check with a multimeter: no short between +3.3V and GND, and exactly 3.3 V on P4-1.
+3. Check with a multimeter before the module is connected: P4-4 has continuity with GND of the board, P4-1 has exactly 3.3 V. With the module: no short between +3.3V and GND.
 4. There must be no microSD card in the slot of the board: it uses the same lines.
 5. A module with an amplifier and a separate antenna (PA+LNA) draws more current: it needs its own 3.3 V regulator.
 6. Switch the bridge on. “MENU” → “Info”, row “PTZ head”: if it says that nRF24 is found, the module works.
 
-![The finished connection](case/bridge-nrf-wiring =168)
+![The finished connection](case/bridge-nrf-wiring =158)
 
 ## Pan-tilt head
 
@@ -177,7 +192,17 @@ If the commands stop coming (Wi-Fi is gone, the app is closed), the head stops b
 
 ![The bridge and FZ-1 on one camera](case/bridge-with-fz1-front =62) ![The same from the operator’s side](case/bridge-with-fz1-operator =109)
 
-There is nothing to set up: the bridge looks for the box by itself through the same radio module. When it finds it, the app and the page show the zoom and focus buttons of FZ-1 and the positions of the rings. The limits of the rings are set on the box itself.
+There is nothing to set up: the bridge looks for the box by itself through the same radio module.
+
+![The box has just been switched on](main-fz-found) ![The box is connected](main-fz) ![The box is being updated](fz-update)
+
+- **Switch the box on**, and within a second the bridge shows “FZ-1 connected” and the mode: “focus and zoom”, “focus only” or “zoom only”. The **FZ-1** mark appears at the top. The app and the bridge page show the same.
+- **Control** from the app, the bridge page or the controller: zoom and focus move together and do not disturb the head. While the lever is held the ring moves without pauses; let go and it stops smoothly.
+- **Mode, speed, smoothness and acceleration** are in the app: “Device” → “FZ-1 unit”, on the page: “System” → “FZ-1 unit · zoom and focus”, or in the menu of the box. They are the same settings; the box stores them.
+- **The limits of the rings** are set on the box itself.
+- **The firmware of the box** is updated over the radio through the bridge: “Updates” → “Update”. The bridge and the box show a progress bar.
+
+The bridge also finds a box with older firmware (1 or 2) and turns its rings, but without smoothness, modes and updates over the radio.
 
 ⚠ The bridge and the FZ-1 box have only been checked together on a computer, with a simulator. Not yet with the real box and motors.
 
@@ -280,7 +305,7 @@ Assemble the case in the same way, but with the lid B7. Hold the spacer B3 again
 | “Searching camera...” and nothing else | Switch on Bluetooth in the camera; disconnect the phone from it; move the bridge closer |
 | “Pairing failed (wrong PIN?)” | The camera shows a new PIN; type it in |
 | “Camera refused the saved key” | Delete the old pairing in the camera, on the bridge “Info” → “Forget camera”, pair again |
-| “Link lost, retrying” | The bridge reconnects by itself. If it happens often, move it closer or remove metal between it and the camera |
+| “Link lost, retrying” | The bridge reconnects by itself. If it happens often, move it closer, away from metal |
 | Your network is not in the list | It is a 5 GHz network: switch on 2.4 GHz in the router |
 | “wrong password” | “Networks” → the same network → type the password again; “Show” lets you see what you typed |
 | http://bmpcc.local does not open | Type the address from the bridge screen; check that the computer is in the same network |
@@ -290,6 +315,8 @@ Assemble the case in the same way, but with the lid B7. Hold the spacer B3 again
 | The head jerks or does not obey | Take its own remote away from the bridge; choose channel 6 or 11 in the router |
 | The bridge is frozen | Switch the power off and on: everything saved stays |
 | The screen is dark after flashing | Flash it again over a USB cable, section 7 |
+| “The bridge key is wrong” | Type the password of the bridge’s own access point: “MENU” → “Help”, part “Wi-Fi” |
+| No FZ-1 mark at the top | The box is off or too far; in “Info” the row “PTZ head” must say that nRF24 is found; a box with firmware 3 is seen only by bridge 2.2.13 or newer |
 
 # 11. For programmers
 
@@ -302,14 +329,16 @@ The bridge answers over HTTP on port 80. The app and the page use the same.
 | `GET /api/state?since=…&epoch=…` | All camera parameters, only what has changed |
 | `POST /api/raw` | A packet of the Blackmagic Camera Control protocol as it is |
 | `GET /api/screen` | A picture of the bridge screen, BMP |
-| `GET /api/ptz`, `/api/ptz/move`, `/stop`, `/point`, `/run` | The head, its points and programs |
-| `GET /api/ptz/lens?axis=…&pos=0…1` | An FZ-1 ring to a position: 0 is zoom, 1 is focus |
+| `GET /api/ptz`, `/api/ptz/move`, `/stop`, `/point`, `/run` | The head, its points and programs. `who=head` or `who=lens`: only the head or only the rings; without it, everything |
+| `GET /api/ptz/lens?axis=…&pos=0…1` | An FZ-1 ring to a position: 0 is zoom, 1 is focus; `speed` 0.01–100 %, `smooth` 0–10; `axis=…&stop=1` stops one ring smoothly |
+| `GET /api/fz`, `POST /api/fz` | The FZ-1 box: state; `mode`, `speedZoom`, `speedFocus`, `smoothZoom`, `smoothFocus`, `accel`, `lang` |
+| `GET /api/version` | Versions of the bridge and the FZ-1 box |
 | `GET /api/wifi`, `/scan`, `POST /save`, `/forget` | Wi-Fi networks |
 | `GET /api/diag` | Memory, running time, errors |
-| `POST /update?key=…` | Firmware over Wi-Fi; the key is the password of the bridge’s own access point |
+| `POST /update?key=…` | Bridge firmware; the key is the password of its own access point |
+| `POST /api/fz/update?key=…` | FZ-1 firmware (`.fz1`): stored, then sent over the radio |
 
-- The apps send the head movement over UDP, port 5006, 10 packets a second; if that does not get through, over HTTP.
-- The name in the network is `bmpcc.local`, the mDNS services are `_http._tcp` and `_bmpcc._tcp`. The Bluetooth name is `ESP32 Bridge`.
-- A spare page, if the main one does not open: `/wifi` shows the state of the network and lets you choose another one.
-- USB console, 115,200 baud: a line about the state every 10 seconds; `s` scans the networks, `p` shows the state of the head.
-- The password of the access point and the name are set in `src/config.h` before building. Build with PlatformIO, `pio run`.
+- The apps send head and ring movement over UDP 5006 without a break; if that does not get through, over HTTP.
+- Network name: `bmpcc.local`; mDNS: `_http._tcp`, `_bmpcc._tcp`; Bluetooth name: `ESP32 Bridge`.
+- USB console, 115,200 baud: a status line every 10 seconds; `s` scans the networks, `p` shows the head.
+- Spare network page: `/wifi`. First access-point password and name: `src/config.h`; build with PlatformIO.

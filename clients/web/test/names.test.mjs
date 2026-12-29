@@ -15,7 +15,7 @@ const KNOWN = new Set(`undefined NaN Infinity globalThis window document locatio
   ArrayBuffer DataView Uint8Array Int8Array Uint16Array Int16Array Uint32Array Int32Array Float32Array Float64Array BigInt64Array BigUint64Array TextEncoder TextDecoder
   parseInt parseFloat isNaN isFinite encodeURIComponent decodeURIComponent atob btoa structuredClone queueMicrotask
   setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame matchMedia getComputedStyle
-  fetch Request Response Headers AbortController AbortSignal URL URLSearchParams Blob File FileReader FormData Image Audio Event CustomEvent EventTarget
+  fetch XMLHttpRequest Request Response Headers AbortController AbortSignal URL URLSearchParams Blob File FileReader FormData Image Audio Event CustomEvent EventTarget
   Element HTMLElement Node DOMParser MutationObserver ResizeObserver IntersectionObserver WebSocket Worker CSS alert confirm prompt arguments innerWidth innerHeight
   devicePixelRatio open close scrollTo addEventListener removeEventListener dispatchEvent PointerEvent KeyboardEvent MouseEvent`.split(/\s+/));
 

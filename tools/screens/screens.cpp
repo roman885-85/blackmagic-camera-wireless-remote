@@ -8,7 +8,7 @@ uint32_t g_now = 1000000;
 CameraState g_cam;
 volatile uint32_t g_httpBusyUntil = 0; volatile bool g_bleScanning = false; volatile uint32_t g_heapLow = 0;
 static WifiLink fakeLink = WifiLink::Connected; static bool fakeHead = true; static bool fakeAp = false; static std::string fakeReason;
-String wifiName() { return "bmpcc"; }
+String wifiName() { return "bmpcc"; } const String& wifiKey() { static String k("bmpcc-bridge"); return k; }
 String bridgeIp() { return fakeAp ? "192.168.4.1" : "192.168.1.50"; }
 String wifiSavedSsid() { return fakeAp ? "" : "Studio"; }
 String wifiStaIp() { return fakeLink == WifiLink::Connected ? "192.168.1.50" : ""; }
@@ -32,13 +32,16 @@ bool camRecordToggle() { return true; } bool camAutoFocus() { return true; } boo
 bool camShutterStep(int) { return true; } bool camWbStep(int) { return true; } bool camIrisStep(int) { return true; } bool camTintStep(int) { return true; }
 bool camFocusStep(float) { return true; } bool camSetFocus(float) { return true; } bool camSetZoomSpeed(float) { return true; }
 
+static fz::State fakeFz; static fz::Phase fakePhase = fz::U_IDLE; static int fakePct = 0;    // блок FZ-1
+namespace fz { const State& state() { return fakeFz; } bool updating() { return fakePhase > U_IDLE && fakePhase < U_DONE; } Phase updPhase() { return fakePhase; } int updPct() { return fakePct; } }
+
 static std::string outDir;
 static void shot(const char* name, bool overlay = false) {
   const uint32_t keep = g_now;
-  updateSnap(); formatValues();
+  updateSnap(); formatValues(); ui::g_frameMs = g_now;
   std::vector<uint8_t> rgb;
   for (int s = 0; s < ui::STRIPS; s++) {
-    ui::Canvas cv(&ui::spr, nullptr, s * ui::STRIP_H);
+    ui::Canvas cv(&ui::spr, 0, s * ui::STRIP_H, ui::W, ui::STRIP_H);
     renderScene(cv);
     const uint16_t* p = (const uint16_t*)ui::spr.getPointer();
     for (int i = 0; i < ui::W * ui::STRIP_H; i++) { const uint16_t c = (uint16_t)((p[i] >> 8) | (p[i] << 8)); rgb.push_back((c >> 11) * 255 / 31); rgb.push_back(((c >> 5) & 63) * 255 / 63); rgb.push_back((c & 31) * 255 / 31); }
@@ -50,7 +53,7 @@ static void shot(const char* name, bool overlay = false) {
 }
 // Час 1,2 с: бігучі рядки стоять на початку, спалахи й переходи вже згасли; для «Відомостей» — година роботи
 static void page(Page p) {
-  s_page = s_prev = p; s_pageT0 = 0; s_msgUntil = 0; s_confirm = false; for (int i = 0; i < 4; i++) s_flashT0[i] = 0;
+  s_page = p; s_pageT0 = 0; s_msgUntil = 0; s_confirm = false; for (int i = 0; i < 4; i++) s_flashT0[i] = 0;
   g_now = p == Page::Info ? 5025000 : 1200; s_tickerT0 = 0;
   ui::g_stats.fps = 15.2f; ui::g_stats.tilesSent = 3; ui::g_stats.tilesTotal = 100;
 }
@@ -83,7 +86,13 @@ int main(int argc, char** argv) {
     g_cam.ble = BleState::Scanning; s_barFrom = s_barTo = 0x4208; page(Page::Main); shot("main-search");
     page(Page::Splash); g_now = 1003300; s_splashT0 = 1000000; shot("splash");
     page(Page::Main); g_otaPct = 63; shot("ota"); g_otaPct = -1;
-    confirmAsk(TX("Забути сполучення з камерою?", "Forget the camera pairing?"), nullptr); g_cam.ble = BleState::Connected; s_page = s_prev = Page::Info; s_pageT0 = 0; g_now = 5025000; s_confirmT0 = 0; shot("confirm"); s_confirm = false;
+    fakeFz.present = true; fakeFz.info.got = true; fakeFz.info.fw = 3; strcpy(fakeFz.info.ver, "3.0.0"); fakeFz.st.at = 1; fakeFz.st.b[2] = 0x40; fakeFz.st.b[7] = 121; g_cam.ble = BleState::Connected; s_barFrom = s_barTo = C_DGREEN; fakeFz.st.b[8] = 3;   // FZ-1 на зв’язку
+    for (int m = 0; m < 3; m++) { fakeFz.info.mode = m; fzWatch(g_now); fzWatch(g_now + 5000); s_msgUntil = 0; page(Page::Main); shot(m == 0 ? "main-fz" : m == 1 ? "main-fz-f" : "main-fz-z"); }
+    fakeFz.info.mode = 0; fzWatch(g_now + 6000); fzWatch(g_now + 12000); page(Page::Info); shot("info-fz");
+    s_fzNow = s_fzTold = 0; fzWatch(g_now); fzWatch(g_now + 5000); page(Page::Main); s_msgT0 = g_now - 1000; s_msgUntil = g_now + 1000; shot("main-fz-found"); s_msgUntil = 0;
+    fakePhase = fz::U_DATA; fakePct = 41; page(Page::Main); shot("fz-update"); fakePhase = fz::U_IDLE;
+    fakeFz = {}; s_fzNow = s_fzTold = 0; s_msgUntil = 0;
+    confirmAsk(TX("Забути сполучення з камерою?", "Forget the camera pairing?"), nullptr); g_cam.ble = BleState::Connected; s_page = Page::Info; s_pageT0 = 0; g_now = 5025000; s_confirmT0 = 0; shot("confirm"); s_confirm = false;
   }
   return 0;
 }

@@ -5,8 +5,8 @@
 #
 #   python3 -I win-zip.py <версія> <тека build/win> <вихід.zip> <базовий.zip>
 #
-# Перед новою версією перечитати текст ЧИТАЙ.txt нижче: у ньому названі версія Mac і що ще не перевірено
-# (востаннє звірено з helper/*.kt для 2.2.12, 25.12.2026).
+# Перед новою версією перечитати текст README нижче: у ньому названо, що вміє програма і що ще не перевірено
+# (востаннє звірено з helper/*.kt для 2.2.13, 29.12.2026).
 import pathlib, re, sys, time, zipfile
 
 if len(sys.argv) != 5:
@@ -51,48 +51,92 @@ if not found:
     sys.exit(f"у {BASE} не знайдено версію")
 OLD = found.group(1).decode()
 
-readme = f'''BMPCC Control {VER} для Windows 10 / 11 (64-бит)
+readme = f'''BMPCC Control {VER} для Windows 10 / 11 (64 біти)
+English version: below / англійською — нижче
 
-В Windows эта версия ещё ни разу не запускалась: Windows у меня нет. Всё, что можно, проверено на Mac.
-Поэтому сначала запустите «Проверка видео.bat» и пришлите отчёт.
+У Windows цю версію ще не запускали: усе, що можна, перевірено на Mac.
+Тому спершу запустіть «Перевірка відео — Video check.bat» і збережіть звіт.
 
-Что нужно поставить один раз
-1. NDI Tools (бесплатно, ndi.video) — без него нет приёма NDI, сплиттера и пульта по NDI.
-2. Для карты Blackmagic (DeckLink, UltraStudio) — Blackmagic Desktop Video. USB-карты работают без драйверов.
+Що поставити один раз
+1. NDI Tools (безкоштовно, ndi.video): без нього немає приймання NDI, спліттера й пульта через NDI.
+2. Для карти Blackmagic (DeckLink, UltraStudio) — Blackmagic Desktop Video. USB-карти працюють без драйверів.
 
-Как запустить
-1. Распакуйте архив в обычную папку (например C:\\BMPCC), не в Program Files.
-2. Запустите «Проверка видео.bat» — отчёт откроется в Блокноте (файл report.txt). Пришлите его.
-3. Запустите «BMPCC Control.exe».
-   • Программа не подписана: если Windows покажет предупреждение SmartScreen — «Подробнее» → «Выполнить в любом случае».
-   • Брандмауэр спросит про доступ к сети для «BMPCC Control» и для Java (это помощник видео) — разрешите в частной сети.
-     Без этого не будет NDI, пульта и картинки на нём.
+Як запустити
+1. Розпакуйте архів у звичайну теку (наприклад C:\\BMPCC), не в Program Files.
+2. Запустіть «Перевірка відео — Video check.bat»: звіт відкриється в Блокноті (файл report.txt).
+3. Запустіть «BMPCC Control.exe».
+   • Програма без цифрового підпису: якщо Windows покаже попередження SmartScreen — «Докладніше» → «Виконати в будь-якому
+     разі».
+   • Брандмауер спитає про доступ до мережі для «BMPCC Control» і для Java (це помічник відео): дозвольте у приватній
+     мережі. Без цього не буде NDI, пульта й картинки на ньому.
 
-Что умеет (как Mac-версия 2.2.12)
-• камера и голова через мост, программы движения, сцены, фокус A/B/C;
-• слежение головой: нажмите на человека или предмет на картинке — голова держит его в кадре;
-• видео с карты, USB-карты, камеры или NDI; программный сплиттер NDI;
-• шумодав и «Красочность» — одна обработка для окна и для эфира (NDI): что видно в программе, то и уходит;
-• зебра, фокус-ассист и псевдоцвет — только в окне программы, в эфир не попадают;
-• звук: уровни каналов в реальном времени, выбор источника звука, прослушивание на этом ПК;
-• фокус по точке, объекту, зоне и лицу, следящий фокус;
-• PTZ-пульт по NDI, VISCA и ONVIF и картинка на его экране (rtsp://адрес-этого-ПК:8554/live).
+Що вміє (те саме, що версія {VER} для Mac)
+• камера й голова через міст, програми руху, сцени, фокус A/B/C, стеження голови за людиною чи предметом;
+• блок FZ-1: стан і режим, зум і фокус важелями, швидкість, плавність і прискорення кожної осі;
+• оновлення моста й блока FZ-1 із програми: «Пристрій» → «Оновлення»;
+• відео з карти, USB-карти, камери або NDI; програмний спліттер NDI; шумодав і «Барвистість» для вікна й ефіру;
+• зебра, фокус-асист і псевдоколір — лише у вікні програми; рівні звуку, вибір джерела, прослуховування;
+• фокус по точці, об’єкту, зоні й обличчю, слідкувальний фокус;
+• PTZ-пульт через NDI, VISCA й ONVIF і картинка на його екрані (rtsp://адреса-цього-ПК:8554/live).
 
-Отличия от Mac
-• Шумодав и «Красочность» в Windows считает процессор (на Mac — видеокарта). Если ПК не успевает — шумодав «слабый»
-  или «выкл.».
-• Лица ищет другая модель (YuNet) — на живой сцене её надо проверить.
-• Картинку для экрана пульта кодирует вложенный ffmpeg: на видеокарте NVIDIA или Intel, если нет — процессором.
-• Карта Blackmagic: режим «Авто» перебирает 1080p и 720p, пока не пойдёт сигнал (несколько секунд). Если у камеры другой
-  формат, выберите режим вручную.
-• Звук «из видеосигнала» есть у карты Blackmagic (только каналы 1–2) и у источника NDI. У USB-карты выберите в блоке
-  «Звук» её звуковой вход.
+Відмінності від Mac
+• Шумодав і «Барвистість» рахує процесор (на Mac — відеокарта). Якщо ПК не встигає — шумодав «слабкий» або вимкніть його.
+• Обличчя шукає інша модель (YuNet): на живій сцені її треба перевірити.
+• Картинку для екрана пульта кодує вкладений ffmpeg: на відеокарті NVIDIA або Intel, якщо її немає — процесором.
+• Карта Blackmagic: режим «Авто» перебирає 1080p і 720p, доки не піде сигнал (кілька секунд). Інший формат виберіть самі.
+• Звук «із відеосигналу» є в карти Blackmagic (лише канали 1–2) і в джерела NDI. Для USB-карти виберіть у блоці «Звук»
+  її звуковий вхід.
 
-Важно
-• Если одновременно работает программа на Mac, пульту и камере отвечают обе. Включайте «PTZ-пульт» только на одной.
-• Адрес этого ПК пульту нужен постоянный (закрепите его на роутере).
-• В свойствах .exe остаётся версия {OLD}: запускатель прежний, программа внутри новая ({VER}).
-• Журналы: %LOCALAPPDATA%\\BMPCC Control\\ (ptz.log — команды пульта, helper.log — видео).
+Важливо
+• Якщо одночасно працює програма на Mac, пульту й камері відповідають обидві. «PTZ-пульт» вмикайте лише на одній.
+• Адреса цього ПК для пульта має бути постійною (закріпіть її на роутері).
+• У властивостях .exe лишається версія {OLD}: запускач попередній, програма всередині нова ({VER}).
+• Журнали: %LOCALAPPDATA%\\BMPCC Control\\ (ptz.log — команди пульта, helper.log — відео).
+
+
+BMPCC Control {VER} for Windows 10 / 11 (64-bit)
+
+This version has not been started on Windows yet: everything that can be checked was checked on a Mac.
+So run “Перевірка відео — Video check.bat” first and keep the report.
+
+Install once
+1. NDI Tools (free, ndi.video): without it there is no NDI input, no splitter and no controller over NDI.
+2. For a Blackmagic card (DeckLink, UltraStudio): Blackmagic Desktop Video. USB cards work without drivers.
+
+How to start
+1. Unpack the archive into an ordinary folder (for example C:\\BMPCC), not into Program Files.
+2. Run “Перевірка відео — Video check.bat”: the report opens in Notepad (the file report.txt).
+3. Run “BMPCC Control.exe”.
+   • The app has no digital signature: if Windows shows a SmartScreen warning, choose “More info” → “Run anyway”.
+   • The firewall asks about network access for “BMPCC Control” and for Java (the video helper): allow it on private
+     networks. Without it there is no NDI, no controller and no picture on it.
+
+What it can do (the same as version {VER} for Mac)
+• the camera and the head through the bridge, motion programs, scenes, focus A/B/C, the head following a person or an object;
+• the FZ-1 unit: state and mode, zoom and focus levers, speed, smoothness and acceleration of each axis;
+• updates of the bridge and the FZ-1 unit from the app: “Device” → “Updates”;
+• video from a capture card, a USB card, a camera or NDI; the NDI splitter; noise reduction and “Vibrance” for the window
+  and for air;
+• zebra, focus assist and false colour in the app window only; sound levels, choice of the source, monitoring;
+• focus by point, object, zone and face, follow focus;
+• a PTZ controller over NDI, VISCA and ONVIF and the picture on its screen (rtsp://address-of-this-PC:8554/live).
+
+Differences from the Mac
+• Noise reduction and “Vibrance” run on the processor (on a Mac: on the graphics card). If the PC cannot keep up, set the
+  noise reduction to “low” or switch it off.
+• Faces are found by another model (YuNet): it has to be checked on a live scene.
+• The picture for the controller screen is encoded by the ffmpeg inside: on an NVIDIA or Intel graphics card, otherwise on
+  the processor.
+• Blackmagic card: “Auto” tries 1080p and 720p until a signal comes (a few seconds). Choose any other format by hand.
+• Sound “from the video signal” exists for a Blackmagic card (channels 1–2 only) and for an NDI source. For a USB card
+  choose its sound input in the “Sound” block.
+
+Important
+• If the app is running on a Mac at the same time, both answer the controller and the camera. Switch “PTZ controller” on in
+  one of them only.
+• This PC needs a permanent address for the controller (fix it on the router).
+• The properties of the .exe still show version {OLD}: the launcher is the previous one, the app inside is new ({VER}).
+• Logs: %LOCALAPPDATA%\\BMPCC Control\\ (ptz.log: controller commands, helper.log: video).
 '''
 
 stamp = time.localtime()[:6]
@@ -120,6 +164,6 @@ with zipfile.ZipFile(BASE) as z, zipfile.ZipFile(OUT, "x", zipfile.ZIP_DEFLATED,
         if f.is_file():
             o.write(f, ROOT + "app/resources/" + f.relative_to(EXTRA / "resources").as_posix())
     o.write(EXTRA / "runtime-bin/msvcp140_1.dll", ROOT + "runtime/bin/msvcp140_1.dll")
-    o.writestr(info(ROOT + "Проверка видео.bat"), crlf(bat))
-    o.writestr(info(ROOT + "ЧИТАЙ.txt"), "\ufeff".encode("utf-8") + crlf(readme))
+    o.writestr(info(ROOT + "Перевірка відео — Video check.bat"), crlf(bat))
+    o.writestr(info(ROOT + "ПРОЧИТАЙТЕ — README.txt"), "\ufeff".encode("utf-8") + crlf(readme))
 print(OUT, OUT.stat().st_size, f"jar: {len(jars)}, запускач версії {OLD}")

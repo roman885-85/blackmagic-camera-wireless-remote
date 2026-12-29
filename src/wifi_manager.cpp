@@ -92,10 +92,28 @@ static void startMdns() {
   }
 }
 
+// Пароль своєї точки — він же ключ оновлення по Wi-Fi. Свій зберігається в NVS і переживає оновлення; поки не заданий — типовий
+// із config.h. Так один і той самий образ годиться всім, і чужих паролів у ньому немає.
+static String s_key;
+const String& wifiKey() {
+  if (!s_key.length()) { s_key = s_prefs.getString("key", ""); if (s_key.length() < 8) s_key = AP_PASSWORD; }
+  return s_key;
+}
+bool wifiKeyDefault() { return wifiKey() == AP_PASSWORD; }
+bool wifiSetKey(const String& k) {
+  if (k.length() < 8 || k.length() > 63) return false;
+  for (size_t i = 0; i < k.length(); i++) if (k[i] < 32 || k[i] > 126) return false;
+  if (k == wifiKey()) return true;
+  if (!s_prefs.putString("key", k)) return false;
+  s_key = k;
+  if (s_apUp) WiFi.softAP(AP_SSID, s_key.c_str());      // точка піднята — одразу з новим паролем
+  return true;
+}
+
 static void ensureAp() {
   if (s_apUp) return;
   WiFi.mode(WIFI_AP_STA);  // AP_STA, а не AP: иначе нельзя искать сети для страницы /wifi
-  WiFi.softAP(AP_SSID, AP_PASSWORD);
+  WiFi.softAP(AP_SSID, wifiKey().c_str());
   s_apUp = true;
   s_apIdleSince = 0;
   Serial.printf("[WiFi] AP '%s', IP %s\n", AP_SSID, WiFi.softAPIP().toString().c_str());

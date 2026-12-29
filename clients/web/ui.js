@@ -10,6 +10,8 @@ import { SECTIONS, BOTTOM_IDS, ALT_FORMS } from './layout.js';
 import { t, tr, setLang, lang, errText, HELP } from './i18n.js';
 import { normalizeBase } from './camera.js';
 import { autoFind } from './discover.js';
+import { Drive } from './drive.js';
+import { Unit, Updater, rocker, unitCard, unitDialog, updateCard } from './unit.js';
 
 // ---------- дрібниці ----------
 export function h(tag, props = {}, ...kids) {
@@ -39,6 +41,8 @@ const ICONS = {
   ptz: 'M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5',
   power: 'M12 3v8M6.4 6.6a8 8 0 1 0 11.2 0',
 };
+/** Назва протоколу голови від моста: «канал» у ній — мовою сторінки. */
+const protoName = (s) => (s.protocol ? s.protocol.name.replace('канал', t('ptz_ch').toLowerCase()) : t('ptz_noproto'));
 function icon(name, size = 20) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
@@ -299,7 +303,7 @@ function altKnown(cam, p) {
   const g = ALT_FORMS.find((x) => x.includes(key));
   return g ? g.filter((k) => k !== key && cam.decoded.has(k)).map((k) => PARAM_BY_KEY.get(k)) : [];
 }
-const fRow = (label, ctl) => h('div', { class: 'f' + (label ? '' : ' single') }, label ? h('div', { class: 'lab' }, label) : null, ctl);
+export const fRow = (label, ctl) => h('div', { class: 'f' + (label ? '' : ' single') }, label ? h('div', { class: 'lab' }, label) : null, ctl);
 const codecOpts = (cam) => { const o = CODEC_VARIANTS[(cam.val(10, 0) || [3])[0]] || []; return o.length ? o : [[0, '—']]; };
 
 // ---------- рядок параметра ----------
@@ -436,7 +440,7 @@ function sectionCards(cam, sec, ups, ctx, wrap) {
 }
 
 // ---------- діалоги ----------
-function modal(title, body, buttons) {
+export function modal(title, body, buttons) {
   const m = h('div', { class: 'modal', onclick: (e) => { if (e.target === m) m.remove(); } },
     h('div', { class: 'box' }, h('h2', {}, title), body, h('div', { class: 'row' }, buttons(() => m.remove()))));
   document.body.append(m);
@@ -906,6 +910,7 @@ const WIRES = [['P3-1 · MOSI · IO23', '6 · MOSI'], ['P3-2 · MISO · IO19', '
   ['P4-1 · 3V3', '1 · +3.3V + 3 · CE'], ['P4-4 · GND', '2 · GND'], ['P4-2 · IO35', '8 · IRQ']];
 
 function ptzCards(bridge, prefs, ctx) {
+  const unit = ctx.unit;
   const st = { s: null, err: '' };
   const draws = [];
   const redraw = () => draws.forEach((f) => f());
@@ -923,7 +928,7 @@ function ptzCards(bridge, prefs, ctx) {
     if (!s) { kv.replaceChildren(); note.textContent = st.err === 'e_ptz_fw' ? t('e_ptz_fw') : ''; return; }
     const r = s.radio;
     kv.replaceChildren(...[
-      [t('ptz_proto'), s.protocol ? s.protocol.name : t('ptz_noproto')],
+      [t('ptz_proto'), protoName(s)],
       [t('ptz_radio'), `${t('ptz_ch')} ${r.ch} · ${2400 + r.ch} MHz · ${r.rate} · ${r.addr.toUpperCase()}`],
       [t('ptz_sent'), `${s.tx.ok} ✓ · ${s.tx.noack} ${t('ptz_noack')} · ${s.tx.fail} ✗`],
       [t('ptz_last'), s.tx.last || '—'],
@@ -943,7 +948,7 @@ function ptzCards(bridge, prefs, ctx) {
   const speed = h('input', { type: 'range', min: 10, max: 100, step: 5, value: prefs.get('ptzSpeed') || 60 });
   const speedV = h('span', { class: 'val' }, '');
   const sm = { on: prefs.get('ptzSmooth') === true, up: Number(prefs.get('ptzRampUp')) || 0.8, down: Number(prefs.get('ptzRampDown')) || 0.6, soft: prefs.get('ptzSoft') ?? 50 };
-  let cur = { x: 0, y: 0 }, timer = 0, active = false, released = false, last = 0;
+  let cur = { x: 0, y: 0 }, active = false, released = false, last = 0;
   const lin = { x: 0, y: 0 }, out = { x: 0, y: 0 };
   const k = () => Number(speed.value) / 100;
   const place = (e) => {
@@ -960,28 +965,12 @@ function ptzCards(bridge, prefs, ctx) {
     ghost.style.opacity = on ? '1' : '0';
     if (on) ghost.style.transform = `translate(${clamp(out.x / s0, -1, 1) * r.width * 0.42}px, ${clamp(-out.y / s0, -1, 1) * r.height * 0.42}px)`;
   };
-  // «стоп» мусить дійти: до 4 спроб по 0,7 с (затриманий Wi-Fi — і голова їхала б до «мертвої руки» моста). Якщо тим часом
-  // почали новий рух — повтори старого «стоп» не потрібні.
-  // epoch — людина взялася за голову («Стоп», ручка): «Пуск», що ще в дорозі до моста, від цієї миті недійсний (runOp).
-  let moveGen = 0, toldAt = -1e9, epoch = 0;
-  const stopSure = async () => { const g = moveGen; epoch++; toldAt = performance.now(); await bridge.ptzHalt(() => g === moveGen); };
-  // «рух»: поки попередній у дорозі, нові не шикуються в чергу браузера (раніше на повільному Wi-Fi їх накопичувалися
-  // десятки, і «стоп» чекав за ними — «залипання»); завислий запит потік не спиняє — Bridge.ptzDrive.
-  const move = (p, t2, z = 0, f = 0) => {
-    const go = bridge.ptzDrive(p, t2, z, f);
-    if (!go) return;
-    toldAt = performance.now(); moveGen++; epoch++;
-    go.then(({ body }) => { if (body && body.ok === false) toast(t('ptz_err_' + body.error) || body.error, true); }).catch(() => {});
-  };
-  // Перед пуском програми: усе, що ми слали голові досі й що ще в дорозі, більше не діє (міст відкидає менші номери) — інакше
-  // запізнілий «рух» чи «стоп» він узяв би вже під час програми за ручне керування й мовчки її кинув.
-  const hush = async (one) => {
-    clearInterval(timer); timer = 0; released = false; lin.x = lin.y = out.x = out.y = 0; showGhost(); moveGen++;
-    // відповісти має саме останній «стоп»: попередні тоді вже застарілі за номером
-    if (!one && performance.now() - toldAt < 3000) for (const ms of [500, 900, 1500]) { try { await bridge.ptzStop(ms); return; } catch { /* ще раз */ } }
-  };
-  const halt = () => { clearInterval(timer); timer = 0; released = false; lin.x = lin.y = out.x = out.y = 0; showGhost(); stopSure(); };
-  // один крок потоку (кожні 120 мс): ті самі формули, що й у програмах
+  // Потік команд — drive.js: голова й кільця об’єктива одним запитом, поки щось тримають; «стоп» повторюється, поки не дійде.
+  const drive = new Drive(bridge, { apart: () => !!(st.s && st.s.fz && st.s.fz.apart), onError: (e) => toast(t('ptz_err_' + e) || e, true) });
+  const calm = () => { released = false; lin.x = lin.y = out.x = out.y = 0; showGhost(); };
+  const hush = (one) => { calm(); return drive.hush(one); };            // перед пуском програми
+  const halt = () => { calm(); drive.headOff(); };
+  // швидкість голови цієї миті (питає потік, кожні 120 мс): ті самі формули, що й у програмах; null — доїхала
   const stepMove = () => {
     const now = performance.now(), dt = last ? Math.min(0.3, (now - last) / 1000) : 0;
     last = now;
@@ -995,32 +984,31 @@ function ptzCards(bridge, prefs, ctx) {
       if (released && lin.x === 0 && lin.y === 0 && Math.abs(out.x) < 0.02 && Math.abs(out.y) < 0.02) { out.x = 0; out.y = 0; }
     }
     showGhost();
-    if (released && out.x === 0 && out.y === 0) { halt(); return; }
-    move(out.x, out.y);
+    if (released && out.x === 0 && out.y === 0) { calm(); return null; }
+    return { x: out.x, y: out.y };
   };
+  const go = () => { active = true; released = false; if (drive.step !== stepMove) { last = 0; drive.headOn(stepMove); } };
   // клавіатура: стрілки (і діагоналі) — як джойстик на повному відхиленні; відпустили — як відпустили джойстик
   const keyMove = (x, y) => {
     const r = pad.getBoundingClientRect();
     cur = { x, y };
     knob.style.transform = `translate(${x * r.width * 0.42}px, ${y * r.height * 0.42}px)`;
     if (pad.classList.contains('off')) return;
-    active = true; released = false;
-    if (!timer) { last = 0; stepMove(); timer = setInterval(stepMove, 120); }
+    go();
   };
   const release = () => {
     if (!active) return;
     active = false;
     cur = { x: 0, y: 0 };
     knob.style.transform = '';
-    if (sm.on && timer) released = true; else halt();
+    if (sm.on && drive.step) released = true; else halt();
   };
   pad.addEventListener('pointerdown', (e) => {
     if (pad.classList.contains('off')) return;
     e.preventDefault();
     pad.setPointerCapture(e.pointerId);
-    active = true; released = false;
     place(e);
-    if (!timer) { last = 0; stepMove(); timer = setInterval(stepMove, 120); }   // частіше за «мертву руку» моста
+    go();                                                                      // частіше за «мертву руку» моста
   });
   pad.addEventListener('pointermove', (e) => { if (active) place(e); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => pad.addEventListener(ev, release));
@@ -1069,37 +1057,28 @@ function ptzCards(bridge, prefs, ctx) {
   smB.addEventListener('click', () => { sm.on = !sm.on; prefs.set('ptzSmooth', sm.on); if (!sm.on) rampOpen = false; paintSmooth(); });
   gearB.addEventListener('click', () => { rampOpen = !rampOpen; paintSmooth(); });
   paintSmooth();
-  // зум модулем на об’єктиві (nRF24): поки тримають — команда кожні 120 мс (міст шле модулю кожні 20 мс)
-  // зум і фокус блоком FZ-1 на об’єктиві (або модулем зуму v1): поки тримають — команда кожні 120 мс (міст шле блоку
-  // кожні 20 мс); фокус — лише блоку FZ-1
-  const lensBtn = (label, z, fo) => {
-    const b = h('button', {}, label);
-    let lt = 0;
-    const go = () => move(0, 0, z * k(), fo * k());
-    press(b, () => { go(); lt = setInterval(go, 120); }, () => { clearInterval(lt); lt = 0; stopSure(); });
-    return b;
-  };
-  const zw = lensBtn(t('wide'), -1, 0), zt = lensBtn(t('tele'), 1, 0);
-  const fn = lensBtn(t('fz_near'), 0, -1), ff = lensBtn(t('fz_far'), 0, 1);
-  const zoomRow = h('div', { class: 'zoomrow' }, zw, zt, fn, ff);   // зум — коли є чим (у YT1500Pro зуму немає)
+  // Качельки зуму й фокуса — кільця блока FZ-1 (чи модуль зуму v1, чи зум самої голови): чим далі, тим швидше. Обидві й голову
+  // можна вести разом. Блок від прошивки 3 сам знає найбільшу швидкість осі, решті — частка «Швидкості».
+  const gain = () => (unit.fw >= 3 ? 1 : k());
+  const rock = (axis, label, left, right, hint) => rocker({ label, left, right, hint, onMove: (v) => drive.lens(axis, v * gain()), onEnd: () => drive.lens(axis, 0) });
+  const rz = rock('zoom', t('zoom'), 'W', 'T', t('fz_track_z')), rf = rock('focus', t('focus'), t('fz_near'), t('fz_far'), t('fz_track_f'));
+  const zoomRow = h('div', { class: 'zoomrow rocks' }, rz.box, rf.box);   // зум — коли є чим (у YT1500Pro зуму немає)
   const fzNote = h('div', { class: 'sub fznote' });
+  const fzSet = h('button', { class: 'chip', title: t('fz_title'), 'aria-label': t('fz_title'), onclick: () => ctx.unitDialog() }, '⚙');
+  const fzLine = h('div', { class: 'fzline' }, fzNote, fzSet);
   const ctlNote = h('div', { class: 'note' });
-  const pct = (v) => (v == null ? '—' : Math.round(v * 100) + ' %');
   draws.push(() => {
     const s = st.s;
     const ready = !!(s && s.ready);
-    const fz = s && s.fz && s.fz.present ? s.fz : null;
+    const fz = s && s.fz && s.fz.present ? s.fz : null, drives = fz && !unit.loader;
     pad.classList.toggle('off', !ready);
-    zoomRow.style.display = (ready && s.protocol && s.protocol.zoom) || fz ? '' : 'none';
-    fn.style.display = ff.style.display = fz ? '' : 'none';
-    zoomRow.classList.toggle('four', !!fz);
-    fzNote.style.display = fz ? '' : 'none';
-    if (fz) {
-      fzNote.textContent = fz.age == null ? 'FZ-1' : !fz.vinOk ? t('fz_novin') : !(fz.drv[0] && fz.drv[1]) ? t('fz_drv')
-        : fz.locked ? t('fz_locked') : !fz.trusted ? t('fz_check')
-        : t('fz_state', fz.zoom == null ? t('fz_nolim') : pct(fz.zoom), fz.focus == null ? t('fz_nolim') : pct(fz.focus));
-      fzNote.classList.toggle('warn', fz.age != null && (!fz.vinOk || !(fz.drv[0] && fz.drv[1]) || fz.locked || !fz.trusted));
-    }
+    const z = drives ? unit.axis(0) : !!(ready && s.protocol && s.protocol.zoom), f1 = !!drives && unit.axis(1);
+    if (rz.box.hidden === z) { rz.box.hidden = !z; if (!z) rz.stop(); }
+    if (rf.box.hidden === f1) { rf.box.hidden = !f1; if (!f1) rf.stop(); }
+    zoomRow.hidden = !z && !f1; zoomRow.classList.toggle('one', z !== f1);
+    fzLine.hidden = !fz;
+    if (fz) { const bad = unit.trouble; fzNote.textContent = bad || (fz.age == null ? 'FZ-1' : unit.line); fzNote.title = fzNote.textContent; fzNote.classList.toggle('warn', !!bad); }
+    controlEl.classList.toggle('has-fz', !!fz);
     ctlNote.textContent = !s || !s.present ? t('ptz_ctl_absent') : !s.protocol && !fz ? t('ptz_ctl_noproto') : '';
     ctlNote.style.display = ctlNote.textContent ? '' : 'none';
   });
@@ -1107,14 +1086,15 @@ function ptzCards(bridge, prefs, ctx) {
   const away = () => { release(); };
   const hid = () => { if (document.hidden) release(); };
   window.addEventListener('blur', away); document.addEventListener('visibilitychange', hid);
-  ctx.onLeave(() => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', hid); const held = active || timer; active = false; if (held) halt(); });   // ручку не тримали — програма голови йде далі
+  ctx.onLeave(() => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', hid); active = false; drive.leave(); });   // нічого не тримали — програма голови їде далі
+  const stopAll = () => { active = false; cur = { x: 0, y: 0 }; knob.style.transform = ''; calm(); drive.stopAll(); };       // «Стоп» — усьому: голові, програмі, кільцям
   const progB = h('button', { class: 'chip' }, t('prog_btn'));
   const posEl = h('span', { class: 'sub ptzpos' });       // замість назви блока й не вище за кнопки: пульт під пальцем не зсувається
   const ctlHead = h('div', { class: 'card-h' }, h('h2', {}, t('ptz_control')), h('span', { class: 'sp' }), posEl, smB, gearB, progB);
   const controlEl = h('section', { class: 'card ptzctl' }, ctlHead, rampBox, pad,
     h('div', { class: 'speedrow' }, h('span', { class: 'lab' }, t('ptz_speed')), speed, speedV,
-      h('button', { class: 'danger', onclick: () => { active = false; cur = { x: 0, y: 0 }; knob.style.transform = ''; halt(); } }, t('ptz_stop'))),
-    zoomRow, fzNote, ctlNote);
+      h('button', { class: 'danger', onclick: () => stopAll() }, t('ptz_stop'))),
+    zoomRow, fzLine, ctlNote);
 
   // --- радіоканал (поки протоколу немає — для перевірки зв’язку; потім параметри задасть протокол)
   const f = {
@@ -1223,7 +1203,7 @@ function ptzCards(bridge, prefs, ctx) {
     try { await pollOnce(); } finally { polling = false; }
   };
   const pollOnce = async () => {
-    try { st.s = (await bridge.ptzState()).body; st.err = ''; fails = 0; okAt = Date.now(); } catch (e) {
+    try { st.s = (await bridge.ptzState()).body; st.err = ''; fails = 0; okAt = Date.now(); unit.note(st.s.fz); } catch (e) {
       // один-два пропущені опитування — не обрив: тримаємо останній стан (раніше перша ж невдача гасила пульт)
       fails++;
       if (!st.s || (fails >= 3 && Date.now() - okAt > 4000)) { st.err = e.message; st.s = null; }
@@ -1267,7 +1247,7 @@ function ptzCards(bridge, prefs, ctx) {
   const askPoint = async (q, was) => { const { status, body } = await bridge.ptzPoint(q, was); if (status !== 200 || body.ok === false) throw new Error(body.error ? perr(body.error) : 'e_net'); return body; };
   const after = async (b) => { if (b === pg.bank) { pg.edit = -1; await loadPts(b); } st.s = (await bridge.ptzState()).body; redraw(); drawProg(); };
   const wipe = safe(async (b) => {
-    if (run() && prog().bank === b) stopSure();
+    if (run() && prog().bank === b) stopRun();
     const was = (await bridge.ptz('/bank', { bank: b })).body.points || [];
     await askPoint({ bank: b, op: 'clear' }, was);
     if (was.length) pg.lost = { bank: b, pts: was };
@@ -1298,17 +1278,17 @@ function ptzCards(bridge, prefs, ctx) {
   const openBank = (b) => { pg.bank = b; pg.edit = -1; loadPts(b); pg.onToggle(true); };
   let runs = 0;
   const runOp = safe(async (params) => {
-    const my = epoch, no = ++runs, mine = () => epoch === my && no === runs;
+    const my = drive.epoch, no = ++runs, mine = () => drive.epoch === my && no === runs;
     const one = prog().link === 1;
     await hush(one);
     if (!mine()) return;
     const { status, body } = await bridge.ptzRun(params, mine, one).catch((e) => { if (mine()) throw e; return {}; });
-    if (!mine()) { if (no === runs && !timer) stopSure(); return; }       // «Стоп» випередив цей «Пуск», а він усе ж міг дійти
+    if (!mine()) { if (no === runs && !drive.step) stopRun(); return; }       // «Стоп» випередив цей «Пуск», а він усе ж міг дійти
     if (status !== 200 || body.ok === false) throw new Error(perr(body.error));
     st.s = body; redraw();
     if (!pg.told) { pg.told = true; toast(t('prog_blind'), false, 7000); }       // раз за сеанс: звідси — лише за розрахунком
   });
-  const stopRun = () => { stopSure(); };
+  const stopRun = () => { drive.halt(st.s && st.s.fz && st.s.fz.apart ? 'head' : ''); };      // кільця, які саме тримають, їдуть далі
   const setLoop = safe(async (on) => { st.s = (await bridge.ptzDo('/loop', { on: on ? 1 : 0 })).body; redraw(); });
   const deg = (v) => (v > 0.05 ? '+' : '') + v.toFixed(1) + '°';
   const secs = (v) => String(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
@@ -1456,10 +1436,10 @@ function ptzCards(bridge, prefs, ctx) {
     const s = st.s;
     lineDot.className = 'dot ' + (s && s.ready ? 'ok' : s && s.present ? 'warn' : '');
     lineT.textContent = !s ? (st.err ? errText(st.err) : t('ptz_loading')) : s.present ? (s.ready ? t('ptz_ready') : t('ptz_found')) : t('ptz_absent');
-    lineS.textContent = s ? `${s.protocol ? s.protocol.name : t('ptz_noproto')} · TX ${s.tx.ok} ✓ · ${s.tx.noack} ${t('ptz_noack')} · ${s.tx.fail} ✗` : '';
+    lineS.textContent = s ? `${protoName(s)} · TX ${s.tx.ok} ✓ · ${s.tx.noack} ${t('ptz_noack')} · ${s.tx.fail} ✗` : '';
   });
   const lineEl = (onRadio) => h('section', { class: 'card ptzline' }, h('div', { class: 'lrow' }, lineDot, h('div', { class: 'grow' }, lineT, lineS), h('button', { onclick: onRadio }, t('ptz_radio_btn'))), bankBar);
-  const keys = { move: keyMove, release: () => release(), stop: () => { active = false; cur = { x: 0, y: 0 }; knob.style.transform = ''; halt(); } };
+  const keys = { move: keyMove, release: () => release(), stop: stopAll };
   return { statusEl, controlEl, radioEl, packetsEl, lineEl, keys, progPanel, pg, progKeys };
 }
 
@@ -1514,7 +1494,10 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
     go: (id, anchor) => { select(id); if (anchor) setTimeout(() => { const el = document.getElementById(anchor); if (el) el.scrollIntoView({ block: 'start' }); }, 60); },
     onLeave(fn) { this.leave.push(fn); },
     settingsDialog: (first) => settingsDialog(first),
+    unitDialog: () => unitDialog(unit, ups),
   };
+  const unit = ctx.unit = new Unit(bridge, () => REFRESH());
+  const updater = new Updater(bridge, unit, () => REFRESH());
   setLang(prefs.get('lang') || 'uk');
   let ups = [];
   let current = prefs.get('tab') || 'dash';
@@ -1527,13 +1510,14 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
     const t1 = mq('div', 't1'), t2 = mq('div', 't2');
     const tc = h('div', { class: 'tc off' }, '--:--:--:--');
     const batt = h('div', { class: 'batt', title: t('k_power') });
+    const fz = h('button', { class: 'fzchip', hidden: true, onclick: () => ctx.unitDialog() }, h('i'), h('b', {}, 'FZ-1'), h('span'));
     const rec = h('button', { class: 'rec', onclick: safe(async () => { await cam.record(!cam.recording); }) }, '● REC');
     const langB = h('button', { class: 'langbtn', title: 'Мова · Язык · Language', onclick: () => changeLang(LANGS[(LANGS.indexOf(lang()) + 1) % LANGS.length]) }, t('lang_code'));
     const pwr = h('button', { class: 'iconbtn', title: t('power'), onclick: () => powerDialog() }, icon('power'));
     const cfg = h('button', { class: 'iconbtn', title: t('conn_title'), onclick: () => settingsDialog() }, icon('system'));
     const thumb = h('img', { class: 'camthumb', alt: '' });                 // мініатюра підключеної камери (малюнок моделі)
     thumb.addEventListener('error', () => { thumb.style.display = 'none'; });
-    const top = h('header', { class: 'top' }, h('div', { class: 'conn' }, dot, thumb, h('div', { class: 'titles' }, t1, t2)), batt, tc, rec, langB, pwr, cfg);
+    const top = h('header', { class: 'top' }, h('div', { class: 'conn' }, dot, thumb, h('div', { class: 'titles' }, t1, t2)), fz, batt, tc, rec, langB, pwr, cfg);
     const banner = h('div', { class: 'banner', style: 'display:none' });
     const side = h('nav', { class: 'side' });
     const bottom = h('nav', { class: 'bottom' });
@@ -1554,7 +1538,7 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
     const moreB = h('button', { class: 'navi', onclick: moreSheet }, icon('more', 22), h('span', { class: 'lbl' }, t('more')));
     bottom.append(moreB);
     root.replaceChildren(top, banner, side, main, bottom);
-    E = { dot, t1, t2, tc, batt, rec, pwr, banner, main, navEls, moreB, thumb };
+    E = { dot, t1, t2, tc, batt, rec, pwr, banner, main, navEls, moreB, thumb, fz };
   }
 
   function changeLang(l) {
@@ -1637,7 +1621,7 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
         const isArrow = (k) => k.startsWith('arrow');
         const onDown = (e) => {
           if (e.metaKey) dropKeys();                          // на Mac із затиснутим ⌘ keyup стрілок не приходить
-          if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+          if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) && !(e.target.type === 'range' && (e.key === ' ' || e.key === 'Escape'))) return;
           if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('.modal')) return;
           const k = e.key.toLowerCase();
           const fire = (fn) => { e.preventDefault(); e.stopImmediatePropagation(); Promise.resolve(fn()).catch((err) => toast(errText(err), true)); };
@@ -1668,7 +1652,7 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
         p.pg.onToggle(p.pg.open);
         headRow.querySelector('.chipt')?.remove();          // «Експерт» тут нічого не додає
       } else {
-        if (sec.bridge) body.append(bridgeCard(bridge, ups, ctx), statusCard(cam, bridge, ups, ctx, false));
+        if (sec.bridge) body.append(bridgeCard(bridge, ups, ctx), updateCard(updater, ups, (f) => ctx.onLeave(f)), unitCard(unit, ups), statusCard(cam, bridge, ups, ctx, false));
         sectionCards(cam, sec, ups, ctx, body);
         if (sec.other) otherCards(cam, bridge, ups, log, body);
         const quiet = sec.cards.every((c) => (c.keys || c.grid).every((k) => SILENT.has(Number(k.split('.')[0]))));     // «Монітор», «Звук», «Колір»
@@ -1697,6 +1681,8 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
       E.batt.title = pw ? `${t('k_power')}: ${pw.text}` : t('k_power');
     }
     E.batt.classList.toggle('low', !!(pw && !pw.mains && pw.percent <= 20));
+    E.fz.hidden = !unit.on;
+    if (unit.on) { const bad = unit.trouble; E.fz.lastChild.textContent = unit.modeText; E.fz.classList.toggle('warn', !!bad); E.fz.title = bad || t('fz_top_h'); }
     E.dot.className = 'dot ' + (camOk ? 'ok' : bridge.online ? 'warn' : '');
     const thumbSrc = camOk && LIM.id && LIM.id !== 'generic' ? `${bridge.base}/cams/${LIM.id}.png` : '';
     if (E.thumb.dataset.src !== thumbSrc) { E.thumb.dataset.src = thumbSrc; E.thumb.style.display = thumbSrc ? 'block' : 'none'; if (thumbSrc) E.thumb.src = thumbSrc; }

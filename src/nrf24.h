@@ -32,8 +32,10 @@ void configure(const Radio& r);                // записати налашт�
 Tx send(const uint8_t* data, uint8_t len);     // фіксована довжина — пакет доповнюється нулями / обрізається
 Tx sendTo(const uint8_t addr[5], const uint8_t* data, uint8_t len);   // той самий канал, інша адреса (модуль зуму); потім — назад
 // Блок FZ-1 (протокол v2): пакет змінної довжини на іншу адресу, у підтвердженні — відповідь блока (ack, до 32 байт;
-// ackLen = 0 — підтвердження без даних). На час пакета — DPL і ACK payload, потім налаштування як були.
-Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen);
+// ackLen = 0 — підтвердження без даних). На час пакета — свій канал, швидкість і число повторів (голова їх не бачить),
+// адреса 5 байт, CRC 2 байти, DPL і ACK payload; потім налаштування голови — як були.
+struct Via { uint8_t ch, rate, retries; };
+Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen, const Via& via);
 void listen(bool on);                          // приймач на адресі з налаштувань
 bool listening();
 int receive(uint8_t* buf, uint8_t maxLen);     // -1 — нічого; інакше довжина прийнятого пакета

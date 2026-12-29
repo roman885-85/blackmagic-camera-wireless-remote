@@ -3,6 +3,7 @@
 #include <Preferences.h>
 
 #include "config.h"
+#include "fz.h"
 #include "json_util.h"
 #include "mem.h"
 #include "motion.h"
@@ -29,6 +30,7 @@ static const uint32_t STOP_MAX_MS = 1500;
 static uint32_t s_nDeadman = 0, s_nStopLost = 0, s_nStale = 0;   // лічильники для /api/diag
 static uint32_t s_txOk = 0, s_txNoAck = 0, s_txFail = 0;
 static char s_lastTx[48] = "";      // останній пакет текстом (char, не String: пакети йдуть кожні ~3 мс)
+static uint32_t s_lensAt = 0, s_lensDead = 1000;                  // те саме для зуму й фокуса: їх веде своя рука (під час програми голови — теж)
 static uint32_t s_deadman = 1000;     // «мертва рука» останнього джерела: HTTP — 1 с, BMPCC Link — 0,4 с      // номер останньої команди клієнта (seq) — старі, що спізнилися, не перебивають новіші
 
 // ---- рух за програмою (побажання 01.12.2026: «программированное управление позицией — со скоростью, ускорением,
@@ -137,66 +139,26 @@ static void sendZoom(float v) {
   s_zLastSend = millis();
 }
 
-// ---- блок FZ-1 — фокус і зум мотором на об’єктиві (focus-zoom-module/, 06.12.2026). Протокол v2 (повний опис —
-// focus-zoom-module/firmware/FZ1/radio.h): адреса модуля зуму, але останній байт ^ 0x7F; довжина змінна (DPL); у
-// підтвердженні — стан блока (ACK payload).  [0xB3, номер, команда, …, XOR]: 1 MOVE [зум int8, фокус int8, маска],
-// 2 STOP [маска], 3 GOTO [вісь 0 — зум / 1 — фокус, u16 0..10000, швидкість %], 4 POLL.  Відповідь, 11 байт:
-// [0xB4, номер, прапорці, зум u16, фокус u16, живлення ×0,1 В, прошивка, прапорці2, XOR].
-// Міст шукає блок сам: POLL раз на 2 с (поки голова їде — ні: пауза в пакетах голови — ривок); блок є — раз на 0,25 с
-// (під час руху голови — раз на 1 с). Є блок — зум іде йому (не модулю v1), фокус — лише йому. Блок і сам стає, якщо
-// 0,3 с не було пакетів, а з ручкою на блоці міст 1 с не сперечається.
-struct FzState { bool present; uint8_t st[11]; uint32_t stAt, seenAt, ok, noack; };
-static FzState s_fz = {};
-static float s_fzV[2] = {0, 0};              // швидкість −1..1: [0] зум, [1] фокус
-static uint8_t s_fzTail[2] = {0, 0};          // скільки ще пакетів «0» після відпускання (плавний стоп)
-static uint8_t s_fzSeq = 0, s_fzStopLeft = 0, s_fzGotoLeft = 0, s_fzGoto[4];
-static uint32_t s_fzLastSend = 0;
-
-static uint8_t xorN(const uint8_t* d, int n) { uint8_t x = 0; while (n-- > 0) x ^= *d++; return x; }
-static bool fzSend(uint8_t cmd, const uint8_t* args, uint8_t n) {
-  uint8_t pk[12] = {0xB3, ++s_fzSeq, cmd};
-  if (n) memcpy(pk + 3, args, n);
-  pk[3 + n] = xorN(pk, 3 + n);
-  uint8_t a[5];
-  memcpy(a, s_zoomAddr, 5);
-  a[4] ^= 0x7F;
-  uint8_t ack[32], al = 0;
-  const nrf::Tx r = nrf::sendDpl(a, pk, (uint8_t)(4 + n), ack, al);
-  const uint32_t now = millis();
-  s_fzLastSend = now;
-  if (r != nrf::Tx::Ok) {
-    s_fz.noack++;
-    if (s_fz.present && now - s_fz.seenAt > 3000) { s_fz.present = false; Serial.println("[FZ] lens unit lost"); }
-    return false;
-  }
-  s_fz.ok++;
-  s_fz.seenAt = now;
-  if (!s_fz.present) { s_fz.present = true; Serial.println("[FZ] lens unit FZ-1 found"); }
-  if (al >= 11 && ack[0] == 0xB4 && xorN(ack, 10) == ack[10]) { memcpy(s_fz.st, ack, 11); s_fz.stAt = now; }
-  return true;
-}
-static uint8_t fzMask() { return (uint8_t)((s_fzV[0] != 0 || s_fzTail[0] ? 1 : 0) | (s_fzV[1] != 0 || s_fzTail[1] ? 2 : 0)); }
-static void fzMove() {
-  const uint8_t m = fzMask();
-  if (!m) return;
-  const uint8_t a[3] = {(uint8_t)(int8_t)lroundf(s_fzV[0] * 100), (uint8_t)(int8_t)lroundf(s_fzV[1] * 100), m};
-  fzSend(1, a, 3);
-  for (int i = 0; i < 2; i++) if (s_fzV[i] == 0 && s_fzTail[i]) s_fzTail[i]--;
-}
-// true — ось щойно рушила (перший пакет — одразу, не чекаючи такту задачі)
-static bool fzSpeed(int ax, float v) {
-  v = fabsf(v) > 0.02f ? constrain(v, -1.0f, 1.0f) : 0;
-  const bool start = v != 0 && s_fzV[ax] == 0;
-  if (v == 0 && s_fzV[ax] != 0) s_fzTail[ax] = 5;
-  if (v != 0) { s_fzTail[ax] = 0; if (s_fzGotoLeft && s_fzGoto[0] == ax) s_fzGotoLeft = 0; }
-  s_fzV[ax] = v;
-  return start;
+// ---- блок FZ-1 — фокус і зум мотором на об’єктиві (focus-zoom-module/): протокол, пошук, налаштування й оновлення — fz.cpp.
+// Тут — лише коли його пакет виходить в ефір і де зберігається його канал. Голова чутлива до пауз (> 3 мс — ривок), тож поки
+// вона їде, пакет блока йде одразу за її пакетом і вміщується в паузу до наступного: ритм голови від блока не залежить.
+// Є блок — зум іде йому (не модулю v1), фокус — лише йому.
+static uint8_t s_fzCh = 82, s_fzRate = nrf::R1M;
+static void fzRadio() {
+  fz::setAddr(s_zoomAddr);
+  fz::setRadio(s_fzCh, s_fzRate, s_proto ? s_radio.ch : 10, s_proto ? s_radio.rate : (uint8_t)nrf::R250K);
 }
 
+// Ритм пакетів голови під час руху — найдовша пауза й число довгих (/api/diag): видно, чи їй щось заважає.
+static uint32_t s_gapAt = 0, s_gapMax = 0, s_gapLong = 0;
+static bool s_gapRun = false;
 static nrf::Tx sendMove(float p, float t, float z) {
   uint8_t pkt[32];
   const uint8_t n = s_proto->encode(p, t, z, pkt, sizeof(pkt));
   if (!n) return nrf::Tx::NotPresent;
+  const uint32_t us = micros();
+  if (s_gapRun) { const uint32_t g = us - s_gapAt; if (g > s_gapMax) s_gapMax = g; if (g > 8000) s_gapLong++; }
+  s_gapAt = us; s_gapRun = s_moving;
   const nrf::Tx r = nrf::send(pkt, n);
   countTx(r, pkt, n);
   s_lastSend = millis();
@@ -227,9 +189,12 @@ static void loadSettings() {
   s_protoId = p.isKey("proto") ? p.getString("proto", "") : String("");
   s_zoomOn = p.getBool("zon", false);
   if (p.isKey("zaddr")) p.getBytes("zaddr", s_zoomAddr, 5);
+  s_fzCh = p.getUChar("fzch", s_fzCh);
+  s_fzRate = p.getUChar("fzrate", s_fzRate);
   p.end();
   s_proto = ptzProtocolById(s_protoId);
   if (s_proto && s_proto->radio) s_proto->radio(s_radio);
+  fzRadio();
 }
 static void saveSettings() {
   Preferences p;
@@ -238,6 +203,7 @@ static void saveSettings() {
   p.putBytes("addr", s_radio.addr, 5); p.putUChar("pl", s_radio.payload); p.putUChar("crc", s_radio.crc);
   p.putBool("ack", s_radio.ack); p.putUChar("retr", s_radio.retries); p.putString("proto", s_protoId);
   p.putBool("zon", s_zoomOn); p.putBytes("zaddr", s_zoomAddr, 5);
+  p.putUChar("fzch", s_fzCh); p.putUChar("fzrate", s_fzRate);
   p.end();
 }
 
@@ -334,6 +300,8 @@ static void ptzTask(void*) {
       if (s_moving) s_posSavedAt = now;
       s_lastInt = now;
       progTick(now);
+      bool sent = false;                                      // щойно пішов пакет голови
+      if (!s_moving) s_gapRun = false;
       if (!nrf::present()) {
         s_stopping = false;
         if (now - s_lastProbe > 3000) { s_lastProbe = now; if (nrf::recheck()) { nrf::configure(s_radio); Serial.println("[PTZ] nRF24 found"); } }
@@ -343,21 +311,16 @@ static void ptzTask(void*) {
           Serial.println("[PTZ] no commands — stop");
           stopBegin();
         }
-        if (s_moving && millis() - s_lastSend >= s_proto->repeatMs) sendMove(s_pan, s_tilt, s_zoom);
-        else if (!s_moving && s_stopping && millis() - s_lastSend >= s_proto->repeatMs) stopSend();
+        if (s_moving && millis() - s_lastSend >= s_proto->repeatMs) { sendMove(s_pan, s_tilt, s_zoom); sent = true; }
+        else if (!s_moving && s_stopping && millis() - s_lastSend >= s_proto->repeatMs) { stopSend(); sent = true; }
       } else s_stopping = false;
-      if (nrf::present()) {                                 // FZ-1: рух кожні 20 мс, «стоп», точка, опит стану
-        if ((s_fzV[0] != 0 || s_fzV[1] != 0) && ago(now, s_lastCmd) > s_deadman) { fzSpeed(0, 0); fzSpeed(1, 0); }
-        if (now - s_fzLastSend >= 20) {
-          if (fzMask()) fzMove();
-          else if (s_fzStopLeft) { const uint8_t m = 3; fzSend(2, &m, 1); s_fzStopLeft--; }
-          else if (s_fzGotoLeft) { if (fzSend(3, s_fzGoto, 4)) s_fzGotoLeft = 0; else s_fzGotoLeft--; }
-          else if (!nrf::listening() && (s_fz.present || !s_moving) &&
-                   now - s_fzLastSend >= (s_fz.present ? (s_moving ? 1000u : 250u) : 2000u)) fzSend(4, nullptr, 0);
-        }
+      if (nrf::present()) {                                   // FZ-1: рух кожні 20 мс, «стоп», точка, налаштування, стан
+        if (!fz::idle() && ago(now, s_lensAt) > s_lensDead) { fz::speed(0, 0); fz::speed(1, 0); }
+        const bool head = s_moving || s_stopping;
+        if (!head || sent) fz::task(millis(), head, nrf::listening());
       }
-      if (nrf::present() && s_zoomOn && !s_fz.present) {   // модуль зуму v1: пакет кожні 20 мс, «стоп» ×5, «мертва рука»
-        if (s_zv != 0 && ago(now, s_lastCmd) > s_deadman) { s_zv = 0; s_zStopLeft = 5; }
+      if (nrf::present() && s_zoomOn && !fz::state().present) {   // модуль зуму v1: пакет кожні 20 мс, «стоп» ×5, «мертва рука»
+        if (s_zv != 0 && ago(now, s_lensAt) > s_lensDead) { s_zv = 0; s_zStopLeft = 5; }
         if (s_zv != 0 && now - s_zLastSend >= 20) sendZoom(s_zv);
         else if (s_zv == 0 && s_zStopLeft && now - s_zLastSend >= 20) { sendZoom(0); s_zStopLeft--; }
       }
@@ -389,7 +352,7 @@ static void ptzTask(void*) {
     if (fh < g_heapLow) g_heapLow = fh;
     // Під час руху (і поки шлемо «стоп») — прокидаємося щомілісекунди: пакети мають іти рівно, кожні repeatMs
     // (оригінальний пульт шле безперервно; пауза > 3 мс — і голова смикається). У спокої — раз на 5 мс.
-    vTaskDelay((s_moving || s_stopping) ? 1 : pdMS_TO_TICKS(5));
+    vTaskDelay((s_moving || s_stopping || fz::updating()) ? 1 : pdMS_TO_TICKS(5));
   }
 }
 
@@ -412,27 +375,38 @@ void ptzBegin() {
 bool ptzPresent() { return nrf::present(); }
 bool ptzReady() { return nrf::present() && s_proto && s_proto->encode; }
 
-const char* ptzMove(float pan, float tilt, float zoom, uint32_t seq, uint16_t deadmanMs, uint32_t src, float focus) {
+// Зум веде сама голова (протокол уміє) — тоді «лише об’єктив» стосується і її.
+static uint8_t whom(uint8_t what) {
+  what &= PTZ_ALL;
+  return !what || (what == PTZ_LENS && s_proto && s_proto->hasZoom && !s_zoomOn && !fz::state().present) ? (uint8_t)PTZ_ALL : what;
+}
+
+const char* ptzMove(float pan, float tilt, float zoom, uint32_t seq, uint16_t deadmanMs, uint32_t src, float focus, uint8_t what) {
   Lock l;
   if (staleSeq(seq, src)) { s_nStale++; return "stale"; }
-  s_deadman = deadmanMs ? deadmanMs : DEADMAN_MS;
+  what = whom(what);
+  const uint32_t dm = deadmanMs ? deadmanMs : DEADMAN_MS;
+  if (what & PTZ_HEAD) s_deadman = dm;
   if (!nrf::present()) return "no_module";
-  if (s_fz.present) {                               // блок FZ-1: зум і фокус — йому
-    const bool a = fzSpeed(0, zoom), b = fzSpeed(1, focus);
-    s_lastCmd = millis();
-    if (a || b) fzMove();
-    zoom = 0;
-    if (!s_proto || !s_proto->encode) return fabsf(pan) > 0.01f || fabsf(tilt) > 0.01f ? "no_protocol" : "";
-  }
-  if (!s_proto || !s_proto->encode) return "no_protocol";
-  if (s_zoomOn && !s_fz.present) {                  // зум — модулю v1 на об’єктиві
-    const float zv = fabsf(zoom) > 0.02f ? constrain(zoom, -1.0f, 1.0f) : 0;
-    if (zv != 0 && s_zv == 0) { s_zv = zv; sendZoom(zv); } else if (zv == 0 && s_zv != 0) { s_zv = 0; s_zStopLeft = 5; sendZoom(0); } else s_zv = zv;
-    s_lastCmd = millis(); s_deadman = deadmanMs ? deadmanMs : DEADMAN_MS;
-    zoom = 0;
-  }
+  if (what & PTZ_LENS) {
+    if (fz::state().present) {                      // блок FZ-1: зум і фокус — йому (надішле задача — одразу за пакетом голови)
+      if (fz::usable()) { fz::speed(0, zoom); fz::speed(1, focus); }
+      s_lensAt = millis(); s_lensDead = dm;
+      zoom = 0;
+    } else if (s_zoomOn && s_proto && s_proto->encode) {    // зум — модулю v1 на об’єктиві
+      const float zv = fabsf(zoom) > 0.02f ? constrain(zoom, -1.0f, 1.0f) : 0;
+      if (zv != 0 && s_zv == 0) { s_zv = zv; sendZoom(zv); } else if (zv == 0 && s_zv != 0) { s_zv = 0; s_zStopLeft = 5; sendZoom(0); } else s_zv = zv;
+      s_lensAt = millis(); s_lensDead = dm;
+      zoom = 0;
+    }
+  } else zoom = 0;
+  if (!(what & PTZ_HEAD)) return s_proto && s_proto->encode ? "" : fz::state().present ? "" : "no_protocol";
+  if (!s_proto || !s_proto->encode) return fz::state().present && fabsf(pan) <= 0.01f && fabsf(tilt) <= 0.01f ? "" : "no_protocol";
   pan = constrain(pan, -1.0f, 1.0f); tilt = constrain(tilt, -1.0f, 1.0f); zoom = s_proto->hasZoom ? constrain(zoom, -1.0f, 1.0f) : 0;
   const bool move = fabsf(pan) > 0.01f || fabsf(tilt) > 0.01f || fabsf(zoom) > 0.01f;
+  // Програма веде голову, а клієнт стоїть (старі програми під час зуму шлють «0, 0»): це не «стоп» — голову не чіпаємо. До 28.12.2026
+  // кожна така команда гальмувала голову посеред ходу, і програма тут же рушала знову — ривок.
+  if (!move && s_runBank >= 0) return "";
   if (move && s_runBank >= 0) progEnd();            // рука перебиває програму
   if (move) s_posDirty = true;
   s_lastCmd = millis();
@@ -447,14 +421,17 @@ const char* ptzMove(float pan, float tilt, float zoom, uint32_t seq, uint16_t de
   return "";
 }
 
-bool ptzStop(uint32_t seq, uint32_t src) {
+bool ptzStop(uint32_t seq, uint32_t src, uint8_t what) {
   Lock l;
   if (staleSeq(seq, src)) { s_nStale++; return false; }
-  if (s_runBank >= 0) progEnd();
-  if (s_zv != 0) { s_zv = 0; s_zStopLeft = 5; if (nrf::present()) sendZoom(0); }
-  if (s_fz.present && (s_fzV[0] != 0 || s_fzV[1] != 0)) {   // кільця, що їдуть від ручки клієнта (точку — не чіпати)
-    s_fzV[0] = s_fzV[1] = 0; s_fzTail[0] = s_fzTail[1] = 0; s_fzStopLeft = 3;
+  what = whom(what);
+  if (what & PTZ_LENS) {
+    if (s_zv != 0) { s_zv = 0; s_zStopLeft = 5; if (nrf::present()) sendZoom(0); }
+    // Відпустили кільця (who=lens): зупиняються лише ті, що їдуть від руки, — рух «у положення» триває. «Стоп» (усе) — і його.
+    for (int i = 0; i < 2; i++) { if (what == PTZ_ALL) fz::rest(i); else fz::speed(i, 0); }
   }
+  if (!(what & PTZ_HEAD)) return true;
+  if (s_runBank >= 0) progEnd();
   // «стоп» шлемо й тоді, коли міст уже вважає голову нерухомою: попередній «стоп» міг не дійти. Поки він ще
   // повторюється, наступний запит нового не починає.
   s_pan = s_tilt = s_zoom = 0; s_moving = false;
@@ -462,49 +439,35 @@ bool ptzStop(uint32_t seq, uint32_t src) {
   return true;
 }
 
-// Стан блока FZ-1 для /api/ptz ("fz"): положення 0..1 між межами (null — меж нема), рух, драйвери, живлення.
-static String fzJson() {
-  String s = "{\"present\":"; s += s_fz.present ? "true" : "false";
-  s += ",\"ok\":"; s += s_fz.ok; s += ",\"noack\":"; s += s_fz.noack;
-  s += ",\"v\":["; s += String(s_fzV[0], 2); s += ','; s += String(s_fzV[1], 2); s += ']';
-  if (s_fz.stAt) {
-    const uint8_t* t = s_fz.st;
-    const uint8_t f = t[2], f2 = t[9];
-    const uint16_t z = t[3] | t[4] << 8, fo = t[5] | t[6] << 8;
-    s += ",\"age\":"; s += millis() - s_fz.stAt;
-    s += ",\"zoom\":"; if (z > 10000) s += "null"; else s += String(z / 10000.0f, 4);
-    s += ",\"focus\":"; if (fo > 10000) s += "null"; else s += String(fo / 10000.0f, 4);
-    s += ",\"moving\":["; s += (f & 4) ? "true" : "false"; s += ','; s += (f & 8) ? "true" : "false";
-    s += "],\"drv\":["; s += (f & 0x10) ? "true" : "false"; s += ','; s += (f & 0x20) ? "true" : "false";
-    s += "],\"vin\":"; s += String(t[7] / 10.0f, 1); s += ",\"vinOk\":"; s += (f & 0x40) ? "true" : "false";
-    s += ",\"local\":"; s += (f & 0x80) ? "true" : "false";
-    s += ",\"trusted\":"; s += (f2 & 1) ? "false" : "true";
-    s += ",\"locked\":"; s += (f2 & 2) ? "true" : "false";
-    s += ",\"fw\":"; s += t[8];
-  }
-  s += '}';
-  return s;
-}
-
-const char* ptzLens(int axis, float pos, int speed) {
+const char* ptzLens(int axis, float pos, float speed, int smooth) {
   Lock l;
   if (!nrf::present()) return "no_module";
-  if (!s_fz.present) return "no_unit";
-  if (axis < 0) { s_fzV[0] = s_fzV[1] = 0; s_fzTail[0] = s_fzTail[1] = 0; s_fzGotoLeft = 0; s_fzStopLeft = 3; return ""; }
-  if (axis > 1) return "axis";
-  const uint8_t ax = (uint8_t)axis;
-  if (s_fz.stAt && !(s_fz.st[2] & (ax ? 2 : 1))) return "no_limits";   // межі ще не задані на блоці
-  const uint16_t p = (uint16_t)lroundf(constrain(pos, 0.0f, 1.0f) * 10000);
-  s_fzV[ax] = 0; s_fzTail[ax] = 0;
-  s_fzGoto[0] = ax; s_fzGoto[1] = (uint8_t)p; s_fzGoto[2] = (uint8_t)(p >> 8); s_fzGoto[3] = (uint8_t)constrain(speed, 1, 100);
-  s_fzGotoLeft = 3;
-  if (fzSend(3, s_fzGoto, 4)) s_fzGotoLeft = 0;
+  if (!fz::state().present) return "no_unit";
+  if (axis < 0) { fz::stop(); return ""; }
+  return fz::go(axis, pos, speed, smooth);
+}
+// Одна вісь (0 — зум, 1 — фокус): зупинити плавно, друга їде далі.
+const char* ptzLensRest(int axis) {
+  Lock l;
+  if (!nrf::present()) return "no_module";
+  if (axis < 0 || axis > 1) return "axis";
+  fz::rest(axis);
   return "";
+}
+const char* ptzLensSet(uint8_t key, uint16_t value) { Lock l; return nrf::present() ? fz::set(key, value) : "no_module"; }
+void ptzFzJson(char* out, int cap) { Lock l; fz::json(out, cap); }
+bool ptzBusy() { return s_moving || s_stopping || s_runBank >= 0; }
+const char* ptzLensUpdate(bool start) {
+  Lock l;
+  if (!start) { fz::updCancel(); return ""; }
+  if (!nrf::present()) return "no_module";
+  return s_moving || s_runBank >= 0 ? "moving" : fz::updStart();
 }
 
 String ptzDiagJson() {
-  char b[80];
-  snprintf(b, sizeof b, "{\"deadman\":%lu,\"stopLost\":%lu,\"stale\":%lu}", (unsigned long)s_nDeadman, (unsigned long)s_nStopLost, (unsigned long)s_nStale);
+  char b[140];
+  snprintf(b, sizeof b, "{\"deadman\":%lu,\"stopLost\":%lu,\"stale\":%lu,\"gapMax\":%.1f,\"gapLong\":%lu}", (unsigned long)s_nDeadman, (unsigned long)s_nStopLost,
+           (unsigned long)s_nStale, s_gapMax / 1000.0f, (unsigned long)s_gapLong);
   return b;
 }
 
@@ -538,6 +501,8 @@ String ptzConfigure(const std::function<String(const char*)>& arg, const std::fu
   if (has("retries")) r.retries = (uint8_t)constrain(arg("retries").toInt(), 0, 15);
   if (has("zoom")) s_zoomOn = arg("zoom") == "1" || arg("zoom") == "true";
   if (has("zaddr")) { uint8_t a[5]; if (hexParse(arg("zaddr"), a, 5) != 5) return "zaddr: 5 bytes hex"; memcpy(s_zoomAddr, a, 5); }
+  if (has("fzch")) { const int v = arg("fzch").toInt(); if (v < 0 || v > 125) return "fzch: 0..125"; s_fzCh = (uint8_t)v; }
+  if (has("fzrate")) { const String v = arg("fzrate"); s_fzRate = v == "250k" ? nrf::R250K : v == "2M" ? nrf::R2M : nrf::R1M; }
   if (has("proto")) {
     const String id = arg("proto");
     const PtzProtocol* pr = id.length() ? ptzProtocolById(id) : nullptr;
@@ -546,6 +511,7 @@ String ptzConfigure(const std::function<String(const char*)>& arg, const std::fu
     if (pr && pr->radio) pr->radio(r);
   }
   s_radio = r;
+  fzRadio();
   if (!has("save") || arg("save") != "0") saveSettings();     // save=0 — пробні налаштування (пошук пакетів) не зберігати
   nrf::configure(s_radio);
   return "";
@@ -555,11 +521,11 @@ String ptzStatusJson() {
   Lock l;
   static const char* RATES[] = {"1M", "2M", "250k"};
   String s;
-  s.reserve(1100);
+  s.reserve(2300);
   s += "{\"present\":"; s += nrf::present() ? "true" : "false";
   s += ",\"ready\":"; s += (nrf::present() && s_proto && s_proto->encode) ? "true" : "false";
   s += ",\"protocol\":";
-  if (s_proto) { s += "{\"id\":"; jsonEscapeAppend(s, s_proto->id); s += ",\"name\":"; jsonEscapeAppend(s, s_proto->name); s += ",\"zoom\":"; s += (s_proto->hasZoom || s_zoomOn || s_fz.present) ? "true" : "false"; s += '}'; }
+  if (s_proto) { s += "{\"id\":"; jsonEscapeAppend(s, s_proto->id); s += ",\"name\":"; jsonEscapeAppend(s, s_proto->name); s += ",\"zoom\":"; s += (s_proto->hasZoom || s_zoomOn || fz::state().present) ? "true" : "false"; s += '}'; }
   else s += "null";
   int n = 0;
   const PtzProtocol* all = ptzProtocols(n);
@@ -584,7 +550,9 @@ String ptzStatusJson() {
   s += ",\"deadmanMs\":"; s += DEADMAN_MS;
   s += ",\"zoomDev\":{\"on\":"; s += s_zoomOn ? "true" : "false"; s += ",\"addr\":\""; hexAppend(s, s_zoomAddr, 5);
   s += "\",\"v\":"; s += String(s_zv, 2); s += ",\"ok\":"; s += s_zOk; s += ",\"noack\":"; s += s_zNoAck; s += '}';
-  s += ",\"fz\":"; s += fzJson();
+  s += ",\"fz\":";
+  if (char* b = (char*)malloc(1100)) { fz::json(b, 1100); s += b; free(b); } else s += "null";
+  s += ",\"fzRadio\":{\"ch\":"; s += s_fzCh; s += ",\"rate\":\""; s += RATES[s_fzRate % 3]; s += "\"}";
   static const char* PHASES[] = {"idle", "move", "settle", "align", "hold"};
   const bool run = s_runBank >= 0;
   const uint32_t now = millis();

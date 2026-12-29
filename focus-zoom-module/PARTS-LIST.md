@@ -2,7 +2,7 @@
 
 **English** · [Українська](%D0%A1%D0%9F%D0%98%D0%A1%D0%9E%D0%9A-%D0%94%D0%95%D0%A2%D0%90%D0%9B%D0%95%D0%99.md)
 
-What to print for the assembly, and how many. As of 28 Dec 2026.
+What to print for the assembly, and how many. As of 29 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of the PDF “Assembly drawings and documentation”; they are all together on sheet 3 there.
 

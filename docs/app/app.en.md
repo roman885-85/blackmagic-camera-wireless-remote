@@ -38,7 +38,7 @@ The files are on the project’s releases page on GitHub.
 - Windows 10 or 11, 64-bit. Unpack `…-windows-x64.zip` into an ordinary folder and run `BMPCC Control.exe`. Java is included.
 - If Windows says the publisher is unknown, click “More info” → “Run anyway”.
 - When the firewall asks, allow private networks for the app and for Java.
-- `Проверка видео.bat` in the same folder checks capture, NDI and the encoder, and writes `report.txt`.
+- `Перевірка відео — Video check.bat` in the same folder checks capture, NDI and the encoder, and writes `report.txt`.
 
 ## Android
 
@@ -249,6 +249,26 @@ When there is a choice, a switch appears next to focus and zoom; the same is in 
 
 *Device: choosing what turns zoom and focus*
 
+## The FZ-1 unit
+
+FZ-1 is a unit with two motors that turn the zoom and focus rings. Switch it on and the bridge finds it in a second or two: “FZ-1” and its mode appear under the camera name, and the app says the unit is connected. When the unit goes off, the app says so too.
+
+Settings: Device → FZ-1 unit, or the button with sliders next to the zoom and focus rockers.
+
+Mode is what the unit turns: focus and zoom, focus only or zoom only. Both rings can move at the same time, together with the head.
+
+Speed is how many seconds the ring needs for its full travel with the rocker pushed to the end. Push it less and the ring goes slower, down to a barely visible movement.
+
+Smoothness is how softly a move starts and stops: from instant to 4 seconds. Acceleration is the limit for the motors: if a motor rattles and loses steps, lower it.
+
+While the rocker is held, commands go without a break; let go and the ring stops smoothly. The unit itself stores every change: the same numbers are in its menu, in the web page and here, and they stay after power-off.
+
+Units with firmware 1 and 2 do not accept these settings from here — update the firmware (see “Updates”).
+
+![Device: the FZ-1 unit — mode, speed, smoothness](pics/en/fz.png)
+
+*Device: the FZ-1 unit — mode, speed, smoothness*
+
 # PTZ controller
 
 A controller (for example Fomako KC608 Pro) sees the app as a PTZ camera: the stick turns the head, zoom and focus drive the lens, presets run the head programs, and the controller’s screen shows the camera picture. The computer and the controller must be on the same network.
@@ -256,6 +276,8 @@ A controller (for example Fomako KC608 Pro) sees the app as a PTZ camera: the st
 To connect, open Device → PTZ controller with step-by-step instructions. In short: turn on “The controller finds this app (ONVIF)”, press SEARCH → ONVIF on the controller, choose “BMPCC Control”; any name and password will do. If it is not found, add it by hand using the addresses from the card.
 
 Works: stick, zoom, focus, AUTO FOCUS (once per press), iris, gain (ISO), shutter, red and blue (white balance), AWB, presets.
+
+Zoom and focus through FZ-1: the controller sends the speed in steps 0–7. You set what each step means in the card, under “Zoom and focus from the controller: step speeds”: slowest, standard and fastest, separately for zoom and focus. Both rings and the head can move at the same time. Commands to a position work once the ring limits are set on the unit.
 
 Preset N is head program N. On the Fomako KC608 Pro: CALL and a number runs it, STORE and a number records where the head stands, CLEAR and a number deletes it. A separate switch lets the controller store and delete. The controller drives only the camera selected on it: if the app does not react, check that this camera is selected.
 
@@ -278,6 +300,26 @@ Camera presets on the Control tab are saved sets of its settings. Empty number: 
 ![The Slate tab](pics/en/slate.png)
 
 *The Slate tab*
+
+# Updates
+
+Everything is updated from here: Device → Updates. Fresh firmware for the bridge and the FZ-1 unit is already inside the app: no internet and no cables are needed. What is out of date is marked yellow — press Update, or Update all when both are.
+
+The bridge is updated over Wi-Fi (about half a minute) and restarts by itself. FZ-1 is updated by radio through the bridge: the file first goes to the bridge, then the bridge passes it to the unit.
+
+The order matters: the bridge first, then FZ-1. The new bridge firmware sees both old and new units, while the old one does not hear a new unit. “Update all” keeps this order.
+
+The bridge key is the password of the bridge’s own Wi-Fi access point (BMPCC-Bridge). It is asked once.
+
+A unit with firmware 1 or 2 has to be flashed over USB the first time; after that, always from here.
+
+Do not switch the power off during an update. If it does go off: the bridge returns to its previous firmware, and FZ-1 waits for a new one — press Update again.
+
+While the camera is recording or the head is moving, the bridge does not accept an update. “From a file…” installs firmware from a file (.bin for the bridge, .fz1 for the unit), “Check online” looks for a newer release.
+
+![Device → Updates: the app, the bridge and the FZ-1 unit](pics/en/upd.png)
+
+*Device → Updates: the app, the bridge and the FZ-1 unit*
 
 # On a phone
 
@@ -307,6 +349,8 @@ Black bars at the top and bottom — the camera shoots 4K DCI. On the Shoot tab 
 
 The head does not move — read the line at the bottom of the Control tab: “The head does not answer” — switch it on; “The radio module is not connected” — check the wires against the diagram below.
 
+FZ-1 does not appear — check its power; the unit’s screen should say “BRIDGE OK”. If it says “NO BRIDGE”, update the bridge: new units talk on their own radio channel, which the old bridge firmware does not hear.
+
 Values on the screen differ from the camera — Device → Refresh values.
 
 “Not supported” next to a parameter means the camera does not report it: most often it lacks the function. “Other form” means the same value written differently (for example, angle instead of shutter speed).
@@ -322,9 +366,10 @@ The app’s logs, if you need to dig deeper: Mac — `~/Library/Logs/BMPCC Contr
 | What | State |
 |---|---|
 | Intel Mac, Pocket Cinema Camera 4K, DeckLink, Zifon YT1500Pro head, Fomako KC608 Pro controller | works on real hardware |
-| Focus on whoever the head follows (new in 2.2.12) | on a model only, not on a live person |
+| Focus on whoever the head follows (since 2.2.12) | on a model only, not on a live person |
+| New in 2.2.13: updating the bridge and the FZ-1 unit from the app, FZ-1 settings, continuous zoom and focus commands, full VISCA support | on a computer only: with a simulated bridge and a model of the unit |
 | Mac with Apple Silicon | built, never run on such a Mac |
 | Windows | built and checked in parts on a Mac; 2.2.x has never been run on Windows |
-| Android | earlier versions ran in an emulator; 2.2.12 has only been built |
+| Android | earlier versions ran in an emulator; 2.2.12 and 2.2.13 have only been built |
 | Other Blackmagic cameras with Bluetooth | same protocol, setting limits taken from Blackmagic’s manuals; not tried on the cameras |
-| FZ-1 drive | simulator only: the device has not been assembled yet |
+| The FZ-1 unit | on a computer only: the device has not been assembled yet |

@@ -112,13 +112,15 @@ class Link(private val onState: (LinkState) -> Unit) {
     }
 
     /** Рух голови: шлеться потоком (кожні ~40 мс), поки тягнуть; seq — мс за годинником (міст відкидає застарілі).
-     *  focus — фокус блоком FZ-1 (−1…+1); стара прошивка моста двох останніх байтів не читає. */
-    fun move(pan: Double, tilt: Double, zoom: Double, seq: Int, focus: Double = 0.0) = send('M', ByteArray(12).also {
+     *  focus — фокус блоком FZ-1 (−1…+1). Далі ті самі зум і фокус дрібнішим кроком (1/10 000) — щоб повільний хід не йшов сходинками;
+     *  стара прошивка моста зайвих байтів не читає. */
+    /** [who] — кого стосується: 1 голови, 2 зуму й фокуса, 3 усього (міст до 2.2.13 цього байта не читає). */
+    fun move(pan: Double, tilt: Double, zoom: Double, seq: Int, focus: Double = 0.0, who: Int = 3) = send('M', ByteArray(17).also {
         put32(it, 0, seq); put16(it, 4, (pan * 1000).toInt()); put16(it, 6, (tilt * 1000).toInt()); put16(it, 8, (zoom * 1000).toInt())
-        put16(it, 10, (focus * 1000).toInt())
+        put16(it, 10, (focus * 1000).toInt()); put16(it, 12, (zoom * 10000).toInt()); put16(it, 14, (focus * 10000).toInt()); it[16] = who.toByte()
     })
 
-    fun stop(seq: Int) = send('X', ByteArray(4).also { put32(it, 0, seq) })
+    fun stop(seq: Int, who: Int = 3) = send('X', ByteArray(5).also { put32(it, 0, seq); it[4] = who.toByte() })
 
     /** Де голова насправді — за картинкою камери, [ageMs] мс тому (HeadSight.kt). Без підтвердження: за мить піде свіжіше. */
     fun see(pan: Float, tilt: Float, ageMs: Int, seq: Int) = send('E', ByteArray(14).also {

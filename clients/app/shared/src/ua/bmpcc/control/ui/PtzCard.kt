@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ua.bmpcc.control.core.PtzServer
 import ua.bmpcc.control.core.RtspHost
+import kotlin.math.ln
+import kotlin.math.pow
+import kotlin.math.roundToInt
 
 private fun clock(at: Long) = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date(at))
 
@@ -55,6 +59,32 @@ private fun StatusLine(color: Color, text: String) = Row(verticalAlignment = Ali
 private fun Step(n: Int, text: String) = Row {
     Text("$n.", color = Pal.accent, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(20.dp))
     Text(text, color = Pal.text, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+}
+
+private fun paceBar(v: Float) = (ln(v / Pace.MIN) / ln(100f / Pace.MIN)).coerceIn(0f, 1f)
+private fun paceOf(x: Float): Float { val v = Pace.MIN * (100f / Pace.MIN).pow(x); return if (v < 10f) (v * 2).roundToInt() / 2f else v.roundToInt().toFloat() }
+private fun paceText(v: Float) = (if (v < 9.95f) dec(v.toDouble(), 1) else v.roundToInt().toString()) + " %"
+
+/** Швидкості однієї осі: вісім стовпчиків — кроки пульта 0–7 (той, що він тримає зараз, — яскравий) — і три повзунки. */
+@Composable
+private fun PaceRow(title: String, p: Pace, now: Float, onChange: (Pace) -> Unit) = Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Pal.panel2).padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(title, fontSize = 13.sp, modifier = Modifier.weight(1f))
+        if (p != Pace()) Text(s("ptz_pace_reset"), color = Pal.accent, fontSize = 12.sp, modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onChange(Pace()) }.padding(horizontal = 6.dp, vertical = 2.dp))
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+        for (i in 0..7) {
+            val v = p.at(i / 7f); val on = now >= 0f && (now * 7).roundToInt() == i
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                FitText(if (v < 0.0995f) dec(v * 100.0, 1) else (v * 100).roundToInt().toString(), 10.sp, color = if (on) Pal.text else Pal.dim, min = 7.sp)
+                Box(Modifier.fillMaxWidth().height((3 + 27 * v).dp).clip(RoundedCornerShape(3.dp)).background(Pal.accent.copy(alpha = if (on) 1f else 0.42f)))
+                Text("$i", color = if (on) Pal.text else Pal.faint, fontSize = 10.sp, maxLines = 1)
+            }
+        }
+    }
+    AxisSlider(s("ptz_pace_lo"), paceBar(p.lo), 0f..1f, paceText(p.lo), s("ptz_pace_lo_h"), true) { onChange(p.lo(paceOf(it))) }
+    AxisSlider(s("ptz_pace_mid"), paceBar(p.mid), 0f..1f, paceText(p.mid), s("ptz_pace_mid_h"), true) { onChange(p.mid(paceOf(it))) }
+    AxisSlider(s("ptz_pace_hi"), paceBar(p.hi), 0f..1f, paceText(p.hi), s("ptz_pace_hi_h"), true) { onChange(p.hi(paceOf(it))) }
 }
 
 @Composable
@@ -107,6 +137,16 @@ internal fun PtzCard(st: AppState) {
                 Note(s("ptz_g_check"))
             }
         } }
+        // швидкість кроків пульта для блока FZ-1 — лише коли він крутить зум або фокус
+        val zoomFz = st.lens.zoomByUnit; val focusFz = st.lens.focusByFz
+        if ((listening || p.ndiOn) && (zoomFz || focusFz)) {
+            var pace by remember { mutableStateOf(st.prefs.get("ptzPaceOpen") == "1") }
+            Fold(s("ptz_pace"), pace, { pace = !pace }, icon = "settings") {
+                Note(s("ptz_pace_note"))
+                if (zoomFz) PaceRow(s("lens_zoom"), p.zoomPace, p.zoomPart) { p.setPace(true, it) }
+                if (focusFz) PaceRow(s("lens_focus"), p.focusPace, p.focusPart) { p.setPace(false, it) }
+            }
+        }
         // рідкісне — згорнуто: запасні способи, напрями, пресети, запобіжник
         var more by remember { mutableStateOf(false) }
         Fold(s("ptz_more"), more, { more = !more }, icon = "settings") {

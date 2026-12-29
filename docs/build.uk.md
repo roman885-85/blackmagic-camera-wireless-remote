@@ -14,6 +14,7 @@
 | Прошивка FZ-1 | `focus-zoom-module/firmware` | avr-gcc з пакета «Arduino AVR Boards» | Mac, Linux |
 | Деталі FZ-1 | `focus-zoom-module/cad` | OpenSCAD 2026.10 | будь-де |
 | Деталі корпуса моста | `bridge-case/cad` | OpenSCAD 2026.10 | Mac, Linux |
+| Деталі кейса | `storage-case/cad` | OpenSCAD 2026.10 | Mac, Linux |
 | Заводські плати FZ-1 | `focus-zoom-module/pcb` | KiCad 10, OpenSCAD, Python із numpy | Mac |
 | Файли для Bambu Lab | `tools/bambu` | Bambu Studio 2.9.2, Python 3.9+ | Mac |
 | Знімки й 3D-моделі | `focus-zoom-module/cad/render`, `bridge-case/render` | Blender 4.5 LTS, clang++ | Mac |
@@ -33,6 +34,8 @@ tools/ota.sh bmpcc.local                 # або записати по Wi-Fi в
 
 Перед збіркою змініть пароль точки доступу — `AP_PASSWORD` у [`src/config.h`](../src/config.h). У готовій прошивці й у коді він однаковий для всіх: `bmpcc-bridge`. Цей самий пароль — ключ запису прошивки по Wi-Fi.
 
+Прошивки, які програма носить у собі, готує `clients/tools/fw-pack.sh`: міст зі стандартним ключем і останній випуск блока FZ-1. Свій ключ міст зберігає окремо й після оновлення не втрачає.
+
 Плата інша? Виводи — у `src/config.h`, екран — у `build_flags` файла `platformio.ini`.
 
 ## Програма BMPCC Control
@@ -44,7 +47,7 @@ clients/build.sh windows     # файли для Windows, далі — win-packa
 clients/build.sh android     # підписаний APK
 ```
 
-Результат — у `clients/dist`. Версію вказано в чотирьох місцях: `App.kt` (`APP_VERSION`), `desktop/build.gradle.kts`, `android/app/build.gradle.kts` і `tools/win-package.ps1`.
+Результат — у `clients/dist`. Версію вказано в чотирьох місцях: `App.kt` (`APP_VERSION`), `desktop/build.gradle.kts`, `android/app/build.gradle.kts` і `tools/win-package.ps1`. Версія моста — у `src/version.h`.
 
 **Mac.** Універсальний образ збирається на Mac з процесором Intel: `app/tools/mac-universal.sh` бере зібрану програму й додає другу архітектуру. Під час першої збірки він завантажує JDK Temurin 17 для Apple Silicon і звіряє контрольну суму. Підпис — ad-hoc, без Apple Developer ID.
 
@@ -64,12 +67,16 @@ clients/build.sh android     # підписаний APK
 
 ```
 cd focus-zoom-module/firmware
-./build.sh                               # → build/FZ1.hex і скільки зайнято пам'яті
-./upload.sh /dev/cu.usbserial-XXXX       # записати кабелем USB; пробує обидві швидкості завантажувача
-test/run.sh                              # перевірка руху моторів на комп'ютері
+./build.sh                               # → build/FZ1.hex (кабелем USB) і build/FZ1.fz1 (по радіо, через міст)
+./upload.sh /dev/cu.usbserial-XXXX       # перший запис — кабелем USB; пробує обидві швидкості завантажувача
+sim/build.sh                             # імітатор блока: справжні мікрокоманди, радіо, драйвери, екран
+sim/boot_all.sh                          # завантажувач: 225 сценаріїв оновлення з обривами й втратами
+sim/run_app.sh "goto 0" "both 1"         # програма блока: окремі сценарії
 ```
 
-Потрібен avr-gcc: встановіть «Arduino AVR Boards» в Arduino IDE або вкажіть теку в `AVR_GCC_BIN`. Ядро для LGT8F328P скрипт під час першої збірки завантажить сам і звірить контрольну суму.
+Потрібен лише avr-gcc: встановіть «Arduino AVR Boards» в Arduino IDE або вкажіть теку в `AVR_GCC_BIN`. Прошивку написано під LGT8F328P, на звичайному ATmega328P вона не працює. Попередня прошивка, 2, — у `old/fw2`.
+
+Прошивку 3 уперше записують кабелем, далі — з програми BMPCC Control: `.fz1` іде в міст, а з моста — в блок.
 
 У моста й блока FZ-1 однаковий чіп USB (CH340). Перед записом перевірте, що під'єднано саме блок: відкриття порту моста перезавантажує міст.
 
@@ -94,6 +101,14 @@ bridge-case/cad/build.sh check           # перевірки перетинів
 ```
 
 Номери й назви деталей — у `bridge-case/parts.py`. Докладніше — [`bridge-case`](../bridge-case/README.md).
+
+## Кейс для зберігання
+
+```
+storage-case/cad/build.sh                # усі STL
+```
+
+Гнізда лотків розраховано на деталі FZ-1 і корпус моста; розміри — на початку `storage_case.scad`. Номери й назви — у `storage-case/parts.py`. Докладніше — [`storage-case`](../storage-case/README.md).
 
 ## Заводські плати FZ-1
 
@@ -129,6 +144,7 @@ tools/flash-wizard/test/all.sh flashing-wizard.html
 python3 docs/bridge/mdpdf.py out         # інструкція моста
 python3 docs/app/mdpdf.py out            # інструкція програми
 python3 docs/bambu/mdpdf.py out          # друк на Bambu Lab
+python3 docs/keis/mdpdf.py out           # кейс для зберігання
 python3 focus-zoom-module/docs/instruktsii/mdpdf.py out parts print device flash
 FZ_LANG=uk python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # або FZ_LANG=en
 ```
@@ -143,7 +159,8 @@ FZ_LANG=uk python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # а
 |---|---|
 | `clients/build.sh test` | пакети камери, усі параметри й переклади, пам'ять значень, черга команд, діафрагма, рух голови |
 | `tools/hosttest/run.sh` | веб-сервер моста і канал програми, зібрані на комп'ютері |
-| `focus-zoom-module/firmware/test/run.sh` | розгін, межі й зупинка моторів FZ-1 |
+| `focus-zoom-module/firmware/sim/boot_all.sh` | завантажувач FZ-1: оновлення по радіо і кабелем, обриви живлення, втрати пакетів |
+| `focus-zoom-module/firmware/sim/run_app.sh "<сценарій>" …` | програма FZ-1: рух, межі, плавність, меню, радіо разом із головою |
 | `tools/flash-wizard/test/all.sh <файл>` | майстер із імітаторами обох плат: запис, обриви, чужа плата |
 | `tools/screens/make.sh <тека>` | екран моста: малює справжній код прошивки |
 
@@ -151,7 +168,7 @@ FZ_LANG=uk python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # а
 
 ```
 c++ -std=c++11 -O2 -o motion-sim tools/motion/sim.cpp src/motion.cpp && ./motion-sim
-c++ -std=c++17 -O2 -I tools/motion/stub -I src -o bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp && ./bridge-test
+c++ -std=c++17 -O2 -I tools/motion/stub -I src -o bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp src/fz.cpp && ./bridge-test
 ```
 
 ### Імітатор моста
@@ -174,6 +191,7 @@ node clients/tools/mock-bridge.mjs 8788
 | `./gradlew shot -Phost=127.0.0.1:8788 -Pout=<тека>` | знімки всіх екранів; `-Plang=en`, `-Ponly=shoot` |
 | `./gradlew window` | програма зі своїми, окремими налаштуваннями |
 | `./gradlew ptzSim` | команди PTZ-пульта: VISCA, ONVIF, Pelco-D, NDI; потрібен імітатор на порту 8799 |
+| `./gradlew updSim`, `lensSim`, `progSim`, `presetSim`, `paramSim` | оновлення моста й блока, зум і фокус разом із головою, програми голови, пресети, параметри камери; той самий імітатор, порт — `-Phost=` |
 | `./gradlew afSim`, `afChain`, `roiSim` | автофокус за картинкою на модельному об'єктиві |
 | `./gradlew followSim`, `sightSim`, `followChain` | стеження головою |
 | `./gradlew helperSim` | помічник захоплення: NDI, шумозаглушення, RTSP |

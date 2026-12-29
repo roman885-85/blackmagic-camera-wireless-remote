@@ -1,6 +1,6 @@
 # FZ-1 — kit parts list
 
-What to print for the assembly, and how many. As of 28 Dec 2026.
+What to print for the assembly, and how many. As of 29 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
 

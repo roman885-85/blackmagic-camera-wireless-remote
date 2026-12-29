@@ -123,11 +123,15 @@ static void linkTask(void*) {
         if (len >= 12) replyState(from, rd32(p + 4), rd32(p + 8));
         break;
       case 'M':                                                              // рух голови (потік, без підтвердження)
-        if (len >= 14) ptzMove((int16_t)rd16(p + 8) / 1000.0f, (int16_t)rd16(p + 10) / 1000.0f, (int16_t)rd16(p + 12) / 1000.0f, rd32(p + 4), 800,
-                               from.sin_addr.s_addr, len >= 16 ? (int16_t)rd16(p + 14) / 1000.0f : 0);   // + фокус FZ-1
+        if (len >= 14) {                                                     // + фокус FZ-1; з 2.2.13 — ще й точні зум і фокус (0,01 %) і кого стосується
+          const bool fine = len >= 20;
+          ptzMove((int16_t)rd16(p + 8) / 1000.0f, (int16_t)rd16(p + 10) / 1000.0f, fine ? (int16_t)rd16(p + 16) / 10000.0f : (int16_t)rd16(p + 12) / 1000.0f,
+                  rd32(p + 4), 800, from.sin_addr.s_addr, fine ? (int16_t)rd16(p + 18) / 10000.0f : len >= 16 ? (int16_t)rd16(p + 14) / 1000.0f : 0,
+                  len >= 21 ? p[20] : (uint8_t)PTZ_ALL);
+        }
         break;
       case 'X':                                                              // стоп голови
-        if (len >= 8) ptzStop(rd32(p + 4), from.sin_addr.s_addr);
+        if (len >= 8) ptzStop(rd32(p + 4), from.sin_addr.s_addr, len >= 9 ? p[8] : (uint8_t)PTZ_ALL);
         break;
       case 'E':                                                              // «око»: за картинкою голова age мс тому була тут
         if (len >= 18) {
@@ -153,11 +157,11 @@ static void linkTask(void*) {
             const uint8_t act = p[8];
             if (act == 4 && len >= 16) {                                       // пуск програми: банк, крок, 1 — лише до точки | 2 — «око», номер
               // усе, що програма слала голові досі, більше не діє; а якщо «стоп» із більшим номером уже прийшов — цей пуск запізнився
-              const bool now = ptzStop(rd32(p + 12), from.sin_addr.s_addr);
+              const bool now = ptzStop(rd32(p + 12), from.sin_addr.s_addr, PTZ_HEAD);
               const char* e = now ? ptzRun(p[9], p[10], p[11] & 1, p[11] & 2) : "stale";
               res = !now ? -15 : !*e ? 1 : !strcmp(e, "no_module") ? -11 : !strcmp(e, "no_protocol") ? -12 : !strcmp(e, "empty") ? -14 : -13;
             } else if (act == 5 && len >= 13) {                                // «стоп», який мусить дійти: номер
-              ptzStop(rd32(p + 9), from.sin_addr.s_addr); res = 1;
+              ptzStop(rd32(p + 9), from.sin_addr.s_addr, len >= 14 ? p[13] : (uint8_t)PTZ_ALL); res = 1;
             } else res = act == 1 ? cameraResync() : act == 2 ? cameraPower(false) : act == 3 ? cameraPower(true) : -1;
           }
           c->done[c->k] = seq; c->res[c->k] = res; c->k = (c->k + 1) % 8;

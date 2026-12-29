@@ -2,7 +2,7 @@
 
 **Українською** · [English](README.en.md)
 
-Усі деталі приводу FZ-1, корпуса моста й друкованого кріплення — готові проєкти Bambu Studio. Для кожного принтера й пластику тут шість файлів `.3mf`, що в них — [видно на картинках нижче](#що-на-столах). Випуск 7, файли від 28.12.2026.
+Усі деталі приводу FZ-1, корпуса моста, друкованого кріплення й кейса для зберігання — готові проєкти Bambu Studio. Для кожного принтера й пластику тут сім файлів `.3mf` (для ASA і PLA — шість, без кейса), що в них — [видно на картинках нижче](#що-на-столах). Файли від 29.12.2026; новий у них лише кейс, решта — випуск 7, без змін.
 
 ## X1 Carbon, ABS: завантажити одним натисканням
 
@@ -14,6 +14,7 @@
 | 4 | [**Korpus-mosta_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/Korpus-mosta_usi-detali_X1C_ABS_v8.3mf?raw=true) | усі деталі корпуса моста, обидва варіанти кришки | 9 | 6 | 5 год 45 хв | 87 г |
 | 5 | [**FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf?raw=true) | кільця з іншим отвором: лише якщо розмір не підійшов | 18 | 9 | 14 год 54 хв | 136 г |
 | 6 | [**FZ-1_staryi-variant_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_staryi-variant_X1C_ABS_v7.3mf?raw=true) | планка й кронштейни старого зразка, лише разом | 3 | 1 | 3 год 28 хв | 72 г |
+| 7 | [**Keis_usi-detali_X1C_ABS_v1.3mf**](X1C/ABS/Keis_usi-detali_X1C_ABS_v1.3mf?raw=true) | кейс для зберігання: усі деталі, друкувати останнім | 12 | 5 | 28 год 58 хв | 596 г |
 
 ## Інший принтер або пластик
 
@@ -21,23 +22,23 @@
 
 | Принтер | ABS | PETG | ASA | PLA | Усі файли одним архівом |
 |---|---|---|---|---|---|
-| **X1 Carbon (X1C)** | [X1C, ABS](X1C/ABS) | [X1C, PETG](X1C/PETG) | [X1C, ASA](X1C/ASA) | [X1C, PLA](X1C/PLA) | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1C-3mf.zip), 80 МБ |
-| **X1** | [X1, ABS](X1/ABS) | [X1, PETG](X1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1-3mf.zip), 40 МБ |
-| **X1E** | [X1E, ABS](X1E/ABS) | [X1E, PETG](X1E/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1E-3mf.zip), 40 МБ |
-| **X2D** | [X2D, ABS](X2D/ABS) | [X2D, PETG](X2D/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X2D-3mf.zip), 40 МБ |
-| **P1S** | [P1S, ABS](P1S/ABS) | [P1S, PETG](P1S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1S-3mf.zip), 40 МБ |
-| **P1P** | — | [P1P, PETG](P1P/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1P-3mf.zip), 20 МБ |
-| **P2S** | [P2S, ABS](P2S/ABS) | [P2S, PETG](P2S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P2S-3mf.zip), 40 МБ |
-| **P3C** | [P3C, ABS](P3C/ABS) | [P3C, PETG](P3C/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P3C-3mf.zip), 40 МБ |
-| **A1** | — | [A1, PETG](A1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-3mf.zip), 20 МБ |
-| **A1 mini** | — | [A1 mini, PETG](A1-mini/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-mini-3mf.zip), 20 МБ |
-| **A2L** | — | [A2L, PETG](A2L/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A2L-3mf.zip), 20 МБ |
+| **X1 Carbon (X1C)** | [X1C, ABS](X1C/ABS) | [X1C, PETG](X1C/PETG) | [X1C, ASA](X1C/ASA) | [X1C, PLA](X1C/PLA) | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1C-3mf.zip), 85 МБ |
+| **X1** | [X1, ABS](X1/ABS) | [X1, PETG](X1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1-3mf.zip), 45 МБ |
+| **X1E** | [X1E, ABS](X1E/ABS) | [X1E, PETG](X1E/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1E-3mf.zip), 45 МБ |
+| **X2D** | [X2D, ABS](X2D/ABS) | [X2D, PETG](X2D/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X2D-3mf.zip), 45 МБ |
+| **P1S** | [P1S, ABS](P1S/ABS) | [P1S, PETG](P1S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1S-3mf.zip), 45 МБ |
+| **P1P** | — | [P1P, PETG](P1P/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1P-3mf.zip), 22 МБ |
+| **P2S** | [P2S, ABS](P2S/ABS) | [P2S, PETG](P2S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P2S-3mf.zip), 45 МБ |
+| **P3C** | [P3C, ABS](P3C/ABS) | [P3C, PETG](P3C/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P3C-3mf.zip), 45 МБ |
+| **A1** | — | [A1, PETG](A1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-3mf.zip), 22 МБ |
+| **A1 mini** | — | [A1 mini, PETG](A1-mini/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-mini-3mf.zip), 22 МБ |
+| **A2L** | — | [A2L, PETG](A2L/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A2L-3mf.zip), 22 МБ |
 
-[Усі 11 принтерів одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-all-printers-3mf.tar.xz), 30 МБ (на старіших Windows відкриває 7-Zip). Принтер іншої марки: [STL одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/STL-for-other-printers.zip) або окремо, з переглядом у браузері: [FZ-1](../focus-zoom-module/cad/stl), [корпус моста](../bridge-case/cad/stl).
+[Усі 11 принтерів одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-all-printers-3mf.tar.xz), 26 МБ (на старіших Windows відкриває 7-Zip). Принтер іншої марки: [STL одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/STL-for-other-printers.zip) або окремо, з переглядом у браузері: [FZ-1](../focus-zoom-module/cad/stl), [корпус моста](../bridge-case/cad/stl), [кейс](../storage-case/cad/stl).
 
 A1, A1 mini, A2L і P1P — відкриті принтери: ABS на них тріскається, тому для них лише PETG. Друковане кріплення з PETG годиться тільки для примірки.
 
-**Описи:** [кожна модель окремо, PDF](models-description.uk.pdf) · [як друкувати](../docs/bambu/bambu.uk.md) · [друковане кріплення, PDF](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/10-FZ-1-printed-fasteners-uk.pdf)
+**Описи:** [кожна модель окремо, PDF](models-description.uk.pdf) · [як друкувати](../docs/bambu/bambu.uk.md) · [друковане кріплення, PDF](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/10-FZ-1-printed-fasteners-uk.pdf) · [кейс](../docs/keis/keis.uk.md)
 
 ## Що на столах
 
@@ -98,12 +99,22 @@ A1, A1 mini, A2L і P1P — відкриті принтери: ABS на них �
 <tr><td width="33%" valign="top"><img src="../docs/bambu/pics/uk/FZ-1_staryi-variant-1.jpg" alt="Чорне — стара планка (підпори в пазах) і кронштейни"><br>Стіл 1. Чорне — стара планка (підпори в пазах) і кронштейни</td></tr>
 </table>
 
+### Файл 7. Keis_usi-detali
+
+Кейс для зберігання: усі деталі, друкувати останнім.
+
+<table>
+<tr><td width="33%" valign="top"><img src="../docs/bambu/pics/uk/Keis_usi-detali-1.jpg" alt="Чорне — кришка кейса"><br>Стіл 1. Чорне — кришка кейса</td><td width="33%" valign="top"><img src="../docs/bambu/pics/uk/Keis_usi-detali-2.jpg" alt="Чорне — лоток кілець"><br>Стіл 2. Чорне — лоток кілець</td><td width="33%" valign="top"><img src="../docs/bambu/pics/uk/Keis_usi-detali-3.jpg" alt="Чорне — лоток блока й моста"><br>Стіл 3. Чорне — лоток блока й моста</td></tr>
+<tr><td width="33%" valign="top"><img src="../docs/bambu/pics/uk/Keis_usi-detali-4.jpg" alt="Чорне — лоток моторів"><br>Стіл 4. Чорне — лоток моторів</td><td width="33%" valign="top"><img src="../docs/bambu/pics/uk/Keis_usi-detali-5.jpg" alt="ПОМАРАНЧЕВЕ — ручка, осі, засувки (одна засувка й одна вісь запасні)"><br>Стіл 5. ПОМАРАНЧЕВЕ — ручка, осі, засувки (одна засувка й одна вісь запасні)</td></tr>
+</table>
+
 ## З чого почати
 
 1. **FZ-1:** файл 1. Столи 1 і 2 — проба літер, столи 3 і 4 — проба зубів, планки й мотора. Приміряти й лише потім друкувати решту.
 2. **Корпус моста:** файл 4, стіл 1 — шаблон-прокладка B3. Прикласти до правої стійки клітки; отвори збіглися — друкувати далі.
 3. Чорні столи — чорною котушкою, помаранчеві — помаранчевою. AMS не потрібна: на кожному столі один колір, його вказано на початку назви стола.
 4. Друковане кріплення — файл 3, лише з ABS. Є сталеве — ставте його, воно міцніше.
+5. **Кейс для зберігання** — файл 7, останнім: коли FZ-1 і корпус моста вже приміряно на камері. Спершу столи 5 і 1, на них видно, чи клацає засувка й чи ходить ручка.
 
 ## Якщо частину вже надруковано
 
@@ -112,4 +123,4 @@ A1, A1 mini, A2L і P1P — відкриті принтери: ABS на них �
 3. **Корпус моста:** столи 2 і 4 файлу 4. B1 і B20 — тільки парою з одного файлу.
 4. **Хомут** завширшки 50 мм підходить до ніжок Ø16–31 мм. Ніжка товща — стіл 3 файлу 2.
 
-> Моделі перевірено на комп’ютері й нарізано в Bambu Studio 2.9.2. Деталі випуску 7 ще не друкували й на камеру не ставили, розміри клітки взято з фото — тому пробні деталі обов’язково першими.
+> Моделі перевірено на комп’ютері й нарізано в Bambu Studio 2.9.2. Деталі випуску 7 і кейс ще не друкували, на камеру не ставили, розміри клітки взято з фото — тому пробні деталі обов’язково першими.

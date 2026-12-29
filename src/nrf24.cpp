@@ -86,6 +86,10 @@ static uint8_t configBits() {
   const uint8_t crc = s_r.ack ? max<uint8_t>(s_r.crc, 1) : s_r.crc;   // з автопідтвердженням CRC обов’язковий
   return crc == 0 ? 0 : crc == 1 ? EN_CRC : (EN_CRC | CRCO);
 }
+// Пауза перед повтором: 500 мкс, а на 250 кбіт/с — 1500 мкс (підтвердження з даними йде довше; менше — модуль повторює, не
+// дочекавшись ACK, і рахує «втрату», хоча пакет отримано)
+static uint8_t retrBits(bool ack, uint8_t rate, uint8_t retries) { return ack ? (uint8_t)((rate == R250K ? 0x50 : 0x10) | (retries & 0x0F)) : 0; }
+static uint8_t rfBits(uint8_t rate, uint8_t power) { return (uint8_t)((rate == R2M ? 0x08 : rate == R250K ? 0x20 : 0x00) | ((power & 3) << 1)); }
 // Перейти в режим (TX — Standby-II у очікуванні пакета, RX — прийом). З CE на 3,3 В — через power-down.
 static void mode(bool rx) {
   if (s_ce >= 0) digitalWrite(s_ce, LOW);
@@ -107,13 +111,9 @@ void configure(const Radio& r) {
   // пакетів: адреса 00 AA / 00 55 збігається з «тишею» перед преамбулою, і модуль ловить кадри з будь-якою адресою.
   const uint8_t aw = constrain(r.aw, 2, 5);
   wreg(SETUP_AW, (uint8_t)(aw - 2));
-  // пауза перед повтором: 500 мкс, а на 250 кбіт/с — 1500 мкс (підтвердження з даними йде довше; менше — модуль
-  // повторює, не дочекавшись ACK, і рахує «втрату», хоча голова пакет отримала)
-  const uint8_t ard = r.rate == R250K ? 0x50 : 0x10;
-  wreg(SETUP_RETR, r.ack ? (uint8_t)(ard | (r.retries & 0x0F)) : 0);
+  wreg(SETUP_RETR, retrBits(r.ack, r.rate, r.retries));
   wreg(RF_CH, r.ch & 0x7F);
-  const uint8_t rate = r.rate == R2M ? 0x08 : r.rate == R250K ? 0x20 : 0x00;
-  wreg(RF_SETUP, (uint8_t)(rate | ((r.power & 3) << 1)));
+  wreg(RF_SETUP, rfBits(r.rate, r.power));
   uint8_t a[5];
   for (int i = 0; i < aw; i++) a[i] = r.addr[aw - 1 - i];                   // у регістр — молодший байт першим
   wregN(TX_ADDR, a, aw);
@@ -173,31 +173,41 @@ Tx sendTo(const uint8_t addr[5], const uint8_t* data, uint8_t len) {
   return r;
 }
 
-Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen) {
+// Канал, швидкість і повтори міняються лише між пакетами голови: черга порожня, модуль чекає (Standby-II) — запис регістрів
+// тоді дозволено, а синтезатор однаково налаштовується заново перед кожною передачею (130 мкс). Увесь обмін на 1 Мбіт/с —
+// ≈1,3 мс, загублений без повторів — ≈1,4 мс: уміщується в паузу між пакетами голови (3 мс).
+Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen, const Via& via) {
   ackLen = 0;
   if (!s_present) return Tx::NotPresent;
-  const uint8_t aw = constrain(s_r.aw, 3, 5);
   uint8_t a[5], b[5];
-  for (int i = 0; i < aw; i++) { a[i] = addr[aw - 1 - i]; b[i] = s_r.addr[aw - 1 - i]; }
-  const bool back = s_listen;
+  const uint8_t aw = constrain(s_r.aw, 2, 5);
+  for (int i = 0; i < 5; i++) a[i] = addr[4 - i];
+  for (int i = 0; i < aw; i++) b[i] = s_r.addr[aw - 1 - i];
+  const bool back = s_listen, dpl = s_r.payload == 0, tune = via.ch != s_r.ch || via.rate != s_r.rate;
+  const uint8_t cf = configBits() | PWR_UP, cf2 = EN_CRC | CRCO | PWR_UP;
+  const uint8_t rt = retrBits(s_r.ack, s_r.rate, s_r.retries), rt2 = retrBits(true, via.rate, via.retries);
   if (s_listen) mode(false);
-  wregN(TX_ADDR, a, aw); wregN(RX_ADDR_P0, a, aw);
+  if (tune) { wreg(RF_CH, via.ch & 0x7F); wreg(RF_SETUP, rfBits(via.rate, s_r.power)); }
+  if (cf != cf2) wreg(CONFIG, cf2);
+  if (aw != 5) wreg(SETUP_AW, 0x03);
+  if (!s_r.ack) wreg(EN_AA, 0x01);
+  if (rt != rt2) wreg(SETUP_RETR, rt2);
+  wregN(TX_ADDR, a, 5); wregN(RX_ADDR_P0, a, 5);
   wreg(FEATURE, 0x06);                            // EN_DPL | EN_ACK_PAY
   if (reg(FEATURE) != 0x06) { const uint8_t k = 0x73; cmd(ACTIVATE, &k, nullptr, 1); wreg(FEATURE, 0x06); }
   wreg(DYNPD, 0x01);
-  if (!s_r.ack) { wreg(EN_AA, 0x01); wreg(SETUP_RETR, (uint8_t)((s_r.rate == R250K ? 0x50 : 0x10) | 1)); }
   wreg(STATUS, RX_DR | TX_DS | MAX_RT);
   cmd(FLUSH_TX);
   cmd(FLUSH_RX);
   cmd(W_TX_PAYLOAD, data, nullptr, (uint8_t)constrain(len, 1, 32));
   if (s_ce >= 0) { digitalWrite(s_ce, HIGH); delayMicroseconds(15); digitalWrite(s_ce, LOW); }
   Tx res = Tx::Timeout;
-  const uint32_t t0 = micros();
+  const uint32_t t0 = micros(), spin = via.rate == R250K ? 2600 : 1600;   // один обмін без повторів — без сну
   while (micros() - t0 < 12000) {
     const uint8_t st = status();
     if (st & TX_DS) { res = Tx::Ok; break; }
     if (st & MAX_RT) { res = Tx::NoAck; break; }
-    if (micros() - t0 < 1500) delayMicroseconds(100); else vTaskDelay(1);
+    if (micros() - t0 < spin) delayMicroseconds(50); else vTaskDelay(1);
   }
   if (res == Tx::Ok && !(reg(FIFO_STATUS) & 0x01)) {   // у підтвердженні були дані
     uint8_t w = 0;
@@ -207,12 +217,17 @@ Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack
   if (res != Tx::Ok) cmd(FLUSH_TX);
   cmd(FLUSH_RX);
   wreg(STATUS, RX_DR | TX_DS | MAX_RT);
-  const bool dpl = s_r.payload == 0;               // назад — як у configure()
-  wreg(FEATURE, dpl ? 0x04 : 0x00);
+  wreg(FEATURE, dpl ? 0x04 : 0x00);               // назад — як у configure()
   wreg(DYNPD, dpl ? 0x01 : 0x00);
-  if (!s_r.ack) { wreg(EN_AA, 0x00); wreg(SETUP_RETR, 0); }
+  if (rt != rt2) wreg(SETUP_RETR, rt);
+  if (!s_r.ack) wreg(EN_AA, 0x00);
+  if (aw != 5) wreg(SETUP_AW, (uint8_t)(aw - 2));
+  if (cf != cf2) wreg(CONFIG, cf);
   wregN(TX_ADDR, b, aw); wregN(RX_ADDR_P0, b, aw);
-  if (back) mode(true);
+  if (tune) { wreg(RF_SETUP, rfBits(s_r.rate, s_r.power)); wreg(RF_CH, s_r.ch & 0x7F); }
+  // модуль завис або завада на дротах збила регістр — голова не повинна лишитися на чужому каналі
+  if (res == Tx::Timeout || (tune && reg(RF_CH) != (s_r.ch & 0x7F))) configure(s_r);
+  else if (back) mode(true);
   return res;
 }
 

@@ -191,12 +191,16 @@ async function brStatus(ms) {
   const j = await r.json().catch(() => ({})); if (typeof j.recording !== 'boolean' || !('ble' in j)) throw new Fail('notbridge');
   return j;
 }
+// Мости від 2.2.13 називають свою версію й після оновлення до 20 с перевіряють нову прошивку: не запрацювала — самі повертають попередню.
+const BUSY = { recording: ['Камера пише. Зупиніть запис.', 'The camera is recording. Stop it.'], moving: ['Голова рухається. Дочекайтеся, доки вона стане.', 'The head is moving. Wait until it stops.'], fz_busy: ['Міст саме оновлює блок FZ-1. Дочекайтеся кінця.', 'The bridge is updating the FZ-1 box. Wait until it finishes.'] };
+const imgVersion = (b) => { const m = new TextDecoder('latin1').decode(b).match(/@BMPCC-BRIDGE:(\d[\w.-]{0,15}):/); return m ? m[1] : ''; };
+async function brVersion() { try { const r = await ask('/api/version', {}, 3000); return r.ok ? await r.json() : { version: '' }; } catch { return null; } }   // null — мовчить, '' — старіша прошивка
 async function wifiFind() {
   S.host = $('#host').value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); if ($('#key')) S.key = $('#key').value;
   if (!/^[a-z0-9.:-]+$/i.test(S.host)) throw new Fail('badhost');
   S.wait = true; draw(true);
   try { S.st = await brStatus(); } finally { S.wait = false; }
-  log(`${S.host}: ble ${S.st.ble}, recording ${S.st.recording}`); go('wifiConfirm');
+  S.ver = ((await brVersion()) || {}).version || ''; log(`${S.host}: ble ${S.st.ble}, recording ${S.st.recording}, version ${S.ver || '< 2.2.13'}`); go('wifiConfirm');
 }
 async function wifiFlash() {
   S.st = await brStatus(); if (S.st.recording) return go('wifiConfirm');                     // камера почала писати, поки читали сторінку
@@ -206,10 +210,16 @@ async function wifiFlash() {
     try { r = await ask('/update?key=' + encodeURIComponent(DATA.bridge.key ?? S.key ?? ''), { method: 'POST', body: fd }, 180000); j = await r.json().catch(() => ({})); } catch (e) { log(`update: ${e.name}: ${e.message}`); throw new Fail('sendlost'); }
     log(`update: ${r.status} ${JSON.stringify(j)}`);
     if (r.status === 403) throw new Fail('key');
+    if (BUSY[j.error]) throw new Fail('brbusy', L(...BUSY[j.error]));
     if (!j.ok) throw new Fail('refused', j.error);
     S.phase = 'restart'; draw(true); await sleep(T.restart || 8000);
     let up = false; for (let i = 0; i < 20 && !up; i++) { up = await brStatus(3000).then(() => true, () => false); if (!up) await sleep(T.poll || 2000); }
     if (!up) throw new Fail('noreturn');
+    const want = imgVersion(bin); let v = null; S.phase = 'trial'; draw(true);
+    for (let i = 0; i < 25; i++) { v = await brVersion(); if (v && !(v.version === want && v.trial)) break; await sleep(T.poll || 2000); }
+    log(`version: ${v ? v.version || '< 2.2.13' : '?'}${want ? `, file: ${want}` : ''}`); S.ver = (v && v.version) || '';
+    if (!v) throw new Fail('noreturn');
+    if (want && v.version !== want) throw new Fail('rolledback');
   } finally { S.busy = false; }
   go('wifiDone');
 }
@@ -324,7 +334,7 @@ const V = {
     if (!t) return `<h1 class="bad" tabindex="-1">${L('Записано, але блок не відгукнувся', 'Written, but the box did not answer')}</h1><p>${L('Запис звірено: у блоці саме цей файл. Подивіться на екран блока. Якщо він не працює, поверніть прошивку 1.', 'The write was verified: the box holds exactly this file. Look at the screen of the box. If it does not work, go back to firmware 1.')}</p>${row(btn('boxTalk', L('Запитати ще раз', 'Ask again'), true), btn('box', L('Вибрати іншу прошивку', 'Choose another firmware')), btn('start', L('На початок', 'Back to the start')))}`;
     if (f.fw && t.fw !== f.fw) return `<h1 class="bad" tabindex="-1">${L(`Чекали прошивку ${f.fw}, а блок назвав ${t.fw}`, `Firmware ${f.fw} was expected, but the box reports ${t.fw}`)}</h1>${talkRows()}${row(btn('boxFlash', L('Записати ще раз', 'Write again'), true), btn('start', L('На початок', 'Back to the start')))}`;
     return `<h1 class="ok" tabindex="-1">${L(`Готово: блок працює з прошивкою ${t.fw}`, `Done: the box runs firmware ${t.fw}`)}</h1>${talkRows()}
-    <h2>${L('Що далі', 'What next')}</h2><ul class="do">${t.fw >= 2 ? `<li>${L('Мова екрана: меню → МОВА / LANGUAGE.', 'Screen language: menu → МОВА / LANGUAGE.')}</li>` : ''}<li>${L(`Блок ще не вмикали? Перше вмикання — інструкція 1, аркуш ${DATA.sheet}.`, `Not switched on yet? The first switch-on is in instruction 1, sheet ${DATA.sheet}.`)}</li></ul>${again()}`; },
+    <h2>${L('Що далі', 'What next')}</h2><ul class="do">${t.fw >= 3 ? `<li>${L('Міст має бути з прошивкою 2.2.13 або новішою: старіша такого блока не бачить.', 'The bridge needs firmware 2.2.13 or newer: an older one does not see this box.')}</li><li>${L('Наступні оновлення — без кабелю, з програми BMPCC Control: «Пристрій» → «Оновлення».', 'Next updates need no cable: BMPCC Control, “Device” → “Updates”.')}</li>` : ''}${t.fw >= 2 ? `<li>${L('Мова екрана: меню → МОВА / LANGUAGE.', 'Screen language: menu → МОВА / LANGUAGE.')}</li>` : ''}<li>${L(`Блок ще не вмикали? Перше вмикання — інструкція 1, аркуш ${DATA.sheet}.`, `Not switched on yet? The first switch-on is in instruction 1, sheet ${DATA.sheet}.`)}</li></ul>${again()}`; },
 
   boxLook: () => S.talk ? `<h1 class="ok" tabindex="-1">${L(`У блоці прошивка ${S.talk.fw}`, `The box holds firmware ${S.talk.fw}`)}</h1>${talkRows()}<p>${L('Нічого не записано.', 'Nothing was written.')}</p>${again()}`
     : `<h1 class="bad" tabindex="-1">${L('У Nano немає прошивки FZ-1', 'The Nano holds no FZ-1 firmware')}</h1><p>${L('Плата відповідає, але прошивки FZ-1 у ній немає або вона не запускається. Нічого не записано.', 'The board answers, but it holds no FZ-1 firmware or the firmware does not start. Nothing was written.')}</p>${row(btn('box', L('Записати прошивку', 'Write the firmware'), true), btn('start', L('На початок', 'Back to the start')))}`,
@@ -352,9 +362,9 @@ const V = {
     <p>${L('Сполучення з камерою, мережі Wi-Fi та калібрування лишаться.', 'Camera pairing, Wi-Fi networks and calibration are kept.')}</p>
     ${row(btn('wifiFlash', L('Записати', 'Write'), true), btn('start', L('Скасувати', 'Cancel')))}`,
 
-  wifiWrite: () => `<h1 tabindex="-1">${S.phase === 'send' ? L('Надсилаю прошивку', 'Sending the firmware') : L('Прийнято. Міст перезапускається', 'Accepted. The bridge is restarting')}</h1><progress aria-label="${L('Прошивання моста', 'Flashing the bridge')}"></progress>${lead(S.phase === 'send' ? L('До двох хвилин. На екрані моста йде смужка. Не вимикайте міст і не закривайте сторінку.', 'Up to two minutes. The screen of the bridge shows a bar. Do not switch the bridge off or close this page.') : L('Чекаю, доки він повернеться в мережу.', 'Waiting for it to come back to the network.'))}`,
+  wifiWrite: () => `<h1 tabindex="-1">${S.phase === 'send' ? L('Надсилаю прошивку', 'Sending the firmware') : S.phase === 'trial' ? L('Міст перевіряє нову прошивку', 'The bridge is checking the new firmware') : L('Прийнято. Міст перезапускається', 'Accepted. The bridge is restarting')}</h1><progress aria-label="${L('Прошивання моста', 'Flashing the bridge')}"></progress>${lead(S.phase === 'send' ? L('До двох хвилин. На екрані моста йде смужка. Не вимикайте міст і не закривайте сторінку.', 'Up to two minutes. The screen of the bridge shows a bar. Do not switch the bridge off or close this page.') : S.phase === 'trial' ? L('До 20 секунд. Не вимикайте міст.', 'Up to 20 seconds. Do not switch the bridge off.') : L('Чекаю, доки він повернеться в мережу.', 'Waiting for it to come back to the network.'))}`,
 
-  wifiDone: () => `<h1 class="ok" tabindex="-1">${L('Готово: міст знову на зв’язку', 'Done: the bridge is back')}</h1><p>${L('Прошивку прийнято, міст перезапустився і відповідає за адресою', 'The firmware was accepted; the bridge has restarted and answers at')} <a href="http://${esc(S.host)}/" target="_blank" rel="noreferrer">${esc(S.host)}</a>.</p>${again()}`,
+  wifiDone: () => `<h1 class="ok" tabindex="-1">${L('Готово: міст знову на зв’язку', 'Done: the bridge is back')}</h1><p>${L('Прошивку прийнято, міст перезапустився і відповідає за адресою', 'The firmware was accepted; the bridge has restarted and answers at')} <a href="http://${esc(S.host)}/" target="_blank" rel="noreferrer">${esc(S.host)}</a>.</p>${S.ver ? `<p>${L('Прошивка моста', 'Bridge firmware')}: <b>${esc(S.ver)}</b>. ${L('Наступні оновлення моста й блока FZ-1 — з програми BMPCC Control: «Пристрій» → «Оновлення».', 'Next updates of the bridge and the FZ-1 box come from the BMPCC Control app: “Device” → “Updates”.')}</p>` : ''}${again()}`,
 
   espPort: () => `<h1 tabindex="-1">${L('Під’єднайте міст кабелем', 'Connect the bridge by cable')}</h1><div class="two"><div><ol class="do">
     <li>${L('Блок FZ-1 від’єднайте від цього комп’ютера: у нього така сама мікросхема USB.', 'Unplug the FZ-1 box from this computer: it has the same USB chip.')}</li>
@@ -397,6 +407,8 @@ const V = {
     notbridge: [L('Це не міст BMPCC', 'This is not the BMPCC bridge'), L(`За адресою ${esc(S.host)} відповідає інший пристрій.`, `Another device answers at ${esc(S.host)}.`)],
     badhost: [L('Перевірте адресу', 'Check the address'), L('Має бути на зразок 192.168.1.50 або bmpcc.local.', 'It should look like 192.168.1.50 or bmpcc.local.')],
     key: [L('Міст не прийняв пароль', 'The bridge did not accept the password'), L('Потрібен пароль його власної точки Wi-Fi. У мосту лишилася попередня прошивка.', 'It needs the password of its own Wi-Fi access point. The bridge keeps its previous firmware.')],
+    brbusy: [L('Зараз міст не прийме прошивку', 'The bridge cannot take firmware now'), (e.more ? esc(e.more) + ' ' : '') + L('Нічого не записано.', 'Nothing was written.')],
+    rolledback: [L('Міст повернув попередню прошивку', 'The bridge went back to its previous firmware'), L('Нова не запрацювала, тож він сам повернув попередню. Міст працює.', 'The new one did not start properly, so the bridge restored the previous one. The bridge works.')],
     refused: [L('Міст відмовив', 'The bridge refused'), L('У ньому лишилася попередня прошивка.', 'It keeps its previous firmware.') + (e.more ? ` <code>${esc(e.more)}</code>` : '')],
     sendlost: [L('Передача обірвалася', 'The transfer broke off'), L('Міст, найімовірніше, лишився з попередньою прошивкою. Перевірте зв’язок і спробуйте ще раз.', 'The bridge most likely keeps its previous firmware. Check the link and try again.')],
     noreturn: [L('Міст ще не повернувся', 'The bridge has not come back yet'), L('Прошивку він прийняв. Подивіться на його екран. Якщо він не вмикається, прошийте кабелем USB.', 'It accepted the firmware. Look at its screen. If it does not start, flash it by USB cable.')],

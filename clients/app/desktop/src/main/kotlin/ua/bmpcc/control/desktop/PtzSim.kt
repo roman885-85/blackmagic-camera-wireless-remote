@@ -154,6 +154,61 @@ private fun partA() {
     check("запит зуму → 0x2000", r == listOf("90 50 02 00 00 00 FF"), r.toString())
     r = udp(U3, hx("81 09 04 38 FF"), 1)
     check("запит режиму фокуса → ручний 03", r == listOf("90 50 03 FF"), r.toString())
+    // шкала Sony: фокус 1000 — нескінченність, F000 — найближче; 0,25 (близько) → B800
+    r = udp(U3, hx("81 09 04 48 FF"), 1); check("запит фокуса 0,25 → B800", r == listOf("90 50 0B 08 00 00 FF"), r.toString())
+    fun cmd(h: String, n: Int = 2): PtzCmd? { r = udp(U3, hx(h), n); return rec.last() }
+    var c0 = cmd("81 01 04 48 01 00 00 00 FF"); check("фокус у положення 1000 → нескінченність (1,0)", (c0 as? PtzCmd.FocusTo)?.pos == 1f && r.size == 2, "$c0 $r")
+    c0 = cmd("81 01 04 48 0F 00 00 00 FF"); check("фокус у положення F000 → найближче (0,0)", (c0 as? PtzCmd.FocusTo)?.pos == 0f, "$c0")
+    c0 = cmd("81 01 04 48 00 00 00 00 FF"); check("фокус у положення 0000 (FR7: далеко) → 1,0", (c0 as? PtzCmd.FocusTo)?.pos == 1f, "$c0")
+    c0 = cmd("81 01 04 47 02 00 00 00 FF"); check("зум у положення 2000 → 0,5", (c0 as? PtzCmd.ZoomTo)?.pos == 0.5f && r.size == 2, "$c0 $r")
+    c0 = cmd("81 01 04 47 07 0A 0C 00 FF"); check("зум 7AC0 (цифровий діапазон) → найближче 1,0", (c0 as? PtzCmd.ZoomTo)?.pos == 1f, "$c0")
+    val nz = rec.got.size; r = udp(U3, hx("81 01 04 47 01 00 00 00 0F 00 00 00 FF"), 2)
+    check("зум і фокус разом (47, вісім півбайтів) → обидва, одна відповідь", rec.got.drop(nz) == listOf(PtzCmd.ZoomTo(0.25f), PtzCmd.FocusTo(0f)) && r == listOf("90 41 FF", "90 51 FF"), "${rec.got.drop(nz)} $r")
+    c0 = cmd("81 01 04 07 20 FF"); check("зум tele, крок 0 → найповільніше, але їде", (c0 as? PtzCmd.Zoom)?.let { it.v > 0f && it.part == 0f } == true, "$c0")
+    check("  … у журналі — «крок 0 з 7»", logs.last().contains("крок 0 з 7"), logs.last())
+    c0 = cmd("81 01 04 07 37 FF"); check("зум wide, крок 7 → найшвидше", c0 == PtzCmd.Zoom(-1f, 1f), "$c0")
+    c0 = cmd("81 01 04 07 02 FF"); check("зум tele без кроку → звичайна швидкість", c0 == PtzCmd.Zoom(0.5f, 0.5f), "$c0")
+    c0 = cmd("81 01 04 08 33 FF"); check("фокус near, крок 3", (c0 as? PtzCmd.Focus)?.let { it.v == -0.5f && near(it.part, 3 / 7f) } == true, "$c0")
+    c0 = cmd("81 01 7E 04 17 02 00 00 00 00 FF"); check("точна швидкість 0000 → найповільніше, але їде", (c0 as? PtzCmd.Zoom)?.let { it.v > 0f && it.part == 0f } == true && r.size == 2, "$c0 $r")
+    c0 = cmd("81 01 7E 04 17 03 07 0F 0F 0E FF"); check("точна швидкість 7FFE wide → найшвидше", c0 == PtzCmd.Zoom(-1f, 1f), "$c0")
+    c0 = cmd("81 01 7E 04 17 02 04 00 00 00 FF"); check("точна швидкість 4000 → половина шкали", (c0 as? PtzCmd.Zoom)?.let { near(it.part, 0.5f, 0.001f) } == true, "$c0")
+    c0 = cmd("81 01 7E 04 17 00 00 00 00 00 FF"); check("точна швидкість: стоп", c0 == PtzCmd.Zoom(0f), "$c0")
+    c0 = cmd("81 01 7E 04 48 04 00 00 00 03 00 00 00 FF"); check("зум у положення 3000 з точною швидкістю 4000", (c0 as? PtzCmd.ZoomTo)?.let { it.pos == 0.75f && near(it.part, 0.5f, 0.001f) } == true && r.size == 2, "$c0 $r")
+    c0 = cmd("81 01 7E 04 49 00 00 00 01 0F 04 01 00 00 00 FF"); check("зум у положення 1000 за 5,00 с", c0 == PtzCmd.ZoomTo(0.25f, sec = 5f) && r.size == 2, "$c0 $r")
+    c0 = cmd("81 01 7E 04 58 01 FF"); check("кнопка AF (7E 04 58): натиснуто → AF", c0 == PtzCmd.FocusOnePush, "$c0")
+    val np = rec.got.size; r = udp(U3, hx("81 01 7E 04 58 00 FF"), 2); check("  … відпущено → «виконано», камері нічого", r == listOf("90 41 FF", "90 51 FF") && rec.got.size == np, "$r")
+    c0 = cmd("81 01 04 28 0A 00 00 00 FF"); check("ближня межа фокуса A000 → 0,357", (c0 as? PtzCmd.FocusLimit)?.let { near(it.pos, 0.357f, 0.001f) } == true && r.size == 2, "$c0 $r")
+    c0 = cmd("81 01 04 28 0F 00 00 00 FF"); check("ближня межа F000 → межі немає", c0 == PtzCmd.FocusLimit(0f), "$c0")
+    r = udp(U3, hx("81 09 04 28 FF"), 1); check("запит ближньої межі → F000", r == listOf("90 50 0F 00 00 00 FF"), "$r")
+    for ((ask, set, was, now) in listOf(listOf("57", "57 01", "00", "01"), listOf("58", "58 03", "02", "03"), listOf("11", "11 01", "00", "01"), listOf("27", "27 01 02 03 04", "00 05 00 05", "01 02 03 04"))) {
+        val q0 = udp(U3, hx("81 09 04 $ask FF"), 1); r = udp(U3, hx("81 01 04 $set FF"), 2); val q1 = udp(U3, hx("81 09 04 $ask FF"), 1)
+        check("налаштування AF 04 $ask: прийнято, запит відповідає тим самим", q0 == listOf("90 50 $was FF") && r == listOf("90 41 FF", "90 51 FF") && q1 == listOf("90 50 $now FF"), "$q0 $r $q1")
+    }
+    val inf0 = rec.inf; rec.inf = inf0.copy(zoomTo = true, zoomKnown = true, focusKnown = true, headMoving = true, zoomMoving = true)
+    r = udp(U3, hx("81 09 7E 7E 00 FF"), 1)
+    check("блоковий запит об’єктива: зум 2000, межа F0, фокус B800, їдуть голова й зум", r == listOf("90 50 02 00 00 00 0F 00 0B 08 00 00 00 08 05 FF"), "$r")
+    r = udp(U3, hx("81 09 7E 04 4A FF"), 1); check("стан приводу зуму: готовий, крутиться", r == listOf("90 50 03 01 00 FF"), "$r")
+    rec.inf = inf0
+    r = udp(U3, hx("81 09 7E 7E 01 FF"), 1); check("блоковий запит камери: 16 байтів, баланс, витримка, діафрагма, підсилення", r.size == 1 && r[0].split(" ").let { it.size == 16 && it.subList(2, 6) == listOf("00", "0D", "08", "09") && it[10] == "07" && it[11] == "11" && it[12] == "0F" }, "$r")
+    r = udp(U3, hx("81 09 7E 7E 02 FF"), 1); check("блоковий запит «решта»: 16 байтів, живлення ввімкнено", r.size == 1 && r[0].split(" ").let { it.size == 16 && it[2] == "01" }, "$r")
+    r = udp(U3, hx("81 21 FF"), 1); check("скасувати команду в гнізді 1 → 90 61 04", r == listOf("90 61 04 FF") && rec.last() == PtzCmd.CancelMove, "$r ${rec.last()}")
+    rec.reject = "нічого не їде"; r = udp(U3, hx("81 22 FF"), 1); check("скасувати, коли нічого не їде → 90 62 05", r == listOf("90 62 05 FF"), "$r"); rec.reject = null
+    // UDP загубив нашу відповідь: пульт повторює той самий номер — крок не робимо вдруге, відповідаємо тим самим
+    DatagramSocket(0, InetAddress.getByName("127.0.0.1")).use { so ->
+        so.soTimeout = 500; val me = InetAddress.getByName("127.0.0.1")
+        fun send(h: String): List<String> { val p = hx(h); so.send(DatagramPacket(p, p.size, me, U1)); val o = ArrayList<String>(); val bf = ByteArray(64); try { while (o.size < 2) { val q = DatagramPacket(bf, bf.size); so.receive(q); o += hx(bf, q.length) } } catch (e: SocketTimeoutException) { }; return o }
+        val g0 = rec.got.size
+        send("01 00 00 06 00 00 01 00 81 01 04 0C 02 FF"); val a1 = send("01 00 00 06 00 00 01 01 81 01 04 0C 02 FF"); val a2 = send("01 00 00 06 00 00 01 01 81 01 04 0C 02 FF")
+        check("повтор номера: крок gain — двічі, а не тричі; відповідь та сама", rec.got.size - g0 == 2 && a1.size == 2 && a1 == a2, "${rec.got.size - g0} $a1 $a2")
+        send("01 00 00 06 00 00 01 02 81 01 04 0C 02 FF"); check("новий номер — новий крок", rec.got.size - g0 == 3, "${rec.got.size - g0}")
+        rec.reject = "зараз не можна"; send("01 00 00 06 00 00 01 03 81 01 04 0C 02 FF"); rec.reject = null; val g1 = rec.got.size
+        val a3 = send("01 00 00 06 00 00 01 03 81 01 04 0C 02 FF"); check("повтор відхиленого — пробуємо ще раз", rec.got.size == g1 + 1 && a3.size == 2, "$a3")
+    }
+    DatagramSocket(0, InetAddress.getByName("127.0.0.1")).use { so ->
+        so.soTimeout = 500; val me = InetAddress.getByName("127.0.0.1"); val g0 = rec.got.size; val bf = ByteArray(64)
+        repeat(3) { val p = hx("01 00 00 06 00 00 00 00 81 01 04 0C 02 FF"); so.send(DatagramPacket(p, p.size, me, U1)); repeat(2) { val q = DatagramPacket(bf, bf.size); so.receive(q) } }
+        check("пульт, що номерів не веде (завжди 0), — кожен натиск діє", rec.got.size - g0 == 3, "${rec.got.size - g0}")
+    }
     r = udp(U3, hx("81 09 04 3F FF"), 1)
     check("запит пам’яті → 03", r == listOf("90 50 03 FF"), r.toString())
     r = udp(U3, hx("81 09 00 02 FF"), 1)
@@ -317,7 +372,7 @@ private fun partNdi() {
     c = one("""<ntk_ptz_exposure mode="manual" value="0.500000" gain="0.250000" shutter="0.750000"/>""")
     check("exposure manual v2 → діафрагма, підсилення, витримка", (c as? PtzCmd.ExposureTo)?.let { it.iris == 0.5f && it.gain == 0.25f && it.shutter == 0.75f } == true, c.toString())
     check("абсолютний pan/tilt — «не вміє»", one("""<ntk_ptz_pan_tilt pan="0.100000" tilt="0.200000"/>""") is PtzCmd.Unsupported)
-    check("абсолютний зум — «не вміє»", one("""<ntk_ptz_zoom zoom="0.400000"/>""") is PtzCmd.Unsupported)
+    check("зум у положення 0,4 (0 — найближче) → 0,6", (one("""<ntk_ptz_zoom zoom="0.400000"/>""") as? PtzCmd.ZoomTo)?.let { near(it.pos, 0.6f) } == true)
     check("зіпсований елемент (немає tilt_speed) → не розібрано", one("""<ntk_ptz_pan_tilt_speed pan_speed="0.3"/>""") is PtzCmd.Unsupported)
     check("число не число → не розібрано", one("""<ntk_ptz_zoom_speed zoom_speed="abc"/>""") is PtzCmd.Unsupported)
     check("невідомий елемент ntk_ptz_… → «невідома команда»", (one("""<ntk_ptz_dance beat="3"/>""") as? PtzCmd.Unsupported)?.what?.contains("невідома") == true)
@@ -452,6 +507,19 @@ private fun partOnvif() {
     check("GetStatus: положення голови (12.5° → 0.069) і зум 0.5", r.first == 200 && r.second.contains("x=\"0.069\"") && r.second.contains("<tt:Zoom x=\"0.500\""), r.second.take(300))
     r = post(48899, "/onvif/ptz_service", soap(NS_PTZ, """<x:AbsoluteMove><x:ProfileToken>main</x:ProfileToken><x:Position><tt:PanTilt x="0" y="0"/></x:Position></x:AbsoluteMove>"""))
     check("AbsoluteMove → чесна відмова", r.first == 500 && r.second.contains("ActionNotSupported"), r.second.take(300))
+    fun zoomAbs(op: String, tag: String, x: String) = post(48899, "/onvif/ptz_service", soap(NS_PTZ, """<x:$op><x:ProfileToken>main</x:ProfileToken><x:$tag><tt:Zoom x="$x"/></x:$tag></x:$op>"""))
+    fun spaces() = post(48899, "/onvif/ptz_service", soap(NS_PTZ, "<x:GetNodes/>")).second
+    check("зум у положення не вміємо → не оголошуємо й чесно відмовляємо", zoomAbs("AbsoluteMove", "Position", "0.7").first == 500 && !spaces().contains("AbsoluteZoomPositionSpace"))
+    val inf1 = rec.inf; rec.inf = inf1.copy(zoomTo = true, zoomKnown = true, focusKnown = true, zoomMoving = true, focusMoving = true)
+    r = zoomAbs("AbsoluteMove", "Position", "0.7"); check("AbsoluteMove із зумом 0,7 → зум у положення", r.first == 200 && (rec.last() as? PtzCmd.ZoomTo)?.let { near(it.pos, 0.7f) } == true, "${r.first} ${rec.last()}")
+    r = zoomAbs("RelativeMove", "Translation", "-0.2"); check("RelativeMove із зумом −0,2 від 0,5 → 0,3", r.first == 200 && (rec.last() as? PtzCmd.ZoomTo)?.let { near(it.pos, 0.3f) } == true, "${r.first} ${rec.last()}")
+    check("можливості: зум у положення й на стільки оголошено", spaces().let { it.contains("AbsoluteZoomPositionSpace") && it.contains("RelativeZoomTranslationSpace") })
+    r = post(48899, "/onvif/ptz_service", soap(NS_PTZ, "<x:GetStatus><x:ProfileToken>main</x:ProfileToken></x:GetStatus>"))
+    check("GetStatus: зум їде, голова стоїть", r.second.contains("<tt:PanTilt>IDLE</tt:PanTilt><tt:Zoom>MOVING</tt:Zoom>"), r.second.takeLast(400))
+    post(48899, "/onvif/imaging_service", soap(NS_IMG, "<x:Move><x:VideoSourceToken>vs0</x:VideoSourceToken><x:Focus><tt:Relative><tt:Distance>0.3</tt:Distance></tt:Relative></x:Focus></x:Move>"))
+    check("imaging Move Relative +0,3 від 0,25 → фокус у положення 0,55", (rec.last() as? PtzCmd.FocusTo)?.let { near(it.pos, 0.55f) } == true, rec.last().toString())
+    r = post(48899, "/onvif/imaging_service", soap(NS_IMG, "<x:GetStatus><x:VideoSourceToken>vs0</x:VideoSourceToken></x:GetStatus>")); check("imaging GetStatus: фокус їде", r.second.contains("<tt:MoveStatus>MOVING</tt:MoveStatus>"), r.second.takeLast(300))
+    rec.inf = inf1
 
     // фокус, діафрагма (imaging)
     post(48899, "/onvif/imaging_service", soap(NS_IMG, "<x:Move><x:VideoSourceToken>vs0</x:VideoSourceToken><x:Focus><tt:Continuous><tt:Speed>-0.6</tt:Speed></tt:Continuous></x:Focus></x:Move>"))
@@ -487,7 +555,7 @@ private fun partOnvif() {
 }
 
 // ------------------------------------------------------------------------------------------------ Б. повний ланцюг з імітатором моста
-private const val MOCK = "127.0.0.1:8799"
+private val MOCK = System.getProperty("bmpcc.mock") ?: "127.0.0.1:8799"
 private fun get(path: String): String = try { URL("http://$MOCK$path").readText() } catch (e: Exception) { "" }
 private fun mockHead(): String = get("/api/mockhead")
 private fun num(json: String, key: String): Double? = Regex("\"$key\":\\s*(-?[0-9.]+)").find(json)?.groupValues?.get(1)?.toDoubleOrNull()
@@ -520,13 +588,32 @@ private fun partB() {
 
     ua.bmpcc.control.ui.PtzLog.sink = { fileLog.add(it) }
     val link = st.ptz
-    link.udpPorts = listOf(45481, 45359); link.tcpPorts = listOf(45779)
+    // частину Б можна пускати шматками водночас (-Dbmpcc.sec=cam|fz|pre|dog|ndi): кожен зі своїм імітатором і своїми портами
+    val only = System.getProperty("bmpcc.sec"); val o = MOCK.substringAfter(':').toInt() % 100 * 3; fun want(n: String) = only == null || n == only
+    val P = 45481 + o
+    link.udpPorts = listOf(P, 45359 + o); link.tcpPorts = listOf(46779 + o)
     link.switchOn(true)
     Thread.sleep(300)
     check("PtzLink слухає ${link.opened}", link.opened.size == 3 && link.failed.isEmpty(), link.failed.toString())
     link.setDog(0)
-    val P = 45481
+    var r1b: List<String>
 
+    var t0 = System.currentTimeMillis()
+    fun since(cat: Int, param: Int): Int = Regex("\\{\"t\":(\\d+),\"cat\":$cat,\"param\":$param,").findAll(get("/api/mocklog")).count { (it.groupValues[1].toLongOrNull() ?: 0L) >= t0 }
+    /** Останнє значення, яке камера отримала після t0 (fixed16, як зум 0.9). */
+    fun lastCam(cat: Int, param: Int): Double? = Regex("\\{\"t\":(\\d+),\"cat\":$cat,\"param\":$param,\"op\":\\d+,\"hex\":\"([0-9a-f]{4})\"").findAll(get("/api/mocklog"))
+        .filter { (it.groupValues[1].toLongOrNull() ?: 0L) >= t0 }.lastOrNull()?.groupValues?.get(2)?.let { h -> ((h.substring(2).toInt(16) shl 8) or h.substring(0, 2).toInt(16)).toShort() / 2048.0 }
+    fun waitFor(ms: Long, ok: () -> Boolean): Boolean { val end = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < end) { if (ok()) return true; Thread.sleep(100) }; return ok() }
+    val idle = { get("/api/ptz").contains("\"active\":false") }
+    fun focusN() = since(0, 0)
+    fun cnt(cat: Int, param: Int) = since(cat, param)
+    fun focusAsk(): Double? = udp(P, hx("81 09 04 48 FF"), 1).firstOrNull()?.split(" ")?.let { b ->
+        if (b.size == 7 && b[0] == "90" && b[1] == "50") (b.subList(2, 6).fold(0) { a, x -> a * 16 + (x.toInt(16) and 15) }).let { v -> (0xF000 - v) / 57344.0 } else null }
+    fun ptzV(k: Int): Double? = Regex("\"v\":\\[(-?[0-9.]+),(-?[0-9.]+)").find(get("/api/ptz"))?.groupValues?.get(1 + k)?.toDoubleOrNull()
+    fun lensLog() = Regex("\\{[^{}]*\"type\":\"lens\"[^{}]*").findAll(mockHead()).map { it.value }.toList()
+    fun pos(ax: String) = Regex("\"fz\":\\{.*?\"$ax\":(-?[0-9.]+)").find(get("/api/ptz"))?.groupValues?.get(1)?.toDoubleOrNull()
+    fun lastMv(k: String) = Regex("\"type\":\"move\"[^}]*\"$k\":(-?[0-9.]+)").findAll(mockHead()).lastOrNull()?.groupValues?.get(1)?.toDoubleOrNull()
+    if (want("cam")) run {
     // 1. ручка вправо-вгору на повну: у відповіді — ACK/завершення, на імітаторі — рух
     get("/api/mockhead?clear=1")
     val r1 = udp(P, hx("01 00 00 09 00 00 00 01 81 01 06 01 18 14 02 01 FF"), 2)
@@ -545,13 +632,6 @@ private fun partB() {
 
     // 3. зум: блока FZ-1 немає → крутить камера (0.9, швидкість — частка «Швидкості»). Назва об’єктива — з меж моста: у цього
     // LUMIX моторного зуму за назвою немає, про це один раз пишемо в журнал.
-    var t0 = System.currentTimeMillis()
-    fun since(cat: Int, param: Int): Int = Regex("\\{\"t\":(\\d+),\"cat\":$cat,\"param\":$param,").findAll(get("/api/mocklog")).count { (it.groupValues[1].toLongOrNull() ?: 0L) >= t0 }
-    /** Останнє значення, яке камера отримала після t0 (fixed16, як зум 0.9). */
-    fun lastCam(cat: Int, param: Int): Double? = Regex("\\{\"t\":(\\d+),\"cat\":$cat,\"param\":$param,\"op\":\\d+,\"hex\":\"([0-9a-f]{4})\"").findAll(get("/api/mocklog"))
-        .filter { (it.groupValues[1].toLongOrNull() ?: 0L) >= t0 }.lastOrNull()?.groupValues?.get(2)?.let { h -> ((h.substring(2).toInt(16) shl 8) or h.substring(0, 2).toInt(16)).toShort() / 2048.0 }
-    fun waitFor(ms: Long, ok: () -> Boolean): Boolean { val end = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < end) { if (ok()) return true; Thread.sleep(100) }; return ok() }
-    val idle = { get("/api/ptz").contains("\"active\":false") }
     check("назва об’єктива відома (з меж моста)", waitFor(7000) { st.lens.name?.startsWith("LUMIX") == true }, "${st.lens.name}")
     udp(P, hx("81 01 04 07 27 FF"), 2); Thread.sleep(500)
     val zCam = lastCam(0, 9)
@@ -569,7 +649,6 @@ private fun partB() {
     check("усе стоїть", lastCam(0, 9) == 0.0 && idle(), "0.9=${lastCam(0, 9)} ${get("/api/ptz").take(160)}")
 
     // 5. фокус far (змінна швидкість 7) — відносні кроки камері, поки тримають; стоп — і кроки припиняються
-    fun focusN() = since(0, 0)
     val f0 = focusN()
     udp(P, hx("81 01 04 08 27 FF"), 2); Thread.sleep(650)
     udp(P, hx("81 01 04 08 00 FF"), 2); Thread.sleep(300)
@@ -580,7 +659,6 @@ private fun partB() {
 
     // 6. діафрагма, AF, баланс білого
     t0 = System.currentTimeMillis()
-    fun cnt(cat: Int, param: Int) = since(cat, param)
     val i0 = 0; val a0 = 0; val w0 = 0; val ai0 = 0
     udp(P, hx("81 01 04 0B 02 FF"), 2); Thread.sleep(400)
     udp(P, hx("81 01 04 18 01 FF"), 2); udp(P, hx("81 01 04 10 05 FF"), 2); udp(P, hx("81 01 04 39 00 FF"), 2); Thread.sleep(500)
@@ -625,34 +703,80 @@ private fun partB() {
     t0 = System.currentTimeMillis(); udp(P, hx("81 01 04 4B 00 00 00 09 FF"), 2); Thread.sleep(400)
     check("iris напряму → команда 0.3 камері", since(0, 3) >= 1, "${since(0, 3)}")
 
+    }
+    if (want("fz")) run {
     // 6б. блок FZ-1 на об’єктиві: фокус пульта — йому (рух моста з focus), камера кроків не отримує; «фокус у положення» —
     // /api/ptz/lens; запит фокуса — положення кільця блока. Екрана «Управління» немає: стан PtzLink підтягує сам.
-    get("/api/mockfz?on=1")
+    get("/api/mockfz?on=1&fw=3&ver=3.0.0&mode=0")
     check("FZ-1: PtzLink сам дізнався про блок (стан підтягнуто без екрана)", waitFor(7000) { st.head.fzPresent }, st.head.fz.toString())
     get("/api/mockhead?clear=1"); t0 = System.currentTimeMillis()
     udp(P, hx("81 01 04 08 27 FF"), 2); Thread.sleep(650)
     val fzMv = Regex("\"type\":\"move\"[^}]*\"focus\":(-?[0-9.]+)").findAll(mockHead()).lastOrNull()?.groupValues?.get(1)?.toDoubleOrNull()
-    check("FZ-1: фокус far 7 → міст отримує рух із focus ≈ +0.6 (100 % × «Швидкість» 60 %)", fzMv != null && Math.abs(fzMv - 0.6) < 0.03, mockHead().takeLast(220))
+    check("FZ-1: фокус far 7 → міст отримує рух із focus = +1 (швидкість обмежує сам блок)", fzMv != null && Math.abs(fzMv - 1.0) < 0.03, mockHead().takeLast(220))
     check("FZ-1: камера кроків фокуса не отримала", since(0, 0) == 0, "${since(0, 0)}")
     udp(P, hx("81 01 04 08 00 FF"), 2); Thread.sleep(500)
     check("FZ-1: фокус стоп → усе стоїть", get("/api/ptz").contains("\"active\":false"), get("/api/ptz").take(200))
     udp(P, hx("81 01 04 08 37 FF"), 2); udp(P, hx("81 01 04 07 27 FF"), 2); Thread.sleep(400)
     udp(P, hx("81 01 04 07 00 FF"), 2); Thread.sleep(400)
     val st6 = get("/api/ptz")
-    check("FZ-1: фокус near + зум, зум відпустили — фокус іде далі", st6.contains("\"active\":true") && st6.contains("\"v\":[0,-0."), st6.takeLast(320))
+    check("FZ-1: фокус near + зум, зум відпустили — фокус іде далі", st6.contains("\"active\":true") && Regex("\"v\":\\[0(?:\\.0+)?,-(?:0\\.\\d|1)").containsMatchIn(st6), st6.takeLast(320))
     udp(P, hx("81 01 04 08 00 FF"), 2); Thread.sleep(500)
     check("FZ-1: відпустили й фокус — усе стоїть", get("/api/ptz").contains("\"active\":false"), get("/api/ptz").take(160))
     get("/api/mockhead?clear=1")
     udp(P, hx("81 01 04 48 0A 00 00 00 FF"), 2); Thread.sleep(400)
-    check("FZ-1: фокус у положення (VISCA 48) → блоку /lens focus 0.625", Regex("\"type\":\"lens\",\"axis\":\"focus\",\"pos\":0\\.62").containsMatchIn(mockHead()), mockHead().takeLast(200))
-    fun focusAsk(): Double? = udp(P, hx("81 09 04 48 FF"), 1).firstOrNull()?.split(" ")?.let { b ->
-        if (b.size == 7 && b[0] == "90" && b[1] == "50") (b.subList(2, 6).fold(0) { a, x -> a * 16 + (x.toInt(16) and 15) }) / 65535.0 else null }
-    check("FZ-1: запит фокуса — положення кільця блока ≈ 0.625", waitFor(7000) { focusAsk()?.let { Math.abs(it - 0.625) < 0.01 } == true }, "${focusAsk()}")
+    check("FZ-1: фокус у положення (VISCA 48, A000) → блоку /lens focus 0.357", Regex("\"type\":\"lens\",\"axis\":\"focus\",\"pos\":0\\.357").containsMatchIn(mockHead()), mockHead().takeLast(200))
+    check("FZ-1: запит фокуса — положення кільця блока ≈ 0.357", waitFor(9000) { focusAsk()?.let { Math.abs(it - 0.357) < 0.01 } == true }, "${focusAsk()}")
+    // 6в. швидкості кроків, точна швидкість, зум у положення, скасування, ближня межа
+    for ((h, want) in listOf("20" to 0.03, "23" to link.zoomPace.at(3 / 7f).toDouble(), "02" to 0.35, "27" to 1.0, "30" to -0.03)) {
+        udp(P, hx("81 01 04 07 $h FF"), 2); Thread.sleep(350); val v = ptzV(0)
+        check("зум $h → блоку ${"%.3f".format(want)} (типові швидкості кроків)", v != null && Math.abs(v - want) < 0.004, "$v")
+    }
+    udp(P, hx("81 01 04 07 00 FF"), 2); Thread.sleep(300)
+    link.setPace(true, ua.bmpcc.control.ui.Pace(1f, 10f, 50f)); link.setPace(false, ua.bmpcc.control.ui.Pace(2f, 20f, 60f))
+    for ((h, want) in listOf("07 20" to 0.01, "07 02" to 0.10, "07 27" to 0.50)) { udp(P, hx("81 01 04 $h FF"), 2); Thread.sleep(350); val v = ptzV(0); check("свої швидкості: зум $h → $want", v != null && Math.abs(v - want) < 0.004, "$v") }
+    udp(P, hx("81 01 7E 04 17 03 04 00 00 00 FF"), 2); Thread.sleep(350); check("точна швидкість, половина шкали → 0.10 wide", ptzV(0)?.let { Math.abs(it + 0.10) < 0.004 } == true, "${ptzV(0)}")
+    udp(P, hx("81 01 04 08 20 FF"), 2); Thread.sleep(350); check("фокус крок 0 разом із зумом → 0.02, зум не змінився", ptzV(1)?.let { Math.abs(it - 0.02) < 0.004 } == true && ptzV(0)?.let { Math.abs(it + 0.10) < 0.004 } == true, "${ptzV(0)} ${ptzV(1)}")
+    check("у картці видно кроки, які тримає пульт", near(link.zoomPart, 0.5f, 0.001f) && link.focusPart == 0f, "${link.zoomPart} ${link.focusPart}")
+    udp(P, hx("81 01 7E 04 17 00 00 00 00 00 FF"), 2); udp(P, hx("81 01 04 08 00 FF"), 2); Thread.sleep(400); check("відпустили — кроків немає, кільця стоять", link.zoomPart < 0f && link.focusPart < 0f && ptzV(0) == 0.0 && ptzV(1) == 0.0, "${ptzV(0)} ${ptzV(1)}")
+    check("свої швидкості збережено", ua.bmpcc.control.ui.Pace.read(prefs.get("ptzPaceZoom")) == ua.bmpcc.control.ui.Pace(1f, 10f, 50f) && ua.bmpcc.control.ui.Pace.read(prefs.get("ptzPaceFocus")) == ua.bmpcc.control.ui.Pace(2f, 20f, 60f))
+    link.setPace(true, ua.bmpcc.control.ui.Pace()); link.setPace(false, ua.bmpcc.control.ui.Pace())
+    get("/api/ptz/lens?axis=zoom&pos=0.05&speed=100"); check("(зум на початку ходу)", waitFor(12000) { pos("zoom")?.let { it < 0.06 } == true }, "${pos("zoom")}")
+    waitFor(3000) { st.head.fzPos("zoom")?.let { it < 0.06f } == true }; get("/api/mockhead?clear=1")
+    udp(P, hx("81 01 04 47 04 00 00 00 FF"), 2); Thread.sleep(400)
+    check("зум у положення 4000 → блоку /lens zoom 1.0", lensLog().any { it.contains("\"axis\":\"zoom\"") && it.contains("\"pos\":1") }, lensLog().toString().take(300))
+    var blk = udp(P, hx("81 09 7E 7E 00 FF"), 1).firstOrNull()?.split(" ")
+    check("блоковий запит: зум їде", blk?.size == 16 && blk[14].toInt(16) and 1 == 1, "$blk")
+    udp(P, hx("81 01 04 08 23 FF"), 2); Thread.sleep(300); val zf = pos("zoom"); udp(P, hx("81 01 04 08 00 FF"), 2); Thread.sleep(400)
+    check("фокус повели рукою й відпустили — зум їде далі", pos("zoom")?.let { it > (zf ?: 9.0) + 0.02 } == true, "$zf → ${pos("zoom")}")
+    r1b = udp(P, hx("81 21 FF"), 1); Thread.sleep(700); val zs = pos("zoom"); Thread.sleep(500)
+    check("скасування → 90 61 04, кільце стало на півдорозі", r1b == listOf("90 61 04 FF") && zs != null && zs < 0.97 && pos("zoom") == zs, "$r1b $zs ${pos("zoom")}")
+    check("  … міст отримав плавну зупинку саме зуму", lensLog().any { it.contains("\"stop\":true") && it.contains("\"axis\":\"zoom\"") }, lensLog().toString().takeLast(300))
+    check("скасувати нічого → 90 61 05", waitFor(4000) { udp(P, hx("81 21 FF"), 1) == listOf("90 61 05 FF") })
+    udp(P, hx("81 01 04 47 04 00 00 00 FF"), 2); Thread.sleep(300); udp(P, hx("81 01 04 07 00 FF"), 2); Thread.sleep(700); val zq = pos("zoom"); Thread.sleep(400)
+    check("звичайний «стоп» зуму спиняє й рух у положення", zq != null && zq < 0.97 && pos("zoom") == zq, "$zq ${pos("zoom")}")
+    udp(P, hx("81 01 04 28 0A 00 00 00 FF"), 2); get("/api/ptz/lens?axis=focus&pos=0.8&speed=100"); waitFor(9000) { st.head.fzPos("focus")?.let { it > 0.79f } == true }
+    get("/api/mockhead?clear=1"); udp(P, hx("81 01 04 08 37 FF"), 2)
+    check("ближня межа A000: «ближче» стає на 0.357, далі не їде", waitFor(9000) { pos("focus")?.let { it < 0.36 } == true } && run { Thread.sleep(900); pos("focus")?.let { Math.abs(it - 0.357) < 0.004 } == true }, "${pos("focus")}")
+    udp(P, hx("81 01 04 08 00 FF"), 2); udp(P, hx("81 01 04 48 0F 00 00 00 FF"), 2); Thread.sleep(1200); check("  … і команда «у положення» ближче за межу не їде", pos("focus")?.let { Math.abs(it - 0.357) < 0.004 } == true, "${pos("focus")}")
+    check("запит межі → A000", udp(P, hx("81 09 04 28 FF"), 1) == listOf("90 50 0A 00 00 00 FF"))
+    udp(P, hx("81 01 04 28 0F 00 00 00 FF"), 2)
+    get("/api/mockfz?on=1&fw=3&limits=0"); if (waitFor(5000) { st.head.fzPos("zoom") == null }) {
+        r1b = udp(P, hx("81 01 04 47 02 00 00 00 FF"), 1); check("межі не задано → чесна відмова 90 61 41", r1b == listOf("90 61 41 FF"), "$r1b")
+        get("/api/mockfz?limits=1"); waitFor(5000) { st.head.fzPos("zoom") != null }
+    } else println("  (імітатор не вміє «без меж» — пропущено)")
     t0 = System.currentTimeMillis()
     udp(P, hx("81 01 04 07 27 FF"), 2); Thread.sleep(500)
     val zFz = Regex("\"zoom\":(-?[0-9.]+),\"active\":true").find(get("/api/ptz"))?.groupValues?.get(1)?.toDoubleOrNull()
-    check("FZ-1: зум tele 7 → блоку zoom ≈ 0.6, камері 0.9 не йде", zFz != null && Math.abs(zFz - 0.6) < 0.02 && since(0, 9) == 0, "zoom=$zFz 0.9=${since(0, 9)}")
+    check("FZ-1: зум tele 7 → блоку zoom = 1, камері 0.9 не йде", zFz != null && Math.abs(zFz - 1.0) < 0.02 && since(0, 9) == 0, "zoom=$zFz 0.9=${since(0, 9)}")
     udp(P, hx("81 01 04 07 00 FF"), 2); Thread.sleep(500)
+    // старий блок (прошивка 1–2) власної швидкості від моста не знає: як і раніше, діє «Швидкість» програми, 60 %
+    get("/api/mockfz?fw=2&ver="); check("FZ-1 із прошивкою 2: програма бачить стару прошивку", waitFor(7000) { st.fz.fw == 2 }, st.head.fz.toString().take(200))
+    get("/api/mockhead?clear=1"); t0 = System.currentTimeMillis()
+    udp(P, hx("81 01 04 08 27 FF"), 2); udp(P, hx("81 01 04 07 27 FF"), 2); Thread.sleep(650)
+    val oF = lastMv("focus"); val oZ = lastMv("zoom")
+    check("FZ-1 із прошивкою 2: фокус і зум — 100 % × «Швидкість» 60 % = 0.6", oF != null && oZ != null && Math.abs(oF - 0.6) < 0.03 && Math.abs(oZ - 0.6) < 0.03, "focus=$oF zoom=$oZ")
+    udp(P, hx("81 01 04 08 00 FF"), 2); udp(P, hx("81 01 04 07 00 FF"), 2); Thread.sleep(500)
+    get("/api/mockfz?fw=3&ver=3.0.0"); check("FZ-1: блок знову з прошивкою 3", waitFor(7000) { st.fz.fw == 3 })
 
     // перемикачі «з камери»: фокус — є (в об’єктива є електроніка), зум — лише з моторним зумом (тут вказано вручну)
     check("є вибір фокуса; вибору зуму немає — за назвою об’єктив без моторного зуму", st.lens.focusChoice && !st.lens.zoomChoice && st.lens.focusByFz && st.lens.zoomByUnit)
@@ -672,6 +796,8 @@ private fun partB() {
     udp(P, hx("81 01 04 08 27 FF"), 2); Thread.sleep(500); udp(P, hx("81 01 04 08 00 FF"), 2); Thread.sleep(300)
     check("FZ-1 немає: фокус far → кроки камері", since(0, 0) >= 2, "${since(0, 0)}")
 
+    }
+    if (want("pre")) run {
     // 7. пресети: виклик — завжди; збереження — лише за вимикачем
     val ev0 = link.events.size
     check("лік за замовчуванням з 1: пресет N — програма N", link.presetBase == 1)
@@ -782,6 +908,8 @@ private fun partB() {
         quit(); get("/api/ptz/loop?on=0"); get("/api/ptz/point?bank=6&op=clear"); Thread.sleep(300); st.toast = null
     }
 
+    }
+    if (want("dog")) run {
     // 8. автостоп: пульт замовк — голова зупиняється через заданий час; повтор команди цей час не скорочує (08.12.2026:
     // пульт повторив команду, тримав ручку — а рух обривався за 2 с)
     link.setDog(1)
@@ -818,6 +946,8 @@ private fun partB() {
     // 9. команда під час обриву зв’язку з мостом не їде, а «стоп» — проходить
     // (імітатор не вимикаємо: це перевірено окремо у вигляді «міст не в мережі» в PtzLink.apply)
 
+    }
+    if (want("ndi")) run {
     // 9б. NDI PTZ: пульт шле XML через джерело NDI (тут — підставний помічник): рух, зум, фокус, діафрагма, баланс, пресети
     val fake = object : NdiPtzBackend {
         @Volatile var l: NdiPtzListener? = null; @Volatile var on = false
@@ -930,6 +1060,8 @@ private fun partB() {
     RtspHost.backend = null
     check("вимкнено: голова зупинена", get("/api/ptz").contains("\"active\":false"), get("/api/ptz").take(160))
     println("  у журналі PtzLink рядків: ${link.events.size}; приймач: ${link.received}")
+    }
+    if (link.opened.isNotEmpty()) link.switchOn(false)
 }
 
 // ------------------------------------------------------------------------------------------------ Д. картинка пульту через помічника
@@ -986,11 +1118,10 @@ private fun partCarrier() {
 }
 
 fun main() {
-    partA()
-    partNdi()
-    partOnvif()
-    partB()
-    partCarrier()
+    val part = System.getProperty("bmpcc.part") ?: "abc"                 // a — розбір без моста, b — ланцюг до імітатора, c — справжній помічник захвату
+    if ("a" in part) { partA(); partNdi(); partOnvif() }
+    if ("b" in part) partB()
+    if ("c" in part) partCarrier()
     println("\nперевірок: $checks, помилок: $failures")
     exitProcess(if (failures == 0) 0 else 1)
 }

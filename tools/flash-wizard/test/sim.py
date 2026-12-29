@@ -33,7 +33,7 @@ class Nano(Board):
         s.gen += 1; s.mode = "run"
         for n, img in s.apps.items():
             if bytes(s.fl[:len(img)]) == img:
-                t = "FZ-1 fw%d cfg %s nrf=%d oled=%d\r\n" % (s.wrong or n, s.cfg, s.nrf, s.oled); s.later(s.start, lambda: s.say(t.encode())); return
+                t = "FZ-1 fw%d cfg %s nrf=%d oled=%d%s\r\n" % (s.wrong or n, s.cfg, s.nrf, s.oled, " ver=%d.0.0" % n if n > 2 else ""); s.later(s.start, lambda: s.say(t.encode())); return
     def feed(s, b):
         with s.lock:
             if s.dead or s.mute or s.mode != "boot" or s.baud != s.speed: return

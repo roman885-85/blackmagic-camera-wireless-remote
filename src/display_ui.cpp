@@ -14,6 +14,8 @@
 #include "camera_control.h"
 #include "camera_extras.h"
 #include "camera_store.h"
+#include "fz.h"
+#include "version.h"
 #include "ptz.h"
 #include "camera_state.h"
 #include "config.h"
@@ -80,6 +82,17 @@ static Snap N;
 static uint32_t s_snapT = 0;
 // Копія без «переміщення»: String::move у ядрі Arduino падає (memmove з nullptr), якщо тимчасовий рядок лишився
 // порожнім через нестачу пам’яті (01.12.2026: LoadProhibited тут, у N.mac = WiFi.macAddress(), під потоком запитів).
+// Блок FZ-1 очима екрана: 0 — немає, 1 — фокус і зум, 2 — лише фокус, 3 — лише зум, 4 — у завантажувачі
+static uint8_t s_fzNow = 0, s_fzTold = 0; static bool s_fzUpd = false; static uint32_t s_fzSince = 0;
+static uint8_t fzSeen() {
+  const fz::State& f = fz::state();
+  if (!f.present) return 0;
+  if (f.boot.on) return 4;
+  return f.info.got ? 1 + (f.info.mode > 2 ? 0 : f.info.mode) : f.st.at && f.st.b[8] < 3 ? 1 : s_fzNow == 4 ? 0 : s_fzNow;   // прошивка 1–2 режиму не має
+}
+static const char* fzMode(uint8_t m) {
+  return m == 2 ? TX("лише фокус", "focus only") : m == 3 ? TX("лише зум", "zoom only") : m == 4 ? TX("чекає на прошивку", "waiting for firmware") : TX("фокус і зум", "focus and zoom");
+}
 static void put(String& dst, const String& src) { if (src.c_str() && dst != src) dst = src; }
 static void put(String& dst, const char* src) { if (src && strcmp(dst.c_str() ? dst.c_str() : "", src) != 0) dst = src; }
 static void updateSnap() {
@@ -106,10 +119,8 @@ static void updateSnap() {
 
 // ============================================================ страницы, кнопки, состояние
 enum class Page { Splash, Main, Menu, Lens, Settings, Info, WifiStatus, WifiList, Entry, Pin, Calib, Help };
-static Page s_page = Page::Splash, s_prev = Page::Splash;
-static uint32_t s_pageT0 = 0, s_splashT0 = 0;
-static int s_tdx = 0, s_tdy = 0;
-static const uint32_t TRANS_MS = 300;
+static Page s_page = Page::Splash;
+static uint32_t s_pageT0 = 0, s_splashT0 = 0;              // коли відкрито сторінку (бігучі рядки спершу стоять)
 
 enum : uint16_t {
   B_NONE = 0, B_REC, B_AF, B_AIRIS, B_MENU, B_ISO_M, B_ISO_P, B_SH_M, B_SH_P, B_WB_M, B_WB_P, B_IR_M, B_IR_P, B_BACK,
@@ -152,7 +163,7 @@ static const Btn SET_ROWS[] = {
   {4, SET_Y0 + 4 * SET_H, 312, SET_H - 2, B_S_SPL}, {4, SET_Y0 + 5 * SET_H, 312, SET_H - 2, B_S_CAL},
   {4, SET_Y0 + 6 * SET_H, 312, SET_H - 2, B_S_LANG},
 };
-static const Btn INFO_BTNS[] = {{4, 190, 154, 44, B_I_FORGET}, {162, 190, 154, 44, B_I_REBOOT}, {4, 30, 312, 20, B_I_NAME}};
+static const Btn INFO_BTNS[] = {{4, 190, 154, 44, B_I_FORGET}, {162, 190, 154, 44, B_I_REBOOT}, {4, 25, 312, 20, B_I_NAME}};
 static const Btn WSTAT_BTNS[] = {{4, 188, 154, 48, B_W_NETS}, {162, 188, 154, 48, B_W_FORGET}};
 static const Btn NET_BTNS[] = {{2, 200, 60, 36, B_N_UP}, {66, 200, 60, 36, B_N_DOWN}, {130, 200, 60, 36, B_N_SCAN}, {194, 200, 124, 36, B_N_OTHER}};
 static const int NL_ROWS = 5, NL_Y = 28, NL_H = 32, NL_P = 34;
@@ -188,14 +199,21 @@ static uint32_t s_lastTouch = 0;
 static volatile int g_otaPct = -1;     // ход обновления по Wi-Fi (−1 — не идёт)
 static bool s_confirm = false; static String s_confirmText; static void (*s_confirmAct)() = nullptr; static uint32_t s_confirmT0 = 0;
 
-static void go(Page p, int dx, int dy) {
-  ui::wantLayer();                                                    // другий шар для перетікання — заздалегідь
-  s_prev = s_page; s_page = p; s_tdx = dx; s_tdy = dy; s_pageT0 = millis();
-  s_snapT = 0;
+static bool readRaw(int32_t& rx, int32_t& ry);
+static void helpReady();
+static bool touchDown() { int32_t x, y; return readRaw(x, y); }
+// Перейти на сторінку: dir > 0 — вперед (заходить справа), < 0 — назад (зліва). Рух виконує сама панель (ui::slide).
+static void go(Page p, int dir) {
+  const uint32_t now = millis();
+  s_page = p; s_pageT0 = now; s_snapT = 0;
+  if (p == Page::Help) helpReady();                                   // розбити текст на рядки до руху, а не посеред нього
+  if (s_msgUntil && now < s_msgUntil) {                               // підказка дочекається кінця переходу й виїде знову
+    const uint32_t left = s_msgUntil - now;
+    s_msgT0 = now + 360; s_msgUntil = s_msgT0 + (left < 1500 ? 1500 : left);
+  }
+  ui::slide(dir, touchDown);
   ui::requestFrame();
 }
-static float transT(uint32_t now) { return smooth((now - s_pageT0) / (float)TRANS_MS); }
-static bool transActive(uint32_t now) { return now - s_pageT0 < TRANS_MS; }
 
 void uiShowMessage(const char* msg) {
   strlcpy(s_msg, msg, sizeof(s_msg));
@@ -259,13 +277,13 @@ static bool calCompute() {
   for (int k = 0; k < 3; k++) { s_cal[k] = (float)ox[k]; s_cal[3 + k] = (float)oy[k]; }
   return true;
 }
-static void calStart() { s_calStep = s_calN = s_calCnt = 0; s_calSx = s_calSy = 0; go(Page::Calib, 0, 1); }
+static void calStart() { s_calStep = s_calN = s_calCnt = 0; s_calSx = s_calSy = 0; go(Page::Calib, 1); }
 static void calFinish() {
   if (calCompute()) {
     s_calValid = true;
     Preferences p; p.begin("touch", false); p.putBytes("cal", s_cal, sizeof(s_cal));
     uiShowMessage(TX("Сенсор відкалібровано", "Touch calibrated"));
-    go(Page::Main, 0, -1);
+    go(Page::Main, -1);
   } else {
     uiShowMessage(TX("Не влучили — торкніться хрестиків ще раз", "Missed — touch the crosses again"));
     s_calStep = 0;
@@ -333,9 +351,9 @@ static void buildKeys() {
 static void entryStart(Entry e, Page back) {
   s_entry = e; s_entryBack = back; s_text[0] = 0; s_show = true; s_shift = 0; s_sym = 0; s_cand = s_stable = s_hi = B_NONE;
   buildKeys();
-  go(Page::Entry, 1, 0);
+  go(Page::Entry, 1);
 }
-static void connectTo(const char* ssid, const char* pass) { wifiSave(String(ssid), String(pass)); go(Page::WifiStatus, 1, 0); }
+static void connectTo(const char* ssid, const char* pass) { wifiSave(String(ssid), String(pass)); go(Page::WifiStatus, 1); }
 
 // ============================================================ значения главного экрана
 struct Vals { String status, iso, sh, wb, ir; };
@@ -409,7 +427,7 @@ static void textFit(Canvas& cv, const String& s, int x, int y, int w, uint8_t fo
   g_marquee = true;
   const int over = tw - w + 6;
   const uint32_t move = (uint32_t)over * 1000 / 30, cycle = 1500 + move + 1200 + move;
-  const uint32_t p = millis() % cycle;
+  const uint32_t p = (ui::frameMs() - s_pageT0) % cycle;
   float k = 0;
   if (p < 1500) k = 0;
   else if (p < 1500 + move) k = smooth((p - 1500) / (float)move);
@@ -474,7 +492,17 @@ static void drawMain(Canvas& cv, uint32_t now) {
   const float k = ph < 250 ? easeOut(ph / 250.0f) : 1.0f;
   cv.text(phase < 3200 ? N.name : N.ip, 314, 12 + (int)((1 - k) * 14), 2, mix(bar, C_WHITE, 0.85f * k), MR_DATUM);
   const int rw = max(cv.textW(N.name.c_str(), 2), cv.textW(N.ip.c_str(), 2));
-  textFit(cv, V.status, 32, 12, 314 - rw - 12 - 32, 2, C_WHITE, ML_DATUM);
+  int right = 314 - rw - 10;
+  if (s_fzNow) {                                                    // блок FZ-1 на зв’язку: «FZ-1»; коли працює одна вісь — «Ф» чи «З»
+    const fz::State& f = fz::state();
+    const bool bad = s_fzNow == 4 || (f.st.at && !(f.st.b[2] & 64));   // у завантажувачі або без живлення моторів
+    const char* t = s_fzNow == 2 ? TX("FZ-1 Ф", "FZ-1 F") : s_fzNow == 3 ? TX("FZ-1 З", "FZ-1 Z") : "FZ-1";
+    const int cw = cv.textW(t, 2) + 12;
+    cv.round(right - cw, 3, cw, 18, 8, bad ? C_ORANGE : mix(bar, C_WHITE, 0.24f));
+    cv.text(t, right - cw / 2, 12, 2, C_WHITE, MC_DATUM);
+    right -= cw + 6;
+  }
+  textFit(cv, V.status, 32, 12, right - 2 - 32, 2, C_WHITE, ML_DATUM);
 
   const bool rec = g_cam.recording;
   const Btn& rb = MAIN_BTNS[0];
@@ -580,22 +608,34 @@ static void drawSettings(Canvas& cv, uint32_t now) {
 }
 
 static String hms(uint32_t s) { char b[16]; snprintf(b, sizeof(b), "%02u:%02u:%02u", (unsigned)(s / 3600), (unsigned)((s / 60) % 60), (unsigned)(s % 60)); return b; }
+static String fzLine() {                                             // «3.0.0 · фокус і зум · 12,1 В»
+  if (!s_fzNow) return TX("не знайдено", "not found");
+  const fz::State& f = fz::state();
+  char b[80], v[16] = "";
+  if (f.info.got && s_fzNow != 4) snprintf(v, sizeof v, "%s · ", f.info.ver);
+  else if (f.st.at && s_fzNow != 4) snprintf(v, sizeof v, "fw%d · ", f.st.b[8]);
+  snprintf(b, sizeof b, "%s%s", v, fzMode(s_fzNow));
+  String s = b;
+  if (s_fzNow != 4 && f.st.at) s += (f.st.b[2] & 64) ? String(" · ") + String(f.st.b[7] / 10.0f, 1) + TX(" В", " V") : String(TX(" · немає 12 В", " · no 12 V"));
+  return s;
+}
 static void drawInfo(Canvas& cv, uint32_t now) {
   statusBar(cv, TX("Відомості", "Info"), C_NAVY, true);
   const ui::Stats st = ui::stats();
   const int tilePct = st.tilesTotal ? (int)(100.0f * st.tilesSent / st.tilesTotal) : 0;
-  const String rows[9][2] = {
+  const String rows[10][2] = {
     {TX("Ім’я", "Name"), N.name + TX("  › змінити", "  › rename")}, {TX("Адреса", "Address"), N.ip},
     {TX("Мережа", "Network"), N.sta.length() ? N.ssid + "  " + String(N.rssi) + " dBm" : String(TX("своя точка ", "own AP ")) + AP_SSID},
     {"MAC", N.mac}, {TX("Камера", "Camera"), N.model + (N.proto.length() ? "  v" + N.proto : String(""))},
     {TX("Зв’язок", "Link"), String(bleLabel(g_cam.ble)) + (N.cs == 0xFF ? String("") : String("  st=") + String(N.cs))},
-    {TX("Працює", "Uptime"), hms(now / 1000)},
+    {TX("Працює", "Uptime"), hms(now / 1000) + TX("  ·  версія ", "  ·  version ") + BRIDGE_VERSION},
     {TX("Система", "System"), String(N.heap / 1024) + TX(" КБ · ", " KB · ") + String(st.fps, 1) + TX(" кадр/с · плитки ", " fps · tiles ") + String(tilePct) + "%"},
     {TX("Голова", "PTZ head"), ptzPresent() ? String(ptzReady() ? TX("nRF24 є, готова", "nRF24 found, ready") : TX("nRF24 є, протокол ще не задано", "nRF24 found, protocol not set yet"))
                                             : String(TX("nRF24 не підключено (P3/P4)", "nRF24 not connected (P3/P4)"))},
+    {"FZ-1", fzLine()},
   };
-  for (int i = 0; i < 9; i++) {
-    const int y = 32 + i * 17;
+  for (int i = 0; i < 10; i++) {
+    const int y = 28 + i * 16;
     cv.text(rows[i][0], 8, y, 2, C_GRAY, TL_DATUM);
     textFit(cv, rows[i][1], 88, y, 226, 2, i == 0 ? C_YELLOW : C_WHITE, TL_DATUM);
   }
@@ -660,7 +700,7 @@ static void drawNetList(Canvas& cv, uint32_t now) {
 
 static String entryText() {
   String shown; const size_t n = strlen(s_text);
-  const bool recent = millis() - s_lastCharAt < 1000;
+  const bool recent = ui::frameMs() - s_lastCharAt < 1000;
   if (s_entry == Entry::Pass && !s_show) { for (size_t i = 0; i < n; i++) shown += (i + 1 == n && recent) ? s_text[i] : '*'; } else shown = s_text;
   return shown;
 }
@@ -830,6 +870,7 @@ static void buildHelp() {
   while (*p) {
     const char* e = strchr(p, '\n');
     String ln = e ? String(p).substring(0, e - p) : String(p);
+    ln.replace("{key}", wifiKey());                                   // пароль своєї точки — той, що діє зараз
     if (ln.startsWith("# ")) flush(ln.substring(2), true);
     else if (ln.length()) flush(ln, false);
     if (!e) break;
@@ -839,8 +880,9 @@ static void buildHelp() {
   s_helpLang = S.lang;
 }
 static float helpMax() { const int view = 240 - 30; return s_helpH > view ? (float)(s_helpH - view + 8) : 0.0f; }
+static void helpReady() { if (s_helpLang != S.lang) buildHelp(); }
 static void drawHelp(Canvas& cv, uint32_t now) {
-  if (s_helpLang != S.lang) buildHelp();
+  helpReady();
   for (const HLine& l : s_help) {
     const int y = 30 + l.y - (int)s_helpScroll;
     if (y < 8 || y > 240) continue;
@@ -874,26 +916,11 @@ static void drawPage(Canvas& cv, Page p, uint32_t now) {
 }
 
 static void renderScene(Canvas& cv) {
-  const uint32_t now = millis();
+  const uint32_t now = ui::frameMs();
   cv.fill(C_BLACK);
   if (s_page == Page::Splash) { drawSplash(cv, now - s_splashT0); return; }
-  if (transActive(now)) ui::wantLayer();
-  if (transActive(now) && cv.hasLayer()) {
-    // Переход: короткий сдвиг (26 px) + перетекание страниц. Полный сдвиг на ширину экрана перекашивал картинку:
-    // кадр уходит на экран полосами ~30 мс, нижние полосы отставали от верхних.
-    const float t = transT(now);
-    const int D = 26;
-    cv.offset(-(int)(s_tdx * D * t), -(int)(s_tdy * D * t));
-    drawPage(cv, s_prev, now);
-    cv.layerBegin();
-    cv.offset((int)(s_tdx * D * (1 - t)), (int)(s_tdy * D * (1 - t)));
-    drawPage(cv, s_page, now);
-    cv.layerBlend((uint8_t)(32 * t + 0.5f));
-    cv.offset(0, 0);
-  } else {
-    drawPage(cv, s_page, now);
-  }
-  if (s_msgUntil && now < s_msgUntil && s_page != Page::Entry && s_page != Page::Calib) {   // подсказка выезжает сверху и уезжает
+  drawPage(cv, s_page, now);
+  if (s_msgUntil && (int32_t)(now - s_msgT0) >= 0 && now < s_msgUntil && s_page != Page::Entry && s_page != Page::Calib) {   // подсказка выезжает сверху и уезжает
     const float in = easeOut((now - s_msgT0) / 220.0f), out = easeOut((s_msgUntil - now) / 220.0f);
     const float k = in < out ? in : out;
     const int y = 28 - (int)((1 - k) * 34);
@@ -901,13 +928,15 @@ static void renderScene(Canvas& cv) {
     cv.roundLine(10, y, 300, 26, 8, C_ORANGE);
     textFit(cv, String(s_msg), 18, y + 13, 284, 2, C_WHITE, MC_DATUM);
   }
-  if (g_otaPct >= 0) {                                              // обновление прошивки по Wi-Fi
+  const bool fzUpd = g_otaPct < 0 && fz::updating();
+  const int pct = fzUpd ? fz::updPct() : (int)g_otaPct;
+  if (pct >= 0) {                                                   // оновлення: свого по Wi-Fi або блока FZ-1 по радіо
     cv.rect(0, 0, W, H, C_BLACK);
-    cv.text(TX("Оновлення прошивки", "Firmware update"), 160, 92, 4, C_WHITE, MC_DATUM);
+    cv.text(fzUpd ? TX("Оновлення FZ-1", "FZ-1 update") : TX("Оновлення моста", "Bridge update"), 160, 92, 4, C_WHITE, MC_DATUM);
     cv.round(40, 124, 240, 14, 7, C_DIM);
-    cv.round(40, 124, 14 + 226 * g_otaPct / 100, 14, 7, C_ON);
-    cv.text(String(g_otaPct) + "%", 160, 158, 4, C_WHITE, MC_DATUM);
-    cv.text(TX("Не вимикайте живлення", "Do not power off"), 160, 190, 2, C_GRAY, MC_DATUM);
+    cv.round(40, 124, 14 + 226 * pct / 100, 14, 7, C_ON);
+    cv.text(String(pct) + "%", 160, 158, 4, C_WHITE, MC_DATUM);
+    cv.text(fzUpd ? TX("Не вимикайте міст і FZ-1", "Do not power off the bridge or FZ-1") : TX("Не вимикайте живлення", "Do not power off"), 160, 190, 2, C_GRAY, MC_DATUM);
     return;
   }
   if (s_confirm) {                                                  // диалог подтверждения растёт из центра
@@ -970,14 +999,14 @@ static void entryPress(uint16_t id) {
     case B_T_BKSP: if (n) s_text[n - 1] = 0; break;
     case B_T_SPACE: if (n < maxLen) { s_text[n] = ' '; s_text[n + 1] = 0; s_lastCharAt = millis(); } break;
     case B_T_SHOW: s_show = !s_show; break;
-    case B_T_CANCEL: go(s_entryBack, -1, 0); break;
+    case B_T_CANCEL: go(s_entryBack, -1); break;
     case B_T_OK:
       if (s_entry == Entry::Ssid) {
         if (!n) { uiShowMessage(TX("Введіть назву мережі", "Enter the network name")); break; }
         strlcpy(s_entrySsid, s_text, sizeof(s_entrySsid)); entryStart(Entry::Pass, Page::WifiList);
       } else if (s_entry == Entry::Name) {
         if (!n) { uiShowMessage(TX("Ім’я не може бути порожнім", "Name cannot be empty")); break; }
-        wifiSetName(String(s_text)); uiShowMessage(TX("Збережено. Перезавантажте міст", "Saved. Reboot to apply the new name")); go(s_entryBack, -1, 0);
+        wifiSetName(String(s_text)); uiShowMessage(TX("Збережено. Перезавантажте міст", "Saved. Reboot to apply the new name")); go(s_entryBack, -1);
       } else if (n > 0 && n < 8) uiShowMessage(TX("Пароль: щонайменше 8 символів", "Password: 8 characters or more"));
       else connectTo(s_entrySsid, s_text);
       break;
@@ -991,17 +1020,17 @@ static void onPress(uint16_t id) {
     case B_REC: ok = camRecordToggle(); break;
     case B_AF: ok = camAutoFocus(); break;
     case B_AIRIS: ok = camAutoIris(); break;
-    case B_MENU: go(Page::Menu, 1, 0); break;
+    case B_MENU: go(Page::Menu, 1); break;
     case B_ISO_M: ok = camIsoStep(-1); break; case B_ISO_P: ok = camIsoStep(+1); break;
     case B_SH_M: ok = camShutterStep(-1); break; case B_SH_P: ok = camShutterStep(+1); break;
     case B_WB_M: ok = camWbStep(-1); break; case B_WB_P: ok = camWbStep(+1); break;
     case B_IR_M: ok = camIrisStep(-1); break; case B_IR_P: ok = camIrisStep(+1); break;
-    case B_BACK: go(s_page == Page::Menu ? Page::Main : s_page == Page::WifiList ? Page::WifiStatus : Page::Menu, -1, 0); break;
-    case B_M_LENS: go(Page::Lens, 1, 0); break;
-    case B_M_WIFI: go(Page::WifiStatus, 1, 0); break;
-    case B_M_SET: go(Page::Settings, 1, 0); break;
-    case B_M_INFO: go(Page::Info, 1, 0); break;
-    case B_M_HELP: go(Page::Help, 1, 0); break;
+    case B_BACK: go(s_page == Page::Menu ? Page::Main : s_page == Page::WifiList ? Page::WifiStatus : Page::Menu, -1); break;
+    case B_M_LENS: go(Page::Lens, 1); break;
+    case B_M_WIFI: go(Page::WifiStatus, 1); break;
+    case B_M_SET: go(Page::Settings, 1); break;
+    case B_M_INFO: go(Page::Info, 1); break;
+    case B_M_HELP: go(Page::Help, 1); break;
     case B_L_FM2: ok = camFocusStep(-0.1f); break; case B_L_FM1: ok = camFocusStep(-0.02f); break;
     case B_L_AF: ok = camAutoFocus(); break;
     case B_L_FP1: ok = camFocusStep(0.02f); break; case B_L_FP2: ok = camFocusStep(0.1f); break;
@@ -1016,7 +1045,7 @@ static void onPress(uint16_t id) {
     case B_I_NAME: entryStart(Entry::Name, Page::Info); break;
     case B_I_FORGET: confirmAsk(TX("Забути сполучення з камерою?", "Forget the camera pairing?"), [] { cameraForgetPairing(); uiShowMessage(TX("Сполучення скинуто", "Pairing cleared")); }); break;
     case B_I_REBOOT: confirmAsk(TX("Перезавантажити міст?", "Reboot the bridge?"), [] { ESP.restart(); }); break;
-    case B_W_NETS: startScan(); go(Page::WifiList, 1, 0); break;
+    case B_W_NETS: startScan(); go(Page::WifiList, 1); break;
     case B_W_FORGET: if (wifiSavedSsid().length()) confirmAsk(TX("Забути збережену мережу?", "Forget the saved network?"), [] { wifiForget(); }); break;
     case B_N_UP: s_listTarget = max(0.0f, (s_listTarget >= 0 ? s_listTarget : s_listScroll) - 4 * NL_P); break;
     case B_N_DOWN: s_listTarget = min(listMax(), (s_listTarget >= 0 ? s_listTarget : s_listScroll) + 4 * NL_P); break;
@@ -1057,14 +1086,36 @@ static float* s_scroll = nullptr; static float (*s_scrollMax)() = nullptr;
 static bool hasBack() { return s_page != Page::Main && s_page != Page::Pin && s_page != Page::Entry && s_page != Page::Calib; }
 
 static void freeHelp();
+// FZ-1 з’явився, зник або змінив режим роботи — кажемо на будь-якому екрані; так само — чим скінчилося його оновлення
+static void fzWatch(uint32_t now) {
+  const bool upd = fz::updating();
+  if (s_fzUpd && !upd) {
+    char b[96];
+    if (fz::updPhase() == fz::U_DONE) { snprintf(b, sizeof b, TX("FZ-1 оновлено: %s", "FZ-1 updated: %s"), fz::state().info.ver); uiShowMessage(b); s_fzTold = fzSeen(); }
+    else if (fz::updPhase() == fz::U_FAIL) uiShowMessage(TX("FZ-1 не оновлено — спробуйте ще раз", "FZ-1 not updated — try again"));
+  }
+  s_fzUpd = upd;
+  if (upd) return;
+  const uint8_t m = fzSeen();
+  if (m != s_fzNow) { s_fzNow = m; s_fzSince = now; }
+  if (m == s_fzTold || now - s_fzSince < (m ? 300 : 0) || s_page == Page::Splash || s_page == Page::Entry || s_page == Page::Calib) return;
+  char b[96];
+  if (!m) snprintf(b, sizeof b, "%s", TX("FZ-1: зв’язок втрачено", "FZ-1: connection lost"));
+  else snprintf(b, sizeof b, s_fzTold && s_fzTold != 4 ? "FZ-1: %s" : TX("FZ-1 на зв’язку: %s", "FZ-1 connected: %s"), fzMode(m));
+  s_fzTold = m;
+  uiShowMessage(b);
+}
+static volatile int8_t s_goTo = -1;                                    // /api/ui?go= — сторінка, яку просять ззовні
 static uint32_t tick(uint32_t now) {
   if (now - s_snapT > 400) { s_snapT = now; updateSnap(); }
-  if (s_page != Page::Help && !transActive(now)) freeHelp();          // довідку пішли — рядки звільнити
+  fzWatch(now);
+  if (s_goTo >= 0) { const Page p = (Page)s_goTo; s_goTo = -1; if (p == Page::WifiList) startScan(); go(p, 1); }
+  if (s_page != Page::Help) freeHelp();                               // з довідки пішли — рядки звільнити
   if (s_page == Page::Splash) {                                       // заставка: подсветка плавно разгорается, касания игнорируются
     ui::setBrightness((uint8_t)(S.bright * smooth((now - s_splashT0) / 450.0f)));
     if (now - s_splashT0 >= 4000) {
       s_curBright = S.bright; s_tickerT0 = now;
-      if (!s_calValid) calStart(); else go(Page::Main, 0, 1);
+      if (!s_calValid) calStart(); else go(Page::Main, 1);
     }
     return 28;
   }
@@ -1074,9 +1125,9 @@ static uint32_t tick(uint32_t now) {
   if (touched) s_lastTouch = now;
   // PIN камери: вікно відкривається з будь-якої сторінки, крім введення тексту, списку мереж і калібрування; екран прокидається
   if (g_cam.ble == BleState::WaitingPin && s_page != Page::Pin && s_page != Page::Entry && s_page != Page::Calib && s_page != Page::WifiList && !s_confirm) {
-    s_pin[0] = 0; s_lastTouch = now; go(Page::Pin, 0, 1);
+    s_pin[0] = 0; s_lastTouch = now; go(Page::Pin, 1);
   }
-  else if (g_cam.ble != BleState::WaitingPin && s_page == Page::Pin) { s_pin[0] = 0; go(Page::Main, 0, -1); }
+  else if (g_cam.ble != BleState::WaitingPin && s_page == Page::Pin) { s_pin[0] = 0; go(Page::Main, -1); }
 
   if (s_page == Page::Calib) calibTouch(now);
   else if (s_page == Page::Entry) {                                   // клавиатура: подсветка под пальцем, ввод при ОТПУСКАНИИ
@@ -1146,7 +1197,7 @@ static uint32_t tick(uint32_t now) {
   if (barTarget != s_barTo) { s_barFrom = mix(s_barFrom, s_barTo, smooth((now - s_barT0) / 350.0f)); s_barTo = barTarget; s_barT0 = now; }
 
   // ---- анимации: нажатия гаснут, переключатели едут, подсветка тускнеет без касаний
-  bool anim = transActive(now) || (s_msgUntil && now < s_msgUntil + 50) || (s_confirm && now - s_confirmT0 < 400) || (now - s_barT0 < 400);
+  bool anim = fz::updating() || (s_msgUntil && now < s_msgUntil + 50) || (s_confirm && now - s_confirmT0 < 400) || (now - s_barT0 < 400);
   for (int i = 0; i < 16; i++) if (pressId[i]) { if (s_held != pressId[i]) pressV[i] -= 0.13f; if (pressV[i] <= 0) { pressV[i] = 0; pressId[i] = 0; } else anim = true; }
   const float tgtT[3] = {S.flip ? 1.0f : 0.0f, S.invert ? 1.0f : 0.0f, S.splash ? 1.0f : 0.0f};
   for (int i = 0; i < 3; i++) { if (fabsf(tgtT[i] - s_tgl[i]) > 0.01f) { s_tgl[i] += (tgtT[i] - s_tgl[i]) * 0.35f; anim = true; } else s_tgl[i] = tgtT[i]; }
@@ -1199,6 +1250,6 @@ bool uiDebugGo(const String& name) {
   if (name == "splash") { s_splashT0 = now; s_page = Page::Splash; ui::requestFrame(); return true; }
   struct { const char* n; Page p; } map[] = {{"main", Page::Main}, {"menu", Page::Menu}, {"lens", Page::Lens}, {"settings", Page::Settings}, {"help", Page::Help},
                                              {"info", Page::Info}, {"wifi", Page::WifiStatus}, {"list", Page::WifiList}};
-  for (auto& m : map) if (name == m.n) { if (m.p == Page::WifiList) startScan(); go(m.p, 1, 0); return true; }
+  for (auto& m : map) if (name == m.n) { s_goTo = (int8_t)m.p; return true; }   // виконає tick: сторінку міняє лише задача екрана
   return false;
 }

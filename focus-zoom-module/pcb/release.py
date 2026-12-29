@@ -3,13 +3,13 @@
 """заводська плата FZ-1 — готовий набір: python3 -B release.py <куди> [--folder папка]
 Архіви gerber, креслення, KiCad, знімки, інструкція 8 двома мовами, README; 3D-моделі — другим архівом (разом більше 30 МіБ). --folder — усе просто папкою."""
 import os, sys, zipfile, hashlib, shutil, subprocess
-H = os.path.dirname(os.path.abspath(__file__)); NAME, DATE = "FZ-1-zavodska-plata-2026-12-28-v7", ("28.12.2026", "28 Dec 2026")
+H = os.path.dirname(os.path.abspath(__file__)); NAME, DATE = "FZ-1-zavodska-plata-2026-12-29-v8", ("29.12.2026", "29 Dec 2026")
 UK = """FZ-1 — ЗАВОДСЬКА ПЛАТА ЗАМІСТЬ МАКЕТНОЇ
 Українською — тут, English — below.
 
-Випуск 7 від %s. Самі плати ті самі, що у випуску 1: змінилися корпус блока й інструкція 8.
+Випуск 8 від %s. Плати й архіви для фабрики ті самі, що у випуску 7: уже завантажене замовлення міняти не треба. Оновлено лише інструкцію 8.
 
-Дві плати на вибір. Кожна стає на місце макетної плати (19) у тому самому блоці керування: модулі, корпус і прошивка ті самі. Підходять обидва корпуси блока: новий (випуск 7) і попередній. Варіант із макетною платою лишається.
+Дві плати на вибір. Кожна стає на місце макетної плати (19) у тому самому блоці керування: модулі, корпус і прошивка ті самі. Підходять обидва корпуси блока: новий (від випуску 7) і попередній. Варіант із макетною платою лишається.
 
 PCB-2 — двостороння (53). Радимо всім, хто замовляє на фабриці: отвори з металом, перемичок немає, дрібні деталі може поставити фабрика.
 PCB-1 — одностороння (54). Для тих, хто робить плату сам або не може замовити двосторонню.
@@ -36,9 +36,9 @@ kicad — вихідні проєкти для KiCad 10.
 """ % DATE[0]
 EN = """FZ-1 — FACTORY BOARD INSTEAD OF THE PERFBOARD
 
-Issue 7 of %s. The boards are the same as in issue 1; the control box and instruction 8 have changed.
+Issue 8 of %s. The boards and the archives for the factory are the same as in issue 7: an order you have already uploaded does not have to be changed. Only instruction 8 has been updated.
 
-Two boards to choose from. Either one takes the place of the perfboard (19) in the same control box: the modules, box and firmware are the same. Both control boxes fit: the new one (issue 7) and the previous one. The perfboard variant stays.
+Two boards to choose from. Either one takes the place of the perfboard (19) in the same control box: the modules, box and firmware are the same. Both control boxes fit: the new one (since issue 7) and the previous one. The perfboard variant stays.
 
 PCB-2, two-layer (53). Recommended for anyone ordering from a factory: plated holes, no wire links, and the factory can fit the small parts.
 PCB-1, single-sided (54). For those who make the board themselves or cannot order a two-layer one.
@@ -81,7 +81,7 @@ def files(tmp):
     return W
 def pack(p, top, W, text):
     with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        if text: i = zipfile.ZipInfo(top + "/ПРОЧИТАЙТЕ — README.txt", (2026, 12, 28, 12, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, text)
+        if text: i = zipfile.ZipInfo(top + "/ПРОЧИТАЙТЕ — README.txt", (2026, 12, 29, 12, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, text)
         for k, v in W.items(): i = zipfile.ZipInfo.from_file(v, top + "/" + k); i.compress_type = zipfile.ZIP_STORED if v.endswith((".jpg", ".zip")) else zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, open(v, "rb").read())
     with zipfile.ZipFile(p) as z:
         assert z.testzip() is None

@@ -1,27 +1,53 @@
 # FZ-1 and the bridge — flashing
 
-How to write firmware into the FZ-1 control box and into the BMPCC bridge. A wizard does it all: one page that opens in a browser on Windows, Mac and Linux. No internet and nothing to install: the firmware is already inside.
+The bridge and the FZ-1 control box are updated from the BMPCC Control app without cables: the bridge over Wi-Fi, the box over the radio through the bridge. A USB cable and the flashing wizard are needed only to write the box for the first time, for a new bridge board and for recovery.
+
+| Device | The first time | After that |
+|---|---|---|
+| BMPCC bridge | an existing bridge: from the app over Wi-Fi; a new board: by USB cable, with the wizard | from the app or the bridge’s web page, over Wi-Fi |
+| FZ-1 control box | by USB cable, with the wizard (firmware 3) | from the app or the bridge’s web page, over the radio |
+| BMPCC Control app | install the new release | “Updates” tells that there is a newer one and opens the download page |
+
+## Updating from the app
+
+1. Switch on the bridge and the FZ-1 box. The box runs from 9–12 V or from USB, close to the bridge. The camera is not recording, the head stands still.
+2. BMPCC Control → **“Device”** → **“Updates”**. The card shows which version the bridge and the box have and which one the app carries.
+3. The first time the app asks for the **bridge key**: the password of the bridge’s own Wi-Fi access point (BMPCC-Bridge). It remembers it afterwards.
+4. **“Update all”**: the bridge first, then the box; or “Update” next to one device. Do not switch off the power.
+5. The bridge restarts and checks the new firmware for up to 20 seconds; if it does not work, the bridge returns to the previous one by itself. Sending to the box takes from a few seconds to a minute; the box shows “DO NOT POWER OFF”, a bar, then “DONE”.
+
+⚠ **The order matters: the bridge first, then the box.** A box with firmware 3 talks on its own radio channel (82), and a bridge with firmware older than 2.2.13 does not see it.
+
+- The power went off during the transfer? No harm done: when switched on, the box waits for the bridge (“WAITING FOR BRIDGE”) and takes the firmware again.
+- **From a file:** “From a file…”, the firmware of the bridge (`.bin`) or of the box (`.fz1`); the app works out by itself which one it is. The bridge’s web page has the same: “System” → “Updates”.
+- “Check online” looks for newer versions in the project’s GitHub repository. While the repository is private the app says so; updating from a file and from the firmware built into the app works without the internet.
+
+## The flashing wizard
+
+The wizard is one page that opens in a browser on Windows, Mac and Linux. No internet and nothing to install: the firmware is already inside.
 
 ⚠ The wizard was checked on a computer, with simulators of both boards. It has not been run on the real box and the real bridge yet. It sends the Nano the same commands that wrote firmware 1 on 8 Dec 2026.
 
-## What you need
+### What you need
 
 - A computer with Windows, macOS or Linux and **Google Chrome** or **Microsoft Edge**. Safari and Firefox cannot work with USB: they can only flash the bridge over Wi-Fi.
 - The file **`flashing-wizard.html`** from the releases page of the project on GitHub. The firmware is already in it.
 - For the box: a USB-C cable that carries data, not a charge-only one. The 9–12 V supply and the motors are not needed.
 - For the bridge: the same Wi-Fi network the bridge works in. A USB cable only for a new board or if the bridge does not start.
 
-## The firmware files
+### The firmware files
 
 | Device | Board | File | What it is |
 |---|---|---|---|
-| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw2-2026-12-25.hex` | firmware 2: menu in Ukrainian and English |
+| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3-2026-12-28.hex` | firmware 3 for writing over USB: menu in Ukrainian and English, then updates over the radio |
+| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3-2026-12-28.fz1` | the same firmware 3 for updating over the radio, “From a file…” |
+| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw2-2026-12-25.hex` | firmware 2, the previous one |
 | FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw1-2026-12-08.hex` | firmware 1: menu in Russian |
-| BMPCC bridge | ESP32-32E | `bmpcc-bridge-2.2.12.bin` | the latest; access point password `bmpcc-bridge` |
+| BMPCC bridge | ESP32-32E | `bmpcc-bridge-2.2.13.bin` | the latest; access point password `bmpcc-bridge` |
 
-Firmware 1 has been written into a real Nano. Firmware 2 and this build of the bridge firmware were only checked on a computer.
+Firmware 1 has been written into a real Nano. Firmware 2 and 3 and this build of the bridge firmware were only checked on a computer, on models of the boards.
 
-## Opening the wizard
+### Opening the wizard
 
 1. Double-click the wizard file. If it opens in a browser other than Chrome or Edge, right-click it → “Open with” → Chrome or Edge.
 2. Choose the language, Ukrainian or English, at the top of the page.
@@ -29,13 +55,13 @@ Firmware 1 has been written into a real Nano. Firmware 2 and this build of the b
 
 ![The first page of the wizard](wiz-start)
 
-## Flashing the FZ-1 box
+## Flashing the FZ-1 box by USB cable
 
 ![The USB-C socket is on the left end of the box](box-end-left)
 
 1. If the BMPCC bridge is plugged into this computer by cable, unplug it: it has the same USB chip. Close the Arduino IDE.
 2. Connect the box with the USB-C cable.
-3. In the wizard: **“FZ-1 box”** → “Write firmware 2” → “Next” → **“Choose the port”**.
+3. In the wizard: **“FZ-1 box”** → “Write firmware 3” → “Next” → **“Choose the port”**.
 4. The browser shows a window with a list of ports. Choose the row that says **USB Serial** or **CH340** and press “Connect”.
 5. The wizard asks the board what it is. If it is not a Nano, the wizard stops and writes nothing.
 6. Press **“Write”**. Writing and verifying take about half a minute; do not unplug the cable or close the page.
@@ -47,20 +73,22 @@ If the Nano is still on its own, without the board, the radio module and the scr
 
 ## After flashing
 
-- When the box is switched on, the screen shows “FIRMWARE 2”; menu → “INFO” shows the same number.
+- When the box is switched on, it shows a splash screen with a gear ring and “V3.0.0”; menu → “INFO” shows the same version.
+- At the bottom of the splash screen the box says what it has found: motors, radio, bridge. “BRIDGE OK” means there is a link; “RADIO OK” without the bridge means that the bridge is off or its firmware is older than 2.2.13.
+- Later updates come from the app, the cable is no longer needed.
 - Screen language: menu → **МОВА / LANGUAGE**, УКР or ENG.
 - The settings, the limits and the ring positions are kept.
 - Has the box never been switched on? Next is the first switch-on: instruction 1, sheet {@on}.
 
-**Going back to firmware 1** (menu in Russian): the same steps, in step 3 choose “Go back to firmware 1”. **Just looking** which firmware the box holds: “Only see what the box holds”; nothing is written.
+**Going back to a previous firmware**: the same steps, choose it in step 3. Firmware 1 and 2 work on the head’s channel, bridge 2.2.13 finds them by itself. **Just looking** which firmware the box holds: “Only see what the box holds”; nothing is written.
 
 ## Flashing the BMPCC bridge
 
-A new board needs a USB cable. After that, new firmware is written over Wi-Fi.
+A new board needs a USB cable. After that the bridge is updated from the app over Wi-Fi, see above.
 
 ⚠ Only when nothing is on air or recording: for about a minute there is no control of the camera and the head. While the camera is recording the wizard does not flash the bridge.
 
-**Over Wi-Fi, the usual way**
+**With the wizard over Wi-Fi**
 
 1. The computer must be in the same network as the bridge.
 2. **“BMPCC bridge”** → “Over Wi-Fi”, choose the firmware, “Next”.
@@ -97,10 +125,14 @@ On Ubuntu the program brltty may take the port: `sudo apt remove brltty`.
 | “The port is busy” | Close the Arduino IDE and the other tabs with this wizard |
 | “The board does not answer” | Press RESET on the Nano and at once “Try again”; check that the port of the box is chosen |
 | “The verification failed”, “The link to the board was lost” | Write again: writing can be repeated as often as you like |
-| “Written, but the box did not answer” | Look at the screen of the box. If it does not work, go back to firmware 1 |
+| “Written, but the box did not answer” | Look at the screen of the box. If it does not work, go back to the previous firmware |
 | “No ESP32 board answers” | Hold BOOT on the bridge board, press “Try again” and keep holding until an answer appears |
 | “The bridge does not answer” | Check the address and the network. A Mac may ask whether the browser may look for devices in the network: allow it |
-| “The bridge did not accept the password” | The firmware in the bridge has another password of the Wi-Fi access point: flash it by USB cable |
+| “The bridge did not accept the password”, “The bridge key is wrong” | The bridge has another password of its Wi-Fi access point: type that one or flash the bridge by USB cable |
+| The box shows “WAITING FOR BRIDGE”, the update does not go on | Switch on the bridge and bring it closer to the box. The bridge must have firmware 2.2.13 or newer |
+| The box shows “UPDATE FROM THE APP” | The box has no working program: “Device” → “Updates” → “Update” |
+| The box shows “NO RADIO - USE USB” | The box does not see its radio module: check the module {#nrf} or flash the box by USB cable |
+| After an update of the box the bridge does not see it | The bridge still has the old firmware: update the bridge |
 
 There is a “Log” at the bottom of the page: every step is written there and it can be copied.
 
@@ -110,7 +142,7 @@ There is a “Log” at the bottom of the page: every step is written there and 
 For the box on any system, with a command (avrdude comes with the Arduino IDE; `COM5` is your port; if it fails, the same at 115200):
 
 ```
-avrdude -C avrdude.conf -p m328p -c arduino -P COM5 -b 57600 -D -U flash:w:FZ1-fw2-2026-12-25.hex:i
+avrdude -C avrdude.conf -p m328p -c arduino -P COM5 -b 57600 -D -U flash:w:FZ1-fw3-2026-12-28.hex:i
 ```
 
 

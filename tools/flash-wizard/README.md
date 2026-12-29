@@ -8,7 +8,7 @@
 | Міст, по Wi-Fi | `POST /update` на адресу моста |
 | Блок FZ-1, кабелем USB | власний код: завантажувач Nano (STK500v1), 57 600 і 115 200, зі звірянням |
 
-Майстер розпізнає плату й не пише прошивку FZ-1 у міст чи навпаки.
+Майстер розпізнає плату й не пише прошивку FZ-1 у міст чи навпаки. Він потрібен для першого запису; далі міст і FZ-1 оновлює сама програма BMPCC Control.
 
 ## Зібрати
 
@@ -27,3 +27,5 @@ tools/flash-wizard/test/all.sh flashing-wizard.html         # потрібні G
 A single HTML file that writes firmware to the BMPCC bridge or the FZ-1 box. It works in Chrome and Edge on Windows, Mac and Linux, without the internet and without installing anything. The ready file is in the releases; how to use it is described in [“FZ-1 and the bridge — flashing”](../../focus-zoom-module/FLASHING.md).
 
 The commands above build it: first the bridge firmware, then the page itself from `wizard.json`, which lists the firmware files, their names and captions. The tests go through all the steps in both languages with simulators of the boards; no real board is touched.
+
+The wizard is for the first time; after that the BMPCC Control app updates the bridge and FZ-1 by itself.

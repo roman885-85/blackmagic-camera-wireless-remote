@@ -5,26 +5,32 @@
 #include <vector>
 #define TFT_BLACK 0x0000
 enum { TL_DATUM, TC_DATUM, TR_DATUM, ML_DATUM, MC_DATUM, MR_DATUM, BL_DATUM, BC_DATUM, BR_DATUM };
+#ifdef BMPCC_PANEL
+#include "../panel.h"                                          // модель панелі: розгортка, прокрутка, DMA, час
+#else
 struct TFT_eSPI {
+  void writecommand(uint8_t) {} void writedata(uint8_t) {} uint8_t readcommand8(uint8_t, uint8_t = 0) { return 0; }
   void init() {} void setRotation(int) {} void invertDisplay(bool) {} void fillScreen(int) {} void initDMA() {}
   void startWrite() {} void endWrite() {} void dmaWait() {} void pushImageDMA(int, int, int, int, uint16_t*) {}
   void readRect(int, int, int, int, uint16_t*) {}
 };
+#endif
 class TFT_eSprite {
  public:
   TFT_eSprite(TFT_eSPI*) {}
   void setColorDepth(int) {}
-  void* createSprite(int w, int h) { w_ = w; h_ = h; b_.assign((size_t)w * h, 0); return b_.data(); }
+  void* createSprite(int w, int h) { _iwidth = w; _iheight = h; b_.assign((size_t)w * h, 0); return b_.data(); }
+  void setViewport(int, int, int, int) {}
   void deleteSprite() { b_.clear(); }
   bool created() const { return !b_.empty(); }
   void* getPointer() { return b_.data(); }
-  int width() const { return w_; }
-  int height() const { return h_; }
+  int width() const { return _iwidth; }
+  int height() const { return _iheight; }
   static uint16_t sw(uint16_t c) { return (uint16_t)((c >> 8) | (c << 8)); }
-  void drawPixel(int x, int y, uint16_t c) { if (x >= 0 && y >= 0 && x < w_ && y < h_) b_[(size_t)y * w_ + x] = sw(c); }
-  uint16_t readPixel(int x, int y) const { return x >= 0 && y >= 0 && x < w_ && y < h_ ? sw(b_[(size_t)y * w_ + x]) : 0; }
-  void fillRect(int x, int y, int w, int h, uint16_t c) { for (int j = max(y, 0); j < min(y + h, h_); j++) for (int i = max(x, 0); i < min(x + w, w_); i++) b_[(size_t)j * w_ + i] = sw(c); }
-  void fillSprite(uint16_t c) { fillRect(0, 0, w_, h_, c); }
+  void drawPixel(int x, int y, uint16_t c) { if (x >= 0 && y >= 0 && x < _iwidth && y < _iheight) b_[(size_t)y * _iwidth + x] = sw(c); }
+  uint16_t readPixel(int x, int y) const { return x >= 0 && y >= 0 && x < _iwidth && y < _iheight ? sw(b_[(size_t)y * _iwidth + x]) : 0; }
+  void fillRect(int x, int y, int w, int h, uint16_t c) { for (int j = max(y, 0); j < min(y + h, _iheight); j++) for (int i = max(x, 0); i < min(x + w, _iwidth); i++) b_[(size_t)j * _iwidth + i] = sw(c); }
+  void fillSprite(uint16_t c) { fillRect(0, 0, _iwidth, _iheight, c); }
   void drawFastHLine(int x, int y, int w, uint16_t c) { fillRect(x, y, w, 1, c); }
   void drawFastVLine(int x, int y, int h, uint16_t c) { fillRect(x, y, 1, h, c); }
   void drawLine(int x0, int y0, int x1, int y1, uint16_t c) {
@@ -56,6 +62,8 @@ class TFT_eSprite {
       drawPixel(x + i, y + j, cov >= 1 ? c : blend(c, bg, cov));
     }
   }
+ protected:
+  int32_t _iwidth = 0, _iheight = 0, _dwidth = 0, _dheight = 0, _bitwidth = 0, _sx = 0, _sy = 0; uint32_t _sw = 0, _sh = 0;
  private:
   static uint16_t blend(uint16_t a, uint16_t b, float t) {
     auto m = [&](int p, int q) { return (int)lroundf(q + (p - q) * t); };
@@ -75,6 +83,5 @@ class TFT_eSprite {
       if (part & 2) drawFastHLine(x0 - r, y0 - y, r + r + delta, c);
     }
   }
-  int w_ = 0, h_ = 0;
   std::vector<uint16_t> b_;
 };

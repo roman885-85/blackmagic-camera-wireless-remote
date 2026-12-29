@@ -31,6 +31,7 @@ do_test() {
   node web/test/send.test.mjs
   node web/test/iris.test.mjs
   node web/test/ptz.test.mjs
+  node web/test/drive.test.mjs
 }
 
 gen() {

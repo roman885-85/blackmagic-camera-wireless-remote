@@ -14,6 +14,7 @@ How everything is arranged is described in [“How it works”](how-it-works.en.
 | FZ-1 firmware | `focus-zoom-module/firmware` | avr-gcc from the “Arduino AVR Boards” package | Mac, Linux |
 | FZ-1 parts | `focus-zoom-module/cad` | OpenSCAD 2026.10 | anywhere |
 | Bridge case parts | `bridge-case/cad` | OpenSCAD 2026.10 | Mac, Linux |
+| Storage case parts | `storage-case/cad` | OpenSCAD 2026.10 | Mac, Linux |
 | FZ-1 factory boards | `focus-zoom-module/pcb` | KiCad 10, OpenSCAD, Python with numpy | Mac |
 | Files for Bambu Lab | `tools/bambu` | Bambu Studio 2.9.2, Python 3.9+ | Mac |
 | Pictures and 3D models | `focus-zoom-module/cad/render`, `bridge-case/render` | Blender 4.5 LTS, clang++ | Mac |
@@ -33,6 +34,8 @@ Without `npm install` the firmware is built too, but the page is served as sever
 
 Before building, change the password of the access point: `AP_PASSWORD` in [`src/config.h`](../src/config.h). In the ready firmware and in the code it is the same for everyone: `bmpcc-bridge`. The same password is the key for writing firmware over Wi-Fi.
 
+The firmware that the app carries inside is prepared by `clients/tools/fw-pack.sh`: the bridge with the default key and the latest issue for the FZ-1 box. The bridge stores its own key separately and keeps it after an update.
+
 Another board? The pins are in `src/config.h`, the display is in `build_flags` of `platformio.ini`.
 
 ## The BMPCC Control app
@@ -44,7 +47,7 @@ clients/build.sh windows     # files for Windows, then win-package.ps1
 clients/build.sh android     # a signed APK
 ```
 
-The result is in `clients/dist`. The version is written in four places: `App.kt` (`APP_VERSION`), `desktop/build.gradle.kts`, `android/app/build.gradle.kts` and `tools/win-package.ps1`.
+The result is in `clients/dist`. The version is written in four places: `App.kt` (`APP_VERSION`), `desktop/build.gradle.kts`, `android/app/build.gradle.kts` and `tools/win-package.ps1`. The bridge version is in `src/version.h`.
 
 **Mac.** The universal image is built on a Mac with an Intel processor: `app/tools/mac-universal.sh` takes the built app and adds the second architecture. On the first build it downloads the Temurin JDK 17 for Apple Silicon and checks its checksum. The signature is ad hoc, without an Apple Developer ID.
 
@@ -64,14 +67,18 @@ The app is written in Kotlin 2.3 and Compose 1.10; the shared code is in `client
 
 ```
 cd focus-zoom-module/firmware
-./build.sh                               # → build/FZ1.hex and how much memory is used
-./upload.sh /dev/cu.usbserial-XXXX       # write it by USB cable; tries both speeds of the bootloader
-test/run.sh                              # a test of the motor movement on the computer
+./build.sh                               # → build/FZ1.hex (over USB) and build/FZ1.fz1 (by radio, through the bridge)
+./upload.sh /dev/cu.usbserial-XXXX       # the first time over USB; tries both speeds of the bootloader
+sim/build.sh                             # simulator of the box: real instructions, radio, drivers, screen
+sim/boot_all.sh                          # the loader: 225 update scenarios with breaks and losses
+sim/run_app.sh "goto 0" "both 1"         # the program of the box: single scenarios
 ```
 
-You need avr-gcc: install “Arduino AVR Boards” in the Arduino IDE or give the folder in `AVR_GCC_BIN`. On the first build the script downloads the core for the LGT8F328P and checks its checksum.
+Only avr-gcc is needed: install “Arduino AVR Boards” in the Arduino IDE or give the folder in `AVR_GCC_BIN`. The firmware is written for the LGT8F328P and does not run on an ordinary ATmega328P. The previous firmware, 2, is in `old/fw2`.
 
-The bridge and the FZ-1 box have the same USB chip (CH340). Before writing, make sure that the box is the one connected: opening the port of the bridge restarts the bridge.
+Firmware 3 is written over USB the first time, then from the BMPCC Control app: the `.fz1` file goes to the bridge and from the bridge to the box.
+
+The bridge and the FZ-1 box have the same USB chip (CH340). Before writing, check that it is the box that is connected: opening the bridge's port restarts the bridge.
 
 ## FZ-1 parts
 
@@ -94,6 +101,14 @@ bridge-case/cad/build.sh check           # collision checks: every line must say
 ```
 
 Part numbers and names are in `bridge-case/parts.py`. More in [`bridge-case`](../bridge-case/README.md).
+
+## Storage case
+
+```
+storage-case/cad/build.sh                # all the STL files
+```
+
+The places in the trays follow the FZ-1 parts and the bridge case; the dimensions are at the top of `storage_case.scad`. The numbers and names are in `storage-case/parts.py`. More: [`storage-case`](../storage-case/README.md).
 
 ## FZ-1 factory boards
 
@@ -129,6 +144,7 @@ Build the bridge firmware first: the wizard takes it from `.pio/build`. The resu
 python3 docs/bridge/mdpdf.py out         # bridge guide
 python3 docs/app/mdpdf.py out            # app guide
 python3 docs/bambu/mdpdf.py out          # printing on Bambu Lab
+python3 docs/keis/mdpdf.py out           # storage case
 python3 focus-zoom-module/docs/instruktsii/mdpdf.py out parts print device flash
 FZ_LANG=en python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # or FZ_LANG=uk
 ```
@@ -143,7 +159,8 @@ They need no real bridge or camera.
 |---|---|
 | `clients/build.sh test` | camera packets, all parameters and translations, remembered values, the queue of commands, iris, head movement |
 | `tools/hosttest/run.sh` | the web server of the bridge and the app's channel, built on the computer |
-| `focus-zoom-module/firmware/test/run.sh` | acceleration, limits and stopping of the FZ-1 motors |
+| `focus-zoom-module/firmware/sim/boot_all.sh` | the FZ-1 loader: updates by radio and over USB, power cuts, lost packets |
+| `focus-zoom-module/firmware/sim/run_app.sh "<scenario>" …` | the FZ-1 program: movement, limits, smoothness, menu, radio together with the head |
 | `tools/flash-wizard/test/all.sh <file>` | the wizard with simulators of both boards: writing, broken connections, a wrong board |
 | `tools/screens/make.sh <folder>` | the bridge screen, drawn by the real firmware code |
 
@@ -151,7 +168,7 @@ The engine of the head programs with a model of the head:
 
 ```
 c++ -std=c++11 -O2 -o motion-sim tools/motion/sim.cpp src/motion.cpp && ./motion-sim
-c++ -std=c++17 -O2 -I tools/motion/stub -I src -o bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp && ./bridge-test
+c++ -std=c++17 -O2 -I tools/motion/stub -I src -o bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp src/fz.cpp && ./bridge-test
 ```
 
 ### Bridge simulator
@@ -174,6 +191,7 @@ The commands are run in `clients/app/desktop`. No window opens, except with `win
 | `./gradlew shot -Phost=127.0.0.1:8788 -Pout=<folder>` | pictures of all screens; `-Plang=en`, `-Ponly=shoot` |
 | `./gradlew window` | the app with its own separate settings |
 | `./gradlew ptzSim` | commands of a PTZ controller: VISCA, ONVIF, Pelco-D, NDI; needs the simulator on port 8799 |
+| `./gradlew updSim`, `lensSim`, `progSim`, `presetSim`, `paramSim` | updates of the bridge and the box, zoom and focus together with the head, head programs, presets, camera parameters; the same simulator, the port is `-Phost=` |
 | `./gradlew afSim`, `afChain`, `roiSim` | autofocus by the picture on a model lens |
 | `./gradlew followSim`, `sightSim`, `followChain` | tracking with the head |
 | `./gradlew helperSim` | the capture helper: NDI, noise reduction, RTSP |

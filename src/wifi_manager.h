@@ -49,3 +49,8 @@ void wifiDebugScan();   // отладка: поиск сетей с печать
 
 String wifiName();                     // имя моста в сети (mDNS/DHCP): bmpcc по умолчанию, можно переименовать на экране
 void wifiSetName(const String& name); // сохранить новое имя (вступает в силу после перезагрузки)
+
+// Пароль своєї точки = ключ оновлення по Wi-Fi: свій (NVS) або типовий із config.h
+const String& wifiKey();
+bool wifiKeyDefault();
+bool wifiSetKey(const String& k);   // 8–63 символи латиницею; false — не підходить

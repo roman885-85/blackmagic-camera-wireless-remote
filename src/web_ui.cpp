@@ -12,6 +12,9 @@
 #include "json_util.h"
 #include "mem.h"
 #include "net_watch.h"
+#include "fz.h"
+#include "fz_store.h"
+#include "version.h"
 #include "ptz.h"
 #include "camera_models.h"
 #include "camera_extras.h"
@@ -200,22 +203,100 @@ static void handleScreen() {
 
 // ---------- Обновление прошивки по Wi-Fi: POST /update?key=<пароль точки моста>, поле файла firmware ----------
 // Пример: curl -F firmware=@firmware.bin "http://bmpcc.local/update?key=<пароль точки доступу>"   (или tools/ota.sh)
+static const char* s_otaWhy = "";                 // чому зараз не можна: recording / moving / fz_busy
 static bool s_otaOk = false, s_otaAuth = false, s_otaFail = false;
 static void handleUpdateDone() {
   corsHeaders();
   http::sendHeader("Connection", "close");
   if (s_otaFail) { s_otaFail = false; uiOtaProgress(-1); http::send(500, "application/json", "{\"ok\":false,\"error\":\"no memory for update\"}"); return; }
+  if (*s_otaWhy) { String s = "{\"ok\":false,\"error\":\""; s += s_otaWhy; s += "\"}"; http::send(409, "application/json", s); return; }
   if (!s_otaAuth) { http::send(403, "application/json", "{\"ok\":false,\"error\":\"key required\"}"); return; }
   http::send(s_otaOk ? 200 : 500, "application/json", s_otaOk ? "{\"ok\":true,\"rebooting\":true}" : "{\"ok\":false,\"error\":\"update failed\"}");
   delay(400);
   if (s_otaOk) ESP.restart();
   uiOtaProgress(-1);
 }
+
+// ---- версії й оновлення блока FZ-1
+static String versionJson() {
+  String s; s.reserve(420);
+  s += "{\"ok\":true,\"device\":\"bmpcc-bridge\",\"board\":\"esp32-32e\",\"version\":\"" BRIDGE_VERSION "\",\"defaultKey\":"; s += wifiKeyDefault() ? "true" : "false";
+  s += ",\"uptime\":"; s += millis() / 1000;
+  s += ",\"trial\":"; s += otaTrial() ? "true" : "false";      // перший запуск після оновлення: ще може повернутися попередня
+  const fz::Image im = fz::imageCheck();
+  s += ",\"fzImage\":"; if (im.ok) { s += "\""; s += im.ver; s += "\""; } else s += "null";
+  const fz::State& f = fz::state();
+  s += ",\"fz\":{\"present\":"; s += f.present ? "true" : "false";
+  s += ",\"fw\":"; s += f.present && !f.boot.on ? f.info.got ? f.info.fw : f.st.at ? f.st.b[8] : 0 : 0;
+  s += ",\"version\":"; if (f.present && !f.boot.on && f.info.got) { s += "\""; s += f.info.ver; s += "\""; } else s += "null";
+  s += ",\"loader\":"; s += f.present && f.boot.on ? "true" : "false";
+  s += "}}";
+  return s;
+}
+static void sendResult(const char* err, int code = 409) {
+  if (!*err) { sendJson(200, "{\"ok\":true}"); return; }
+  String s = "{\"ok\":false,\"error\":\""; s += err; s += "\"}";
+  sendJson(code, s);
+}
+// POST old=…&new=… — свій ключ (пароль точки моста й оновлення)
+static void handleKey() {
+  if (http::arg("old") != wifiKey()) { sendResult("key", 403); return; }
+  sendResult(wifiSetKey(http::arg("new")) ? "" : "bad_key", 400);
+}
+// GET /api/fz — стан; ?mode=0..2&smoothZoom=0..10&smoothFocus=&speedZoom=&speedFocus=&accel=&lang= — змінити (зберігає сам блок);
+// ?update=start — ще раз передати збережений образ, ?update=cancel — не чекати блок
+// кого стосується «рух» чи «стоп»: who=head — голови, who=lens — зуму й фокуса; без параметра — усього
+static uint8_t ptzWho() {
+  const String w = http::arg("who");
+  return w == "head" ? PTZ_HEAD : w == "lens" ? PTZ_LENS : PTZ_ALL;
+}
+
+static void handleFz() {
+  static const char* const KEYS[fz::K_COUNT] = {"mode", "smoothZoom", "smoothFocus", "speedZoom", "speedFocus", "accel", "lang"};
+  const char* err = ""; bool any = false;
+  for (uint8_t k = 0; k < fz::K_COUNT && !*err; k++)
+    if (http::hasArg(KEYS[k])) { any = true; const long v = http::arg(KEYS[k]).toInt(); err = v < 0 || v > 65535 ? "value" : ptzLensSet(k, (uint16_t)v); }
+  if (http::hasArg("update")) {
+    any = true;
+    if (http::arg("key") != wifiKey()) { sendResult("key", 403); return; }
+    err = ptzLensUpdate(http::arg("update") != "cancel");
+  }
+  if (any) { sendResult(err); return; }
+  struct Mem { char* p = (char*)malloc(1200); ~Mem() { free(p); } } m;
+  if (!m.p) { sendJson(503, "{\"ok\":false,\"error\":\"busy\"}"); return; }
+  ptzFzJson(m.p, 1200);
+  sendJson(200, m.p);
+}
+// POST /api/fz/update?key=… — файл .fz1 (як є або формою): міст зберігає, перевіряє й одразу передає блоку; хід — у «upd» стану
+static const char* s_fzErr = "";
+static bool handleFzChunk(const uint8_t* d, size_t n, size_t done, size_t total, bool first, bool last) {
+  if (first) {
+    s_fzErr = http::arg("key") != wifiKey() ? "key" : g_cam.recording ? "recording" : ptzBusy() ? "moving" : fz::updating() ? "busy"
+              : total > FZ_IMAGE_MAX + 1024 ? "size" : !fzStoreBegin() ? "store" : "";
+    return true;
+  }
+  if (*s_fzErr) return true;                       // причину вже знаємо — дочитуємо тіло, щоб клієнт отримав відповідь
+  if (n && !fzStoreWrite(d, n)) s_fzErr = "size";
+  if (last && !total) s_fzErr = "broken";
+  return true;
+}
+static void handleFzDone() {
+  corsHeaders();
+  String ver;
+  if (!*s_fzErr) { const fz::Image im = fz::imageCheck(); if (!im.ok) s_fzErr = im.err; else { ver = im.ver; if (http::arg("start") != "0") s_fzErr = ptzLensUpdate(true); } }
+  String s = "{\"ok\":"; s += *s_fzErr ? "false" : "true";
+  if (*s_fzErr) { s += ",\"error\":\""; s += s_fzErr; s += '"'; }
+  if (ver.length()) { s += ",\"version\":\""; s += ver; s += "\",\"stored\":true"; }
+  s += '}';
+  http::send(!*s_fzErr ? 200 : !strcmp(s_fzErr, "key") ? 403 : 409, "application/json", s);
+}
 // Тіло — файл прошивки (multipart від curl -F або просто байти); сервер віддає його шматками
 static bool handleUpdateChunk(const uint8_t* d, size_t n, size_t done, size_t total, bool first, bool last) {
   if (first) {                                     // підготовка: тіло ще не читалося, пам’ять вільна
-    s_otaAuth = http::arg("key") == AP_PASSWORD;
-    s_otaOk = false;
+    s_otaAuth = http::arg("key") == wifiKey();
+    s_otaOk = false; s_otaWhy = "";
+    if (s_otaAuth && http::arg("force") != "1") s_otaWhy = g_cam.recording ? "recording" : ptzBusy() ? "moving" : fz::updating() ? "fz_busy" : "";
+    if (*s_otaWhy) s_otaAuth = false;                // під час запису, руху голови чи оновлення FZ-1 — не зараз
     if (s_otaAuth) {
       Serial.printf("[OTA] start, %u bytes\n", (unsigned)total);
       uiOtaProgress(0);
@@ -362,27 +443,35 @@ void webBegin() {
   http::on("/api/resync", http::ANY, handleResync);
   http::on("/api/screen", http::GET, handleScreen);
   http::onBody("/update", handleUpdateChunk, handleUpdateDone);
+  http::on("/api/version", http::GET, [] { sendJson(200, versionJson()); });
+  http::on("/api/key", http::POST, handleKey);
+  http::on("/api/fz", http::ANY, handleFz);
+  http::onBody("/api/fz/update", handleFzChunk, handleFzDone);
   http::on("/api/ui", http::GET, [] { sendJson(uiDebugGo(http::arg("go")) ? 200 : 400, "{\"ok\":true}"); });
   // ---- поворотна голова (nRF24): стан, рух, стоп, сирий пакет, налаштування радіо, прийом, сканер ефіру
   http::on("/api/ptz", http::GET, [] { sendJson(200, ptzStatusJson()); });
+  // who=head — лише голова, who=lens — лише зум і фокус; без нього — усе разом
   http::on("/api/ptz/move", http::GET, [] {
     const uint32_t seq = strtoul(http::arg("seq").c_str() ? http::arg("seq").c_str() : "0", nullptr, 10);
     const char* err = ptzMove(http::arg("pan").toFloat(), http::arg("tilt").toFloat(), http::arg("zoom").toFloat(), seq, 0, http::remoteAddr(),
-                              http::arg("focus").toFloat());
+                              http::arg("focus").toFloat(), ptzWho());
     if (!*err) { sendJson(200, "{\"ok\":true}"); return; }
     if (!strcmp(err, "stale")) { sendJson(200, "{\"ok\":true,\"stale\":true}"); return; }   // спізнилася — не помилка
     String s = "{\"ok\":false,\"error\":\""; s += err; s += "\"}";
     sendJson(409, s);
   });
   http::on("/api/ptz/stop", http::GET, [] {
-    ptzStop(strtoul(http::arg("seq").c_str() ? http::arg("seq").c_str() : "0", nullptr, 10), http::remoteAddr());
+    ptzStop(strtoul(http::arg("seq").c_str() ? http::arg("seq").c_str() : "0", nullptr, 10), http::remoteAddr(), ptzWho());
     sendJson(200, "{\"ok\":true}");
   });
-  // блок FZ-1: ?axis=zoom|focus&pos=0..1[&speed=1..100] — у положення між межами; ?stop=1 — стоп обох кілець
+  // блок FZ-1: ?axis=zoom|focus&pos=0..1[&speed=0.01..100][&smooth=0..10] — у положення між межами;
+  // ?stop=1 — швидкий стоп обох кілець, ?axis=…&stop=1 — плавно зупинити одне, друге їде далі
   http::on("/api/ptz/lens", http::GET, [] {
     const String ax = http::arg("axis");
-    const int axis = http::hasArg("stop") ? -1 : ax == "zoom" || ax == "0" ? 0 : ax == "focus" || ax == "1" ? 1 : 2;
-    const char* err = ptzLens(axis, http::arg("pos").toFloat(), http::hasArg("speed") ? http::arg("speed").toInt() : 60);
+    const bool stop = http::hasArg("stop");
+    const int axis = stop && !ax.length() ? -1 : ax == "zoom" || ax == "0" ? 0 : ax == "focus" || ax == "1" ? 1 : 2;
+    const char* err = stop && axis >= 0 ? ptzLensRest(axis) : ptzLens(axis, http::arg("pos").toFloat(), http::hasArg("speed") ? http::arg("speed").toFloat() / 100 : 0.6f,
+                              http::hasArg("smooth") ? http::arg("smooth").toInt() : -1);
     if (!*err) { sendJson(200, "{\"ok\":true}"); return; }
     String s = "{\"ok\":false,\"error\":\""; s += err; s += "\"}";
     sendJson(409, s);
@@ -418,14 +507,19 @@ void webBegin() {
   http::on("/api/ptz/bank", http::GET, [] { sendJson(200, ptzBankJson(http::arg("bank").toInt())); });
   http::on("/api/ptz/point", http::ANY, [] {
     const int b = http::arg("bank").toInt();
+    // id — номер натискання: відповідь загубилась чи запит запізнився, і той самий прийшов удруге — дію вже зроблено, лише відповідаємо
+    static uint32_t s_done[8]; static uint8_t s_doneAt = 0;
+    const uint32_t id = http::hasArg("id") ? (uint32_t)strtoul(http::arg("id").c_str() ? http::arg("id").c_str() : "0", nullptr, 10) : 0;
+    if (id) for (uint32_t v : s_done) if (v == id) { sendJson(200, ptzBankJson(b)); return; }
     const String err = ptzPointOp(b, http::arg("op"), http::hasArg("i") ? http::arg("i").toInt() : -1,
                                   [](const char* k) { return http::arg(k); }, [](const char* k) { return http::hasArg(k); });
     if (err.length()) { String s = "{\"ok\":false,\"error\":"; jsonEscapeAppend(s, err.c_str()); s += '}'; sendJson(400, s); return; }
+    if (id) s_done[s_doneAt++ & 7] = id;
     sendJson(200, ptzBankJson(b));
   });
   http::on("/api/ptz/run", http::GET, [] {
     // seq — номер, як у move/stop: усе, що клієнт слав голові досі, більше не діє; «стоп» із більшим номером уже прийшов — не пускаємо
-    if (http::hasArg("seq") && !ptzStop(strtoul(http::arg("seq").c_str() ? http::arg("seq").c_str() : "0", nullptr, 10), http::remoteAddr())) { sendJson(200, "{\"ok\":true,\"stale\":true}"); return; }
+    if (http::hasArg("seq") && !ptzStop(strtoul(http::arg("seq").c_str() ? http::arg("seq").c_str() : "0", nullptr, 10), http::remoteAddr(), PTZ_HEAD)) { sendJson(200, "{\"ok\":true,\"stale\":true}"); return; }
     const char* err = ptzRun(http::arg("bank").toInt(), http::hasArg("step") ? http::arg("step").toInt() : 0, http::arg("only") == "1", http::arg("eye") == "1");
     if (*err) { String s = "{\"ok\":false,\"error\":\""; s += err; s += "\"}"; sendJson(409, s); return; }
     sendJson(200, ptzStatusJson());
@@ -491,9 +585,11 @@ void webBegin() {
   });
   http::on("/api/uistats", http::GET, [] {             // диагностика экрана: частота кадрів, час рендера, частка надісланих плиток
     const ui::Stats st = ui::stats();
-    char b[160];
-    snprintf(b, sizeof(b), "{\"fps\":%.1f,\"frames\":%u,\"renderUs\":%u,\"lastFrameUs\":%u,\"tilesSent\":%u,\"tilesTotal\":%u}",
-             st.fps, (unsigned)st.frames, (unsigned)st.renderUs, (unsigned)st.lastFrameUs, (unsigned)st.tilesSent, (unsigned)st.tilesTotal);
+    char b[320];                                          // slide — перехід між сторінками: останній, час у мкс (ui_engine.h)
+    snprintf(b, sizeof(b), "{\"fps\":%.1f,\"frames\":%u,\"renderUs\":%u,\"lastFrameUs\":%u,\"tilesSent\":%u,\"tilesTotal\":%u,"
+             "\"panel\":{\"scan\":%s,\"hz\":%.1f},\"slide\":{\"count\":%u,\"frames\":%u,\"us\":%u,\"late\":%u,\"gapUs\":%u}}",
+             st.fps, (unsigned)st.frames, (unsigned)st.renderUs, (unsigned)st.lastFrameUs, (unsigned)st.tilesSent, (unsigned)st.tilesTotal,
+             st.scan ? "true" : "false", st.panelHz, (unsigned)st.slides, (unsigned)st.slideFrames, (unsigned)st.slideUs, (unsigned)st.slideLate, (unsigned)st.slideGapUs);
     sendJson(200, b);
   });
   http::on("/wifi", http::GET, [] { http::send(200, "text/html; charset=utf-8", (const uint8_t*)WIFI_HTML, strlen_P(WIFI_HTML)); });

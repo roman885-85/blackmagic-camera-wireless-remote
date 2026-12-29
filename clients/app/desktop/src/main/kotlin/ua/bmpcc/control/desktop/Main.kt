@@ -34,6 +34,16 @@ internal val dataDir: java.io.File by lazy {
     }
 }
 
+/** Файл прошивки з диска: системне вікно вибору; більші за 8 МБ — точно не прошивка. */
+private fun pickFirmware(onFile: (String, ByteArray) -> Unit) = javax.swing.SwingUtilities.invokeLater {
+    val d = java.awt.FileDialog(java.awt.Frame.getFrames().firstOrNull { it.isActive }, ua.bmpcc.control.ui.s("upd_title"), java.awt.FileDialog.LOAD)
+    d.setFilenameFilter { _, name -> name.endsWith(".bin", true) || name.endsWith(".fz1", true) }
+    if (!System.getProperty("os.name").startsWith("Mac")) d.file = "*.bin;*.fz1"
+    d.isVisible = true
+    val f = d.files.firstOrNull() ?: return@invokeLater
+    onFile(f.name, if (f.length() in 1..8_000_000) f.readBytes() else ByteArray(0))
+}
+
 fun main(args: Array<String>) {
     args.firstOrNull { it.startsWith("--host=") }?.substringAfter('=')?.takeIf { it.isNotBlank() }?.let {
         DesktopPrefs.set("host", if (it.startsWith("http")) it else "http://$it")
@@ -49,6 +59,7 @@ fun main(args: Array<String>) {
     ua.bmpcc.control.ui.afLog = FileLog.focus::stamped                     // чому стежний фокус рушив кільце
     ua.bmpcc.control.ui.followLog = { FileLog.focus.stamped("стеження головою: " + it) }
     ua.bmpcc.control.ui.HeadPics.dir = java.io.File(dataDir, "head-programs")                 // що камера бачила з точок програм голови
+    ua.bmpcc.control.ui.FilePick.open = ::pickFirmware                     // «Оновлення» → «З файла…»
     if (System.getProperty("bmpcc.nodiscovery") == "1") {          // випробування проти імітатора: справжній міст у мережі не шукати
         ua.bmpcc.control.core.Discovery.usual = emptyList()
         ua.bmpcc.control.core.Discovery.multicastGuard = { emptyList() }

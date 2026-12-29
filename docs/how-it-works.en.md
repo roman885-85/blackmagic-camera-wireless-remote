@@ -80,11 +80,11 @@ A packet is `'B' 'L' 1 <type>` and fields; numbers are little-endian.
 | Type | Direction | Fields | What it does |
 |---|---|---|---|
 | `H` | app → bridge | u32 client, u32 epoch, u32 since | “I am here and have everything up to since”, 10 times a second; the answer is `S` |
-| `M` | app → bridge | u32 client, u32 number, i16 pan, tilt, zoom [, focus] × 1000 | speeds −1…1 every 40 ms while the stick is held; 0.8 s of silence means stop |
-| `X` | app → bridge | u32 client, u32 number | stop the head, several times in a row |
+| `M` | app → bridge | u32 client, u32 number, i16 pan, tilt, zoom [, focus] × 1000 [, i16 zoom, focus × 10,000] [, u8 whose command] | speeds −1…1 every 40 ms while the stick is held; 0.8 s of silence means stop. Whose command: 1 for the head, 2 for zoom and focus, 3 or nothing for everything |
+| `X` | app → bridge | u32 client, u32 number [, u8 whose command] | stop, several times in a row |
 | `E` | app → bridge | u32 client, u32 number, i32 pan, i32 tilt × 1000°, u16 age, ms | where the head really is, according to the camera picture |
 | `C` | app → bridge | u32 client, u32 number, u16 n, n bytes | camera packets; repeated until `A` |
-| `K` | app → bridge | u32 client, u32 number, u8 action […] | 1 — ask for all values, 2 — camera off, 3 — camera on, 4 — start a head program (u8 bank, u8 step, u8 flags, u32 movement number), 5 — a stop that must arrive (u32 movement number); repeated until `A` |
+| `K` | app → bridge | u32 client, u32 number, u8 action […] | 1 — ask for all values, 2 — camera off, 3 — camera on, 4 — start a head program (u8 bank, u8 step, u8 flags, u32 movement number), 5 — a stop that must arrive (u32 movement number [, u8 whose command]); repeated until `A` |
 | `S` | bridge → app | u32 epoch, u32 seq, u8 part, u8 last, strings, state, records | the state and everything that has changed after since |
 | `A` | bridge → app | u32 number, i16 result | confirmation: greater than zero means done |
 
@@ -141,16 +141,18 @@ Actions of `/api/cmd`:
 | Request | What it does |
 |---|---|
 | `GET /api/ptz` | radio module, head, position, the running program, the FZ-1 box |
-| `/api/ptz/move?pan=&tilt=&zoom=&focus=&seq=` | speeds −1…1; repeat several times a second: after 1 s of silence the movement stops |
-| `/api/ptz/stop?seq=` | stop |
-| `/api/ptz/lens?axis=zoom&pos=0..1&speed=1..100` | FZ-1: turn a ring to a position (`axis=focus` for focus); `?stop=1` stops both |
+| `/api/ptz/move?pan=&tilt=&zoom=&focus=&seq=&who=` | speeds −1…1; repeat several times a second: after 1 s of silence the movement stops. `who=head` is only the head, `who=lens` only zoom and focus: neither stops the other |
+| `/api/ptz/stop?seq=&who=` | stop; without `who`, everything |
+| `/api/ptz/lens?axis=zoom&pos=0..1&speed=0.01..100&smooth=0..10` | FZ-1: turn a ring to a position (`axis=focus` for focus), speed in % of its own, smoothness optional; `?axis=zoom&stop=1` stops one ring smoothly, `?stop=1` stops both. Refusals with code 409: `no_module`, `no_unit`, `no_limits`, `axis_off` |
 | `/api/ptz/bank?bank=0..9` | the points of a program: `[pan, tilt, speed, acceleration, smoothness, pause, time]` |
-| `/api/ptz/point?bank=&op=…&i=` | `add` — add the current place, `here` — overwrite the place, `set` — change (`pan`, `tilt`, `speed` 10…100, `accel` s, `smooth` 0…100, `hold` s, `time` s), `del`, `up`, `down`, `clear` |
+| `/api/ptz/point?bank=&op=…&i=` | `add` — add the current place, `here` — overwrite the place, `set` — change (`pan`, `tilt`, `speed` 10…100, `accel` s, `smooth` 0…100, `hold` s, `time` s), `del`, `up`, `down`, `clear`. `id` is your own number of the request: repeated after a lost connection, it does not add the point twice |
 | `/api/ptz/run?bank=&step=&only=1&eye=1&seq=` | start; `step` — from which point, `only` — only to it, `eye` — the app will send the position seen in the picture |
 | `/api/ptz/loop?on=1` | repeat in a loop |
 | `/api/ptz/zero`, `/api/ptz/pos?pan=&tilt=` | “zero is here”; “the head is standing exactly here” |
 | `/api/ptz/cal?…` | speeds of the head; `idle=1` — no jerk on diagonals |
-| `/api/ptz/config?…` | protocol, channel, rate, power and address of the radio; `save=0` — only until the restart |
+| `/api/ptz/config?…` | protocol, channel, rate, power and address of the radio; `fzch`, `fzrate` — channel and rate of FZ-1; `save=0` — only until the restart |
+| `GET /api/fz` | the FZ-1 box: whether it is connected, firmware, mode, positions, speed, smoothness, acceleration, supply |
+| `/api/fz?…` | change and store in the box: `mode` (0 — zoom and focus, 1 — focus only, 2 — zoom only), `smoothZoom`, `smoothFocus` 0…10, `speedZoom`, `speedFocus`, `accel`, `lang` |
 | `/api/ptz/raw`, `listen`, `rx`, `scan` | raw packets, reception, a scanner of the air: to work out the protocol of another head |
 
 `seq` is a growing number (for example the time in milliseconds): the bridge rejects a late movement that arrives after a “stop”.
@@ -162,7 +164,10 @@ Actions of `/api/cmd`:
 | `/wifi`, `/api/wifi`, `/api/wifi/scan`, `/api/wifi/save?ssid=&pass=`, `/api/wifi/forget` | a spare way to set up the network; normally it is done on the bridge screen |
 | `GET /api/diag` | uptime, reason of the last restart, memory, stack reserves, counters of losses |
 | `GET /api/screen` | a snapshot of the bridge screen, BMP 320 × 240 |
-| `POST /update?key=<access point password>` | write firmware: a file in the field `firmware`; the easiest way is `tools/ota.sh` or the wizard |
+| `GET /api/version` | the bridge version, whether the key is the default one, whether new firmware is still on trial, the FZ-1 version |
+| `POST /update?key=<bridge key>` | write bridge firmware: the file as the whole body or in the field `firmware`. Refusals: 403 — wrong key, 409 — recording, movement or a box update is going on (`&force=1` — write anyway) |
+| `POST /api/fz/update?key=<bridge key>` | store FZ-1 firmware (`.fz1`) in the bridge and write it to the box by radio; progress is in `GET /api/fz`, field `upd` |
+| `POST /api/key` | change the bridge key: form `old`, `new`. The key is also the password of its access point |
 
 The bridge is small: four connections at a time and about 60 KB of free memory. Your program should keep one connection open (keep-alive) and ask `/api/state` a few times a second, not more often.
 
@@ -191,18 +196,27 @@ real position to the bridge several times a second, and the movement ends more p
 
 ## The FZ-1 drive
 
-FZ-1 is a separate box with the same radio module. The channel and the rate are those of the head, the address is its own: `42 5A 4F 4F 4D`. The code of the box is in [`focus-zoom-module/firmware/FZ1`](../focus-zoom-module/firmware/FZ1), that of the bridge in `src/ptz.cpp`.
+FZ-1 is a separate box with the same radio module. It has a channel of its own: **82 (2482 MHz), 1 Mbit/s**, address `42 5A 4F 4F 4D`. The code of the box is in [`focus-zoom-module/firmware`](../focus-zoom-module/firmware), that of the bridge in [`src/fz.cpp`](../src/fz.cpp).
+
+**One radio module serves both the head and FZ-1.** The head expects a packet every 3 ms. The bridge sends it, goes to the FZ-1 channel for a moment, gives the speeds of zoom and focus and is back before the next packet for the head. So everything moves at the same time, and a second radio module is not needed.
 
 | Packet | Bytes |
 |---|---|
 | Command | `B3`, number, command, data…, XOR of all the previous ones |
-| 1 — speed | zoom −100…100, focus −100…100, axis mask |
+| 5 — speed | zoom i16, focus i16 in 0.01 %, axis mask |
 | 2 — stop | axis mask |
-| 3 — to a position | axis (0 — zoom, 1 — focus), u16 0…10000, speed % |
-| 4 — ask for the state | — |
+| 6 — to a position | axis (0 — zoom, 1 — focus), u16 0…10000, speed u16 in 0.01 %, smoothness 0…10 or 255 for its own |
+| 7 — a setting | which one, value u16 |
+| 4 — ask for the state, 8 — ask for the settings | — |
+| 9 — go to the update | `FZU` |
 | Answer (in the acknowledgement) | `B4`, number, flags, zoom u16, focus u16, supply × 0.1 V, firmware, flags 2, XOR |
+| Settings | `B8`, 32 bytes: versions, mode, speeds, smoothness, acceleration, current, travel of the rings |
 
-The bridge looks for the box by itself, once every 2 s. During movement the command is repeated every 20 ms; after 300 ms of silence the box stops the motors. A simple packet for zoom only, `B2`, 1, speed, number, XOR, is there for home-made modules that cannot answer.
+The bridge finds the box by itself, within a second after it is switched on. While a lever is held, the speed is sent every 20 ms without a break. After 0.4 s of silence the box stops the motors smoothly by itself. Commands 1 and 3 (whole percent) remain for box firmware 1 and 2: the bridge finds such a box on the channel of the head. A simple packet for zoom only, `B2`, 1, speed, number, XOR, is there for home-made modules that cannot answer.
+
+**Update by radio.** The first 3 KB of the box memory hold a loader written in assembly language: radio, screen, writing to memory. The app writes the firmware to the bridge; the bridge checks it and passes it to the box in 1 KB parts, each with a checksum. If the power goes halfway, the loader stays intact and the update starts again by itself. The formats are in [`boot/boot.S`](../focus-zoom-module/firmware/boot/boot.S) and [`common/fz1.h`](../focus-zoom-module/firmware/common/fz1.h).
+
+⚠ A bridge older than 2.2.13 does not see a box with firmware 3: update the bridge first.
 
 ## The app: video, focus, tracking
 
@@ -226,7 +240,7 @@ The app presents itself as a PTZ camera: the controller finds it in the network,
 
 | Protocol | What works |
 |---|---|
-| VISCA over IP (Sony), plain VISCA over UDP and TCP | movement, zoom, focus, autofocus, iris, ISO, shutter, white balance, presets, answers to inquiries |
+| VISCA over IP (Sony), plain VISCA over UDP and TCP | movement; zoom and focus with a speed (8 steps and the high resolution of Sony), to a position, to a position in a given time; autofocus, iris, ISO, shutter, white balance, presets, answers to inquiries |
 | ONVIF | search in the network, movement, presets, the address of the picture |
 | Pelco-D | movement, zoom, focus, presets |
 | NDI PTZ | movement, zoom, focus, exposure, white balance, presets, if the controller receives NDI |
@@ -257,7 +271,8 @@ While the stick is held still, some controllers send no new movement commands an
 | `src/camera_control.*`, `camera_models.*`, `camera_extras.*` | actions and steps, limits of models and lenses, focus points and scenes |
 | `src/web_ui.*`, `http_server.*`, `link.*` | HTTP commands, web server, the app's channel |
 | `src/wifi_manager.*`, `net_watch.*`, `mem.h` | network, connection watchdog, memory accounting |
-| `src/nrf24.*`, `ptz.*`, `ptz_protocol.*`, `motion.*` | radio module, head, FZ-1, the engine of head programs |
+| `src/nrf24.*`, `ptz.*`, `ptz_protocol.*`, `motion.*` | radio module, head, the engine of head programs |
+| `src/fz.*`, `fz_store.*` | FZ-1: connection, settings, box firmware and writing it by radio |
 | `src/display_ui.*`, `ui_engine.*`, `ui_fonts.h`, `ui_help.h` | the bridge screen |
 | `clients/web/protocol.js`, `camera.js`, `layout.js`, `ui.js`, `i18n.js`, `ru.js` | web page: protocol, connection, layout, screens, languages |
 | `clients/app/shared/src/…/core` | connection to the bridge, autofocus, tracking, VISCA, ONVIF, NDI PTZ |

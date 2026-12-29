@@ -25,6 +25,15 @@ import ua.bmpcc.control.ui.App
 private const val MAX_FONT = 1.15f
 
 class MainActivity : ComponentActivity() {
+    // «Оновлення» → «З файла…»: системний вибір файла (реєструвати можна лише до старту екрана)
+    private var onFile: ((String, ByteArray) -> Unit)? = null
+    private val pickFile = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        val done = onFile ?: return@registerForActivityResult; onFile = null
+        if (uri == null) return@registerForActivityResult
+        val name = runCatching { contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } }.getOrNull() ?: uri.lastPathSegment ?: "?"
+        val data = runCatching { contentResolver.openInputStream(uri)?.use { i -> val o = java.io.ByteArrayOutputStream(); val b = ByteArray(16384); while (o.size() <= 8_000_000) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n) }; o.toByteArray() } }.getOrNull()
+        done(name, data?.takeIf { it.size <= 8_000_000 } ?: ByteArray(0))
+    }
     private var cb: ConnectivityManager.NetworkCallback? = null
 
     // обмежуємо кегль на рівні контексту — так його бачать і меню (окремі вікна); решта налаштувань системи — без змін
@@ -53,6 +62,7 @@ class MainActivity : ComponentActivity() {
         val ptzLock = wm.createMulticastLock("bmpcc-ptz").apply { setReferenceCounted(false) }
         Discovery.multicastHold = { on -> runCatching { if (on) ptzLock.acquire() else if (ptzLock.isHeld) ptzLock.release() } }
         ua.bmpcc.control.ui.HardKeys.supported = true
+        ua.bmpcc.control.ui.FilePick.open = { done -> onFile = done; pickFile.launch(arrayOf("*/*")) }
         bindToWifi()
         ua.bmpcc.control.ui.ImageCodec.decode = { b -> android.graphics.BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap() }
         ua.bmpcc.control.ui.HeadPics.dir = java.io.File(filesDir, "head-programs")      // що камера бачила з точок програм голови

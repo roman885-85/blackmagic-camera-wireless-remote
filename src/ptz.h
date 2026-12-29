@@ -15,12 +15,21 @@ bool ptzReady();                                     // модуль є і пр�
 // Повертає "" або код причини: no_module / no_protocol.
 // seq — номер команди клієнта (старі від того самого пристрою src — його IP — відкидаються); deadmanMs 0 — 1 с
 // focus — швидкість фокуса −1..1 для блока FZ-1 (зум теж іде йому, якщо блок є); без блока ігнорується
-const char* ptzMove(float pan, float tilt, float zoom, uint32_t seq = 0, uint16_t deadmanMs = 0, uint32_t src = 0, float focus = 0);
-// Блок FZ-1: axis 0 — зум, 1 — фокус: у положення pos 0..1 між межами зі швидкістю speed %; axis −1 — стоп обох.
-// "" або помилка: no_module / no_unit (блока не чути) / no_limits (межі не задані на блоці) / axis
-const char* ptzLens(int axis, float pos, int speed);
-bool ptzStop(uint32_t seq = 0, uint32_t src = 0);
-String ptzDiagJson();                                // лічильники: «мертва рука», непідтверджені «стоп», спізнілі команди
+// what — кого стосується команда. Голова й кільця об’єктива — різні пристрої на одному радіо, і вести їх можуть різні люди: зум не
+// має спиняти програму голови, а відпущена ручка голови — фокус, який веде хтось інший. Старі клієнти what не шлють — «усе разом».
+enum : uint8_t { PTZ_HEAD = 1, PTZ_LENS = 2, PTZ_ALL = 3 };
+const char* ptzMove(float pan, float tilt, float zoom, uint32_t seq = 0, uint16_t deadmanMs = 0, uint32_t src = 0, float focus = 0, uint8_t what = PTZ_ALL);
+// Блок FZ-1: axis 0 — зум, 1 — фокус: у положення pos 0..1 між межами зі швидкістю speed 0..1 (крок 0,01 %); smooth 0..10 —
+// плавність цього ходу (−1 — як задано на блоці); axis −1 — «Стоп» обох осей одразу. "" або помилка: no_module / no_unit
+// (блока не чути) / no_limits (межі не задані на блоці) / axis_off (вісь вимкнена режимом роботи) / axis
+const char* ptzLens(int axis, float pos, float speed, int smooth = -1);
+const char* ptzLensRest(int axis);              // одна вісь: плавно зупинити (і рух «у положення»)
+const char* ptzLensSet(uint8_t key, uint16_t value);  // налаштування блока (fz::Key); зберігає сам блок: "" / no_unit / old_fw / key
+void ptzFzJson(char* out, int cap);                   // стан FZ-1 (те саме, що «fz» у ptzStatusJson)
+bool ptzBusy();                                       // голова їде: рукою, програмою або ще зупиняється
+const char* ptzLensUpdate(bool start);                // передати блокові збережений образ (fz_store) / скасувати: "" / no_unit / old_fw / image / busy / moving
+bool ptzStop(uint32_t seq = 0, uint32_t src = 0, uint8_t what = PTZ_ALL);
+String ptzDiagJson();                                // лічильники: «мертва рука», непідтверджені «стоп», спізнілі команди, найдовша пауза між пакетами голови (мс)
 
 const char* ptzSendRaw(const uint8_t* data, uint8_t len);   // один пакет «як є»; результат: ok / noack / timeout / no_module
 void ptzListen(bool on);                                    // прийом на адресі з налаштувань (журнал — ptzRxJson)

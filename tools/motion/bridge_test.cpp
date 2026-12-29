@@ -1,11 +1,12 @@
 // Перевірка самої задачі голови з моста — src/ptz.cpp цілком, разом із двигуном (motion.cpp) і протоколом — на комп’ютері:
 // віртуальний час, модель голови (head.h), радіо із втратами. sim.cpp перевіряє лише двигун; обидві помилки 24.12.2026
 // (хибний «no_head» після 3 с переїзду й зайві «стоп» посеред руху) сиділи саме в задачі, тож стенд двигуна їх не бачив.
-//   c++ -std=c++17 -O2 -I tools/motion/stub -I src -o /tmp/bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp && /tmp/bridge-test
+//   c++ -std=c++17 -O2 -I tools/motion/stub -I src -o /tmp/bridge-test tools/motion/bridge_test.cpp src/motion.cpp src/ptz_protocol.cpp src/fz.cpp && /tmp/bridge-test
 // Інший варіант файла (порівняти зі старим): додати -DPTZ_FILE='"/шлях/ptz.cpp"'
 #include <stdarg.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <algorithm>
 #include <map>
 #include <vector>
 
@@ -25,6 +26,9 @@ static float g_loss = 0;
 static long g_packets = 0, g_breaks = 0;           // breaks — «стоп», після якого за < 60 мс знову рух (ривок посеред ходу)
 static uint64_t g_stopUs = 0;
 static bool g_wasMove = false;
+static bool g_unit = false;                         // блок FZ-1 на зв’язку
+static uint8_t g_lim = 0; static int g_go[2] = {0, 0}, g_quick = 0;    // межі задані; їде «у положення»; швидких «стоп»
+static int g_ring[2] = {0, 0}; static long g_ringN = 0, g_ringStops = 0; static uint64_t g_ringAt = 0, g_ringGap = 0;
 SerialStub Serial;
 static void world() {
   while (g_headUs + 1000 <= g_us) {
@@ -35,6 +39,7 @@ static void world() {
 }
 static void spend(uint32_t us) { g_us += us; world(); }
 // На мосту ядро ділять веб-сервер, екран, Bluetooth: у 2 % випадків між двома рядками коду минає 0,3–3 мс.
+uint32_t micros() { return (uint32_t)g_us; }
 uint32_t millis() { spend(20 + rng() % 61); if (rng() % 100 < 2) spend(300 + rng() % 2700); return (uint32_t)(g_us / 1000); }
 
 namespace nrf {
@@ -60,13 +65,33 @@ Tx send(const uint8_t* d, uint8_t n) {
   return Tx::Ok;
 }
 Tx sendTo(const uint8_t*, const uint8_t*, uint8_t) { spend(2600); return Tx::NoAck; }
-Tx sendDpl(const uint8_t*, const uint8_t*, uint8_t, uint8_t*, uint8_t& n) { n = 0; spend(2600); return Tx::NoAck; }
+// Блок FZ-1 (спрощений: приймає рух, відповідає станом; справжню прошивку блока ганяє окремий стенд). Без g_unit — мовчить.
+Tx sendDpl(const uint8_t*, const uint8_t* d, uint8_t len, uint8_t* a, uint8_t& n, const Via& v) {
+  n = 0; spend(v.rate == R250K ? 2100 : 1100);
+  if (!g_unit || v.rate == R250K || uni(0, 1) < g_loss) return Tx::NoAck;
+  if (d[0] == 0xB3 && d[2] == 6) { g_go[d[3] & 1] = 1; g_ring[d[3] & 1] = 0; }                       // GOTO16
+  if (d[0] == 0xB3 && d[2] == 5) for (int k = 0; k < 2; k++) if (d[7] >> k & 1) g_go[k] = 0;        // рух цією віссю — і «0» — скасовує
+  if (d[0] == 0xB3 && d[2] == 2) { g_quick++; for (int k = 0; k < 2; k++) if (d[3] >> k & 1) g_go[k] = 0; }
+  if (d[0] == 0xB3 && (d[2] == 5 || d[2] == 2)) {                        // MOVE16 / STOP
+    int c[2] = {0, 0};
+    if (d[2] == 5) for (int k = 0; k < 2; k++) c[k] = (int16_t)(d[3 + 2 * k] | d[4 + 2 * k] << 8);
+    if (g_ring[0] || g_ring[1]) g_ringGap = std::max(g_ringGap, g_us - g_ringAt);      // найдовша тиша посеред ходу кілець
+    for (int k = 0; k < 2; k++) { if (g_ring[k] && !c[k]) g_ringStops++; g_ring[k] = c[k]; }
+    g_ringAt = g_us; g_ringN++;
+  }
+  memset(a, 0, 32);
+  if (d[2] == 8) { a[0] = 0xB8; a[1] = d[1]; a[2] = 3; a[3] = 1; a[4] = 1; a[6] = a[7] = 3; a[8] = a[10] = 0xF4; a[9] = a[11] = 1; a[12] = 0xDC; a[13] = 5; memcpy(a + 21, "3.0.0", 5); a[30] = 3; n = 32; }
+  else { a[0] = 0xB4; a[1] = d[1]; a[2] = g_lim; a[7] = 120; a[8] = 3; n = 11; }
+  for (int k = 0; k < n - 1; k++) a[n - 1] ^= a[k];
+  (void)len; return Tx::Ok;
+}
 void listen(bool) {}
 bool listening() { return false; }
 int receive(uint8_t*, uint8_t) { return -1; }
 void scan(uint8_t c[126], int) { memset(c, 0, 126); }
 uint8_t reg(uint8_t) { return 0; }
 }  // namespace nrf
+namespace fz { bool imgRead(uint32_t, void*, uint32_t) { return false; } void note(const char*) {} }
 
 // ---- FreeRTOS: задача ptz — єдина; події сценарію виконуються, коли вона спить
 struct Done {};
@@ -210,6 +235,71 @@ int main() {
     g_headOn = false; const uint64_t skip = 30ull * 86400 * 1000000; g_us += skip; g_headUs += skip; g_pktUs += 0;
     play([&](uint32_t ms) { if (!on && ms > 200) { on = ms; ptzRun(8, 0, false, false); } if (on && !off && s_runBank < 0) off = ms - on; return ms < 9000; });
     check(!strcmp(s_progErr, "no_head") && off > 2900 && off < 3600, "причина «%s» через %.1f с, розрахунок від’їхав на %.1f°", s_progErr, off / 1000.0f, s_head.pos(0));
+  });
+  // 11–15: голова й блок FZ-1 разом — ніхто нікому не заважає
+  for (int old = 0; old < 2; old++)
+  scene(old ? "12. Те саме зі старою програмою (рух «0, 0» разом із зумом): голова не смикається" : "11. Програма голови йде, а зум і фокус тримають 6 разів по 2 с: голова їде рівно, кільця — без пауз", [old] {
+    boot(); g_unit = true; Watch w; w.pts = {{0, 0}, {30, 8}}; point(8, 0, 0, 60, 1); point(8, 30, 8, 60, 1); ptzSetLoop(true);
+    uint32_t last = 0, seq = 0; bool on = false, broke = false, held = false; int rounds = 0;
+    play([&](uint32_t ms) { w.look(ms); if (!on && ms > 1200) { on = true; ptzRun(8, 0, false, false); }
+      if (on && s_runBank < 0) { broke = true; return false; }
+      const bool hold = ms > 3000 && ms < 27000 && (ms - 3000) % 4000 < 2000;
+      if (hold && ms - last >= 40) { last = ms; ptzMove(0, 0, .5f, ++seq, 800, 7, -.25f, old ? PTZ_ALL : PTZ_LENS); }
+      if (held && !hold) { rounds++; if (old) ptzMove(0, 0, 0, ++seq, 800, 7, 0); else ptzStop(++seq, 7, PTZ_LENS); } held = hold; return ms < 28000; });
+    check(!broke && rounds == 6, "програма голови не зупинилась (утримань %d)%s%s", rounds, broke ? " — ні: " : "", broke ? s_progErr : "");
+    check(!s_nDeadman && !g_breaks, "зайвих «стоп» голові немає (мертва рука %u, ривків %ld)", s_nDeadman, g_breaks);
+    check(w.worst() < .3f, "похибка голови в точках — до %.2f°", w.worst());
+    check(g_ringStops == 12 && !g_ring[0] && !g_ring[1], "кільця стають лише тоді, коли відпустили (зупинок %ld)", g_ringStops);
+    check(g_ringN > 400 && g_ringGap < 65000, "команд кільцям %ld, найдовша тиша посеред ходу %.0f мс", g_ringN, g_ringGap / 1000.0);
+  });
+  scene("13. Двоє: один веде голову, другий — фокус; «стоп» голови фокуса не чіпає", [] {
+    boot(); g_unit = true; uint32_t lastA = 0, lastB = 0, a = 0, b = 0; bool was = false; int bad = 0;
+    play([&](uint32_t ms) { const bool head = ms > 1500 && ms < 19000 && ms % 3000 < 1700, foc = ms > 1600 && ms < 18500;
+      if (head && ms - lastA >= 40) { lastA = ms; ptzMove(.6f, 0, 0, ++a, 800, 7, 0, PTZ_HEAD); }
+      if (was && !head) for (int k = 0; k < 3; k++) ptzStop(++a, 7, PTZ_HEAD); was = head;
+      if (foc && ms - lastB >= 120) { lastB = ms; ptzMove(0, 0, 0, ++b, 0, 9, .4f, PTZ_LENS); }
+      if (ms > 1800 && ms < 18500 && !g_ring[1]) bad++;
+      if (ms >= 18500 && ms < 18600) ptzStop(++b, 9, PTZ_LENS);
+      return ms < 19500; });
+    check(!bad && g_ringStops == 1, "фокус іде без перерви 17 с (без руху %d мс, зупинок %ld)", bad, g_ringStops);
+    check(!g_breaks && !s_nDeadman && !g_cmd[0], "голова їде й стає за своєю рукою (ривків %ld)", g_breaks);
+  });
+  scene("14. Той, хто вів зум, зник посеред програми голови: кільце стає само, програма йде далі", [] {
+    boot(); g_unit = true; point(8, 0, 0, 40, 1); point(8, 40, 8, 40, 1); ptzSetLoop(true); uint32_t last = 0, seq = 0, off = 0; bool on = false;
+    play([&](uint32_t ms) { if (!on && ms > 1200) { on = true; ptzRun(8, 0, false, false); }
+      if (ms > 3000 && ms < 5000 && ms - last >= 40) { last = ms; ptzMove(0, 0, .8f, ++seq, 800, 7, 0, PTZ_LENS); }
+      if (ms >= 5000 && !off && !g_ring[0]) off = ms - last;
+      return ms < 12000; });
+    check(off > 790 && off < 860, "кільце стало через %u мс тиші", off);
+    check(s_runBank >= 0 && !g_breaks, "програма голови йде далі (ривків %ld)", g_breaks);
+  });
+  scene("15. «Стоп» усьому: і програма голови, і кільця", [] {
+    boot(); g_unit = true; point(8, 0, 0, 40, 1); point(8, 40, 8, 40, 1); uint32_t last = 0, seq = 0; bool on = false, st = false; int bad = 0;
+    play([&](uint32_t ms) { if (!on && ms > 1200) { on = true; ptzRun(8, 1, false, false); }
+      if (ms > 2000 && ms < 4000 && ms - last >= 40) { last = ms; ptzMove(0, 0, .8f, ++seq, 800, 7, -.3f, PTZ_LENS); }
+      if (ms >= 4000 && !st) { st = true; ptzStop(++seq, 7); }
+      if (ms > 4060 && (s_runBank >= 0 || g_cmd[0] || g_cmd[1] || g_ring[0] || g_ring[1])) bad++;
+      return ms < 6000; });
+    check(!bad, "за 60 мс стоїть усе (порушень %d мс)", bad);
+  });
+  scene("16. Зум їде «у положення», фокус веде рука: відпустили, спинили один зум, «Стоп» усьому", [] {
+    boot(); g_unit = true; g_lim = 3; uint32_t last = 0, seq = 0; int k = 0, bad = 0, foc = 0; std::string err;
+    play([&](uint32_t ms) {
+      auto at = [&](int i, uint32_t t) { return k == i && ms >= t && ++k; };
+      if (at(0, 1500)) err += ptzLens(0, .8f, .5f);
+      if (ms > 1800 && ms < 5000 && ms - last >= 40) { last = ms; ptzMove(0, 0, 0, ++seq, 800, 7, .3f, PTZ_LENS); }
+      if (ms > 1600 && ms < 2990 && !g_go[0]) bad++;                    // рука на фокусі руху зуму не чіпає
+      if (at(1, 3000)) err += ptzLensRest(0);
+      if (ms > 3060 && ms < 3990 && g_go[0]) bad += 1000;
+      if (ms > 1900 && ms < 4990 && !g_ring[1]) foc++;
+      if (at(2, 4000)) err += ptzLens(0, .1f, 1);
+      if (at(3, 5000)) ptzStop(++seq, 7, PTZ_LENS);                     // відпустили фокус
+      if (ms > 4060 && ms < 5990 && !g_go[0]) bad += 100000;
+      if (at(4, 6000)) ptzStop(++seq, 7);
+      if (ms > 6060 && (g_go[0] || g_ring[0] || g_ring[1])) bad += 10000000;
+      return ms < 7000; });
+    check(err.empty() && !bad, "зум їде до свого «стоп» і до «Стоп» усьому (порушень %d%s)", bad, err.c_str());
+    check(!foc && !g_quick, "фокус від руки не переривається (без руху %d мс), усі зупинки плавні (швидких %d)", foc, g_quick);
   });
   printf("\n%d сценаріїв, із них із помилками: %d\n", g_all, g_failed);
   return g_failed ? 1 : 0;

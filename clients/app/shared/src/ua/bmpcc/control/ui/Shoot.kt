@@ -576,9 +576,9 @@ private fun HeadBlock(st: AppState, ptz: PtzView, size: DpSize, progShown: Boole
     val s0 = ptz.status
     val ready = s0?.bool("ready") == true
     val narrow = size.width < 400.dp
-    val fzOn = s0?.get("fz").obj().bool("present")         // блок FZ-1: ряд W/T/F і рядок його стану
+    val fzOn = ctl.fzPresent         // блок FZ-1: ряд W/T/F і рядок його стану
     val extra = (if (narrow) 56.dp else 0.dp) + (if (narrow && (ctl.running || progShown)) 24.dp else 0.dp) +       // рядок кроку чи положення: без нього в розрахунку «Стоп» зрізався саме тоді, коли програма йде
-        (if (st.lens.unitZoom || st.lens.camCanZoom == true) 46.dp else 0.dp) + (if (fzOn) 30.dp else 0.dp) +
+        (if (st.lens.unitZoom || st.lens.fzFocus || st.lens.camCanZoom == true) 46.dp else 0.dp) + (if (fzOn) 30.dp else 0.dp) +
         (if (st.lens.zoomChoice || st.lens.focusChoice) 34.dp else 0.dp) +
         (if (!ready) 44.dp else 0.dp) + (if (ctl.smooth && ctl.rampOpen) 142.dp else 0.dp)       // !ready — два рядки пояснення
     val side = !narrow && size.height < 300.dp               // широкий і низький блок (телефон боком): решта — праворуч від кола
@@ -595,6 +595,10 @@ private fun ToolsBlock(st: AppState) {
         // об’єктив без мотора зуму й блока FZ-1 немає — кнопки нічого б не крутили: замість них пояснення
         if (!lens.unitZoom && lens.camCanZoom == false) Box(Modifier.hint(s("zoom_none_h")).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(Pal.panel2).padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center) { FitText(s("zoom_none"), 13.sp, color = Pal.dim, min = 9.sp, lines = 2) }
+        else if (lens.zoomByUnit && st.head.fzPresent) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {     // блок FZ-1: відхилення — швидкість
+            LensTrack(lens, false, Modifier.weight(1f), 44.dp)
+            if (lens.zoomChoice) PillButton("FZ-1 ⇄", modifier = Modifier.hint(s("lens_zoom_h")), pad = 8.dp) { lens.chooseZoom("cam") }
+        }
         else Row(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(Pal.panel2).border(1.dp, Pal.line, RoundedCornerShape(22.dp))) {
             RockerHalf("W", s("zoom_w"), Modifier.weight(1f), onDown = { lens.zoom(-1f) }, onUp = { lens.zoom(0f) })
             Box(Modifier.width(1.dp).fillMaxHeight().background(Pal.line))

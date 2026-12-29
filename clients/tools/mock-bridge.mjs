@@ -4,7 +4,7 @@
 // Отдаёт /api/state, принимает /api/raw (применяет команды «assign» к своим значениям и возвращает их как эхо
 // камеры), /api/power, /api/resync — как настоящий мост. Исходные значения сняты с реальной Pocket 4K.
 // Поворотная голова (имитация): /api/ptz* с «мёртвой рукой» 1 с и номерами команд; /api/mockhead — журнал команд;
-// /api/mockfz?on=1 — блок FZ-1 (фокус и зум на объективе) «найден».
+// /api/mockfz?on=1 — блок FZ-1 (фокус и зум на объективе) «найден»; оновлення моста й блока — /api/mockver, /api/mockfz (нижче).
 // Помехи для проверки залипания: /api/mockfault?delay=мс&busy=0..1&drop=0..1 (задержка, «503 busy», обрыв);
 // all=1 — те же помехи и на /api/state и /api/raw (связь с камерой); head=1 — голова не подтверждает команд (но едет).
 // deaf=1 — голова не слышит радио: стоит и не подтверждает, а мост жив (похоже на случай 25.12.2026, 11:35, настоящая голова).
@@ -53,7 +53,7 @@ const way = () => fault.road * (0.8 + Math.random() * 0.6), again = () => (Math.
 const ble = { state: 'connected', error: '', pin: '' };      // /api/mockble
 const silent = new Set(String(process.env.MOCK_SILENT ?? '').split(',').filter(Boolean).map(Number));
 const PROTO = { id: 'zifon-yt1500', name: 'Zifon YT1500Pro (канал 00)', zoom: false };
-const head = { pan: 0, tilt: 0, zoom: 0, focus: 0, until: 0, seq: 0, ok: 0, lost: 0, loop: false, banks: Array.from({ length: 10 }, () => []) };
+const head = { pan: 0, tilt: 0, zoom: 0, focus: 0, until: 0, lensUntil: 0, seq: 0, ok: 0, lost: 0, loop: false, banks: Array.from({ length: 10 }, () => []) };
 const REAL = process.env.MOCK_REAL || '', OLD = !!process.env.MOCK_OLD;
 
 // ---- двигатель программ — отдельным процессом (tools/motion/rig.cpp)
@@ -112,18 +112,130 @@ const wire = (pts) => `${pts.length} ` + pts.map((p) => [p[0], p[1], p[2], Math.
 const eta = (pts) => new Promise((ok) => { if (!rig || !pts.length) return ok(pts.map(() => 0)); const id = `e${++etaId}`; etas.set(id, ok); tell(`eta ${id} ${wire(pts)}`); });
 const sendBank = async (res, b) => { const pts = head.banks[b]; send(res, 200, OLD ? { bank: b, points: pts.map((p) => p.slice(0, 6)) } : { bank: b, points: pts, eta: await eta(pts) }); };
 const progStop = (err = '') => { if (eng.bank >= 0) { eng.bank = -1; eng.err = err; tell('stop'); } };
+// міст від 2.2.13 розрізняє, кому «рух» і «стоп»: 1 — голові, 2 — зуму й фокусу, 3 — усім (старий — завжди всім)
+const apart = () => !OLD && !fault.oldlink && !br.old;
+const done = [];                                             // останні номери натискань (id) /api/ptz/point
+const WHO = { head: 1, lens: 2 };
 const headLog = [];
 const hlog = (e) => { note('H', JSON.stringify(e)); headLog.push({ t: Date.now(), ...e }); headLog.splice(0, Math.max(0, headLog.length - 600)); };
 const moving = () => !!(head.pan || head.tilt || head.zoom || head.focus);
-setInterval(() => { if (moving() && Date.now() > head.until) { head.pan = head.tilt = head.zoom = head.focus = 0; if (eng.bank < 0) tell('hand 0 0'); hlog({ type: 'deadman' }); } }, 20);
+setInterval(() => {                                      // «мертва рука»: у голови й у кілець — своя
+  const now = Date.now(), h = !!(head.pan || head.tilt) && now > head.until, l = !!(head.zoom || head.focus) && now > head.lensUntil;
+  if (!h && !l) return;
+  if (h) { head.pan = head.tilt = 0; if (eng.bank < 0) tell('hand 0 0'); }
+  if (l) head.zoom = head.focus = 0;
+  hlog({ type: 'deadman', ...(h && l ? {} : { who: h ? 1 : 2 }) });
+}, 20);
 // Блок FZ-1 на объективе (имитация): /api/mockfz?on=1|0 — «найден» / «пропал»; кольца едут по zoom/focus из /api/ptz/move,
-// «в положение» — /api/ptz/lens (сразу). Как у моста: стан — в /api/ptz «fz», протокол с ним «умеет зум».
-const fz = { on: false, z: 0.5, f: 0.5 };
+// «в положение» — /api/ptz/lens (едет с заданной скоростью). Как у моста: стан — в /api/ptz «fz», протокол с ним «умеет зум».
+const fz = { on: false, z: 0.5, f: 0.5, vz: 0, vf: 0, fw: 3, ver: '3.0.0', loader: false, vin: 12.1, drv: 3, locked: 0, trusted: 1,
+  mode: 0, smooth: [3, 3], vmax: [500, 500], accel: 1500, lang: 0, span: [1800, 2400], upd: { phase: 'idle', pct: 0, err: '', ver: '' }, img: null, fail: '', saves: 0, to: [null, null], toV: [1, 1], lim: true };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-setInterval(() => { if (fz.on) { fz.z = clamp01(fz.z + (head.zoom || 0) * 0.004); fz.f = clamp01(fz.f + (head.focus || 0) * 0.004); } }, 20);
-const fzStatus = () => (fz.on ? { present: true, ok: head.ok, noack: 0, v: [head.zoom || 0, head.focus || 0], age: 120, zoom: fz.z, focus: fz.f,
-  moving: [!!head.zoom, !!head.focus], drv: [true, true], vin: 12.1, vinOk: true, local: false, trusted: true, locked: false, fw: 1 }
-  : { present: false, ok: 0, noack: 0, v: [0, 0] });
+const RAMP = [0, 0.4, 0.5, 0.65, 0.8, 1, 1.3, 1.7, 2.2, 3, 4];           // с від нуля до найбільшої швидкості — як у блоці
+const axisOn = (a) => fz.on && !fz.loader && (fz.mode === 0 || (fz.mode === 2 ? a === 0 : a === 1));
+setInterval(() => {                                      // кільця їдуть із власною найбільшою швидкістю й плавністю
+  if (!fz.on) return;
+  const go = (a, v, want) => { const t = axisOn(a) ? want : 0, d = 0.02 / Math.max(0.05, RAMP[fz.smooth[a]] || 0.3); return v < t ? Math.min(t, v + d) : Math.max(t, v - d); };
+  // «у положення»: швидкість — до цілі, з гальмуванням перед нею; рука (швидкість) цей рух скасовує
+  const want = (a, hand, at, v) => {
+    if (hand) fz.to[a] = null;
+    if (fz.to[a] === null) return hand;
+    // швидкість — така, з якої ще встигнемо стати рівно в цілі (без перельоту й повзання наприкінці)
+    const per = fz.vmax[a] / fz.span[a], left = fz.to[a] - at, room = Math.max(0, Math.abs(left) - Math.abs(v) * per * 0.02);
+    if (Math.abs(left) < 0.002) { fz.to[a] = null; if (a) fz.f = at + left; else fz.z = at + left; return 0; }
+    return Math.sign(left) * Math.min(fz.toV[a], Math.max(0.02, 0.95 * Math.sqrt(2 * room / (Math.max(0.05, RAMP[fz.smooth[a]] || 0.3) * per))));
+  };
+  fz.vz = go(0, fz.vz, want(0, head.zoom || 0, fz.z, fz.vz)); fz.vf = go(1, fz.vf, want(1, head.focus || 0, fz.f, fz.vf));
+  fz.z = clamp01(fz.z + fz.vz * fz.vmax[0] / fz.span[0] * 0.02); fz.f = clamp01(fz.f + fz.vf * fz.vmax[1] / fz.span[1] * 0.02);
+}, 20);
+const fzStatus = () => {                                 // ті самі поля, що дає міст (src/fz.cpp, json)
+  const ap = apart() ? { apart: true } : {};
+  if (!fz.on) return { present: false, ok: 0, noack: 0, ...ap, v: [0, 0], upd: fz.upd };
+  const o = { present: true, ok: head.ok, noack: 0, ...ap, v: [head.zoom || 0, head.focus || 0] };
+  if (fz.loader) return { ...o, link: { ch: 82, rate: '1M' }, boot: { state: 0, why: 3, res: 1, hw: 1 }, upd: fz.upd };
+  Object.assign(o, { age: 120, zoom: fz.lim && axisOn(0) ? fz.z : null, focus: fz.lim && axisOn(1) ? fz.f : null, moving: [!!fz.vz, !!fz.vf], drv: [!!(fz.drv & 1), !!(fz.drv & 2)],
+    vin: fz.vin, vinOk: fz.vin > 8.5, local: false, trusted: !!fz.trusted, locked: !!fz.locked, axes: [axisOn(0), axisOn(1)], canUpdate: fz.fw >= 3, fw: fz.fw });
+  if (fz.fw >= 3) o.info = { ver: fz.ver, fw: fz.fw, res: 1, hw: 1, mode: fz.mode, smooth: fz.smooth, vmax: fz.vmax, accel: fz.accel, current: [3, 3], span: fz.lim ? fz.span : [0, 0], lang: fz.lang };
+  return { ...o, link: fz.fw >= 3 ? { ch: 82, rate: '1M' } : { ch: 10, rate: '250k' }, upd: fz.upd };
+};
+// ---- оновлення: міст (/update, /api/version, /api/key) і блок (/api/fz, /api/fz/update). OLD — прошивка, що цього не знає (404).
+//   /api/mockver?v=2.2.12&key=…&old=1&next=ok|silent|rollback — що «стоїть» у мості, його ключ і чим скінчиться наступне оновлення
+//   /api/mockfz?on=&fw=&ver=&limits=0|1&loader=&vin=&drv=&locked=&trusted=&mode=&fail=radio|flash|no_start — стан блока й чим зіпсувати передачу
+const PUBLIC_KEY = 'bmpcc-bridge';
+const br = { ver: '2.2.13', key: PUBLIC_KEY, own: false, old: false, next: 'ok', at: Date.now() - 3600000, trialTo: 0, down: 0, flashed: 0, rec: false };
+const crc16 = (b) => { let c = 0xFFFF; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = c & 1 ? c >> 1 ^ 0x8408 : c >> 1; } return c; };
+const fzImage = (b) => (b && b.length > 256 && b.subarray(0, 4).toString('latin1') === 'FZ1A' && b.readUInt16LE(6) === b.length && crc16(b.subarray(6)) === b.readUInt16LE(4)
+  ? { ver: b.subarray(12, 24).toString('latin1').replace(/\0.*/s, ''), bytes: b } : null);
+const readBody = (req, limit = 9e6) => new Promise((ok) => { const p = []; let n = 0; req.on('data', (d) => { n += d.length; if (n <= limit) p.push(d); }); req.on('end', () => ok(Buffer.concat(p))); req.on('error', () => ok(Buffer.alloc(0))); });
+// файл — як є або формою (multipart): беремо вміст першої частини
+const fileOf = (req, b) => { const m = /boundary=(.+)$/.exec(req.headers['content-type'] || ''); if (!m) return b; const h = b.indexOf('\r\n\r\n'); return b.subarray(h + 4, b.lastIndexOf('\r\n--' + m[1])); };
+function fzUpdate() {
+  if (fz.upd.phase === 'send' || fz.upd.phase === 'wait' || fz.upd.phase === 'start') return 'busy';
+  if (!fz.on) return 'no_unit';
+  if (!fz.loader && fz.fw < 3) return 'old_fw';
+  if (!fz.img) return 'image';
+  fz.upd = { phase: 'wait', pct: 0, err: '', ver: fz.img.ver }; let pct = 0;
+  const t = setInterval(() => {
+    if (fz.upd.phase === 'wait') { fz.upd.phase = 'send'; fz.loader = true; return; }
+    if (fz.upd.phase === 'send') {
+      pct += 2; fz.upd.pct = Math.min(98, pct);
+      if (fz.fail && fz.fail !== 'no_start' && pct > 40) { clearInterval(t); fz.upd = { ...fz.upd, phase: 'fail', err: fz.fail }; return; }
+      if (pct >= 98) { fz.upd.phase = 'start'; fz.upd.pct = 99; pct = 0; }
+      return;
+    }
+    if (++pct < 10) return;
+    clearInterval(t);
+    if (fz.fail) { fz.upd = { ...fz.upd, phase: 'fail', err: fz.fail }; return; }
+    fz.loader = false; fz.fw = 3; fz.ver = fz.img.ver; fz.upd = { ...fz.upd, phase: 'done', pct: 100 };
+  }, 80);
+  return '';
+}
+async function updateRoute(u, req, res) {
+  const q = u.searchParams, p = u.pathname, bad = (code, error) => send(res, code, { ok: false, error });
+  if (p === '/update') {
+    const b = fileOf(req, await readBody(req));
+    if (q.get('key') !== br.key) return bad(403, 'key required');
+    if (br.rec && q.get('force') !== '1') return bad(409, 'recording');
+    if (b[0] !== 0xE9) return bad(500, 'update failed');
+    const m = /@BMPCC-BRIDGE:([\d.]+):/.exec(b.toString('latin1'));
+    send(res, 200, { ok: true, rebooting: true });
+    note('U', m ? m[1] : '?', b.length, br.next);
+    br.down = Date.now() + (br.next === 'silent' ? 1e9 : 2500); br.at = br.down; br.flashed++;
+    if (br.next !== 'rollback') { br.ver = m ? m[1] : ''; br.old = !m; br.trialTo = br.down + 4000; if (!br.own) br.key = PUBLIC_KEY; }
+    return;
+  }
+  if (br.old) { await readBody(req); return send(res, 404, 'Not found'); }
+  if (p === '/api/version') return send(res, 200, { ok: true, device: 'bmpcc-bridge', board: 'esp32-32e', version: br.ver, defaultKey: br.key === PUBLIC_KEY, uptime: Math.floor((Date.now() - br.at) / 1000), trial: Date.now() < br.trialTo,
+    fzImage: fz.img ? fz.img.ver : null, fz: { present: fz.on, fw: fz.on && !fz.loader ? fz.fw : 0, version: fz.on && !fz.loader && fz.fw >= 3 ? fz.ver : null, loader: fz.on && fz.loader } });
+  if (p === '/api/key') {
+    const f = new URLSearchParams((await readBody(req)).toString());
+    if (f.get('old') !== br.key) return bad(403, 'key');
+    if (!/^[\x20-\x7e]{8,63}$/.test(f.get('new') || '')) return bad(400, 'bad_key');
+    br.key = f.get('new'); br.own = true; return send(res, 200, { ok: true });
+  }
+  if (p === '/api/fz/update') {
+    const b = fileOf(req, await readBody(req));
+    if (q.get('key') !== br.key) return bad(403, 'key');
+    if (br.rec) return bad(409, 'recording');
+    if (moving()) return bad(409, 'moving');
+    const im = fzImage(b); if (!im) return bad(409, 'image');
+    fz.img = im; const err = q.get('start') === '0' ? '' : fzUpdate();
+    return send(res, err ? 409 : 200, { ok: !err, ...(err ? { error: err } : {}), version: im.ver, stored: true });
+  }
+  // /api/fz: стан або налаштування — їх пам’ятає сам блок
+  const KEYS = { mode: [0, 2, (v) => { fz.mode = v; }], smoothZoom: [0, 10, (v) => { fz.smooth[0] = v; }], smoothFocus: [0, 10, (v) => { fz.smooth[1] = v; }],
+    speedZoom: [100, 1500, (v) => { fz.vmax[0] = v; }], speedFocus: [100, 1500, (v) => { fz.vmax[1] = v; }], accel: [200, 5000, (v) => { fz.accel = v; }], lang: [0, 1, (v) => { fz.lang = v; }] };
+  let any = false;
+  for (const [k, [a, z, set]] of Object.entries(KEYS)) {
+    if (!q.has(k)) continue;
+    any = true;
+    if (!fz.on || fz.loader) return bad(409, 'no_unit');
+    if (fz.fw < 3) return bad(409, 'old_fw');
+    setTimeout(set, 150, Math.min(z, Math.max(a, Number(q.get(k))))); fz.saves++; hlog({ type: 'fz', key: k, v: Number(q.get(k)) });
+  }
+  if (q.has('update')) { if (q.get('key') !== br.key) return bad(403, 'key'); any = true; if (q.get('update') === 'cancel') fz.upd = { phase: 'idle', pct: 0, err: '', ver: '' }; else { const e = fzUpdate(); if (e) return bad(409, e); } }
+  return send(res, 200, any ? { ok: true } : fzStatus());
+}
 const headStatus = () => ({ present: true, ready: true, protocol: fz.on ? { ...PROTO, zoom: true } : PROTO, protocols: [PROTO], fz: fzStatus(),
   radio: { ch: 10, rate: '250k', pwr: 3, addr: '0015a17090', payload: 5, crc: 2, ack: true, retries: 1 },
   move: eng.bank >= 0 ? { pan: eng.st[0] / 8, tilt: eng.st[1] / 8, zoom: 0, active: !!(eng.st[0] || eng.st[1]) } : { pan: head.pan, tilt: head.tilt, zoom: head.zoom, active: moving() }, tx: { ok: head.ok, noack: head.lost, fail: 0, last: '' },
@@ -133,10 +245,17 @@ const headStatus = () => ({ present: true, ready: true, protocol: fz.on ? { ...P
     odo: eng.odo, speed: eng.table || [[], []] } }),
   prog: { bank: eng.bank, step: eng.bank < 0 ? -1 : eng.at, n: eng.n, ...(OLD || fault.oldlink ? {} : { link: 1 }), loop: head.loop, banks: head.banks.map((b) => b.length),
     ...(OLD ? {} : { phase: PHASES[eng.bank < 0 ? 0 : eng.phase], left: eng.left, tries: eng.tries, eye: eng.bank >= 0 && eng.eye, err: eng.err }) } });
-function drive(type, pan, tilt, zoom, focus, n, dead) {
-  Object.assign(head, { pan, tilt, zoom, focus, until: Date.now() + dead }); if (fault.deaf || fault.oneway) head.lost += 10; else head.ok++;
-  progStop(); tell(fault.deaf ? 'hand 0 0' : `hand ${stepOf(pan)} ${stepOf(tilt)}`);
-  hlog({ type, pan, tilt, seq: n, zoom, focus });
+function drive(type, pan, tilt, zoom, focus, n, dead, who = 3) {
+  who = apart() ? who & 3 || 3 : 3;
+  if (who & 2) Object.assign(head, { zoom, focus, lensUntil: Date.now() + dead });
+  if (who === 3 && type === 'stop') fz.to = [null, null];      // «Стоп» усьому — і рухові «у положення»
+  // програма веде голову, а клієнт стоїть (зум зі старої програми — «0, 0») — новий міст голови не чіпає
+  if (who & 1 && !(apart() && type === 'move' && !pan && !tilt && eng.bank >= 0)) {
+    Object.assign(head, { pan, tilt, until: Date.now() + dead });
+    progStop(); tell(fault.deaf ? 'hand 0 0' : `hand ${stepOf(pan)} ${stepOf(tilt)}`);
+  }
+  if (fault.deaf || fault.oneway) head.lost += 10; else head.ok++;
+  hlog({ type, pan, tilt, seq: n, zoom, focus, ...(who === 3 ? {} : { who }) });
 }
 function headRoute(u, res) {
   const q = u.searchParams, p = u.pathname.slice('/api/ptz'.length);
@@ -146,16 +265,22 @@ function headRoute(u, res) {
     if (n && head.seq && n < head.seq && head.seq - n < 600000) { hlog({ type: 'stale', seq: n }); return send(res, 200, { ok: true, stale: true }); }
     if (n) head.seq = n;
     const v = (k) => (p === '/stop' ? 0 : Number(q.get(k) || 0));
-    drive(p.slice(1), v('pan'), v('tilt'), v('zoom'), v('focus'), n, 1000);
+    drive(p.slice(1), v('pan'), v('tilt'), v('zoom'), v('focus'), n, 1000, WHO[q.get('who')]);
     return send(res, 200, { ok: true });
   }
   if (p === '/lens') {                                   // блок FZ-1: кольцо в положение (0…1) или стоп
     if (!fz.on) return send(res, 409, { ok: false, error: 'no_unit' });
-    if (q.has('stop')) { head.zoom = head.focus = 0; hlog({ type: 'lens', stop: true }); return send(res, 200, { ok: true }); }
-    const ax = q.get('axis'), pos = clamp01(Number(q.get('pos')));
+    const ax = q.get('axis'), pos = clamp01(Number(q.get('pos'))), a = ax === 'zoom' ? 0 : 1;
+    if (q.has('stop')) {                                 // без осі — обидва кільця; з віссю — лише одне (мости з 2.2.13)
+      const one = ax && !OLD;
+      for (const i of one ? [a] : [0, 1]) { fz.to[i] = null; head[i ? 'focus' : 'zoom'] = 0; }
+      hlog({ type: 'lens', stop: true, ...(one ? { axis: ax } : {}) }); return send(res, 200, { ok: true });
+    }
     if (ax !== 'zoom' && ax !== 'focus') return send(res, 409, { ok: false, error: 'axis' });
-    if (ax === 'zoom') fz.z = pos; else fz.f = pos;
-    hlog({ type: 'lens', axis: ax, pos, speed: Number(q.get('speed') || 60) });
+    if (!axisOn(ax === 'zoom' ? 0 : 1)) return send(res, 409, { ok: false, error: 'axis_off' });
+    if (!fz.lim) return send(res, 409, { ok: false, error: 'no_limits' });
+    head[a ? 'focus' : 'zoom'] = 0; fz.to[a] = pos; fz.toV[a] = Math.min(1, Math.max(0.0001, Number(q.get('speed') || 60) / 100));
+    hlog({ type: 'lens', axis: ax, pos, speed: Number(q.get('speed') || 60), ...(q.has('smooth') ? { smooth: Number(q.get('smooth')) } : {}) });
     return send(res, 200, { ok: true });
   }
   const b = Number(q.get('bank') || 0), pts = head.banks[b];
@@ -163,6 +288,7 @@ function headRoute(u, res) {
   if (p === '/bank') return pts ? void sendBank(res, b) : bad(200, 'bank: 0..9');
   if (p === '/point') {                                  // как ptzPointOp в src/ptz.cpp
     if (!pts) return bad(400, 'bank: 0..9');
+    const id = Number(q.get('id') || 0); if (id && apart() && done.includes(id)) return void sendBank(res, b);      // той самий запит удруге
     const op = q.get('op'), i = q.has('i') ? Number(q.get('i')) : -1, lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), one = (v) => Math.round(v * 10) / 10;
     const at = () => eng.pos.map((v) => Math.round(v * 100) / 100);
     const params = (t) => { [['pan', 0, (v) => v], ['tilt', 1, (v) => v], ['speed', 2, (v) => lim(Math.trunc(v), 10, 100)], ['accel', 3, (v) => lim(one(v), 0, 10)],
@@ -181,6 +307,7 @@ function headRoute(u, res) {
       else if (op === 'up' || op === 'down') { const j = op === 'up' ? i - 1 : i + 1; if (j < 0 || j >= pts.length) return bad(400, 'point: edge'); [pts[i], pts[j]] = [pts[j], pts[i]]; }
       else return bad(400, 'op');
     }
+    if (id) { done.push(id); if (done.length > 8) done.shift(); }
     hlog({ type: 'point', op, bank: b, i, points: pts.map((t) => [...t]) });
     return void sendBank(res, b);
   }
@@ -257,12 +384,12 @@ function linkState(to, ep, since) {
   } while (list.length);
 }
 /** «Стоп» із номером, що йде разом із пуском; застарілий — false. */
-function fresh(n) { if (head.seq && n < head.seq && head.seq - n < 600000) { hlog({ type: 'stale', seq: n }); return false; } head.seq = n; drive('stop', 0, 0, 0, 0, n, 400); return true; }
+function fresh(n, who = 1) { if (head.seq && n < head.seq && head.seq - n < 600000) { hlog({ type: 'stale', seq: n }); return false; } head.seq = n; drive('stop', 0, 0, 0, 0, n, 400, who); return true; }
 /** Пуск банку: веб-запитом чи каналом Link. */
 function runBank(b, step, only, eye) {
   const pts = head.banks[b];
   Object.assign(eng, { runs: eng.runs + 1, bank: b, eye, err: '', since: Date.now(), legAt: Date.now(), phase: 1, at: step, n: pts.length });
-  head.pan = head.tilt = head.zoom = 0;
+  head.pan = head.tilt = 0; if (!apart()) head.zoom = 0;
   hlog({ type: 'run', bank: b, step: eng.at, only, eye: eng.eye });
   tell(`run ${+eng.eye} ${+only} ${eng.at} ${wire(pts)}`);
 }
@@ -271,7 +398,7 @@ function linkAct(p) {
   if (p[0] < 4) return 1;
   if (fault.oldlink) return -1;
   const n = p.readUInt32LE(p[0] === 4 ? 4 : 1);
-  if (!fresh(n)) return p[0] === 5 ? 1 : -15;
+  if (!fresh(n, p[0] === 5 ? p[5] || 3 : 1)) return p[0] === 5 ? 1 : -15;
   if (p[0] === 5) return 1;
   const pts = head.banks[p[1]];
   if (!pts) return -13; if (!pts.length) return -14; if (!rig) return -11;
@@ -284,7 +411,7 @@ function linkPacket(b, from) {
   if (type === 'M' || type === 'X') {
     if (head.seq && n < head.seq && head.seq - n < 600000) return hlog({ type: 'stale', seq: n, link: true });
     head.seq = n;
-    return type === 'X' ? drive('stop', 0, 0, 0, 0, n, 400) : drive('move', i16(12), i16(14), i16(16), b.length >= 20 ? i16(18) : 0, n, 400);
+    return type === 'X' ? drive('stop', 0, 0, 0, 0, n, 400, b.length >= 13 ? b[12] : 3) : drive('move', i16(12), i16(14), i16(16), b.length >= 20 ? i16(18) : 0, n, 400, b.length >= 25 ? b[24] : 3);
   }
   if (type === 'E' && b.length >= 22) {
     const was = linkEye.get(who) || 0; if (n <= was && was - n < 600000) return;
@@ -319,7 +446,28 @@ function handle(u, req, res) {
   }
   if (u.pathname === '/api/mocksilent') { silent.clear(); for (const c of String(u.searchParams.get('cats') || '').split(',').filter(Boolean)) silent.add(Number(c)); return send(res, 200, [...silent]); }
   if (u.pathname === '/api/mockfault') { for (const k of Object.keys(fault)) if (u.searchParams.has(k)) fault[k] = Number(u.searchParams.get(k)); return send(res, 200, fault); }
-  if (u.pathname === '/api/mockfz') { if (u.searchParams.has('on')) fz.on = u.searchParams.get('on') === '1'; return send(res, 200, fzStatus()); }
+  if (u.pathname === '/api/mockfz') {
+    const q = u.searchParams;
+    if (q.has('on')) fz.on = q.get('on') === '1';
+    for (const k of ['fw', 'vin', 'drv', 'locked', 'trusted', 'mode']) if (q.has(k)) fz[k] = Number(q.get(k));
+    if (q.has('ver')) fz.ver = q.get('ver');
+    if (q.has('limits')) fz.lim = q.get('limits') === '1';      // межі кілець на блоці задано
+    if (q.has('fail')) fz.fail = q.get('fail');
+    if (q.has('loader')) fz.loader = q.get('loader') === '1';
+    if (q.has('fresh')) { fz.img = null; fz.upd = { phase: 'idle', pct: 0, err: '', ver: '' }; }
+    return send(res, 200, { ...fzStatus(), saves: fz.saves });
+  }
+  if (u.pathname === '/api/mockver') {
+    const q = u.searchParams;
+    if (q.has('v')) br.ver = q.get('v');
+    if (q.has('old')) br.old = q.get('old') === '1';
+    if (q.has('key')) { br.key = q.get('key'); br.own = false; }
+    if (q.has('next')) br.next = q.get('next');
+    if (q.has('up')) br.down = 0;
+    if (q.has('rec')) br.rec = q.get('rec') === '1';
+    return send(res, 200, br);
+  }
+  if (/^\/(update|api\/(version|key|fz|fz\/update))$/.test(u.pathname)) return void updateRoute(u, req, res);
   if (u.pathname === '/api/mockhead') { if (u.searchParams.get('clear')) headLog.length = 0; return send(res, 200, headLog); }
   if (u.pathname === '/api/ptz' || u.pathname.startsWith('/api/ptz/')) {
     if (Math.random() < fault.drop) { hlog({ type: 'drop', path: u.pathname }); return void setTimeout(() => res.destroy(), 3000); }
@@ -391,6 +539,7 @@ http.createServer((req, res) => {
   s.chain = (s.chain || Promise.resolve()).then(() => new Promise((ok) => setTimeout(() => { if (flown) serve(u, req, res); ok(); }, Math.max(0, at - Date.now()))));
 }).listen(port, '127.0.0.1', () => console.log(`mock bridge on http://127.0.0.1:${port}${REAL ? ` — REAL head and camera at ${REAL}` : ''}`));
 function serve(u, req, res) {
+  if (Date.now() < br.down && !u.pathname.startsWith('/api/mock')) return void res.destroy();      // міст «перезапускається»
   if (!u.pathname.startsWith('/api/mock')) note('<', u.pathname + u.search);
   if ((fault.late || fault.lost) && req.method !== 'OPTIONS' && !u.pathname.startsWith('/api/mock')) {
     const lost = Math.random() < fault.lost;

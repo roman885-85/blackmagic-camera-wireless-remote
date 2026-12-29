@@ -12,7 +12,7 @@ STEM = "bridge"                                                          # ін�
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 NAME = {"uk": "6. Міст BMPCC — інструкція", "en": "6. BMPCC bridge — user guide"}
 REF = {"uk": {"F": "«FZ-1 і міст — прошивання» (інструкція 5)", "L": "«Друк на Bambu Lab» (інструкція 9)"}, "en": {"F": "“FZ-1 and the bridge — flashing” (instruction 5)", "L": "“Printing on Bambu Lab” (instruction 9)"}}
-T = {"uk": dict(toc="Зміст", iss="випуск 7 від ", date="28.12.2026"), "en": dict(toc="Contents", iss="issue 7 of ", date="28 Dec 2026")}
+T = {"uk": dict(toc="Зміст", iss="випуск 8 від ", date="29.12.2026"), "en": dict(toc="Contents", iss="issue 8 of ", date="29 Dec 2026")}
 CASE = os.path.join(H, "..", "..", "bridge-case")                        # корпус моста: знімки «case/…», номери й назви деталей {B1}, таблиці «%bcase print», «%bcase buy» — усе з bridge-case/parts.py
 CSS = """
 @page{size:A4;margin:15mm 16mm 17mm 17mm;@bottom-left{content:"%(foot)s";font:8pt "PT Sans";color:#6b737b}@bottom-right{content:counter(page) " / " counter(pages);font:8pt "PT Sans";color:#6b737b}}
@@ -120,14 +120,14 @@ def chrome(htm, out, tag):
 def info(p): return json.loads(subprocess.run([os.path.join(W, "pdfinfo"), p], check=True, capture_output=True, text=True).stdout)
 def make(lang, dst):
     name, ref, t, heads = NAME[lang], REF[lang], T[lang], []; body = blocks(rd(lang).split("\n"), lang, ref, heads, True)
-    tag = STEM + "-" + lang; htm = os.path.join(W, tag + ".html"); tmp = os.path.join(W, tag + ".pdf"); css = CSS % dict(foot=re.sub(r"^\d\. ", "", name) + " · " + t["iss"] + t["date"])
+    tag = STEM + "-" + lang; htm = os.path.join(W, tag + ".html"); tmp = os.path.join(W, tag + ".pdf"); css = CSS % dict(foot=re.sub(r"^\d+\. ", "", name) + " · " + t["iss"] + t["date"])
     css += "h1{font-size:15.5pt;margin:8mm 0 2.6mm}h1:first-child{font-size:20pt;margin:0 0 3mm}h2{font-size:12pt;margin:5mm 0 1.8mm}"
     def write(pg):
         rows = "".join('<a href="#%s"><span>%s</span><i></i><span>%s</span></a>' % (a, re.sub(r"</?(b|code)\b[^>]*>", "", x), pg.get(a, "0")) for k, a, x in heads[1:] if k == 1); b = list(body)
         at = [i for i, x in enumerate(b) if x.startswith("<h1")][1]; b.insert(at, '<div class="toc"><b>%s</b><div>%s</div></div>' % (t["toc"], rows))
         for g in ("code", "b", "a", "span"):
             if len(re.findall(r"<%s[ >]" % g, "".join(b))) != "".join(b).count("</%s>" % g): raise SystemExit("%s: незакритий тег <%s>" % (tag, g))
-        open(htm, "w", encoding="utf-8").write('<!doctype html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>%s</style><body>%s</body></html>' % (lang, html.escape(re.sub(r"^\d\. ", "", name)), css, "\n".join(b)))
+        open(htm, "w", encoding="utf-8").write('<!doctype html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>%s</style><body>%s</body></html>' % (lang, html.escape(re.sub(r"^\d+\. ", "", name)), css, "\n".join(b)))
     write({}); chrome(htm, tmp, tag); pages, H1 = {}, [h for h in heads[1:] if h[0] == 1]
     for _ in range(3):
         d = info(tmp)["links"]

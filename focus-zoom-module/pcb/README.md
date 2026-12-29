@@ -16,7 +16,7 @@ Two boards to choose from. Either one takes the place of the perfboard (19) in t
 
 ## Where to start
 
-Document no. 8: `8-FZ-1-factory-board-en.pdf` in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27), 27 sheets. It covers everything step by step: choosing the board, ordering, parts, soldering, wires, fitting into the box, first switch-on, faults.
+Document no. 8: `8-FZ-1-factory-board-en.pdf` in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-29), 27 sheets. It covers everything step by step: choosing the board, ordering, parts, soldering, wires, fitting into the box, first switch-on, faults.
 
 ## How to order
 
@@ -33,7 +33,7 @@ The PCBWay and JLCPCB forms, field by field, are in document no. 8, sheets 11–
 | `fab/` | gerber archives with drill files, parts lists (BOM), SMD placement (CPL, Centroid), IPC-356 netlist (`.d356`) for the factory’s electrical test |
 | `drawings/` | PDF: A3 schematic, layout 2:1 and layers 1:1, fabrication drawing with the drill table, assembly drawings, 1:1 template for making PCB-1 at home |
 | `docs/` | the scripts and pictures document no. 8 is built from; the build puts it in `docs/uk` and `docs/en` |
-| `3d/` | GLB models of the empty boards; the STEP models and the boards with their parts are in the [release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-27); `placement.json` gives the positions of parts, pads and links in the box coordinates |
+| `3d/` | GLB models of the empty boards; the STEP models and the boards with their parts are in the [release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-29); `placement.json` gives the positions of parts, pads and links in the box coordinates |
 | `kicad/` | KiCad 10 projects and the shared library `lib` |
 | `cad/` | OpenSCAD check: the board with its parts inside the box |
 | `tools/` | the scripts that build all of the above |
@@ -48,5 +48,5 @@ Needed: macOS, KiCad 10, OpenSCAD, Google Chrome, Python 3 and a Python with num
 ## If you change the board
 
 - Edit `tools/fz1_design.py`, `tools/board1.py`, `tools/board2.py`. The build overwrites the files in `kicad/`, so changes made in KiCad itself are lost.
-- The connections are compared with the perfboard (`../docs/sborka/board_net.py`) and the firmware (`../firmware/FZ1/config.h`), the fit with the box (`../cad/control_box.scad`).
+- The connections are compared with the perfboard (`../docs/sborka/board_net.py`) and the firmware (`../firmware/common/fz1.h`), the fit with the box (`../cad/control_box.scad`).
 - **Do not export PCB-1 for a factory straight from KiCad:** it treats the holes as plated and adds copper on the top. `tools/export.py` makes the correct files.

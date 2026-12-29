@@ -12,7 +12,8 @@
 //   ntk_ptz_store_preset index / ntk_ptz_recall_preset index [speed]   пам’ять 0…99 (у голови 10 банків)
 //   ntk_ptz_white_balance mode=auto|indoor|outdoor|one_shot|manual [red blue]
 //   ntk_ptz_exposure mode=auto|manual [value (діафрагма) gain shutter]  0…1
-//   ntk_ptz_pan_tilt pan tilt, ntk_ptz_zoom zoom  — абсолютне положення: голова й зум керуються швидкістю й положення не повідомляють
+//   ntk_ptz_zoom zoom                             зум у положення 0…1 (0 — найближче, 1 — найширше) — коли зум крутить FZ-1 і межі задано
+//   ntk_ptz_pan_tilt pan tilt                     абсолютне положення голови — не робимо
 // Зворотного каналу (положення, стан) у NDI PTZ немає: пульт лише посилає команди; картинку він бере з самого відео NDI.
 package ua.bmpcc.control.core
 
@@ -86,7 +87,8 @@ object NdiPtz {
                 else -> bad()
             }
             "ntk_ptz_pan_tilt" -> PtzCmd.Unsupported(w("NDI: абсолютне наведення голови", "NDI: absolute head position", "NDI: абсолютное наведение головы") + " (pan ${a["pan"] ?: "?"}, tilt ${a["tilt"] ?: "?"})")
-            "ntk_ptz_zoom" -> PtzCmd.Unsupported(w("NDI: зум у положення", "NDI: zoom to position", "NDI: зум в положение") + " (${a["zoom"] ?: "?"})")
+            // 0 — найближче, 1 — найширше (Processing.NDI.Recv.ex.h)
+            "ntk_ptz_zoom" -> num(a, "zoom")?.let { PtzCmd.ZoomTo(1f - it.coerceIn(0f, 1f)) } ?: bad()
             else -> PtzCmd.Unsupported(w("NDI: невідома команда $name", "NDI: unknown command $name", "NDI: неизвестная команда $name"))
         }
     }

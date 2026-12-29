@@ -13,6 +13,7 @@
 package ua.bmpcc.control.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -45,6 +46,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /** Рядок журналу пульта: коли, звідки (протокол, адреса), байти як є, що це означає; ask — це запит, а не команда;
  *  n — скільки разів підряд те саме. */
@@ -69,6 +71,23 @@ object PtzLog {
 }
 
 /** Куди ставити сокети й чи захоплений порт: усе, що потрібно екрану «Пристрій». */
+/** Швидкості кільця блока FZ-1 від пульта, % його найбільшої: найповільніша (крок 0), звичайна (кнопка без кроку, середина шкали)
+ *  і найшвидша (крок 7). Між ними швидкість росте в однакову кількість разів: унизу — тонкий хід, угорі — розгін. */
+data class Pace(val lo: Float = 3f, val mid: Float = 35f, val hi: Float = 100f) {
+    /** [part] — місце на шкалі пульта 0…1 → частка найбільшої швидкості. */
+    fun at(part: Float): Float {
+        val p = part.coerceIn(0f, 1f) * 2
+        return (if (p < 1f) lo * (mid / lo).pow(p) else mid * (hi / mid).pow(p - 1)) / 100f
+    }
+    fun save() = "$lo $mid $hi"
+    /** Змінили одну — решта поступається, щоб лад не зламався. */
+    fun lo(v: Float) = Pace(v, maxOf(v, mid), maxOf(v, hi)); fun mid(v: Float) = Pace(minOf(v, lo), v, maxOf(v, hi)); fun hi(v: Float) = Pace(minOf(v, lo), minOf(v, mid), v)
+    companion object {
+        const val MIN = 0.5f
+        fun read(s: String?): Pace { val v = s?.split(" ")?.mapNotNull { it.toFloatOrNull()?.takeIf { x -> x in MIN..100f } }; return if (v?.size == 3 && v[0] <= v[1] && v[1] <= v[2]) Pace(v[0], v[1], v[2]) else Pace() }
+    }
+}
+
 class PtzLink(private val st: AppState) : PtzSink {
     private val b get() = st.bridge
     private val scope get() = st.scope
@@ -120,7 +139,7 @@ class PtzLink(private val st: AppState) : PtzSink {
         private set
     var rtspError by mutableStateOf("")
         private set
-    val videoAvailable: Boolean get() = RtspHost.backend?.available == true
+    val videoAvailable: Boolean get() = RtspHost.backend?.available == true || prefs.get("ptzDemo") == "1"          // «1» — знімок для інструкції: вигляд на комп’ютері
     /** Коли пульт востаннє щось питав чи наказував і звідки (будь-яким шляхом). */
     var ctrlAt by mutableLongStateOf(0L)
         private set
@@ -184,6 +203,12 @@ class PtzLink(private val st: AppState) : PtzSink {
     fun switchVideo(v: Boolean) { videoOn = v; prefs.set("ptzRtsp", if (v) "1" else "0"); videoRefresh() }
     fun setBase(v: Int) { presetBase = v; prefs.set("ptzLinkBase", v.toString()) }
     fun setStore(v: Boolean) { allowStore = v; prefs.set("ptzLinkStore", if (v) "1" else "0") }
+    var zoomPace by mutableStateOf(Pace.read(prefs.get("ptzPaceZoom"))); private set
+    var focusPace by mutableStateOf(Pace.read(prefs.get("ptzPaceFocus"))); private set
+    fun setPace(zoom: Boolean, p: Pace) { if (zoom) zoomPace = p else focusPace = p; prefs.set(if (zoom) "ptzPaceZoom" else "ptzPaceFocus", p.save()) }
+    /** Який крок пульт тримає зараз (0…1), −1 — ніякого: видно в картці, що саме він шле. */
+    var zoomPart by mutableFloatStateOf(-1f); private set
+    var focusPart by mutableFloatStateOf(-1f); private set
     fun setDog(v: Int) { dogSec = v; prefs.set("ptzLinkDog", v.toString()); if (v <= 0) { dog?.cancel(); dog = null } else if (moving()) armDog() }
     fun clearLog() { events.clear(); received = 0; ndiReceived = 0 }
     /** Викликається один раз при запуску програми: якщо пульт був увімкнений — слухати знову. */
@@ -313,6 +338,8 @@ class PtzLink(private val st: AppState) : PtzSink {
     private var drove = false
     private var lastPan = 0f; private var lastTilt = 0f; private var lastZoom = 0f
     private var focusV = 0f
+    private var nearing = false                      // «ближче» їде до ближньої межі командою «у положення»
+    @Volatile private var focusLimit = 0f            // ближня межа фокуса, задана пультом (до перезапуску програми)
     private var lastPreset = 0
     private var irisAt = 0L
 
@@ -323,6 +350,10 @@ class PtzLink(private val st: AppState) : PtzSink {
         focus = (if (st.lens.focusByFz) st.head.fzPos("focus") else null) ?: (b.num(0, 0) ?: 0.0).toFloat(), lastPreset = lastPreset,
         gain = knobPos(CamKnob.GAIN), shutter = knobPos(CamKnob.SHUTTER), iris = b.num(0, 3)?.let { ((1.0 - it.coerceIn(0.0, 1.0)) * IRIS_MAX).roundToInt() } ?: 0,
         rGain = knobPos(CamKnob.RGAIN), bGain = knobPos(CamKnob.BGAIN), sharp = knobPos(CamKnob.SHARP),
+        zoomTo = if (st.lens.zoomByUnit) st.head.fzPos("zoom") != null else st.lens.camCanZoom == true,
+        zoomKnown = if (st.lens.zoomByUnit) st.head.fzPos("zoom") != null else b.num(0, 8) != null,
+        focusKnown = if (st.lens.focusByFz) st.head.fzPos("focus") != null else b.num(0, 0) != null,
+        headMoving = lastPan != 0f || lastTilt != 0f || st.head.running, zoomMoving = st.lens.turning("zoom"), focusMoving = st.lens.turning("focus"), focusLimit = focusLimit,
         irisPart = b.num(0, 3)?.let { (1.0 - it.coerceIn(0.0, 1.0)).toFloat() } ?: 0.5f,
         gainPart = knobScale(CamKnob.GAIN).lastIndex.let { top -> if (top > 0 && knobValue(CamKnob.GAIN) != null) knobPos(CamKnob.GAIN) / top.toFloat() else 0.5f },
     )
@@ -370,8 +401,15 @@ class PtzLink(private val st: AppState) : PtzSink {
     override fun apply(c: PtzCmd): String? {
         if (c is PtzCmd.Unsupported) return s("ptz_unsupported")
         if (c == PtzCmd.StopAll) { scope.launch { stopAll("") }; return null }
+        if (c == PtzCmd.CancelMove) {
+            if (!st.lens.going("zoom") && !st.lens.going("focus")) return s("ptz_nothing")
+            scope.launch { st.lens.rest("zoom"); st.lens.rest("focus") }; return null
+        }
+        if (c is PtzCmd.FocusLimit) { focusLimit = c.pos.coerceIn(0f, 1f); return null }
+        if (c is PtzCmd.ZoomTo) { if (st.lens.zoomByUnit) { if (st.head.fzPos("zoom") == null) return s("ptz_nolimits") } else if (st.lens.camCanZoom != true) return s("ptz_no_zoomto") }
+        if (c is PtzCmd.FocusTo && st.lens.focusByFz && st.head.fzPos("focus") == null) return s("ptz_nolimits")
         val headCmd = c is PtzCmd.Drive || c is PtzCmd.PresetRecall || c is PtzCmd.PresetSet || c is PtzCmd.PresetReset ||
-            c is PtzCmd.Zoom && st.lens.zoomByUnit || (c is PtzCmd.Focus || c is PtzCmd.FocusTo) && st.lens.focusByFz      // кільця крутить блок — камера не потрібна
+            (c is PtzCmd.Zoom || c is PtzCmd.ZoomTo) && st.lens.zoomByUnit || (c is PtzCmd.Focus || c is PtzCmd.FocusTo) && st.lens.focusByFz      // кільця крутить блок — камера не потрібна
         // «стоп» пускаємо завжди — навіть якщо міст пропав: інакше пульт не зупинить те, що вже їде
         val stopping = (c is PtzCmd.Drive && c.pan == 0f && c.tilt == 0f) || (c is PtzCmd.Zoom && c.v == 0f) || (c is PtzCmd.Focus && c.v == 0f)
         if (!stopping) {
@@ -394,9 +432,11 @@ class PtzLink(private val st: AppState) : PtzSink {
     private fun run(c: PtzCmd) {
         when (c) {
             is PtzCmd.Drive -> drive(c.pan, c.tilt)
-            is PtzCmd.Zoom -> zoom(c.v)
-            is PtzCmd.Focus -> focus(c.v)
+            // крок пульта для блока FZ-1 — частка його швидкості з налаштувань; камері й пультам зі своєю шкалою — як прийшло
+            is PtzCmd.Zoom -> { zoomPart = if (c.v == 0f) -1f else c.part; zoom(if (c.part >= 0f && st.lens.zoomByUnit) sign(c.v) * zoomPace.at(c.part) else c.v) }
+            is PtzCmd.Focus -> { focusPart = if (c.v == 0f) -1f else c.part; focus(if (c.part >= 0f && st.lens.focusByFz) sign(c.v) * focusPace.at(c.part) else c.v) }
             is PtzCmd.FocusTo -> focusTo(c.pos)
+            is PtzCmd.ZoomTo -> zoomTo(c)
             // автофокус у камери — лише «одним натиском»: і кнопка AUTO FOCUS пульта (режим «авто» чи перемикач) фокусує
             is PtzCmd.FocusMode -> if (c.auto != false) autofocus()
             PtzCmd.FocusOnePush -> autofocus()
@@ -418,7 +458,7 @@ class PtzLink(private val st: AppState) : PtzSink {
             is PtzCmd.PresetSet -> store(c.n - presetBase, false)
             is PtzCmd.PresetReset -> store(c.n - presetBase, true)
             PtzCmd.StopAll -> stopAll("")
-            is PtzCmd.Unsupported -> {}
+            is PtzCmd.Unsupported, is PtzCmd.FocusLimit, PtzCmd.CancelMove -> {}      // їх виконує apply()
         }
     }
 
@@ -467,7 +507,7 @@ class PtzLink(private val st: AppState) : PtzSink {
             letGo = System.nanoTime()
             lastPan = 0f; lastTilt = 0f
             head.x = 0f; head.y = 0f
-            if (lastZoom == 0f) head.release()                  // зум ще йде — потік руху лишається, ручка просто нуль
+            head.release()                                      // зум і фокус, якщо їх тримають, ідуть далі самі
             calm()
             return
         }
@@ -481,6 +521,7 @@ class PtzLink(private val st: AppState) : PtzSink {
     private var zoomSaid = ""
     private fun zoom(v: Float) {
         drove = true
+        if (v == 0f && lastZoom == 0f) st.lens.rest("zoom")      // їхав у положення — «стоп» спиняє й це
         if (v == lastZoom && (v == 0f || st.lens.zooming)) { if (v != 0f) armDog(); return }   // зупинили тут — повтор пульта почне знову
         lastZoom = v
         if (v != 0f && !st.lens.zoomByUnit && st.lens.camCanZoom == false && zoomSaid != st.lens.name) { zoomSaid = st.lens.name.orEmpty(); note(s("ptz_no_powerzoom")) }
@@ -489,11 +530,13 @@ class PtzLink(private val st: AppState) : PtzSink {
     }
 
     private fun focus(v: Float) {
-        if (v == 0f) { focusV = 0f; st.lens.stopFocus(); calm(); return }
+        if (v == 0f) { focusV = 0f; nearing = false; st.lens.stopFocus(); calm(); return }
         drove = true
-        if (v == focusV && st.lens.focusing) { armDog(); return }       // пульт повторює те саме; рух зупинили — почати знову
+        if (v == focusV && (st.lens.focusing || nearing)) { armDog(); return }       // пульт повторює те саме; рух зупинили — почати знову
         focusV = v
-        st.lens.focus(v, kick = true)                                   // ручка пульта шле «далі» й «стоп» майже разом
+        // ближню межу задано — «ближче» їде командою «у положення»: там кільце стане саме
+        nearing = v < 0f && focusLimit > 0f && st.lens.focusByFz && st.head.fzPos("focus") != null
+        if (nearing) st.lens.goTo("focus", focusLimit, -v) else st.lens.focus(v, kick = true)                                   // ручка пульта шле «далі» й «стоп» майже разом
         armDog()
     }
 
@@ -513,9 +556,16 @@ class PtzLink(private val st: AppState) : PtzSink {
 
     /** Фокус «у положення» (0 — близько, 1 — далеко): блок FZ-1 з межами фокуса — його кільцем, інакше — камері. */
     private fun focusTo(pos: Float) {
-        val p = pos.coerceIn(0f, 1f)
-        if (st.lens.focusByFz && st.head.fzPos("focus") != null) st.lens.moveTo(p)
-        else b.set(0, 0, p.toDouble())
+        val p = pos.coerceIn(focusLimit, 1f)
+        focusV = 0f; nearing = false; calm()
+        if (st.lens.focusByFz) st.lens.goTo("focus", p, focusPace.hi / 100f) else b.set(0, 0, p.toDouble())
+    }
+    /** Зум «у положення» (0 — найширше, 1 — найближче): блок FZ-1 — своїм кільцем, моторний об’єктив — камерою. */
+    private fun zoomTo(c: PtzCmd.ZoomTo) {
+        val p = c.pos.coerceIn(0f, 1f)
+        lastZoom = 0f; zoomPart = -1f; calm()
+        val part = (if (c.sec > 0f) st.fz.partFor(0, abs(p - (st.head.fzPos("zoom") ?: p)), c.sec) else null) ?: if (c.part >= 0f) zoomPace.at(c.part) else zoomPace.hi / 100f
+        if (st.lens.zoomByUnit) st.lens.goTo("zoom", p, part) else { st.lens.stopZoom(); b.set(0, 8, p.toDouble()) }
     }
 
     private fun store(i: Int, clearOnly: Boolean) {
@@ -556,11 +606,12 @@ class PtzLink(private val st: AppState) : PtzSink {
     private fun calm() { if (!moving()) { dog?.cancel(); dog = null } }
 
     fun stopAll(why: String) {
-        val lensMoving = lastZoom != 0f || focusV != 0f
+        val lensMoving = lastZoom != 0f || focusV != 0f; val headMoving = lastPan != 0f || lastTilt != 0f
         lastPan = 0f; lastTilt = 0f; lastZoom = 0f; focusV = 0f
         dog?.cancel(); dog = null
-        if (lensMoving) { st.lens.stopZoom(); st.lens.stopFocus() }
-        if (drove) st.head.halt()                              // стеження головою, якщо воно ввімкнене, триває: замовк лише пульт
+        zoomPart = -1f; focusPart = -1f; nearing = false
+        if (lensMoving) { st.lens.stopZoom(); st.lens.stopFocus() } else { st.lens.rest("zoom"); st.lens.rest("focus") }
+        if (drove && (headMoving || !lensMoving)) st.head.halt()     // вели лише зум — програма голови йде далі; стеження головою, якщо воно ввімкнене, триває: замовк лише пульт
         if (why.isNotEmpty()) { note(why); st.say(s("dev_ptz") + ": " + why, true) }
     }
 

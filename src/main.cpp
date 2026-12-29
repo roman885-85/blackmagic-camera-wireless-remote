@@ -18,7 +18,9 @@
 #include "net_watch.h"
 #include <esp_coexist.h>
 #include <WiFi.h>
+#include "version.h"
 #include "web_ui.h"
+#include <esp_ota_ops.h>
 #include "wifi_manager.h"
 
 CameraState g_cam;
@@ -56,6 +58,22 @@ static void checkBootButton() {
   }
 }
 
+// Нову прошивку після оновлення по Wi-Fi підтверджуємо не одразу, а коли вона 20 с пропрацювала і мережа (або своя точка) є.
+// До того будь-яке падіння чи перезапуск повертає попередню: міст, до якого не дістатися з комп’ютера, не «оживити» інакше як по USB.
+extern "C" bool verifyRollbackLater() { return true; }
+static bool s_trial = false;
+bool otaTrial() { return s_trial; }
+static void trialBegin() {
+  esp_ota_img_states_t st;
+  s_trial = esp_ota_get_state_partition(esp_ota_get_running_partition(), &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY;
+  if (s_trial) Serial.println("[OTA] first start of the new firmware");
+}
+static void trialLoop() {
+  if (!s_trial || millis() < 20000 || (WiFi.status() != WL_CONNECTED && !wifiApIp().length())) return;
+  s_trial = false;
+  Serial.printf("[OTA] confirmed: %s\n", esp_ota_mark_app_valid_cancel_rollback() == ESP_OK ? "ok" : "error");
+}
+
 // Стек loop(): за заміром використано ~2,2–2,3 КБ (01.12 із 8, 02.12 із 6) — 5 КБ (решта — у купу).
 SET_LOOP_TASK_STACK_SIZE(5 * 1024);
 
@@ -66,6 +84,7 @@ void setup() {
   pinMode(PIN_LED_B, OUTPUT);
   pinMode(PIN_BOOT_BTN, INPUT_PULLUP);
   ledSet(false, false, false);
+  trialBegin();
 
   // скільки звичайної пам’яті (DRAM) бере кожен крок запуску — у журнал
   uint32_t m0 = dramFree();
@@ -83,6 +102,7 @@ void setup() {
   // застрягала: міст не міг навіть пінгувати роутер, поки Wi-Fi не перепідключити (перевірено 30.11). Перевага Wi-Fi:
   // Bluetooth лишається час на з’єднання з камерою (там короткі події), скан камери просто трохи повільніший.
   esp_coex_preference_set(ESP_COEX_PREFER_WIFI);
+  Serial.println("[MAIN] " BRIDGE_MARK);
   Serial.println("[MAIN] ready. Open http://" MDNS_NAME ".local/ (IP is shown on the screen and in the log)");
   Serial.printf("[MAIN] last reset: %s\n", resetReasonText());   // паніка / сторож / провал живлення — видно одразу
 }
@@ -95,6 +115,7 @@ void loop() {
   }
   wifiLoop();
   netWatchLoop();
+  trialLoop();
   static uint32_t s_hb = 0;                       // пульс у журнал: пам’ять, Wi-Fi, з’єднання (діагностика зависань мережі)
   if (millis() - s_hb > 10000) {
     s_hb = millis();

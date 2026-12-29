@@ -1,6 +1,6 @@
 # FZ-1 — printing the parts
 
-How to place them on the bed, settings, inserts and fasteners. As of 28 Dec 2026.
+How to place them on the bed, settings, inserts and fasteners. As of 29 Dec 2026.
 
 The part numbers and names are the same as in the pictures and tables of {G}; they are all together on sheet {@all} there.
 

@@ -2,7 +2,7 @@
 
 **English** · [Українська](bambu.uk.md)
 
-Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file holds all the parts of the product, laid out on plates. Layers, walls and infill are set: all that is left is to open the file, slice and print. Every part has one colour, so no AMS is needed.
+Ready Bambu Studio projects for the FZ-1 unit, the bridge case and a storage case for all of it. One file holds all the parts of the product, laid out on plates. Layers, walls and infill are set: all that is left is to open the file, slice and print. Every part has one colour, so no AMS is needed.
 
 ![All FZ-1 parts: file `FZ-1_usi-detali`](pics/en/all-FZ-1.jpg)
 
@@ -11,7 +11,7 @@ Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file hold
 # 1. Which file to take
 
 1. Open the folder of your printer (list in section 7). The printer is also in the file name: `FZ-1_usi-detali_X1C_v8.3mf`.
-2. Choose the plastic. PETG is right in the printer’s folder, the others are in the folders `ABS`, `ASA` and `PLA`; those files have a mark in the name: `…_X1C_ABS_v8.3mf`.
+2. Choose the plastic. PETG is right in the printer’s folder, ABS is in the folder `ABS` inside it; those files have a mark in the name: `…_X1C_ABS_v8.3mf`. The X1C also has `ASA` and `PLA`.
 3. Take a file from the table.
 
 | File | What is in it | Issue |
@@ -22,6 +22,7 @@ Ready Bambu Studio projects for the FZ-1 unit and the bridge case. One file hold
 | `FZ-1-i-mist_kriplennia` | printed fasteners for the FZ-1 and the bridge case instead of steel ones: 42 pcs on three plates, with spares | `v9` |
 | `FZ-1_staryi-variant` | the old version of the rail and brackets. They do not fit the new ones | `v7` |
 | `Korpus-mosta_usi-detali` | all parts of the bridge case: 9 pcs on 6 plates | `v8` |
+| `Keis_usi-detali` | storage case for the whole set: 12 pcs on 5 plates, with a spare latch and a spare pin | `v1` |
 
 ⚠ The issue number is at the end of the file name and must match the table. A file with a lower number is old, do not use it.
 
@@ -37,6 +38,7 @@ The colour is at the start of the plate name. The black plates come first, the o
 | `FZ-1_probni-detali` | 1, 3 and 4 | 2 |
 | `FZ-1-i-mist_kriplennia` | 1, 2 and 3 | none |
 | `Korpus-mosta_usi-detali` | 1, 2 and 3 | 4, 5 and 6 |
+| `Keis_usi-detali` | 1–4 | 5 |
 
 The program shows all plates in one colour, because the file has one spool. A part gets the colour that is loaded in the printer.
 
@@ -57,10 +59,10 @@ No glue is needed: after assembly the neighbouring parts hold the insert in plac
 
 # 3. Which plastic
 
-| Plastic | When to use it | Keeps its shape up to | Folder for the X1 Carbon |
+| Plastic | When to use it | Keeps its shape up to | Folder |
 |---|---|---|---|
-| **PETG** | the main one: the loads were calculated for it | 70 °C | `X1C` |
-| **ABS** | heat nearby: spotlights, a car in summer | 87 °C | `X1C/ABS` |
+| **PETG** | the main one: the loads were calculated for it | 70 °C | the printer’s folder |
+| **ABS** | heat nearby: spotlights, a car in summer | 87 °C | `ABS` in the printer’s folder |
 | **ASA** | the same, and outdoors: it stands the sun | 100 °C | `X1C/ASA` |
 | **PLA** | for a trial fit only: it softens near the motors | 57 °C | `X1C/PLA` |
 
@@ -73,7 +75,7 @@ The black and the orange plates can be printed in different plastics, for exampl
 - Closed printer only, with the door and the lid shut. The A1, A1 mini, A2L and P1P are not suitable.
 - Ventilate the room: these plastics give off harmful fumes while printing.
 - Wash the plate with warm water and soap and do not touch it with your fingers.
-- **The chamber warm-up** is already in the files for the X1 Carbon: the printer waits 6 min by itself before the first layer.
+- **The chamber warm-up** is already in the files for the X1 Carbon: the printer waits 6 min by itself before the first layer. On the other closed printers warm it up yourself before printing: bed at 100 °C for 10–15 min.
 - Take the parts off when the plate has cooled below 40 °C. Keep the door shut until then.
 - Large parts have an 8 mm brim, rings have a 5 mm brim inside the bore. Cut it off with a knife after printing.
 - **Shrinkage is already compensated:** the parts in the files are 0.5 % larger in X and Y. Do not change the scale.
@@ -88,14 +90,9 @@ The settings for the X1 Carbon were proven by printing on 26 Dec 2026 with SUNLU
 
 Keep the printer door open while printing, otherwise the filament softens in the feeder. UNI band (17) made of PLA may crack when you put it on.
 
-## Another printer
+## ASA on a printer other than the X1 Carbon
 
-For other printers the files are for PETG only. To switch your file to ABS or ASA:
-
-1. Choose Generic ABS or Generic ASA for the spool.
-2. Select the parts on the plate (Cmd+A, on Windows Ctrl+A). Scale: untick “uniform scale”, set 100.5 % for X and Y, leave Z alone.
-3. For the large parts: Others → Brim type: Outer brim only, Brim width: 8 mm. Gears, rings and knobs need no brim.
-4. Warm up the chamber before printing: bed at 100 °C for 10–15 min.
+Take the file from the folder `ABS` of your printer and choose Generic ASA for its spool. The shrinkage allowance and the brim are already there, do not change the scale.
 
 # 4. What to print first
 
@@ -103,6 +100,7 @@ For other printers the files are for PETG only. To switch your file to ABS or AS
 - **FZ-1, sizes:** plates 3 and 4 of the same file. Try the pieces on as described in “FZ-1 — printing the parts” (instruction 3), and only then print the rest.
 - **Bridge case:** plate 1, Template spacer (B3). Hold it against the cage: the holes must line up. Then plates 2–5.
 - If the case does not need to swivel, print plate 6, Lid without swivel (B7), instead of plates 3 and 5.
+- **Storage case:** last, once the FZ-1 and the bridge case have been tried on the camera. Plates 5 and 1 first: they show whether the latch clicks and the handle moves.
 - **Printed fasteners:** one pair first, for example Bracket stud (60) and Stud nut (61) from plate 1. Take the brim off after printing: the nut must run along the whole length by hand.
 
 # 5. How to print
@@ -138,11 +136,11 @@ The old parts of the unit (1–4) do not go together with the new ones.
 
 Each has its own folder:
 
-`A1-mini` (A1 mini) · `A1` · `P1S` · `P2S` · `X1C` (X1 Carbon) · `H2S` · `H2D` · `H2D-Pro` (H2D Pro) · `H2C` · `H3C` · `A2L` · `X2D` · `P3C` · `P1P` · `X1` · `X1E`
+`X1C` (X1 Carbon) · `X1` · `X1E` · `X2D` · `P1S` · `P2S` · `P3C` · `A1` · `A1-mini` (A1 mini) · `A2L` · `P1P`
 
 For all of them: 0.4 mm nozzle, Textured PEI Plate, Generic PETG profile. The program has no such profile for the P1P, so its files use Bambu PETG Basic.
 
-The folders `X1C/ABS` and `X1C/ASA` use a printer profile with the chamber warm-up; the spool is SUNLU ABS (nozzle 260 °C, bed 105 °C) or Generic ASA. The folder `X1C/PLA` uses Generic PLA.
+The folders `X1C/ABS` and `X1C/ASA` use a printer profile with the chamber warm-up; the spool is SUNLU ABS (nozzle 260 °C, bed 105 °C) or Generic ASA. The folder `X1C/PLA` uses Generic PLA. For the other closed printers the folder `ABS` uses Generic ABS and the standard printer profile.
 
 If there is a profile for exactly your spool, for example SUNLU PETG, it is better to choose that one. The shrinkage allowance is in the parts themselves and stays.
 
@@ -245,52 +243,75 @@ The rest are spares. Assembly of the FZ-1: “FZ-1 — printed fasteners” (ins
 | Plate 5. ORANGE — lid with neck, bracket, knob | Plate 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6) |
 
 
+## `Keis_usi-detali`
+
+What goes where, how to assemble and open it: “Storage case” (instruction 11).
+
+| ![Plate 1. Black — case lid](pics/en/Keis_usi-detali-1.jpg) | ![Plate 2. Black — ring tray](pics/en/Keis_usi-detali-2.jpg) |
+|:---:|:---:|
+| Plate 1. Black — case lid | Plate 2. Black — ring tray |
+
+| ![Plate 3. Black — control box and bridge tray](pics/en/Keis_usi-detali-3.jpg) | ![Plate 4. Black — motor tray](pics/en/Keis_usi-detali-4.jpg) |
+|:---:|:---:|
+| Plate 3. Black — control box and bridge tray | Plate 4. Black — motor tray |
+
+![Plate 5. ORANGE — carry handle, pins, latches (one spare latch and one spare pin)](pics/en/Keis_usi-detali-5.jpg)
+
+*Plate 5. ORANGE — carry handle, pins, latches (one spare latch and one spare pin)*
+
+
 # 9. Time and filament
 
 Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 
-| Plate | Filament, g | A1 mini | A1 | P1S | P2S | X1C | H2S | H2D |
-|---|---|---|---|---|---|---|---|---|
-| §`FZ-1_usi-detali` | | | | | | | | |
-| 1. Black — box lid, dial, knobs (two to choose from), motor covers | 27.5 | 1:41 | 1:43 | 1:25 | 1:28 | 1:26 | 1:28 | 1:32 |
-| 2. Black — box base | 30.9 | 2:20 | 2:23 | 2:03 | 2:10 | 2:04 | 2:11 | 2:13 |
-| 3. Black — clamp and shoe | 49.9 | 2:59 | 3:02 | 2:31 | 2:54 | 2:32 | 2:53 | 3:01 |
-| 4. Black — rail and brackets | 101.5 | 5:03 | 5:08 | 4:06 | 4:28 | 4:07 | 4:29 | 4:39 |
-| 5. Black — motor housings | 47.4 | 2:24 | 2:28 | 1:55 | 2:10 | 1:57 | 2:10 | 2:15 |
-| 6. Black — rings for Nikon 16-85 | 18.9 | 1:21 | 1:22 | 1:11 | 1:15 | 1:12 | 1:15 | 1:18 |
-| 7. Black — rings for Lumix 35-100 | 14.9 | 1:18 | 1:19 | 1:10 | 1:14 | 1:12 | 1:15 | 1:16 |
-| 8. Black — rings for Olympus 14-45 | 19.2 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 | 1:37 |
-| 9. Black — UNI rings | 17.1 | 2:23 | 2:25 | 2:20 | 2:29 | 2:21 | 2:36 | 2:30 |
-| 10. ORANGE — box frame, dial buttons, cover inserts | 7.1 | 0:37 | 0:38 | 0:33 | 0:34 | 0:34 | 0:33 | 0:34 |
-| 11. ORANGE — motor pinions | 3.3 | 0:33 | 0:34 | 0:32 | 0:34 | 0:33 | 0:33 | 0:32 |
-| §`FZ-1_inshi-kiltsia` | | | | | | | | |
-| 1. Black — rings for Nikon 16-85, bore −1 mm | 17.7 | 1:15 | 1:16 | 1:06 | 1:10 | 1:07 | 1:10 | 1:12 |
-| 2. Black — rings for Nikon 16-85, bore +1 mm | 19.1 | 1:38 | 1:39 | 1:29 | 1:34 | 1:30 | 1:36 | 1:37 |
-| 3. Black — rings for Nikon 16-85, bore +2 mm | 18.9 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 | 1:35 |
-| 4. Black — rings for Lumix 35-100, bore −1 mm | 14.9 | 1:17 | 1:18 | 1:10 | 1:15 | 1:11 | 1:15 | 1:17 |
-| 5. Black — rings for Lumix 35-100, bore +1 mm | 14.8 | 1:17 | 1:18 | 1:09 | 1:14 | 1:11 | 1:15 | 1:16 |
-| 6. Black — rings for Lumix 35-100, bore +2 mm | 15.7 | 1:07 | 1:08 | 0:59 | 1:02 | 1:00 | 1:02 | 1:04 |
-| 7. Black — rings for Olympus 14-45, bore −1 mm | 18.9 | 1:35 | 1:37 | 1:26 | 1:32 | 1:27 | 1:33 | 1:35 |
-| 8. Black — rings for Olympus 14-45, bore +1 mm | 19.1 | 1:36 | 1:37 | 1:26 | 1:33 | 1:27 | 1:34 | 1:36 |
-| 9. Black — rings for Olympus 14-45, bore +2 mm | 19.7 | 1:24 | 1:25 | 1:13 | 1:17 | 1:15 | 1:17 | 1:21 |
-| §`FZ-1_probni-detali` | | | | | | | | |
-| 1. Black — lettering test (plate) | 1.1 | 0:10 | 0:10 | 0:10 | 0:10 | 0:11 | 0:09 | 0:09 |
-| 2. ORANGE — lettering test (insert) | 0.9 | 0:10 | 0:10 | 0:09 | 0:10 | 0:10 | 0:09 | 0:08 |
-| 3. Black — tooth test kit | 24.8 | 1:30 | 1:31 | 1:15 | 1:17 | 1:16 | 1:16 | 1:18 |
-| 4. Black — rail and motor housing tests | 48.2 | 2:17 | 2:20 | 1:48 | 2:00 | 1:49 | 2:00 | 2:06 |
-| §`FZ-1_staryi-variant` | | | | | | | | |
-| 1. Black — old rail (supports in the slots) and brackets | 89.3 | 4:05 | 4:09 | 3:14 | 3:37 | 3:15 | 3:36 | 3:47 |
-| §`Korpus-mosta_usi-detali` | | | | | | | | |
-| 1. Black — template spacer (print first) | 2.9 | 0:13 | 0:13 | 0:11 | 0:12 | 0:12 | 0:11 | 0:10 |
-| 2. Black — body | 16.3 | 0:50 | 0:52 | 0:41 | 0:44 | 0:43 | 0:43 | 0:43 |
-| 3. Black — clamps | 12.4 | 0:48 | 0:50 | 0:40 | 0:42 | 0:41 | 0:42 | 0:44 |
-| 4. ORANGE — face insert | 1.9 | 0:13 | 0:13 | 0:12 | 0:12 | 0:13 | 0:11 | 0:11 |
-| 5. ORANGE — lid with neck, bracket, knob | 42.1 | 2:12 | 2:14 | 1:49 | 1:58 | 1:50 | 1:58 | 2:02 |
-| 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6) | 24.5 | 1:09 | 1:10 | 0:57 | 1:05 | 0:58 | 1:04 | 1:07 |
-| §`FZ-1-i-mist_kriplennia` | | | | | | | | |
-| 1. Black — FZ-1 brackets. Studs, nuts, lock combs, keys (with spares) | 8.2 | 0:57 | 0:59 | 0:52 | 0:56 | 0:53 | 0:56 | 0:56 |
-| 2. Black — FZ-1 rail, clamp and box. Screws, bolts in three lengths, nuts | 12.7 | 1:18 | 1:20 | 1:10 | 1:12 | 1:11 | 1:13 | 1:14 |
-| 3. Black — bridge case bracket. Screws, bolts, nuts, washers (with spares) | 8.6 | 0:56 | 0:57 | 0:50 | 0:52 | 0:51 | 0:52 | 0:53 |
+| Plate | Filament, g | A1 mini | A1 | P1S | P2S | X1C | X2D |
+|---|---|---|---|---|---|---|---|
+| §`FZ-1_usi-detali` | | | | | | | |
+| 1. Black — box lid, dial, knobs (two to choose from), motor covers | 27.5 | 1:41 | 1:43 | 1:25 | 1:28 | 1:26 | 1:29 |
+| 2. Black — box base | 30.9 | 2:20 | 2:23 | 2:03 | 2:10 | 2:04 | 2:08 |
+| 3. Black — clamp and shoe | 49.9 | 2:59 | 3:02 | 2:31 | 2:54 | 2:32 | 2:54 |
+| 4. Black — rail and brackets | 101.5 | 5:03 | 5:08 | 4:06 | 4:28 | 4:07 | 4:28 |
+| 5. Black — motor housings | 47.4 | 2:24 | 2:28 | 1:55 | 2:10 | 1:57 | 2:09 |
+| 6. Black — rings for Nikon 16-85 | 18.9 | 1:21 | 1:22 | 1:11 | 1:15 | 1:12 | 1:15 |
+| 7. Black — rings for Lumix 35-100 | 14.9 | 1:18 | 1:19 | 1:10 | 1:14 | 1:12 | 1:13 |
+| 8. Black — rings for Olympus 14-45 | 19.2 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:34 |
+| 9. Black — UNI rings | 17.1 | 2:23 | 2:25 | 2:20 | 2:29 | 2:21 | 2:27 |
+| 10. ORANGE — box frame, dial buttons, cover inserts | 7.1 | 0:37 | 0:38 | 0:33 | 0:34 | 0:34 | 0:33 |
+| 11. ORANGE — motor pinions | 3.3 | 0:33 | 0:34 | 0:32 | 0:34 | 0:33 | 0:32 |
+| §`FZ-1_inshi-kiltsia` | | | | | | | |
+| 1. Black — rings for Nikon 16-85, bore −1 mm | 17.7 | 1:15 | 1:16 | 1:06 | 1:10 | 1:07 | 1:09 |
+| 2. Black — rings for Nikon 16-85, bore +1 mm | 19.1 | 1:38 | 1:39 | 1:29 | 1:34 | 1:30 | 1:33 |
+| 3. Black — rings for Nikon 16-85, bore +2 mm | 18.9 | 1:36 | 1:37 | 1:27 | 1:33 | 1:28 | 1:32 |
+| 4. Black — rings for Lumix 35-100, bore −1 mm | 14.9 | 1:17 | 1:18 | 1:10 | 1:15 | 1:11 | 1:14 |
+| 5. Black — rings for Lumix 35-100, bore +1 mm | 14.8 | 1:17 | 1:18 | 1:09 | 1:14 | 1:11 | 1:13 |
+| 6. Black — rings for Lumix 35-100, bore +2 mm | 15.7 | 1:07 | 1:08 | 0:59 | 1:02 | 1:00 | 1:02 |
+| 7. Black — rings for Olympus 14-45, bore −1 mm | 18.9 | 1:35 | 1:37 | 1:26 | 1:32 | 1:27 | 1:31 |
+| 8. Black — rings for Olympus 14-45, bore +1 mm | 19.1 | 1:36 | 1:37 | 1:26 | 1:33 | 1:27 | 1:32 |
+| 9. Black — rings for Olympus 14-45, bore +2 mm | 19.7 | 1:24 | 1:25 | 1:13 | 1:17 | 1:15 | 1:17 |
+| §`FZ-1_probni-detali` | | | | | | | |
+| 1. Black — lettering test (plate) | 1.1 | 0:10 | 0:10 | 0:10 | 0:10 | 0:11 | 0:08 |
+| 2. ORANGE — lettering test (insert) | 0.9 | 0:10 | 0:10 | 0:09 | 0:10 | 0:10 | 0:08 |
+| 3. Black — tooth test kit | 24.8 | 1:30 | 1:31 | 1:15 | 1:17 | 1:16 | 1:15 |
+| 4. Black — rail and motor housing tests | 48.2 | 2:17 | 2:20 | 1:48 | 2:00 | 1:49 | 2:00 |
+| §`FZ-1_staryi-variant` | | | | | | | |
+| 1. Black — old rail (supports in the slots) and brackets | 89.3 | 4:05 | 4:09 | 3:14 | 3:37 | 3:15 | 3:37 |
+| §`Korpus-mosta_usi-detali` | | | | | | | |
+| 1. Black — template spacer (print first) | 2.9 | 0:13 | 0:13 | 0:11 | 0:12 | 0:12 | 0:10 |
+| 2. Black — body | 16.3 | 0:50 | 0:52 | 0:41 | 0:44 | 0:43 | 0:42 |
+| 3. Black — clamps | 12.4 | 0:48 | 0:50 | 0:40 | 0:42 | 0:41 | 0:42 |
+| 4. ORANGE — face insert | 1.9 | 0:13 | 0:13 | 0:12 | 0:12 | 0:13 | 0:11 |
+| 5. ORANGE — lid with neck, bracket, knob | 42.1 | 2:12 | 2:14 | 1:49 | 1:58 | 1:50 | 1:57 |
+| 6. ORANGE — lid without swivel (instead of B2, B4, B5, B6) | 24.5 | 1:09 | 1:10 | 0:57 | 1:05 | 0:58 | 1:05 |
+| §`FZ-1-i-mist_kriplennia` | | | | | | | |
+| 1. Black — FZ-1 brackets. Studs, nuts, lock combs, keys (with spares) | 8.2 | 0:57 | 0:59 | 0:52 | 0:56 | 0:53 | 0:54 |
+| 2. Black — FZ-1 rail, clamp and box. Screws, bolts in three lengths, nuts | 12.7 | 1:18 | 1:20 | 1:10 | 1:12 | 1:11 | 1:11 |
+| 3. Black — bridge case bracket. Screws, bolts, nuts, washers (with spares) | 8.6 | 0:56 | 0:57 | 0:50 | 0:52 | 0:51 | 0:51 |
+| §`Keis_usi-detali` | | | | | | | |
+| 1. Black — case lid | 140.0 | 5:39 | 5:41 | 4:32 | 5:18 | 4:33 | 5:16 |
+| 2. Black — ring tray | 170.8 | 6:07 | 6:13 | 4:33 | 4:49 | 4:34 | 4:52 |
+| 3. Black — control box and bridge tray | 184.8 | 6:45 | 6:52 | 5:04 | 5:30 | 5:05 | 5:31 |
+| 4. Black — motor tray | 168.5 | 6:18 | 6:26 | 4:50 | 5:27 | 4:52 | 5:31 |
+| 5. ORANGE — carry handle, pins, latches (one spare latch and one spare pin) | 28.6 | 1:32 | 1:34 | 1:16 | 1:24 | 1:17 | 1:25 |
 
 ## Other plastics on the X1 Carbon
 
@@ -299,6 +320,7 @@ Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 | FZ-1, plates 1–11 | 19:26, 338 g | 23:02, 288 g | 22:43, 288 g | 18:42, 340 g |
 | Bridge case, plates 1–5 | 3:39, 76 g | 4:29, 65 g | 4:29, 65 g | 3:31, 76 g |
 | Printed fasteners, plates 1–3 | 2:55, 30 g | 4:12, 27 g | 4:10, 27 g | 2:52, 30 g |
+| Storage case, plates 1–5 | 20:21, 693 g | 28:58, 596 g | — | — |
 
 # 10. If something is wrong
 
@@ -316,17 +338,21 @@ Calculated by Bambu Studio 2.9.2 for PETG. Time is hours:minutes.
 | The plate is smooth, not textured | Change the Bed type. Tip: PETG bonds hard to smooth PEI, a thin layer of glue stick makes the part easier to remove |
 | A ring is too tight or too loose | Print another one from the file `FZ-1_inshi-kiltsia` |
 
-# 11. What changed in issue 7
+# 11. What has changed
 
-- **Everything orange is a separate solid part:** Box frame (55), Insert Z (zoom) (57), Insert F (focus) (58), Face insert (B20). Before, the colour was changed in the middle of a part, and the letters came out thin and dull. Now a letter is 19 layers of 0.16 mm.
-- **A new housing for the FZ-1 unit:** a thin face plate, rounded sides, Control dial (56). There are no screws on the face: instead of four M3 × 8 screws the lid is held by hooks and two countersunk M3 × 25 screws (59) from below.
-- **Motor covers:** the large Z and F are where the bracket does not hide them.
-- **The lettering test** is in the file `FZ-1_probni-detali`.
-- **The issue number** is in the file name, the list is in section 1. What has changed since `v7`:
-- `Korpus-mosta_usi-detali`, `v8`: the letters on B1 and B20 are now solid and can be read from a distance. Print these two parts from the same file.
+## Issue 8
+
+- **Storage case:** a new file, `Keis_usi-detali`.
+- **ABS for all closed printers:** X1C, X1, X1E, X2D, P1S, P2S, P3C.
+- The files are made for the X1 Carbon, printers like it and the A series.
+- The other files are the same as in issue 7: parts printed from them fit.
+
+## Files newer than `v7`
+
+- `Korpus-mosta_usi-detali`, `v8`: the letters on B1 and B20 are solid and can be read from a distance. Print these two parts from the same file.
 - `FZ-1_usi-detali`, `v8`: a wider clamp, Clamp base (5) and Clamp jaw (6), for legs of Ø16–35 mm. The other parts are the same.
-- `FZ-1-i-mist_kriplennia`, `v9`: all printed fasteners are now in one file.
+- `FZ-1-i-mist_kriplennia`, `v9`: all printed fasteners are in one file.
 
 # 12. What has been checked
 
-Every file has been sliced in Bambu Studio 2.9.2 for its printer: no errors and no warnings, no line starts in mid-air, no part leaves the plate, and the ABS and ASA files are larger by exactly 0.5 %. The assembly has been checked on the models. The parts that are new in issue 7 have not been printed yet, so start with the lettering test.
+Every file has been sliced in Bambu Studio 2.9.2 for its printer: no errors and no warnings, no line starts in mid-air, no part leaves the plate, and the ABS and ASA files are larger by exactly 0.5 %. The assembly has been checked on the models. The new box housing, the orange inserts and the storage case have not been printed yet, so start with the lettering test.

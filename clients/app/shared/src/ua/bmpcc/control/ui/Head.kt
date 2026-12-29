@@ -262,8 +262,8 @@ fun HeadScreen(st: AppState) {
         // дві колонки — лише коли є й висота: на широкому телефоні боком (>860) «Стоп» опинявся за краєм екрана
         val two = maxWidth > 860.dp && h >= 420.dp
         SideEffect { tabbed = !two }
-        val fzOn = s0?.get("fz").obj().bool("present")
-        val lensRows = (if (st.lens.unitZoom || st.lens.camCanZoom == true) 46.dp else 0.dp) + (if (fzOn) 24.dp else 0.dp) +   // W/T(/F), рядок стану FZ-1
+        val fzOn = ctl.fzPresent
+        val lensRows = (if (st.lens.unitZoom || st.lens.fzFocus || st.lens.camCanZoom == true) 46.dp else 0.dp) + (if (fzOn) 24.dp else 0.dp) +   // W/T(/F), рядок стану FZ-1
             (if (st.lens.zoomChoice || st.lens.focusChoice) 34.dp else 0.dp)                                                  // і перемикачі «FZ-1 | камера»
         val fixed = (if (ready) 194.dp else 240.dp) + (if (ctl.smooth && ctl.rampOpen) 142.dp else 0.dp) + lensRows   // усе в панелі голови, крім кола
         val compact = h < 700.dp                                 // низьке вікно: щільніші рядки, без підказок
@@ -430,21 +430,16 @@ internal fun Joystick(ctl: HeadCtl, lens: LensCtl, ready: Boolean, s0: Map<Strin
         if (narrow || side) PillButton(s("stop"), color = Color(0xFF3A1418), modifier = Modifier.fillMaxWidth()) { stop() }      // телефон: стоп — на всю ширину
         // зум і фокус: блоком FZ-1 на об’єктиві (чи модулем зуму v1) або камерою — як вибрано перемикачами (Lens.kt).
         // Тримати — їде, відпустити — стоп
-        val fz = s0?.get("fz").obj()
-        val fzOn = fz.bool("present")
+        val fzOn = ctl.fzPresent
         val zoomRow = lens.unitZoom || lens.camCanZoom == true
-        if (zoomRow || fzOn) Row(horizontalArrangement = Arrangement.spacedBy(if (fzOn) 6.dp else 8.dp)) {
-            if (zoomRow) {
-                HoldButton(s(if (fzOn) "fz_w" else "wide"), Modifier.weight(1f).hint(s("zoom_h"), touch = false), onDown = { lens.zoom(-1f) }, onUp = { lens.zoom(0f) })
-                HoldButton(s(if (fzOn) "fz_t" else "tele"), Modifier.weight(1f).hint(s("zoom_h"), touch = false), onDown = { lens.zoom(1f) }, onUp = { lens.zoom(0f) })
-            }
-            if (fzOn) {
-                HoldButton(s("fz_near"), Modifier.weight(1.4f), onDown = { lens.focus(-1f) }, onUp = { lens.stopFocus() })
-                HoldButton(s("fz_far"), Modifier.weight(1.4f), onDown = { lens.focus(1f) }, onUp = { lens.stopFocus() })
-            }
+        val focusRow = lens.fzFocus
+        if (zoomRow || focusRow) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (zoomRow) LensTrack(lens, false, Modifier.weight(1f))
+            if (focusRow) LensTrack(lens, true, Modifier.weight(1f))
+            if (fzOn) IconBtn("settings", size = 36.dp) { showFz(lens.st) }
         }
         LensSwitches(lens)
-        if (fzOn) FzNote(fz, side)
+        if (fzOn) FzNote(ctl.fz, side)
         // без відповіді моста (s0 == null) про модуль нічого не відомо — не радимо його під’єднувати
         if (!ready && s0 != null) Text(if (s0.bool("present")) s("head_note_proto") else s("head_note_abs"), color = Pal.amber, fontSize = if (side) 10.5.sp else 12.sp, lineHeight = if (side) 12.5.sp else 15.sp)
         }
@@ -489,7 +484,7 @@ private fun RampSettings(ctl: HeadCtl) {
 
 // Повзунок «з пружиною»: тягнете — значення −1..+1 (праворуч / вгору — плюс), відпустили — повертається в центр.
 @Composable
-private fun SpringTrack(vertical: Boolean, enabled: Boolean, value: Float, ends: Pair<String, String>, modifier: Modifier,
+internal fun SpringTrack(vertical: Boolean, enabled: Boolean, value: Float, ends: Pair<String, String>, modifier: Modifier,
                         onStart: (Float) -> Unit, onMove: (Float) -> Unit, onEnd: () -> Unit) {
     val tm = rememberTextMeasurer()
     val av by androidx.compose.animation.core.animateFloatAsState(value,
@@ -697,8 +692,7 @@ internal fun FocusPanel(st: AppState, compact: Boolean) {
             if (inline) for ((t, d) in steps.take(2))
                 RepeatButton(label = t, enabled = moveOk, modifier = Modifier.width(40.dp).hint(s("focus_hint"), touch = false), height = 36.dp) { lens.step(d) }
             SpringTrack(vertical = false, enabled = moveOk, value = v, ends = s("near") to s("far"), modifier = Modifier.weight(1f).height(if (compact) 36.dp else 44.dp),
-                onStart = { x -> v = x; lens.focus(if (kotlin.math.abs(x) > 0.06f) x else 0f) },
-                onMove = { x -> v = x; lens.focus(if (kotlin.math.abs(x) > 0.06f) x else 0f) }, onEnd = { end() })
+                onStart = { x -> v = x; lens.focusTrack(x) }, onMove = { x -> v = x; lens.focusTrack(x) }, onEnd = { end() })
             if (inline) for ((t, d) in steps.drop(2))
                 RepeatButton(label = t, enabled = moveOk, modifier = Modifier.width(40.dp).hint(s("focus_hint"), touch = false), height = 36.dp) { lens.step(d) }
             PillButton("AF", enabled = camOk, modifier = Modifier.hint(s(if (st.af.led) "hf_f_again_h" else "focus_af_h")), pad = if (narrow) 10.dp else 14.dp) { st.autofocus() }
@@ -822,7 +816,7 @@ internal fun ModuleLine(st: AppState, s0: Map<String, Any?>?, err: String?, ctl:
                     present -> s("head_found")
                     else -> s("head_absent")
                 }, color = if (silent) Pal.rec else Pal.text, fontSize = 14.sp)
-                if (s0 != null && !compact) Text(s0["protocol"].obj().str("name").ifEmpty { s("head_noproto") }, color = Pal.faint, fontSize = 11.5.sp, lineHeight = 14.sp,
+                if (s0 != null && !compact) Text(protoName(s0["protocol"].obj()).ifEmpty { s("head_noproto") }, color = Pal.faint, fontSize = 11.5.sp, lineHeight = 14.sp,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             PillButton(s("head_radio_btn"), modifier = Modifier.hint(s("head_radio_h"))) { onRadio() }
@@ -878,7 +872,7 @@ private fun ModulePanel(s0: Map<String, Any?>?, err: String?) {
             val tx = s0["tx"].obj()
             val proto = s0["protocol"].obj()
             for ((k, v) in listOf(
-                s("head_proto") to (proto.str("name").ifEmpty { s("head_noproto") }),
+                s("head_proto") to (protoName(proto).ifEmpty { s("head_noproto") }),
                 s("radio") to listOf("${s("channel")} ${(r.num("ch") ?: 0.0).toInt()}", "${2400 + (r.num("ch") ?: 0.0).toInt()} MHz", r.str("rate"), r.str("addr").uppercase()).filter { it.isNotBlank() }.joinToString(" · "),
                 s("radio_tx") to s("radio_tx_n", (tx.num("ok") ?: 0.0).toInt(), (tx.num("noack") ?: 0.0).toInt(), (tx.num("fail") ?: 0.0).toInt()),
             )) Row { Text(k, color = Pal.dim, modifier = Modifier.width(130.dp)); Text(v) }
@@ -913,7 +907,7 @@ private fun RadioPanel(st: AppState, s0: Map<String, Any?>?, onStatus: (Map<Stri
         if (zOn) LabeledRow(s("zoom_addr")) { OutlinedTextField(zAddr, { zAddr = it.uppercase().filter { c -> c.isDigit() || c in 'A'..'F' }.take(10) }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
         if (zOn) Text(s("zoom_note", (zd.num("ok") ?: 0.0).toInt(), (zd.num("noack") ?: 0.0).toInt()), color = Pal.faint, fontSize = 12.sp)
         // блок FZ-1 міст шукає сам (адреса — від адреси модуля зуму), вимикач модуля зуму v1 йому не потрібен
-        val fzd = s0?.get("fz").obj()
+        val fzd = st.head.fz
         if (fzd.bool("present")) Text(s("fz_found", (fzd.num("ok") ?: 0.0).toInt(), (fzd.num("noack") ?: 0.0).toInt()), color = Pal.faint, fontSize = 12.sp)
         PillButton(s("save"), active = true) {
             st.run({
@@ -977,8 +971,8 @@ private fun DrawScope.drawWiring(tm: androidx.compose.ui.text.TextMeasurer) {
     }
     drawRoundRect(Pal.panel2, o(30f, 34f), Size(230 * k, 312 * k), CornerRadius(12 * k))
     txt("ESP32-32E 2.8″", 48f, 62f, Pal.text, 16f)
-    txt("P3 · SPI", 150f, 104f, Pal.dim)
-    txt("P4", 150f, 242f, Pal.dim)
+    txt("P3 · SPI · MX1.25", 228f, 104f, Pal.dim, right = true)
+    txt("P4 · MX1.25", 228f, 242f, Pal.dim, right = true)
     val left = listOf("1 · MOSI · IO23" to 124f, "2 · MISO · IO19" to 149f, "3 · SCK · IO18" to 174f, "4 · CS · IO27" to 199f, "1 · 3V3" to 262f, "2 · IO35" to 282f, "3 · —" to 302f, "4 · GND" to 322f)
     for ((t, y) in left) { txt(t, 228f, y + 4, if (t.contains("—")) Pal.faint else Pal.text, right = true); drawCircle(Pal.dim, 4 * k, o(248f, y)) }
     // Модуль nRF24L01+ mini (Si24R1): чорна плата, 8 виводів в один ряд — 1 +3.3V, 2 GND, 3 CE, 4 CSN, 5 SCK, 6 MOSI,
@@ -1026,19 +1020,24 @@ private fun DrawScope.drawWiring(tm: androidx.compose.ui.text.TextMeasurer) {
     txt("10–47 µF", 478f, 100f, Pal.text, 11f, right = true)
 }
 
+/** Назва протоколу голови від моста: «канал» у ній — мовою програми. */
+internal fun protoName(p: Map<String, Any?>): String = p.str("name").replace("канал", s("channel").lowercase())
+
 /** Рядок стану блока FZ-1: положення кілець (частка між межами) або те, що заважає — живлення, драйвер, вимкнені на
  *  блоці команди моста, «перевірте положення» після вимкнення без збереження. */
 @Composable
 internal fun FzNote(fz: Map<String, Any?>, small: Boolean) {
     val drv = fz["drv"].arr()
     fun pct(k: String) = fz.num(k)?.let { "${Math.round(it * 100)} %" } ?: s("fz_nolim")
+    val ax = fz["axes"].arr(); fun on(i: Int) = ax.getOrNull(i) != false                         // режим «лише фокус» / «лише зум»: про вимкнену вісь — ані слова
     val (text, warn) = when {
+        "boot" in fz -> "FZ-1 · ${s("fz_loader")}" to true                                       // чекає в завантажувачі: кілець зараз не крутить
         fz.num("age") == null -> "FZ-1" to false
         !fz.bool("vinOk") -> s("fz_novin") to true
-        !(drv.size == 2 && drv.all { it == true }) -> s("fz_drv") to true
+        !(drv.size == 2 && drv.withIndex().all { (i, v) -> v == true || !on(i) }) -> s("fz_drv") to true
         fz.bool("locked") -> s("fz_locked") to true
         !fz.bool("trusted") -> s("fz_check") to true
-        else -> s("fz_state", pct("zoom"), pct("focus")) to false
+        else -> listOfNotNull("FZ-1", if (on(0)) s("fz_st_z", pct("zoom")) else null, if (on(1)) s("fz_st_f", pct("focus")) else null).joinToString(" · ") to false
     }
     Text(text, color = if (warn) Pal.amber else Pal.dim, fontSize = if (small) 10.5.sp else 12.sp, lineHeight = if (small) 12.5.sp else 15.sp,
         maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

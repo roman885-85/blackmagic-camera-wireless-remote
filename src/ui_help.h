@@ -15,7 +15,7 @@ ISO, витримка (або кут затвора), баланс білого,
 
 # Wi-Fi
 Мережі — список мереж поруч, «*» — з паролем. Оберіть мережу й введіть пароль: клавіша підсвічується під пальцем, символ вводиться, коли відпускаєте палець.
-Якщо мережі немає, міст за 20 с сам вмикає власну точку BMPCC-Bridge (пароль bmpcc-bridge, адреса 192.168.4.1).
+Якщо мережі немає, міст за 20 с сам вмикає власну точку BMPCC-Bridge (пароль {key}, адреса 192.168.4.1).
 Міст працює лише в мережах 2,4 ГГц.
 
 # Параметри
@@ -51,7 +51,7 @@ Focus, iris and zoom work only with electronically controlled lenses.
 
 # Wi-Fi
 Networks — nearby networks, "*" means a password. Pick one and type the password: the key under your finger lights up, the character is entered when you lift the finger.
-Without a network the bridge starts its own access point BMPCC-Bridge in 20 s (password bmpcc-bridge, address 192.168.4.1).
+Without a network the bridge starts its own access point BMPCC-Bridge in 20 s (password {key}, address 192.168.4.1).
 2.4 GHz networks only.
 
 # Settings

@@ -226,7 +226,7 @@ class HeadSight(private val st: AppState, private val prefs: Prefs) {
             val c = st.head
             val now = System.nanoTime()
             val called = wakeAt != 0L && now - wakeAt < 8_000_000_000L
-            val busy = c.moving || c.running || called || c.movedAt != 0L && now - c.movedAt < 6_000_000_000L
+            val busy = c.streaming || c.running || called || c.movedAt != 0L && now - c.movedAt < 6_000_000_000L
             st.video.wantSight((open || c.running || called) && c.precise)
             val s = st.video.session?.takeIf { it.canSee }
             val on = c.precise && s != null && (open || busy)
@@ -281,7 +281,7 @@ class HeadSight(private val st: AppState, private val prefs: Prefs) {
         val (xp, xt) = c.pathAt(at); val (yp, yt) = c.pathAt(at - 100_000_000L)
         val mp = xp - e.bp + e.vp * dt; val mt = xt - e.bt + e.vt * dt                              // проїхано від відповіді моста до цього кадру
         val pan = e.pan + mp; val tilt = e.tilt + mt; val speed = abs(e.vp) + abs(e.vt) + (abs(xp - yp) + abs(xt - yt)) * 10
-        val moving = c.moving || speed > 0.05f || shot.at - c.movedAt < 700_000_000L
+        val moving = c.streaming || speed > 0.05f || shot.at - c.movedAt < 700_000_000L
         val l = lens
         var seen: Seen? = null
         synchronized(sight) {
@@ -396,7 +396,7 @@ class HeadSight(private val st: AppState, private val prefs: Prefs) {
         val c = st.head
         if (bound == null && hopeful) { wake(); for (i in 0 until 30) { if (bound != null && synchronized(recent) { recent.isNotEmpty() }) break; delay(100) } }     // ще не дивилась — зачекати на картинку
         val was = c.movedAt; val t0 = System.nanoTime()
-        if (bound == null || state == SightState.ALIEN || c.moving && (c.outPan != 0f || c.outTilt != 0f)) return null
+        if (bound == null || state == SightState.ALIEN || c.streaming && (c.outPan != 0f || c.outTilt != 0f)) return null
         // кадр має бути знятий, коли голова вже стояла: 0,6 с після «стоп» вона ще докочується
         val from = if (was == 0L) t0 - 400_000_000L else maxOf(t0 - 400_000_000L, was + 600_000_000L) + LAG_NS
         var till = Long.MAX_VALUE

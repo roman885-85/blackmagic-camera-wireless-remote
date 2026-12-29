@@ -144,6 +144,8 @@ private suspend fun askAgain(url: String): Http {
 val PRESET_SILENT = listOf(16 to (0..6).map { "8.$it" }, 32 to (0..6).map { "2.$it" }, 64 to listOf("4.0", "4.1", "4.2", "4.3", "4.5"))
 
 class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
+    /** Кого стосується «рух» чи «стоп»: голови, зуму й фокуса на об’єктиві — чи всього разом. */
+    companion object { const val HEAD = 1; const val LENS = 2; const val ALL = HEAD or LENS }
     var base by mutableStateOf("")
         private set
     var online by mutableStateOf(false)
@@ -853,9 +855,13 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
     }
 
     // ---- рух голови: по Link — потоком (кожні ~40 мс, втрати не страшні), стоп — пачкою; без Link — HTTP.
-    // moveGen: новий рух скасовує ще не відправлені повтори попереднього «стоп» — вони мають новіші номери й
-    // переривали б щойно почату дію.
-    private var moveGen = 0
+    // Новий рух скасовує ще не відправлені повтори попереднього «стоп» (вони мають новіші номери й переривали б щойно почату дію) —
+    // але лише свої: рух зуму не скасовує «стоп» голови, і навпаки.
+    @Volatile private var headGen = 0
+    @Volatile private var lensGen = 0
+    private fun started(who: Int) { val w = if (apart) who else ALL; if (w and HEAD != 0) headGen++; if (w and LENS != 0) lensGen++ }
+    /** Міст (від 2.2.13) розрізняє, кого стосується команда. Старий на будь-який «стоп» спиняє все — йому шлемо все разом. */
+    @Volatile var apart = false
     // номер завжди більший за попередній: «стоп», надісланий тієї ж мілісекунди, що й «рух», не можна переплутати
     private var seqLast = 0
     @Synchronized private fun ptzSeq(): Int {
@@ -864,16 +870,18 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
         return seqLast
     }
     /** focus — фокус блоком FZ-1 на об’єктиві (−1…+1, «ближче/далі»); без блока міст його не чіпає. */
-    suspend fun ptzMove(pan: Double, tilt: Double, zoom: Double = 0.0, focus: Double = 0.0) {
-        moveGen++; keen()
-        if (link.alive) { withContext(Dispatchers.IO) { link.move(pan, tilt, zoom, ptzSeq(), focus) }; return }
-        val q = mutableMapOf("pan" to num3(pan), "tilt" to num3(tilt), "zoom" to num3(zoom), "seq" to ptzSeq().toString())
-        if (focus != 0.0) q["focus"] = num3(focus)
+    suspend fun ptzMove(pan: Double, tilt: Double, zoom: Double = 0.0, focus: Double = 0.0, who: Int = ALL) {
+        started(who); keen()
+        if (link.alive) { withContext(Dispatchers.IO) { link.move(pan, tilt, zoom, ptzSeq(), focus, who) }; return }
+        val q = mutableMapOf("pan" to num3(pan), "tilt" to num3(tilt), "zoom" to num4(zoom), "seq" to ptzSeq().toString())
+        if (focus != 0.0) q["focus"] = num4(focus)
+        if (who != ALL) q["who"] = if (who == LENS) "lens" else "head"
         val t = System.currentTimeMillis()
         // на відповідь, що спізнюється, не чекаємо: цей рух міст уже виконав, а наступний мусить прийти раніше за «мертву руку» (1 с)
         try { ptz("/move", q, timeout = (httpMove * 2 + 200).toInt().coerceIn(450, 1500)) } catch (e: java.io.IOException) { httpMove = minOf(httpMove * 1.3f + 30f, 1000f); throw e }
         moveOk = System.currentTimeMillis(); httpMove += (minOf(moveOk - t, 1500L) - httpMove) * 0.3f
     }
+    private fun num4(v: Double) = "%.4f".format(v).replace(',', '.')
     private fun num3(v: Double) = "%.3f".format(v).replace(',', '.')
 
     @Volatile private var seeBusy = false
@@ -890,23 +898,37 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
     }
 
     /** Блок FZ-1: кільце в положення (axis "zoom"/"focus", pos 0…1 між межами, speed % найбільшої) або стоп (axis = null). */
-    suspend fun ptzLens(axis: String?, pos: Double = 0.0, speed: Int = 60): Map<String, Any?> =
+    suspend fun ptzLens(axis: String?, pos: Double = 0.0, speed: Double = 60.0): Map<String, Any?> =
         if (axis == null) ptz("/lens", mapOf("stop" to "1"), timeout = 1500)
-        else ptz("/lens", mapOf("axis" to axis, "pos" to num3(pos.coerceIn(0.0, 1.0)), "speed" to speed.coerceIn(5, 100).toString()), timeout = 1500)
+        else ptz("/lens", mapOf("axis" to axis, "pos" to num4(pos.coerceIn(0.0, 1.0)), "speed" to num3(speed.coerceIn(0.01, 100.0))), timeout = 1500)
+    /** Плавно спинити одне кільце, навіть якщо воно їде в положення; друге їде далі (мости до 2.2.13 спинять обидва). */
+    suspend fun ptzLensRest(axis: String): Map<String, Any?> = ptz("/lens", mapOf("axis" to axis, "stop" to "1"), timeout = 1500)
+    /** Блок FZ-1: стан ([q] порожнє) або зміна налаштувань — mode, speedZoom, speedFocus, smoothZoom, smoothFocus, accel, lang (зберігає сам блок).
+     *  Прошивка моста до 2.2.13 такого запиту не знає — «old_bridge». */
+    suspend fun fz(q: Map<String, String> = emptyMap()): Map<String, Any?> {
+        if (base.isEmpty()) throw BridgeError("e_nobase")
+        val r = ask("$base/api/fz" + if (q.isEmpty()) "" else "?" + q.entries.joinToString("&") { "${it.key}=${it.value}" }, timeout = 3000)
+        if (r.status == 404) throw BridgeError("old_bridge")
+        if (r.body !is Map<*, *>) throw BridgeError("e_net")
+        val m = r.body.obj(); if (m["ok"] == false) throw BridgeError(m.str("error"))
+        return m
+    }
     /** [long] — «стоп» програмі голови: її не зупинить «мертва рука», тож повторюємо довше за найдовшу тишу каналу. */
-    suspend fun ptzStop(long: Boolean = false) {
-        val gen = moveGen
+    suspend fun ptzStop(long: Boolean = false, who: Int = ALL) {
+        val h0 = headGen; val l0 = lensGen
+        // кого ще треба спинити: рушило знову — його «стоп» уже не потрібен, решті — так
+        fun left() = when { !apart -> if (headGen == h0 && lensGen == l0) who else 0; else -> (if (headGen == h0) who and HEAD else 0) or (if (lensGen == l0) who and LENS else 0) }
         if (link.alive) {
             // номер беремо ДО перевірки: пуск, натиснутий цієї ж миті, має більший — і запізнілий «стоп» його не скасує
             for (i in 0 until 6) {
-                if (i > 0) delay(25); val q = ptzSeq(); if (gen != moveGen) return
-                withContext(Dispatchers.IO) { link.stop(q) }
+                if (i > 0) delay(25); val q = ptzSeq(); val w = left(); if (w == 0) return
+                withContext(Dispatchers.IO) { link.stop(q, w) }
             }
             // без підтвердження могли загубитись усі шість; нова прошивка підтверджує «стоп» — повторюємо, доки не почуємо
-            if (linkRun) { val n = ptzSeq(); link.command('K') { if (gen == moveGen) byteArrayOf(5) + le32(n) else null } }
+            if (linkRun) { val n = ptzSeq(); link.command('K') { val w = left(); if (w != 0) byteArrayOf(5) + le32(n) + w.toByte() else null } }
             else if (long) {
                 stopsOut.incrementAndGet()
-                scope.launch { try { for (i in 0 until 8) { delay(120); val q = ptzSeq(); if (gen != moveGen) break; withContext(Dispatchers.IO) { link.stop(q) } } } finally { stopsOut.decrementAndGet() } }
+                scope.launch { try { for (i in 0 until 8) { delay(120); val q = ptzSeq(); val w = left(); if (w == 0) break; withContext(Dispatchers.IO) { link.stop(q, w) } } } finally { stopsOut.decrementAndGet() } }
             }
             return
         }
@@ -914,10 +936,11 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
         // довше, і кинутий «стоп» не дійшов би ніколи (до 25.12.2026 усі чотири спроби кидали за 0,7 с). Зайвий нічому не шкодить.
         val heard = kotlinx.coroutines.CompletableDeferred<Unit>()
         for (i in 0 until 4) {
-            if (i > 0 && gen != moveGen) return
+            val w = if (i == 0) who else left(); if (w == 0) return
             stopsOut.incrementAndGet()
+            val q = mutableMapOf("seq" to ptzSeq().toString()); if (w != ALL) q["who"] = if (w == LENS) "lens" else "head"
             scope.launch {
-                try { ptz("/stop", mapOf("seq" to ptzSeq().toString()), timeout = Patience.wait(700) + Patience.more); heard.complete(Unit) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { stopsOut.decrementAndGet() }
+                try { ptz("/stop", q, timeout = Patience.wait(700) + Patience.more); heard.complete(Unit) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } finally { stopsOut.decrementAndGet() }
             }
             if (kotlinx.coroutines.withTimeoutOrNull(850) { heard.await() } != null) return
         }
@@ -928,7 +951,7 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
 
     /** Перед пуском програми: усе, що ми слали голові досі й що ще в дорозі, більше не діє — міст відкидає менші номери. Інакше
      *  запізнілий «рух» чи «стоп» він узяв би вже під час програми за ручне керування й мовчки її кинув. */
-    fun ptzHush(): String { moveGen++; return "/api/ptz/stop?seq=${ptzSeq()}" }       // шлемо його тим самим пакетом, що й пуск, попереду
+    fun ptzHush(): String { started(HEAD); return "/api/ptz/stop?seq=${ptzSeq()}&who=head" }       // шлемо його тим самим пакетом, що й пуск, попереду
     private fun le32(v: Int) = byteArrayOf(v.toByte(), (v shr 8).toByte(), (v shr 16).toByte(), (v shr 24).toByte())
     /** Пуск піде каналом Link (якщо ні — його ще не слали, і питати міст, чи він стався, нема чого). */
     val runsByLink: Boolean get() = link.alive && linkRun
@@ -940,7 +963,7 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
      */
     suspend fun ptzRunLink(bank: Int, step: Int, only: Boolean, eye: Boolean, wanted: () -> Boolean): Map<String, Any?>? {
         if (!runsByLink) return null
-        moveGen++
+        started(HEAD)
         val p = byteArrayOf(4, bank.toByte(), step.toByte(), ((if (only) 1 else 0) or (if (eye) 2 else 0)).toByte()) + le32(ptzSeq())
         val r = link.command('K') { if (wanted()) p else null } ?: return null
         return when { !wanted() -> emptyMap(); r > 0 -> mapOf("ok" to true); r <= -11 -> mapOf("ok" to false, "error" to when (r) { -11 -> "no_module"; -12 -> "no_protocol"; -14 -> "empty"; else -> "bank" }); else -> null }

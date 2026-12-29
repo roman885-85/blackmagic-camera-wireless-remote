@@ -43,6 +43,7 @@ template <class T> String operator+(const String& a, const T& b) { String r = a;
 inline String operator+(const char* a, const String& b) { return String(std::string(a) + b.s); }
 
 uint32_t millis();
+uint32_t micros();
 struct SerialStub { template <class... A> void printf(const char*, A...) {} void println(const char*) {} };
 extern SerialStub Serial;
 

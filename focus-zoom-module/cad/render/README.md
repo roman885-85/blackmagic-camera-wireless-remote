@@ -14,7 +14,7 @@ The printed parts are taken straight from `../*.scad`. Everything bought — mod
 | `fzbox.py`, `fzrig.py` | what stands where: the control box; the rail, motors and cables on the camera |
 | `scenes.py`, `pcb.py` | all shots: name → what to show and from where; `pcb.py` is for the factory boards (`../../pcb/3d`) |
 | `fzlib.py` | materials, light, camera, writing the shot |
-| `screen.py` | the screen of the box, drawn with the font and the lines from `firmware/FZ1/`; Ukrainian, or English with `FZ_LANG=en` |
+| `screen.py`, `screens.json` | the screen of the box: shots of the firmware itself in the simulator (`firmware/sim`); Ukrainian, or English with `FZ_LANG=en` |
 | `fzrt.cpp` | thin outlines and the points for the part numbers (`name.json`) |
 | `usd.py`, `real/lite.cpp` | 3D models for viewing (USDZ) and the lighter meshes for them |
 | `check.scad`, `cross.py` | intersection checks: simple models against the printed ones (`-D n=1` … `29`); exact models against each other and the parts |

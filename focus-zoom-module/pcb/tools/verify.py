@@ -3,7 +3,7 @@
 #   python3 verify.py                      netlist вивантажується зі схем заново, далі звірка обох плат
 #   python3 verify.py 1=a.xml 2=b.xml      звірка готових netlist
 #   python3 verify.py --selftest           перевірка самої звірки: зіпсовані копії netlist мають бути відхилені
-# Джерела: docs/sborka/board_net.py (кожне з'єднання), firmware/FZ1/config.h (виводи), cad/control_box.scad (місця).
+# Джерела: docs/sborka/board_net.py (кожне з'єднання), firmware/common/fz1.h (виводи), cad/control_box.scad (місця).
 import copy, os, re, sys
 import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
@@ -62,7 +62,7 @@ VAL = {"C5": "100nF", "C6": "100nF", "R10": "0R"}
 FUNC = {"P_ENC_A": ["X4.TRA"], "P_ENC_B": ["X4.TRB"], "P_STEP_F": ["U3.STEP"], "P_DIR_F": ["U3.DIR"], "P_STEP_Z": ["U2.STEP"], "P_DIR_Z": ["U2.DIR"], "P_EN": ["U2.EN", "U3.EN", "R3"], "P_CE": ["R6>X3.CE"], "P_CSN": ["R7>X3.CSN"],
         "P_ENC_SW": ["X4.PSH"], "P_TMC_TX": ["R5>U2.PDN", "R5>U3.PDN"], "P_TMC_RX": ["U2.PDN", "U3.PDN"], "P_BACK": ["X4.BAK"], "P_VIN": ["R1>U2.VM", "R2>X1.-"], "P_OK": ["X4.CON", "R4>U1.5V"]}
 HARD = {"D11": ["R9>X3.MOSI"], "D12": ["X3.MISO"], "D13": ["R8>X3.SCK"], "A4": ["X4.SDA"], "A5": ["X4.SCL"]}        # SPI та I2C мікроконтролера — завжди на цих виводах
-ADDR = {"U2": ("5V", "GND"), "U3": ("GND", "GND")}                  # MS1, MS2: зум — адреса 1, фокус — адреса 0 (firmware/FZ1/tmc.h)
+ADDR = {"U2": ("5V", "GND"), "U3": ("GND", "GND")}                  # MS1, MS2: зум — адреса 1, фокус — адреса 0 (firmware/app/tmc.cpp)
 
 
 def compare(num, root, say=lambda *a: None):          # → список помилок
@@ -122,8 +122,9 @@ def compare(num, root, say=lambda *a: None):          # → список пом�
     refs = {r for r in comp if r[0] in "RCDFW"}; exp = set(val) | set(EXTRA) | (set(ONLY1) if num == 1 else set())
     if refs != exp: er("перелік деталей: зайві %s, бракує %s" % (sorted(refs - exp), sorted(exp - refs)))
     # 6. прошивка
-    cfg = {a: ("" if b[0] == "A" else "D") + b for a, b in re.findall(r"#define\s+(P_\w+)\s+(A?\d+)\b", rd("firmware", "FZ1", "config.h"))}
-    if set(cfg) != set(FUNC): er("config.h: інший перелік виводів", sorted(set(cfg) ^ set(FUNC)))
+    fw = rd("firmware", "common", "fz1.h"); cfg = {a: ("A" if p == "C" else "D") + str(int(k) + (8 if p == "B" else 0)) for a, p, k in re.findall(r"#define\s+(P_\w+)\s+P([BCD])(\d)\b", fw)}
+    cfg.update({"P_" + a: "A" + k for a, k in re.findall(r"#define\s+CH_(\w+)\s+(\d)\b", fw)}); [cfg.pop("P_" + x, None) for x in ("MOSI", "MISO", "SCK", "SDA", "SCL")]      # SPI та I²C — у HARD
+    if set(cfg) != set(FUNC): er("fz1.h: інший перелік виводів", sorted(set(cfg) ^ set(FUNC)))
     raw = lambda p: pin.get(p); chk = 0
     for a, w, to in [(k, cfg.get(k, "?"), v) for k, v in FUNC.items()] + [(k, k, v) for k, v in HARD.items()]:
         n = raw("U1." + w)

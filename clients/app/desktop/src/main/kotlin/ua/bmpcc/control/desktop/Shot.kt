@@ -110,13 +110,15 @@ fun main(args: Array<String>) {
             override fun set(key: String, value: String) { if (key.startsWith("as.")) persisted[key] = value else m[key] = value }
         }
         if ("-ptz" in name) { ua.bmpcc.control.core.RtspHost.backend = DesktopRtsp; ua.bmpcc.control.core.NdiPtzHost.backend = DesktopNdiPtz }    // демо: нічого не відкривають
+        // «Оновлення» → «З файла…»: -Pfile=/шлях — що «вибрано» у вікні файлів
+        ua.bmpcc.control.ui.FilePick.open = { done -> System.getProperty("file")?.let { File(it) }?.let { done(it.name, it.readBytes()) } }
         ua.bmpcc.control.ui.VideoHost.backend = if ("fake" in name) FakeVideo(name) else if ("-hf" in name) FakeLiveVideo(full = true, photo = System.getProperty("photo")?.let { File(it) }) else if (name.endsWith("-af") || "-simple" in name || "-vset" in name || "-snd" in name) FakeLiveVideo(zero = "zero" in name, cut = "-cut" in name, full = "-vset" in name, photo = System.getProperty("photo")?.takeIf { System.getProperty("afshape") == "face" }?.let { File(it) }) else DesktopVideo
         val disp = FrameDispatcher()
         val scene = ImageComposeScene(w, h, Density(1f, font), disp) { App(prefs, wide = w > 840) }
         var t = 0L
         fun frame() = run { disp.flush(); androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); disp.flush(); scene.render(t) }
         repeat(if ("share" in name) 120 else 40) { frame(); t += 100_000_000L; Thread.sleep(100) }     // ~4 с: опитування моста, анімації (роздавання — 12 с)
-        File(out, "$name.png").writeBytes(frame().encodeToData()!!.bytes)
+        val ready = frame(); File(out, "$name.png").writeBytes(ready.encodeToData()!!.bytes); cards(ready, out, name)
         if (name.endsWith("-drag")) {                     // перевірка перетягування й зміни розміру мишею
             fun px(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(x, y)
             fun run(n: Int = 8) { repeat(n) { frame(); t += 16_000_000L } }
@@ -182,4 +184,14 @@ fun main(args: Array<String>) {
         println("shot $name  (міст ${prefs.get("host")})")
     }
     System.exit(0)
+}
+
+/** -Dcut=назва:x,y,ширина,висота|… — окремі картки з готового знімка (для інструкцій): <знімок>-<назва>.png. */
+private fun cards(img: org.jetbrains.skia.Image, out: File, name: String) {
+    for (c in System.getProperty("cut").orEmpty().split('|').filter { ':' in it }) {
+        val (n, r) = c.split(':'); val (x, y, w, h) = r.split(',').map { it.trim().toInt() }
+        val part = org.jetbrains.skia.Surface.makeRasterN32Premul(w, h)
+        part.canvas.drawImage(img, -x.toFloat(), -y.toFloat())
+        File(out, "$name-$n.png").writeBytes(part.makeImageSnapshot().encodeToData()!!.bytes)
+    }
 }

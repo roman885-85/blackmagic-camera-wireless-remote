@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """архивы с готовыми файлами Bambu Lab: python3 -B pack.py <папка с папками принтеров> <папка PDF: uk/ en/> <куда> [принтер …] [--plastic ABS]  |  … <папка PDF> [принтер …] --folder <папка>
-Без принтеров — по архиву на серию (A, P, X, H), внутри все пластики; с принтерами — один архив только с ними и одним пластиком (PETG, если не сказано иначе). В каждом — обе инструкции и readme.txt.
+Без принтеров — по архиву на серию (A, P, X; принтеры — plan.FAMILY), внутри все пластики; с принтерами — один архив только с ними и одним пластиком (PETG, если не сказано иначе). В каждом — обе инструкции и readme.txt.
 Наборы под другие пластики лежат в подпапках принтера: X1C/ABS, X1C/ASA, X1C/PLA. Каждый файл — на одну катушку: чёрные столы первыми, оранжевые последними.
 --folder — всё то же просто папкой: все принтеры вместе или только названные."""
 import os, sys, zipfile, hashlib, shutil
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H)
 import plan, presets
-SERIES = {k: [p for p in presets.PRINTERS if p[0] == k] for k in "APXH"}; ALL = tuple(plan.PLASTIC)
-DAY = (2026, 12, 27, 12, 0, 0)          # одна дата у всех файлов: из тех же файлов — тот же архив байт в байт
+SERIES = {k: [p for p in plan.FAMILY if p[0] == k] for k in "APX"}; ALL = tuple(plan.PLASTIC)
+DAY = (2026, 12, 29, 12, 0, 0)          # одна дата у всех файлов: из тех же файлов — тот же архив байт в байт
 def add(z, path, name, store=False):
     i = zipfile.ZipInfo(name, DAY); i.create_system = 3; i.compress_type = zipfile.ZIP_STORED if store else zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
     with open(path, "rb") as f: z.writestr(i, f.read())
@@ -19,7 +19,7 @@ def files(src, k, kinds=("PETG",)):
         if not os.path.isdir(os.path.join(src, d)):
             if len(kinds) == 1: raise SystemExit("нет набора %s" % d)
             continue
-        need = [os.path.join(d, plan.fname(f, k, t)) for f in plan.FILES]; have = [os.path.join(d, f) for f in os.listdir(os.path.join(src, d)) if f.endswith(".3mf")]
+        need = [os.path.join(d, plan.fname(f, k, t)) for f in plan.FILES if plan.has(f, k, t)]; have = [os.path.join(d, f) for f in os.listdir(os.path.join(src, d)) if f.endswith(".3mf")]
         assert sorted(have) == sorted(need), (d, sorted(set(have) ^ set(need))); out += need
     return out
 def readme(): return ("\ufeff" + open(os.path.join(H, "readme.txt"), encoding="utf-8").read()).replace("\n", "\r\n").encode("utf-8")
@@ -38,7 +38,7 @@ def one(src, pdf, out, name, printers, kinds=ALL):
         for a, b in want.items(): assert hashlib.sha256(z.read(a)).digest() == hashlib.sha256(open(b, "rb").read()).digest(), a
     print("%-30s %5.1f МиБ, файлов %d: %s" % (os.path.basename(p), os.path.getsize(p) / 2 ** 20, len(want) + 1, " ".join(printers)))
 def main(src, pdf, out, printers, kind="PETG"):
-    os.makedirs(out, exist_ok=True); assert sorted(sum(SERIES.values(), [])) == sorted(presets.PRINTERS), "не все принтеры разложены по архивам"
+    os.makedirs(out, exist_ok=True); assert sorted(sum(SERIES.values(), [])) == sorted(plan.FAMILY), "не все принтеры разложены по архивам"
     if printers: one(src, pdf, out, "Bambu-Lab_" + "_".join(printers) + plan.tail(kind), printers, (kind,))
     else:
         for k, g in SERIES.items(): one(src, pdf, out, "Bambu-Lab-%s-series" % k, g)
@@ -47,7 +47,7 @@ def folder(src, pdf, dst, printers):
     for l in ("uk", "en"):
         for f in sorted(os.listdir(os.path.join(pdf, l))):
             if f.endswith(".pdf"): shutil.copy2(os.path.join(pdf, l, f), dst); n += 1
-    for k in printers or presets.PRINTERS:
+    for k in printers or plan.FAMILY:
         for f in files(src, k, ALL): os.makedirs(os.path.dirname(os.path.join(dst, f)), exist_ok=True); shutil.copy2(os.path.join(src, f), os.path.join(dst, f)); n += 1
     print("папка %s: файлов %d" % (dst, n))
 if __name__ == "__main__":

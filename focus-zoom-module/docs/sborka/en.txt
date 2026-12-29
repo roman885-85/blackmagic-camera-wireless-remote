@@ -22,11 +22,11 @@
 "Моделі деталей і гвинтів складено на комп’ютері: ніщо не зачіпає, ключ дістає до гвинтів, кронштейни тримаються на планці."
 "The models of the parts and screws were assembled on a computer: nothing touches, a key reaches the screws, the brackets stay on the rail."
 
-"Прошивку 1 (меню російською) записано в справжній Nano, від USB працює. Прошивку 2 — українською й англійською — перевірено тільки на комп’ютері, аркуш {@on}."
-"Firmware 1 (menu in Russian) was written into a real Nano and runs on USB power. Firmware 2, in Ukrainian and English, was only checked on a computer, sheet {@on}."
+"Прошивку 1 записано в справжній Nano, від USB працює. Прошивку 3 перевірено тільки на комп’ютері, аркуш {@on}."
+"Firmware 1 was written into a real Nano and runs on USB power. Firmware 3 was only checked on a computer, sheet {@on}."
 
-"Міст і BMPCC Control 2.2.2+ керують FZ-1."
-"The bridge and BMPCC Control 2.2.2+ control the FZ-1."
+"Для прошивки 3 потрібні міст і BMPCC Control 2.2.13+."
+"Firmware 3 needs the bridge and BMPCC Control 2.2.13+."
 
 "<h2>⚠ Що ще не перевірено</h2>"
 "<h2>⚠ What has not been checked yet</h2>"
@@ -430,14 +430,14 @@
 "важіль зуму, кнопки фокуса"
 "zoom lever, focus buttons"
 
-"програма: Mac, Windows, Android.\nКнопки зуму й фокуса, колесо фокуса"
-"app: Mac, Windows, Android.\nZoom and focus buttons, focus wheel"
+"програма: Mac, Windows, Android.\nВажелі зуму й фокуса, колесо фокуса"
+"app: Mac, Windows, Android.\nZoom and focus levers, focus wheel"
 
 "Сторінка моста"
 "Bridge web page"
 
-"ті самі кнопки в браузері телефона"
-"the same buttons in a phone browser"
+"ті самі важелі в браузері телефона"
+"the same levers in a phone browser"
 
 "Міст"
 "Bridge"
@@ -502,11 +502,11 @@
 "**Через BMPCC Control**"
 "**From BMPCC Control**"
 
-"Вкладка «Управління» і блок «Голова» на вкладці «Зйомка»: тримати «Зум W», «Зум T», «Фокус ближче», «Фокус далі». У рядку «FZ-1» — положення кілець у відсотках."
-"The “Control” tab and the “Head” block on the “Shoot” tab: hold “Zoom W”, “Zoom T”, “Focus nearer”, “Focus farther”. The “FZ-1” line shows the ring positions in percent."
+"Вкладка «Управління» і блок «Голова» на вкладці «Зйомка»: важелі «W — T» (зум) і «ближче — далі» (фокус). Що далі відхилити, то швидше. У рядку «FZ-1» — положення кілець у відсотках."
+"The “Control” tab and the “Head” block on the “Shoot” tab: the levers “W – T” (zoom) and “near – far” (focus). The further you push, the faster it goes. The “FZ-1” line shows the ring positions in percent."
 
-"Для об’єктива з електронікою є перемикач «FZ-1 / Камера»: кнопки, колесо фокуса, повзунок і пульт рухають те, що вибрано. Точки A/B/C і фокус за картинкою — тільки «Камера»."
-"For a lens with electronics there is an “FZ-1 / Camera” switch: the buttons, focus wheel, slider and controller move whichever is selected. Points A/B/C and focusing by the picture work only with “Camera”."
+"Для об’єктива з електронікою є перемикач «FZ-1 / Камера»: важелі, колесо фокуса й пульт рухають те, що вибрано. Точки A/B/C і фокус за картинкою — тільки «Камера»."
+"For a lens with electronics there is an “FZ-1 / Camera” switch: the levers, focus wheel and controller move whichever is selected. Points A/B/C and focusing by the picture work only with “Camera”."
 
 "**З пульта KC608 Pro**"
 "**From the KC608 Pro controller**"
@@ -529,8 +529,8 @@
 "Корисно знати"
 "Good to know"
 
-"Міст сам знаходить блок FZ-1 по радіо (канал 10, 250 кбіт/с). Якщо команди перестали надходити на 0,3 с, мотори зупиняються самі."
-"The bridge finds the FZ-1 box over the radio by itself (channel 10, 250 kbit/s). If commands stop for 0.3 s, the motors stop by themselves."
+"Міст сам знаходить блок FZ-1 по радіо: у блока власний канал 82, 1 Мбіт/с, тож він не заважає голові. Якщо команди перестали надходити на 0,4 с, мотори самі плавно зупиняються."
+"The bridge finds the FZ-1 box over the radio by itself: the box has its own channel 82, 1 Mbit/s, so it does not disturb the head. If commands stop for 0.4 s, the motors stop smoothly by themselves."
 
 "Три способи керування: руками, через програму і з пульта"
 "Three ways to control it: by hand, from the app and from the controller"
@@ -574,8 +574,8 @@
 "2,4 ГГц, nRF24L01+"
 "2.4 GHz, nRF24L01+"
 
-"канал 10 (2410 МГц), 250 кбіт/с"
-"channel 10 (2410 MHz), 250 kbit/s"
+"канал 82 (2482 МГц), 1 Мбіт/с"
+"channel 82 (2482 MHz), 1 Mbit/s"
 
 "Блок мотора"
 "Motor unit"
@@ -2917,11 +2917,11 @@
 "Запуск і робота"
 "Start-up and use"
 
-"**Без моторів і без живлення 9–12 В.** Під’єднати USB-C блока до комп’ютера: екран світиться, праворуч угорі «USB», унизу «НЕМАЄ ЖИВЛЕННЯ 9-12 В» — так і має бути."
-"**Without motors and without the 9–12 V supply.** Connect the USB-C of the box to a computer: the screen lights up with “USB” at the top right and “NO 9-12 V POWER” at the bottom. That is how it should be."
+"**Без моторів і без живлення 9–12 В.** Під’єднати USB-C блока до комп’ютера: дві секунди заставка, далі праворуч угорі «USB», унизу «НЕМАЄ ЖИВЛЕННЯ 9-12 В» — так і має бути."
+"**Without the motors and without the 9–12 V supply.** Connect the USB-C of the box to a computer: the splash screen for two seconds, then “USB” at the top right and “NO 9-12 V POWER” at the bottom — that is how it should be."
 
-"На екрані «РАДІО» — радіомодуль {#nrf} відповідає. «БЕЗ РАДІО» — дивитися аркуш {@trouble}."
-"“RADIO” on the screen: the radio module {#nrf} responds. “NO RADIO”: see sheet {@trouble}."
+"Угорі «БЕЗ МОСТУ» або «МІСТ ОК» — радіомодуль {#nrf} працює; міст поки може бути вимкнений. «БЕЗ РАДІО» — дивитися аркуш {@trouble}."
+"“NO BRIDGE” or “BRIDGE OK” at the top: the radio module {#nrf} works; the bridge may still be off. “NO RADIO”: see sheet {@trouble}."
 
 "USB від’єднати. Подати **9–12 В** у гніздо живлення {#dc}: плюс — у центрі. Замість «USB» з’явиться напруга, наприклад «12.1В»."
 "Unplug USB. Feed **9–12 V** to the power socket {#dc}, plus in the centre. The voltage appears instead of “USB”, for example “12.1V”."
@@ -2959,8 +2959,8 @@
 "Прошивка"
 "Firmware"
 
-"Цей документ описує **прошивку 2**: меню українською й англійською. У прошивці 1 меню російською, решта така сама. Записують її через USB майстром `flashing-wizard.html`, покроково — інструкція 5 «FZ-1 і міст — прошивання». ⚠ Не переплутати порт із мостом BMPCC: у моста така сама мікросхема USB."
-"This document describes **firmware 2**: menu in Ukrainian and English. Firmware 1 has a Russian menu, everything else is the same. It is written over USB with the wizard `flashing-wizard.html`; step by step: instruction 5, “FZ-1 and the bridge — flashing”. ⚠ Do not mix up its port with that of the BMPCC bridge: the bridge has the same USB chip."
+"Цей документ описує **прошивку 3**. Її один раз записують через USB майстром `flashing-wizard.html`, покроково — інструкція 5 «FZ-1 і міст — прошивання». Далі блок оновлюється по радіо з BMPCC Control: «Пристрій» → «Оновлення». ⚠ Спершу оновити міст до 2.2.13: старіший не бачить блока з прошивкою 3. ⚠ Не переплутати порт із мостом BMPCC: у моста така сама мікросхема USB."
+"This document describes **firmware 3**. It is written over USB once with the wizard `flashing-wizard.html`; step by step: instruction 5, “FZ-1 and the bridge — flashing”. After that the box is updated over the radio from BMPCC Control: “Device” → “Updates”. ⚠ Update the bridge to 2.2.13 first: an older one does not see a box with firmware 3. ⚠ Do not mix up its port with that of the BMPCC bridge: the bridge has the same USB chip."
 
 "Тільки USB: мотори без живлення"
 "USB only: motors without power"
@@ -3013,8 +3013,8 @@
 "РОЗГІН"
 "ACCELERATION"
 
-"наскільки плавно рушає"
-"how smoothly it starts"
+"межа прискорення моторів, для обох кілець"
+"acceleration limit of the motors, for both rings"
 
 "КРОК РУЧКИ"
 "KNOB STEP"
@@ -3037,14 +3037,14 @@
 "РАДІО КАНАЛ, РАДІО ШВИДКІСТЬ"
 "RADIO CHANNEL, RADIO RATE"
 
-"мають збігатися з мостом — не змінювати"
-"must match the bridge — do not change"
+"зв’язок із мостом: власний канал блока — не змінювати"
+"the link with the bridge: the box’s own channel; do not change"
 
 "0–125; 1М / 2М / 250К"
 "0–125; 1M / 2M / 250K"
 
-"10; 250К"
-"10; 250K"
+"82; 1М"
+"82; 1M"
 
 "ЯСКРАВІСТЬ, ЕКРАН ПОВОРОТ"
 "BRIGHTNESS, SCREEN ROTATION"
@@ -3124,8 +3124,8 @@
 "Головний екран"
 "Main screen"
 
-"**РАДІО** світлим — міст на зв’язку."
-"**RADIO** highlighted: bridge found."
+"**МІСТ ОК** — міст на зв’язку; **БЕЗ МОСТУ** — моста не чути."
+"**BRIDGE OK**: the bridge is connected; **NO BRIDGE**: it is not heard."
 
 "**12.1В** — живлення моторів."
 "**12.1V** — motor supply."
@@ -3154,8 +3154,8 @@
 "Спочатку"
 "Initially"
 
-"У меню: крутити ручку — вибирати, **ОК** або натискання на ручку — увійти й прийняти, **НАЗАД** — скасувати й вийти. Змінене записується при виході з меню і зберігається без живлення."
-"In the menu: turn the knob to select, **OK** or a knob press to enter and accept, **BACK** to cancel and leave. Changes are saved when you leave the menu and are kept without power."
+"У меню: крутити ручку — вибирати, **ОК** або натискання на ручку — увійти й прийняти, **НАЗАД** — скасувати й вийти. Змінене записується саме за секунду після зупинки кілець і зберігається без живлення. Режим, швидкість, плавність і розгін можна міняти й у програмі: це ті самі налаштування."
+"In the menu: turn the knob to choose, **OK** or a press on the knob to enter and accept, **BACK** to cancel and leave. A change is saved by itself a second after the rings stop and is kept without power. Mode, speed, smoothness and acceleration can also be changed in the app: they are the same settings."
 
 "Мова екрана — українська або англійська; на рисунках українська"
 "Screen language: Ukrainian or English; the pictures show English"
@@ -3166,11 +3166,11 @@
 "Напрямки"
 "Directions"
 
-"У програмі натиснути **«Фокус далі»**: фокус має йти до нескінченності. Ні — «ФОКУС НАПРЯМОК» змінити на ЗВОР."
-"In the app press **“Focus farther”**: focus must move towards infinity. If not, change “FOCUS DIRECTION” to REV."
+"У програмі відхилити важіль фокуса до **«далі»**: фокус має йти до нескінченності. Ні — «ФОКУС НАПРЯМОК» змінити на ЗВОР."
+"In the app push the focus lever towards **“far”**: focus must move towards infinity. If not, change “FOCUS DIRECTION” to REV."
 
-"Натиснути **«Зум T · ближче»**: картинка має наближатися. Ні — змінити «ЗУМ НАПРЯМОК»."
-"Press **“Zoom T · closer”**: the picture must zoom in. If not, change “ZOOM DIRECTION”."
+"Відхилити важіль зуму до **«T»**: картинка має наближатися. Ні — змінити «ЗУМ НАПРЯМОК»."
+"Push the zoom lever towards **“T”**: the picture must zoom in. If not, change “ZOOM DIRECTION”."
 
 "Межі — для кожного кільця окремо"
 "Limits: for each ring separately"
@@ -3199,20 +3199,20 @@
 "Керування з програми й пульта"
 "Control from the app and the controller"
 
-"**BMPCC Control** (Mac, Windows, Android): «Управління» і блок «Голова» на «Зйомці» — кнопки **«Зум W · ширше», «Зум T · ближче», «Фокус ближче», «Фокус далі»**. Тримати — кільце їде, відпустити — стоїть. Поруч рядок «FZ-1 · зум % · фокус %»."
-"**BMPCC Control** (Mac, Windows, Android): the “Control” tab and the “Head” block on “Shoot” have the buttons **“Zoom W · wider”, “Zoom T · closer”, “Focus nearer”, “Focus farther”**. Hold and the ring moves, let go and it stops. The line “FZ-1 · zoom % · focus %” is next to them."
+"**BMPCC Control** (Mac, Windows, Android): «Управління» і блок «Голова» на «Зйомці» — важелі **«W — T»** (зум) і **«ближче — далі»** (фокус). Що далі відхилити, то швидше їде кільце; відпустили — плавно зупиняється. Фокус, зум і голова працюють разом. Поруч рядок «FZ-1 · зум % · фокус %»."
+"**BMPCC Control** (Mac, Windows, Android): “Control” and the “Head” block on “Shoot” have the levers **“W – T”** (zoom) and **“near – far”** (focus). The further you push, the faster the ring moves; let go and it stops smoothly. Focus, zoom and the head work together. Next to them is the line “FZ-1 · zoom % · focus %”."
 
 "Якщо об’єктив з електронікою, поруч є перемикач **«FZ-1 / Камера»** — хто крутить. На «FZ-1» кільце рухають і колесо фокуса, і повзунок, і пульт. Точки A, B, C і фокус за картинкою — тільки на «Камера»."
 "If the lens has electronics, there is an **“FZ-1 / Camera”** switch that says who drives. With “FZ-1” the ring is moved by the focus wheel, the slider and the controller too. Points A, B, C and focusing by the picture work only with “Camera”."
 
-"«Радіо…» → «Блок FZ-1 знайдено…» — міст знайшов блок сам, налаштовувати нічого не потрібно."
-"“Radio…” → “FZ-1 unit found…”: the bridge has found the box by itself, there is nothing to set up."
+"Міст знаходить блок сам: у програмі з’являється «FZ-1 на зв’язку» і режим — «фокус і зум», «лише фокус» або «лише зум». Режим, швидкість і плавність — «Пристрій» → «Блок FZ-1»."
+"The bridge finds the box by itself: the app shows “FZ-1 connected” and the mode: “focus and zoom”, “focus only” or “zoom only”. Mode, speed and smoothness: “Device” → “FZ-1 unit”."
 
-"**Вебсторінка моста** — «Управління»: W, T, «F · ближче», «F · далі»."
-"**Bridge web page**, “Control”: W, T, “F · near”, “F · far”."
+"**Вебсторінка моста** — «Управління»: ті самі два важелі."
+"**Bridge web page**, “Control”: the same two levers."
 
-"**Пульт Fomako KC608 Pro** — через програму: важіль зуму крутить кільце зуму, FAR / NEAR — кільце фокуса. Пресети пульта запускають програми голови, кілець вони не рухають."
-"**Fomako KC608 Pro controller**, through the app: the zoom lever turns the zoom ring, FAR / NEAR the focus ring. Controller presets start head programs; they do not move the rings."
+"**Пульт Fomako KC608 Pro** — через програму: важіль зуму крутить кільце зуму, що далі відхилено — то швидше; FAR / NEAR — кільце фокуса. Пресети пульта запускають програми голови, кілець вони не рухають."
+"**Fomako KC608 Pro controller**, through the app: the zoom rocker turns the zoom ring, the further it is pushed the faster; FAR / NEAR turn the focus ring. Controller presets start head programs; they do not move the rings."
 
 "Хто головніший"
 "Who has priority"
@@ -3223,14 +3223,14 @@
 "Тримати **НАЗАД** — вимкнути програму й пульт зовсім: унизу «ПУЛЬТ ВИМКНЕНО»."
 "Hold **BACK** to turn the app and controller off completely: “REMOTE OFF” at the bottom."
 
-"Зв’язок зник — кільце зупиняється саме через 0,3 с."
-"If contact is lost, the ring stops by itself after 0.3 s."
+"Зв’язок зник — за 0,4 с кільце саме плавно зупиняється."
+"If the link is lost, the ring stops smoothly by itself after 0.4 s."
 
 "Перевірено й не перевірено"
 "Checked and not checked"
 
-"Програму, міст і прошивку блока складено й перевірено кожну окремо, на моделях. **На справжніх моторах і кільцях разом вони ще не працювали** — почніть із малої швидкості й рукою на вимикачі."
-"The app, the bridge and the box firmware were each built and checked separately, on models. **They have not yet worked together on real motors and rings**: start at low speed and with a hand on the switch."
+"Програму, міст і прошивку блока перевірено на комп’ютері, на моделях плат. **На справжніх моторах і кільцях вони ще не працювали** — почніть із малої швидкості й рукою на вимикачі."
+"The app, the bridge and the box firmware were checked on a computer, on models of the boards. **They have not run on real motors and rings yet**: start at a low speed, with a hand on the switch."
 
 "Налаштувати один раз; межі — заново для кожного об’єктива"
 "Set up once; limits again for each lens"
@@ -3253,14 +3253,14 @@
 "3V3 — 3,2–3,4 В? CE → D9, CSN → D10, SCK → D13, MOSI → D11, MISO → D12; 10 мкФ біля самого модуля"
 "3.2–3.4 V on 3V3? CE → D9, CSN → D10, SCK → D13, MOSI → D11, MISO → D12; 10 µF right at the module"
 
-"«РАДІО» є, міст не бачить блок"
-"“RADIO” is there, the bridge does not see the box"
+"«БЕЗ МОСТУ», хоча міст увімкнено"
+"“NO BRIDGE” although the bridge is on"
 
-"інший канал або швидкість; далеко"
-"another channel or rate; too far"
+"у мосту стара прошивка; змінено канал; далеко"
+"old firmware in the bridge; another channel; too far"
 
-"канал 10, швидкість 250К; піднести блок до моста на 1–2 м"
-"channel 10, rate 250K; bring the box within 1–2 m of the bridge"
+"прошивка моста — 2.2.13 або новіша; канал 82, швидкість 1М; піднести блок до моста на 1–2 м"
+"bridge firmware 2.2.13 or newer; channel 82, rate 1M; bring the box within 1–2 m of the bridge"
 
 "«НЕМАЄ ЖИВЛЕННЯ 9-12 В»"
 "“NO 9-12 V POWER”"
@@ -3573,6 +3573,12 @@
 "Корпус для моста на правий бік клітки, інструкція 6"
 "Case for the bridge on the right side of the cage, instruction 6"
 
+"`Storage-case`"
+"`Storage-case`"
+
+"Кейс для зберігання всього комплекту, інструкція 11"
+"Storage case for the whole kit, instruction 11"
+
 "за бажанням, замість плати {#board}; інструкція 8"
 "optional, instead of the board {#board}; instruction 8"
 
@@ -3617,8 +3623,8 @@
 "кришку тримають три зачепи й два гвинти знизу"
 "the lid is held by three hooks and two screws from below"
 
-"Випуск 7 від 27.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
-"Issue 7 of 27 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
+"Випуск 8 від 29.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
+"Issue 8 of 29 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
 
 "Дивіться на головку: потайні (DIN 7991, у магазинах ще й ISO 10642) і напівкруглі (ISO 7380) звичайними гвинтами не замінити — кришка блока, плата й кронштейни не сядуть."
 "Mind the heads: countersunk (DIN 7991, also sold as ISO 10642) and button-head (ISO 7380) screws cannot be replaced by ordinary ones, or the box lid, the board and the brackets will not seat."
@@ -4170,3 +4176,36 @@
 
 "**Немає гвинтів 1/4″?** Їх можна надрукувати з ABS — інструкція 10. Гвинти M4 × 10 {#m4x10} — лише сталеві."
 "**No 1/4″ screws?** They can be printed from ABS: instruction 10. The M4 × 10 screws {#m4x10} must be steel."
+
+"РЕЖИМ"
+"MODE"
+
+"що під’єднано: обидва мотори чи один; друга вісь вимкнена"
+"what is connected: both motors or one; the other axis is off"
+
+"ФОКУС+ЗУМ / ФОКУС / ЗУМ"
+"FOCUS+ZOOM / FOCUS / ZOOM"
+
+"ФОКУС+ЗУМ"
+"FOCUS+ZOOM"
+
+"ФОКУС ПЛАВНІСТЬ, ЗУМ ПЛАВНІСТЬ"
+"FOCUS SMOOTHNESS, ZOOM SMOOTHNESS"
+
+"м’якість початку й кінця руху: 0 — різко, 10 — розгін 4 с"
+"how softly a move starts and ends: 0 is abrupt, 10 is a 4 s ramp"
+
+"Заставка: версія і що знайдено"
+"The splash screen: the version and what was found"
+
+"Режим «ФОКУС»: одна вісь, велике число"
+"“FOCUS” mode: one axis, a large number"
+
+"«ЧЕКАЮ МІСТ» або «ОНОВІТЬ ІЗ ПРОГРАМИ»"
+"“WAITING FOR BRIDGE” or “UPDATE FROM THE APP”"
+
+"оновлення по радіо перервалося"
+"an update over the radio was interrupted"
+
+"увімкнути міст і програму: «Пристрій» → «Оновлення» → «Оновити»; або записати прошивку через USB"
+"switch on the bridge and the app: “Device” → “Updates” → “Update”; or write the firmware over USB"

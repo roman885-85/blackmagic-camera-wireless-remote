@@ -121,7 +121,7 @@ ok('layout places every parameter exactly once', () => {
 });
 ok('UI strings: three languages, every key used by the UI exists', () => {
   for (const [k, v] of Object.entries(S)) assert.ok(Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'string' && x), 'bad entry ' + k);
-  const src = ['ui.js', 'app.js', 'discover.js'].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
+  const src = ['ui.js', 'unit.js', 'drive.js', 'app.js', 'discover.js'].map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
   const used = new Set([...src.matchAll(/\bt\('([a-z_0-9]+)'/g)].map((m) => m[1]));
   for (const m of src.matchAll(/onStatus\('([a-z_0-9]+)'|tryHosts\([^)]*'([a-z_]+)'\)/g)) used.add(m[1] || m[2]);
   for (const st of ['idle', 'scanning', 'connecting', 'waiting_pin', 'pairing', 'connected', 'unknown']) used.add('ble_' + st);

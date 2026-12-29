@@ -306,6 +306,7 @@ export class Bridge extends Emitter {
   }
   /** Действие с точками банка; [was] — точки, какими они были до него. */
   ptzPoint(params, was) {
+    if (params.op === 'add') params = { ...params, id: 1 + Math.floor(Math.random() * 2e9) };      // повторений запит міст удруге не виконає
     const same = (a, b) => a.length === b.length && a.every((p, k) => p[0] === b[k][0] && p[1] === b[k][1]);
     const made = { add: (now) => now.length === was.length + 1, del: (now) => now.length === was.length - 1, up: (now) => !same(now, was), down: (now) => !same(now, was), here: (now) => !same(now, was) }[params.op];
     return this.ptzDo('/point', params, made && (async () => { const r = await this.ptz('/bank', { bank: params.bank }); return r.body.points && made(r.body.points) ? r : null; }));
@@ -341,36 +342,73 @@ export class Bridge extends Emitter {
   ptzSeq() { const n = Date.now() % 1e9, last = this.seqLast || 0; this.seqLast = n > last || last - n > 600000 ? n : last + 1; return this.seqLast; }
   // «Движение» потоком: следующее ждёт ответа на прежнее не дольше 0,35 с, а ответа ждут не больше двух — место третьему освобождает самое
   // старое (мост его уже выполнил или отбросит по номеру). Иначе два опоздавших ответа останавливали голову посреди движения.
-  ptzDrive(pan, tilt, zoom = 0, focus = 0) {
+  // [who] — кому команда: 'head' — лише голові, 'lens' — лише кільцям, '' — усім (мосту до 2.2.13 — завжди так)
+  ptzDrive(pan, tilt, zoom = 0, focus = 0, who = '') {
     const now = Date.now(), air = this.headAir;
     if (air.length && now - air[air.length - 1].at < 350) return null;
     if (air.length > 1) air[0].abort();
     const me = { at: now };
     air.push(me);
-    return this.ptzMove(pan, tilt, zoom, focus, me).finally(() => { air.splice(air.indexOf(me), 1); });
+    return this.ptzMove(pan, tilt, zoom, focus, me, who).finally(() => { air.splice(air.indexOf(me), 1); });
   }
-  ptzMove(pan, tilt, zoom = 0, focus = 0, hook = null) {
-    return this.ptz('/move', { pan: pan.toFixed(3), tilt: tilt.toFixed(3), zoom: zoom.toFixed(3), ...(focus ? { focus: focus.toFixed(3) } : {}), seq: this.ptzSeq() }, {}, 1500, hook);
+  ptzMove(pan, tilt, zoom = 0, focus = 0, hook = null, who = '') {
+    const q = who === 'lens' ? {} : { pan: pan.toFixed(3), tilt: tilt.toFixed(3) };
+    if (who !== 'head') { q.zoom = zoom.toFixed(4); if (focus) q.focus = focus.toFixed(4); }       // кільця блока їдуть і на 1/1000 швидкості
+    if (who) q.who = who;
+    return this.ptz('/move', { ...q, seq: this.ptzSeq() }, {}, 1500, hook);
   }
   // блок FZ-1: { axis: 'zoom'|'focus', pos: 0..1, speed } — у положення між межами; { stop: 1 } — стоп кілець
   ptzLens(params) { return this.ptz('/lens', params, {}, 1500); }
   /** «Стоп», который должен дойти: ответа нет 0,85 с — шлём ещё один, но и прежний не бросаем: на длинной дороге раньше дойдёт именно
    *  он. [still] — нужен ли ещё (начали новое движение — старый «стоп» уже ни к чему). */
-  async ptzHalt(still = () => true) {
+  async ptzHalt(still = () => true, who = '') {
     let heard = false, out = 0;
     for (let i = 0; i < 4 && !heard && (!i || still()); i++) {
-      out++; this.ptzStop(patience(1500)).then(() => { heard = true; }, () => {}).finally(() => { out--; });
+      out++; this.ptzStop(patience(1500), who).then(() => { heard = true; }, () => {}).finally(() => { out--; });
       for (const t = Date.now(); !heard && out && Date.now() - t < 850;) await sleep(20);
       if (!heard && !out) await sleep(150);
     }
     return heard;
   }
-  ptzStop(timeoutMs = 700) { return this.ptz('/stop', { seq: this.ptzSeq() }, {}, timeoutMs); }
+  ptzStop(timeoutMs = 700, who = '') { return this.ptz('/stop', { ...(who ? { who } : {}), seq: this.ptzSeq() }, {}, timeoutMs); }
   ptzRaw(hex) { return this.ptz('/raw', null, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: hex }); }
   ptzConfig(params) { return this.ptz('/config', params); }
   ptzListen(on) { return this.ptz('/listen', { on: on ? 1 : 0 }); }
   ptzRx(since) { return this.ptz('/rx', { since }); }
   ptzScan(sweeps = 3) { return this.ptz('/scan', { sweeps }, {}, 15000); }
+
+  // ---- блок FZ-1, версії й оновлення (прошивка моста від 2.2.13; старіша — помилка 'old_bridge')
+  async ask(path, params = null, timeoutMs = 3000, init = {}) {
+    if (!this.base) throw new Error('e_nobase');
+    const { status, body } = await getJson(`${this.base}${path}${params ? '?' + new URLSearchParams(params).toString() : ''}`, init, timeoutMs);
+    if (status === 404) throw new Error('old_bridge');
+    if (!body) throw new Error('e_net');
+    if (body.ok === false) throw new Error(body.error || 'e_net');
+    return body;
+  }
+  /** Стан блока; з [params] — нові налаштування: mode, speedZoom, speedFocus, smoothZoom, smoothFocus, accel (зберігає сам блок). */
+  fz(params = null) { return this.ask('/api/fz', params); }
+  version() { return this.ask('/api/version'); }
+  setKey(was, now) { return this.ask('/api/key', null, 4000, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ old: was, new: now }).toString() }); }
+  /** Файл прошивки цілим тілом; [step] — частка 0…1 (fetch ходу передавання не каже, тому XMLHttpRequest). */
+  upload(path, key, data, step) {
+    return new Promise((ok, no) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', `${this.base}${path}?key=${encodeURIComponent(key)}`);
+      x.setRequestHeader('Content-Type', 'application/octet-stream');
+      let moved = Date.now();
+      const guard = setInterval(() => { if (Date.now() - moved > 25000) x.abort(); }, 500);       // Wi-Fi «завмер» на кілька секунд — не обрив, 25 с тиші — обрив
+      const end = (f, v) => { clearInterval(guard); f(v); };
+      x.upload.onprogress = (e) => { moved = Date.now(); if (e.lengthComputable) step(e.loaded / e.total); };
+      x.onload = () => {
+        let body = null; try { body = JSON.parse(x.responseText); } catch { /* не JSON */ }
+        if (x.status === 200 && body && body.ok) end(ok, body);
+        else end(no, new Error(x.status === 403 ? 'key' : x.status === 404 ? 'old_bridge' : (body && body.error) || 'net'));
+      };
+      x.onerror = x.onabort = () => end(no, new Error('net'));
+      x.send(data);
+    });
+  }
 
   // PIN-код с экрана камеры: то же, что ввести его на экране моста
   async submitPin(pin) {

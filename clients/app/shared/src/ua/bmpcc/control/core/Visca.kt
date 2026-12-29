@@ -33,9 +33,19 @@ const val IRIS_MAX = 17
 sealed class PtzCmd {
     /** Ручка: −1..1 по осях (1 = найбільша швидкість пульта); 0,0 — стоп. */
     data class Drive(val pan: Float, val tilt: Float) : PtzCmd()
-    data class Zoom(val v: Float) : PtzCmd()
-    data class Focus(val v: Float) : PtzCmd()
+    /** Зум і фокус зі швидкістю v: −1..1, 0 — стоп. [part] — місце на шкалі самого пульта «повільно 0 … 1 швидко» (крок 0–7 чи
+     *  точна швидкість; кнопка без кроку — 0,5), −1 — пульт шкали не має, діє [v]. Скільки це відсотків для блока FZ-1 —
+     *  вирішують налаштування (ui/PtzLink.kt, [Pace]). */
+    data class Zoom(val v: Float, val part: Float = -1f) : PtzCmd()
+    data class Focus(val v: Float, val part: Float = -1f) : PtzCmd()
+    /** Фокус у положення: 0 — близько, 1 — далеко (нескінченність). */
     data class FocusTo(val pos: Float) : PtzCmd()
+    /** Зум у положення: 0 — найширше, 1 — найближче; [part] — швидкість на шкалі пульта (−1 — найбільша), [sec] — за скільки секунд доїхати (0 — не задано). */
+    data class ZoomTo(val pos: Float, val part: Float = -1f, val sec: Float = 0f) : PtzCmd()
+    /** Ближня межа фокуса: ближче за це положення фокус не їде; 0 — межі немає. */
+    data class FocusLimit(val pos: Float) : PtzCmd()
+    /** «Скасувати»: спинити зум і фокус, що їдуть у положення. */
+    object CancelMove : PtzCmd()
     data class FocusMode(val auto: Boolean?) : PtzCmd()
     object FocusOnePush : PtzCmd()
     /** +1 — відкрити діафрагму, −1 — закрити. */
@@ -65,9 +75,12 @@ sealed class PtzCmd {
         is Drive -> w("голова: ", "head: ", "голова: ") + if (pan == 0f && tilt == 0f) stop() else listOfNotNull(
             if (pan > 0f) w("вправо", "right", "вправо") + pc(pan) else if (pan < 0f) w("вліво", "left", "влево") + pc(pan) else null,
             if (tilt > 0f) w("вгору", "up", "вверх") + pc(tilt) else if (tilt < 0f) w("вниз", "down", "вниз") + pc(tilt) else null).joinToString(" · ")
-        is Zoom -> w("зум: ", "zoom: ", "зум: ") + if (v == 0f) stop() else (if (v > 0) w("ближче", "in", "ближе") else w("ширше", "out", "шире")) + pc(v)
-        is Focus -> w("фокус: ", "focus: ", "фокус: ") + if (v == 0f) stop() else (if (v > 0) w("далі", "farther", "дальше") else w("ближче", "nearer", "ближе")) + pc(v)
+        is Zoom -> w("зум: ", "zoom: ", "зум: ") + if (v == 0f) stop() else (if (v > 0) w("ближче", "in", "ближе") else w("ширше", "out", "шире")) + how(v, part)
+        is Focus -> w("фокус: ", "focus: ", "фокус: ") + if (v == 0f) stop() else (if (v > 0) w("далі", "farther", "дальше") else w("ближче", "nearer", "ближе")) + how(v, part)
         is FocusTo -> w("фокус у положення", "focus to position", "фокус в положение") + pc(pos)
+        is ZoomTo -> w("зум у положення", "zoom to position", "зум в положение") + pc(pos) + if (sec > 0f) w(" за %.1f с", " in %.1f s", " за %.1f с").format(sec) else if (part >= 0f) w(", швидкість", ", speed", ", скорость") + pc(part) else ""
+        is FocusLimit -> w("ближня межа фокуса", "focus near limit", "ближняя граница фокуса") + if (pos <= 0f) w(": немає", ": none", ": нет") else pc(pos)
+        CancelMove -> w("скасувати рух зуму й фокуса", "cancel the zoom and focus move", "отменить движение зума и фокуса")
         is FocusMode -> when (auto) {
             true -> w("автофокус (кнопка AF)", "autofocus (AF button)", "автофокус (кнопка AF)")
             false -> w("ручний фокус", "manual focus", "ручной фокус")
@@ -90,6 +103,16 @@ sealed class PtzCmd {
     }
     private fun stop() = w("стоп", "stop", "стоп")
     private fun pc(v: Float) = " ${(abs(v) * 100).roundToInt()} %"
+    /** Швидкість так, як її назвав пульт: крок 0–7, «звичайна» (кнопка без кроку) або частка найбільшої. */
+    private fun how(v: Float, part: Float): String {
+        val step = part * 7
+        return when {
+            part < 0f -> pc(v)
+            part == 0.5f -> w(", звичайна швидкість", ", standard speed", ", обычная скорость")
+            abs(step - step.roundToInt()) < 1e-3f -> w(", крок %d з 7", ", step %d of 7", ", шаг %d из 7").format(step.roundToInt())
+            else -> pc(part)
+        }
+    }
 }
 
 /** Що програма знає про голову й об’єктив — для відповідей на запити пульта. */
@@ -102,6 +125,10 @@ data class PtzInfo(
     val gain: Int = 0, val shutter: Int = 0, val iris: Int = 0, val rGain: Int = 0, val bGain: Int = 0, val sharp: Int = 0,
     // ті самі діафрагма й підсилення часткою 0..1 (для ONVIF); 0,5 — камера ще не повідомила
     val irisPart: Float = 0.5f, val gainPart: Float = 0.5f,
+    // чи вміє зум «у положення» (блок FZ-1 із заданими межами або моторний об’єктив), чи відомі положення і що зараз їде
+    val zoomTo: Boolean = false, val zoomKnown: Boolean = false, val focusKnown: Boolean = false,
+    val headMoving: Boolean = false, val zoomMoving: Boolean = false, val focusMoving: Boolean = false,
+    val focusLimit: Float = 0f,           // ближня межа фокуса; 0 — немає
 )
 
 /** Те, що виконує команди пульта. [apply] викликають потоки сокетів: повертає null, якщо прийнято, інакше причину відмови. */
@@ -179,6 +206,24 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
     fun stream(tag: String, from: String) = Stream(tag, from)
 
     // ---------------------------------------------------------------- Sony «VISCA over IP»
+    /** UDP губить пакети: пульт, що не дочекався відповіді, шле те саме з тим самим номером. Виконане вдруге не робимо (крок діафрагми,
+     *  пуск програми) — повторюємо відповідь. Лише коли пульт номери справді веде: деякі завжди шлють один і той самий. */
+    private class Seen {
+        private class Item(val at: Long, val seq: ByteArray, val body: ByteArray, val out: List<ByteArray>)
+        private val last = ArrayDeque<Item>(); private var first: ByteArray? = null; private var counts = false
+        fun again(seq: ByteArray, body: ByteArray): List<ByteArray>? {
+            val f = first; if (f == null) first = seq else if (!f.contentEquals(seq)) counts = true
+            if (!counts) return null
+            val now = System.nanoTime()
+            return last.firstOrNull { now - it.at < 3_000_000_000L && it.seq.contentEquals(seq) && it.body.contentEquals(body) }?.out
+        }
+        /** Відмову не пам’ятаємо: повтор має спробувати ще раз. */
+        fun keep(seq: ByteArray, body: ByteArray, out: List<ByteArray>) {
+            if (out.isEmpty() || out.any { it.size > 9 && it[9].toInt() and 0xF0 == 0x60 }) return
+            last.addLast(Item(System.nanoTime(), seq, body, out)); while (last.size > 8) last.removeFirst()
+        }
+    }
+    private val seen = java.util.concurrent.ConcurrentHashMap<String, Seen>()
     private fun frame(type: Int, seq: ByteArray, payload: ByteArray): ByteArray {
         val h = ByteArray(8 + payload.size)
         h[0] = (type shr 8).toByte(); h[1] = type.toByte()
@@ -194,7 +239,12 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         val seq = d.copyOfRange(4, 8)
         val end = minOf(len, 8 + plen)
         return when (type) {
-            0x0100, 0x0110, 0x0120 -> viscaRaw(d, 8, end, tag, from, hexAll = hex(d, 0, len)).map { frame(0x0111, seq, it) }
+            0x0100, 0x0110, 0x0120 -> {
+                val body = d.copyOfRange(8, end); val s = seen.getOrPut(from) { if (seen.size > 32) seen.clear(); Seen() }
+                val old = synchronized(s) { s.again(seq, body) }
+                if (old != null) log(tag, from, hex(d, 0, len), w("повтор того самого повідомлення (відповідь не дійшла) — вдруге не виконуємо", "the same message again (the reply was lost) — not done twice", "повтор того же сообщения (ответ не дошёл) — второй раз не выполняем"), true, true)
+                old ?: viscaRaw(d, 8, end, tag, from, hexAll = hex(d, 0, len)).map { frame(0x0111, seq, it) }.also { synchronized(s) { s.keep(seq, body, it) } }
+            }
             0x0200 -> {                                                   // керування: 01 — скинути лічильник номерів
                 val p = if (end > 8) d.u(8) else -1
                 log(tag, from, hex(d, 0, len), if (p == 1) w("Sony: скидання лічильника номерів", "Sony: sequence number reset", "Sony: сброс счётчика номеров")
@@ -234,6 +284,10 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         val a = m.u(0)
         val z = rep(a)
         fun syntax(t: String) = R(listOf(msg(z, 0x60, 0x02, 0xFF)), "VISCA: $t", false)
+        if (m.size == 3 && m.u(1) shr 4 == 2) {                                      // 8x 2p FF — скасувати команду в гнізді p
+            val none = give(PtzCmd.CancelMove)
+            return R(listOf(msg(z, 0x60 or (m.u(1) and 15), if (none == null) 0x04 else 0x05, 0xFF)), PtzCmd.CancelMove.text() + (none?.let { ": $it" } ?: ""), true)
+        }
         if (m.size < 4) return syntax(w("надто коротке повідомлення", "message is too short", "слишком короткое сообщение"))
         if (m.u(1) == 0x30) return R(listOf(msg(0x88, 0x30, 0x02, 0xFF)), w("VISCA: призначення адрес", "VISCA: address assignment", "VISCA: назначение адресов"), true)   // 88 30 01 FF → 88 30 02 FF
         val cls = m.u(1)
@@ -244,10 +298,11 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         }
     }
 
-    private fun accepted(z: Int, c: PtzCmd): R {
-        val why = give(c)
-        return if (why == null) R(listOf(msg(z, 0x41, 0xFF), msg(z, 0x51, 0xFF)), c.text(), true)
-        else R(listOf(msg(z, 0x61, 0x41, 0xFF)), c.text() + refused(why), false)
+    private fun accepted(z: Int, vararg cs: PtzCmd): R {
+        val why = cs.map { it to give(it) }                                          // дві — зум і фокус разом: виконуємо, що можна
+        val text = why.joinToString(" · ") { (c, no) -> c.text() + if (no == null) "" else refused(no) }
+        return if (why.any { it.second == null }) R(listOf(msg(z, 0x41, 0xFF), msg(z, 0x51, 0xFF)), text, why.all { it.second == null })
+        else R(listOf(msg(z, 0x61, 0x41, 0xFF)), text, false)
     }
 
     private fun refused(why: String) = w(" → не виконано: ", " → not done: ", " → не выполнено: ") + why
@@ -263,20 +318,31 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         0x01, 0x51 -> w("інфрачервоний фільтр", "infrared filter", "инфракрасный фильтр")
         0x06 -> w("цифровий зум", "digital zoom", "цифровой зум")
         0x34 -> w("стабілізатор", "stabilizer", "стабилизатор")
-        0x57, 0x58 -> w("налаштування автофокуса", "autofocus settings", "настройки автофокуса")
+        0x57, 0x58, 0x27 -> w("налаштування автофокуса", "autofocus settings", "настройки автофокуса")
+        0x11 -> w("поправка фокуса на інфрачервоне світло", "focus correction for infrared light", "поправка фокуса на инфракрасный свет")
         else -> null
     }
     /** Значення «напряму»: 8x 01 04 .. 00 00 0p 0q FF. */
     private fun direct(m: ByteArray) = ((m.u(6) and 15) shl 4) or (m.u(7) and 15)
 
-    private fun speedOf(code: Int): Float? = when {
-        code == 0x00 -> 0f
-        code == 0x02 -> 0.5f
-        code == 0x03 -> -0.5f
-        (code and 0xF0) == 0x20 -> ((code and 7) + 1) / 8f
-        (code and 0xF0) == 0x30 -> -((code and 7) + 1) / 8f
+    /** Байт швидкості зуму й фокуса: 00 — стоп, 02/03 — звичайна, 2p/3p — крок p (0 — найповільніше, 7 — найшвидше). → швидкість і місце на шкалі. */
+    private fun speedOf(code: Int): Pair<Float, Float>? = when {
+        code == 0x00 -> 0f to -1f
+        code == 0x02 -> 0.5f to 0.5f
+        code == 0x03 -> -0.5f to 0.5f
+        (code and 0xF0) == 0x20 -> ((code and 7) + 1) / 8f to (code and 7) / 7f
+        (code and 0xF0) == 0x30 -> -((code and 7) + 1) / 8f to (code and 7) / 7f
         else -> null
     }
+
+    // Положення фокуса — шкала Sony: 1000 — нескінченність, F000 — найближче; зум: 0000 — найширше, 4000 — найближче (далі — цифровий)
+    private fun focusPos(v: Int) = ((0xF000 - v) / 57344f).coerceIn(0f, 1f)
+    private fun focusCode(pos: Float) = 0xF000 - (pos.coerceIn(0f, 1f) * 0xE000).roundToInt()
+    private fun zoomPos(v: Int) = (v / 16384f).coerceIn(0f, 1f)
+    private fun zoomCode(pos: Float) = (pos.coerceIn(0f, 1f) * 0x4000).roundToInt()
+    /** Налаштування автофокуса, яких у Pocket 4K немає: команду приймаємо й запам’ятовуємо, щоб на запит відповісти тим самим. */
+    private val kept = java.util.concurrent.ConcurrentHashMap<Int, List<Int>>()
+    private fun keep(m: ByteArray, op: Int, n: Int) { if (m.size >= 5 + n) kept[op] = (0 until n).map { m.u(4 + it) and 15 } }
 
     private fun command(m: ByteArray, z: Int): R {
         val cat = m.u(2)
@@ -297,6 +363,21 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
             0x06 -> absent(z, w("меню камери", "camera menu", "меню камеры"))
             else -> accepted(z, PtzCmd.Unsupported(w("команда голови %02X", "head command %02X", "команда головы %02X").format(m.u(3))))
         }
+        if (cat == 0x7E && m.u(3) == 0x04 && m.size >= 6) when (m.u(4)) {
+            0x17 -> {                                                                // точна швидкість зуму: 02 / 03, 0000…7FFE
+                val dir = m.u(5)
+                if (dir == 0) return accepted(z, PtzCmd.Zoom(0f))
+                if (dir != 2 && dir != 3 || m.size < 11) return syntax(w("точна швидкість зуму", "high-resolution zoom speed", "точная скорость зума"))
+                val part = (nib4(m, 6) / 32766f).coerceIn(0f, 1f); val v = part.coerceAtLeast(0.001f)
+                return accepted(z, PtzCmd.Zoom(if (dir == 2) v else -v, part))
+            }
+            // зум у положення з точною швидкістю (0000…7FFE) або за заданий час (по 0,01 с)
+            0x48 -> return if (m.size < 14) syntax(w("зум у положення зі швидкістю", "zoom to position with a speed", "зум в положение со скоростью"))
+                else accepted(z, PtzCmd.ZoomTo(zoomPos(nib4(m, 9)), part = (nib4(m, 5) / 32766f).coerceIn(0f, 1f)))
+            0x49 -> return if (m.size < 16) syntax(w("зум у положення за час", "zoom to position in a time", "зум в положение за время"))
+                else accepted(z, PtzCmd.ZoomTo(zoomPos(nib4(m, 11)), sec = (0 until 6).fold(0) { a, k -> a * 16 + (m.u(5 + k) and 15) } / 100f))
+            0x58 -> if (m.size >= 7) return if (m.u(5) and 15 == 1) accepted(z, PtzCmd.FocusOnePush) else done(z, w("автофокус: кнопку відпущено", "autofocus: the button is released", "автофокус: кнопка отпущена"))
+        }
         if (cat == 0x7E) return absent(z, w("команда 7E (%s: меню, індикатор ефіру тощо)", "command 7E (%s: menu, tally etc.)", "команда 7E (%s: меню, индикатор эфира и т. п.)").format(hex(m, 3, m.size - 1, 8)))
         if (cat != 0x04) return syntax(w("категорія %02X", "category %02X", "категория %02X").format(cat))
         if (m.size < 6) return syntax(w("коротка команда камери", "short camera command", "короткая команда камеры"))
@@ -309,14 +390,17 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         fun knobTo(k: CamKnob) = if (m.size < 9) syntax(k.title) else accepted(z, PtzCmd.SetPos(k, direct(m)))
         return when (op) {
             0x00 -> if (m.u(4) == 0x02) done(z, w("живлення: увімкнути (камера й так увімкнена)", "power on (the camera is on anyway)", "питание: включить (камера и так включена)")) else absent(z, w("вимкнення камери по Bluetooth", "switching the camera off over Bluetooth", "выключение камеры по Bluetooth"))
-            0x07 -> speedOf(m.u(4))?.let { accepted(z, PtzCmd.Zoom(it)) } ?: syntax(w("зум %02X", "zoom %02X", "зум %02X").format(m.u(4)))
-            0x08 -> speedOf(m.u(4))?.let { accepted(z, PtzCmd.Focus(it)) } ?: syntax(w("фокус %02X", "focus %02X", "фокус %02X").format(m.u(4)))
+            0x07 -> speedOf(m.u(4))?.let { (v, part) -> accepted(z, PtzCmd.Zoom(v, part)) } ?: syntax(w("зум %02X", "zoom %02X", "зум %02X").format(m.u(4)))
+            0x08 -> speedOf(m.u(4))?.let { (v, part) -> accepted(z, PtzCmd.Focus(v, part)) } ?: syntax(w("фокус %02X", "focus %02X", "фокус %02X").format(m.u(4)))
             0x38 -> when (m.u(4)) {
                 0x02 -> accepted(z, PtzCmd.FocusMode(true)); 0x03 -> accepted(z, PtzCmd.FocusMode(false)); 0x10 -> accepted(z, PtzCmd.FocusMode(null))
                 else -> syntax(w("режим фокуса", "focus mode", "режим фокуса"))
             }
             0x18 -> when (m.u(4)) { 0x01 -> accepted(z, PtzCmd.FocusOnePush); 0x02 -> accepted(z, PtzCmd.FocusTo(1f)); else -> accepted(z, PtzCmd.Unsupported(w("фокус: %02X", "focus: %02X", "фокус: %02X").format(m.u(4)))) }
-            0x48 -> if (m.size < 8) syntax(w("фокус у положення", "focus to position", "фокус в положение")) else accepted(z, PtzCmd.FocusTo(nib4(m, 4) / 65535f))
+            0x48 -> if (m.size < 8) syntax(w("фокус у положення", "focus to position", "фокус в положение")) else accepted(z, PtzCmd.FocusTo(focusPos(nib4(m, 4))))
+            0x28 -> if (m.size < 9) syntax(w("ближня межа фокуса", "focus near limit", "ближняя граница фокуса")) else accepted(z, PtzCmd.FocusLimit(nib4(m, 4).let { if (it >= 0xF000) 0f else focusPos(it) }))
+            0x57, 0x58, 0x11 -> { keep(m, op, 1); absent(z, lacking(op)!!) }
+            0x27 -> { keep(m, op, 4); absent(z, lacking(op)!!) }
             0x0B -> when (m.u(4)) {
                 0x02 -> accepted(z, PtzCmd.Iris(+1)); 0x03 -> accepted(z, PtzCmd.Iris(-1))
                 0x00 -> absent(z, w("діафрагма: скидання", "iris: reset", "диафрагма: сброс"))
@@ -343,7 +427,9 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
                     else -> syntax(w("пресет %02X", "preset %02X", "пресет %02X").format(m.u(4)))
                 }
             }
-            0x47 -> accepted(z, PtzCmd.Unsupported(w("зум у положення (камера не повідомляє, де він)", "zoom to position (the camera does not report it)", "зум в положение (камера не сообщает, где он)")))
+            // зум у положення (4 півбайти) або зум і фокус разом (8 півбайтів)
+            0x47 -> if (m.size < 9) syntax(w("зум у положення", "zoom to position", "зум в положение")) else if (m.size < 13) accepted(z, PtzCmd.ZoomTo(zoomPos(nib4(m, 4))))
+                else accepted(z, PtzCmd.ZoomTo(zoomPos(nib4(m, 4))), PtzCmd.FocusTo(focusPos(nib4(m, 8))))
             0x4B -> if (m.size < 9) syntax(w("діафрагма", "iris", "диафрагма")) else accepted(z, PtzCmd.IrisTo(direct(m)))
             0x0C, 0x0D -> knob(CamKnob.GAIN)                                                // gain і «яскравість»
             0x4C, 0x4D -> knobTo(CamKnob.GAIN)
@@ -367,11 +453,16 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         return when {
             cat == 0x04 && op == 0x00 -> ans(w("живлення", "power", "питание"), 0x02)
             cat == 0x00 && op == 0x02 -> ans(w("версія", "version", "версия"), 0x00, 0x01, 0x04, 0x0F, 0x00, 0x01, 0x02)                  // Sony, модель умовна
-            cat == 0x04 && op == 0x47 -> nibs((i.zoom.coerceIn(0f, 1f) * 0x4000).roundToInt()).let { ans(w("зум", "zoom", "зум"), *it) }
+            cat == 0x04 && op == 0x47 -> nibs(zoomCode(i.zoom)).let { ans(w("зум", "zoom", "зум"), *it) }
             // безперервних AF, AE й WB у камери немає — завжди «ручний»: тоді кнопки AUTO FOCUS / AE / AWB пульта щоразу
             // шлють «увімкнути», і кожне натискання діє
             cat == 0x04 && op == 0x38 -> ans(w("режим фокуса", "focus mode", "режим фокуса"), 0x03)
-            cat == 0x04 && op == 0x48 -> nibs((i.focus.coerceIn(0f, 1f) * 0xFFFF).roundToInt()).let { ans(w("фокус", "focus", "фокус"), *it) }
+            cat == 0x04 && op == 0x48 -> nibs(focusCode(i.focus)).let { ans(w("фокус", "focus", "фокус"), *it) }
+            cat == 0x04 && op == 0x28 -> nibs(focusCode(i.focusLimit)).let { ans(w("ближня межа фокуса", "focus near limit", "ближняя граница фокуса"), *it) }
+            cat == 0x04 && op in AF_KEPT -> ans(lacking(op)!!, *(kept[op] ?: AF_KEPT.getValue(op)).toIntArray())
+            cat == 0x7E && op == 0x7E && m.size >= 6 -> block(m.u(4), i, z)
+            // стан приводу об’єктива: межі задано (3) чи ні (0), чи крутиться зараз зум
+            cat == 0x7E && op == 0x04 && m.size >= 6 && m.u(4) == 0x4A -> ans(w("стан приводу зуму", "zoom drive state", "состояние привода зума"), if (i.zoomTo) 3 else 0, if (i.zoomMoving) 1 else 0, 0)
             cat == 0x04 && op == 0x4B -> step(w("діафрагма", "iris", "диафрагма"), i.iris)
             cat == 0x04 && (op == 0x4C || op == 0x4D) -> step(CamKnob.GAIN.title, i.gain)
             cat == 0x04 && op == 0x4A -> step(CamKnob.SHUTTER.title, i.shutter)
@@ -420,7 +511,8 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
                 val tilt = (if (c2 and 0x08 != 0) 1 else if (c2 and 0x10 != 0) -1 else 0) * sp(d2)
                 val zoom = if (c2 and 0x20 != 0) 0.5f else if (c2 and 0x40 != 0) -0.5f else 0f
                 val focus = if (c2 and 0x80 != 0) 0.5f else if (c1 and 0x01 != 0) -0.5f else 0f
-                cmds += PtzCmd.Drive(pan, tilt); cmds += PtzCmd.Zoom(zoom); cmds += PtzCmd.Focus(focus)
+                fun mid(v: Float) = if (v == 0f) -1f else 0.5f                                  // кроку Pelco-D не передає — «звичайна» швидкість
+                cmds += PtzCmd.Drive(pan, tilt); cmds += PtzCmd.Zoom(zoom, mid(zoom)); cmds += PtzCmd.Focus(focus, mid(focus))
                 if (c1 and 0x02 != 0) cmds += PtzCmd.Iris(+1) else if (c1 and 0x04 != 0) cmds += PtzCmd.Iris(-1)
             }
             var ok = true; val why = StringBuilder()
@@ -431,5 +523,31 @@ class PtzEngine(private val sink: PtzSink, private val log: (tag: String, from: 
         return emptyList()                                                               // Pelco-D — односторонній
     }
 
-    private companion object { val OFF = setOf(0x01, 0x06, 0x33, 0x34, 0x3E, 0x51, 0x61, 0x62, 0x66) }
+    /** Блоковий запит 8x 09 7E 7E 0p: одна відповідь з усім одразу (розкладка байтів — «Block Inquiry Command» Sony). */
+    private fun block(which: Int, i: PtzInfo, z: Int): R {
+        val d = IntArray(13)                                                         // байти 2…14 відповіді
+        when (which) {
+            0x00 -> {
+                nibs(zoomCode(i.zoom)).copyInto(d, 0); nibs(focusCode(i.focusLimit)).copyInto(d, 4, 0, 2); nibs(focusCode(i.focus)).copyInto(d, 6)
+                val af = kept[0x57]?.first() ?: 0; val sens = kept[0x58]?.first() ?: 2
+                d[11] = (af and 3 shl 3) or (if (sens == 3) 0 else 4)                // фокус — «ручний», як і в запиті 38
+                d[12] = (if (i.headMoving) 4 else 0) or (if (i.focusMoving) 2 else 0) or (if (i.zoomMoving) 1 else 0)
+            }
+            0x01 -> {
+                d[0] = i.rGain shr 4 and 15; d[1] = i.rGain and 15; d[2] = i.bGain shr 4 and 15; d[3] = i.bGain and 15
+                d[4] = 0x05; d[5] = i.sharp and 15; d[6] = 0x03; d[8] = i.shutter and 31; d[9] = i.iris and 31; d[10] = i.gain and 31
+            }
+            0x02 -> d[0] = 0x01                                                      // живлення: увімкнено
+            else -> return R(listOf(msg(z, 0x60, 0x02, 0xFF)), w("блоковий запит %02X — невідомий", "block inquiry %02X — unknown", "блочный запрос %02X — неизвестный").format(which), false, ask = true)
+        }
+        val what = when (which) { 0 -> w("об’єктив (одним пакетом)", "the lens (one packet)", "объектив (одним пакетом)"); 1 -> w("камера (одним пакетом)", "the camera (one packet)", "камера (одним пакетом)")
+            else -> w("інше (одним пакетом)", "the rest (one packet)", "остальное (одним пакетом)") }
+        return R(listOf(msg(z, 0x50, *d, 0xFF)), w("запит: ", "asks: ", "запрос: ") + what, true, ask = true)
+    }
+
+    private companion object {
+        val OFF = setOf(0x01, 0x06, 0x33, 0x34, 0x3E, 0x51, 0x61, 0x62, 0x66)
+        /** Налаштування автофокуса й те, що відповідає камера, поки пульт їх не змінював: режим, чутливість, проміжки, ІЧ-поправка. */
+        val AF_KEPT = mapOf(0x57 to listOf(0), 0x58 to listOf(2), 0x27 to listOf(0, 5, 0, 5), 0x11 to listOf(0))
+    }
 }

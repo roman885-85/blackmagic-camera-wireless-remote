@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 # Що і як друкувати на принтерах Bambu Lab: деталі, їхні налаштування і розкладка по столах.
-# Номери й назви деталей FZ-1 — з docs/sborka/parts.py, корпуса моста — з bridge-case/parts.py; тут їх не повторюємо.
+# Номери й назви деталей FZ-1 — з docs/sborka/parts.py, корпуса моста — з bridge-case/parts.py, кейса — зі storage-case/parts.py; тут їх не повторюємо.
 import importlib.util, json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.abspath(os.path.join(HERE, "../.."))
-FZ = os.path.join(B, "focus-zoom-module"); CASE = os.path.join(B, "bridge-case")
+FZ = os.path.join(B, "focus-zoom-module"); CASE = os.path.join(B, "bridge-case"); KEIS = os.path.join(B, "storage-case")
 
 
 def _mod(name, path):
@@ -102,6 +102,16 @@ P.update({          # друковане кріплення кронштейна
     "B23": ("B23", None, None, BRS + "/B23-printed-nut.stl", GR, st(.12, 5, 100, **TOOTH)),
     "B24": ("B24", None, None, BRS + "/B24-printed-washer.stl", GR, st(.12, 5, 100, **TOOTH)),
 })
+KS = os.path.join(KEIS, "cad/stl")
+P.update({          # кейс для зберігання комплекту
+    "K1": ("K1", None, None, KS + "/K1-motor-tray.stl", GR, st(.2, 4, 25)),
+    "K2": ("K2", None, None, KS + "/K2-box-bridge-tray.stl", GR, st(.2, 4, 25)),
+    "K3": ("K3", None, None, KS + "/K3-ring-tray.stl", GR, st(.2, 4, 25)),
+    "K4": ("K4", None, None, KS + "/K4-case-lid.stl", GR, st(.2, 4, 25)),
+    "K5": ("K5", None, None, KS + "/K5-latch-x3.stl", OR, st(.16, 5, 100, **TOOTH)),
+    "K6": ("K6", None, None, KS + "/K6-carry-handle.stl", OR, st(.2, 5, 40)),
+    "K7": ("K7", None, None, KS + "/K7-handle-pin-x2.stl", OR, st(.12, 5, 100, **TOOTH)),
+})
 SETS = {
     "FZ-1_usi-detali": ("FZ-1 — усі деталі", "FZ-1 — all parts", [
         ("Чорне — кришка блока, диск, ручки (дві на вибір), кришки моторів", "Black — box lid, dial, knobs (two to choose from), motor covers", [("lid", -30, -46), ("dial", 40, -58), ("knob-n", 34, -30), ("knob-l", 58, -30), ("mcapz", -36, 26), ("mcapf", 30, 26)]),
@@ -142,6 +152,14 @@ SETS = {
         ("Чорне — кронштейн корпуса моста. Гвинти, болти, гайки, шайби (із запасом)", "Black — bridge case bracket. Screws, bolts, nuts, washers (with spares)",
          [("B22", -32, -23), ("B22", 32, -23)] + [("B21", x, 0) for x in (-39, -13, 13, 39)] + [("B23", -33, 22), ("B23", -11, 22), ("B24", 11, 22), ("B24", 33, 22)]),
     ]),
+    "Keis_usi-detali": ("Кейс для зберігання — усі деталі", "Storage case — all parts", [
+        ("Чорне — кришка кейса", "Black — case lid", [("K4", 0, 0)]),
+        ("Чорне — лоток кілець", "Black — ring tray", [("K3", 0, 0)]),
+        ("Чорне — лоток блока й моста", "Black — control box and bridge tray", [("K2", 0, 0)]),
+        ("Чорне — лоток моторів", "Black — motor tray", [("K1", 0, 0)]),
+        ("ПОМАРАНЧЕВЕ — ручка, осі, засувки (одна засувка й одна вісь запасні)", "ORANGE — carry handle, pins, latches (one spare latch and one spare pin)",
+         [("K6", 0, 26)] + [("K5", x, y) for y in (-16, -28) for x in (-28, 28)] + [("K7", x, -40) for x in (-46, 0, 46)]),
+    ]),
 }
 
 
@@ -170,8 +188,8 @@ PLASTIC = {
 OWN = json.load(open(os.path.join(HERE, "own/X1C-ABS.json"), encoding="utf-8"))["process"]; _g, _h = OWN["ABS 0.12 шестерні"], OWN["ABS 0.20 корпуси"]
 SLOW = dict({k: ",".join(v) for k, v in _g.items() if k.endswith("_speed") and v != _h[k]}, seam_position="aligned")      # зуби: повільніше, шов — у западині між зубами, а не на задньому зубі
 # деталь → (стінки, заповнення %) для ABS та ASA: корпуси 4 і 30, кришки 5 і 40, планка 5 і 30, кронштейни й затискачі 5 і 50
-HOT = dict({k: (4, 30) for k in ("base", "mbody", "t-motor", "B1")}, **{k: (5, 100) for k in ("lid", "mcapz", "mcapf")}, B7=(5, 40), **{k: (5, 30) for k in ("rail", "o-rail", "t-rail")}, **{k: (5, 50) for k in ("armr", "arml", "o-armr", "o-arml", "cbase", "cjaw", "shoe", "B2", "B4", "B5")})
-BRIM = dict({k: "8" for k in HOT}, B3="8", pinion="5", astud="4", anut="3", acomb="4", akey="4", pscr="4", pnut="3", pbolt37="5", pbolt44="5", pbolt52="5", pcnut="3", B21="4", B22="5", B23="3", B24="3")          # кайма для ABS та ASA, мм
+HOT = dict({k: (4, 30) for k in ("base", "mbody", "t-motor", "B1")}, **{k: (5, 100) for k in ("lid", "mcapz", "mcapf")}, B7=(5, 40), K1=(4, 25), K2=(4, 25), K3=(4, 25), K4=(4, 30), K6=(5, 40), **{k: (5, 30) for k in ("rail", "o-rail", "t-rail")}, **{k: (5, 50) for k in ("armr", "arml", "o-armr", "o-arml", "cbase", "cjaw", "shoe", "B2", "B4", "B5")})
+BRIM = dict({k: "8" for k in HOT}, B3="8", pinion="5", astud="4", anut="3", acomb="4", akey="4", pscr="4", pnut="3", pbolt37="5", pbolt44="5", pbolt52="5", pcnut="3", B21="4", B22="5", B23="3", B24="3", K5="4", K7="4")          # кайма для ABS та ASA, мм
 
 
 def par(k, plastic="PETG"):
@@ -186,7 +204,11 @@ def par(k, plastic="PETG"):
 
 
 ISSUE = "v7"                                                            # випуск — у кінці назви файлу, щоб не сплутати зі старими
-ISSUES = {"Korpus-mosta_usi-detali": "v8", "FZ-1_usi-detali": "v8", "FZ-1-i-mist_kriplennia": "v9"}          # v8: корпус моста — нові літери на B1 і B20; FZ-1 — ширший хомут (для ніжок до Ø35); кріплення — гніздо під ключ далі від плоского боку головки
+ISSUES = {"Korpus-mosta_usi-detali": "v8", "FZ-1_usi-detali": "v8", "FZ-1-i-mist_kriplennia": "v9", "Keis_usi-detali": "v1"}          # v8: корпус моста — нові літери на B1 і B20; FZ-1 — ширший хомут (для ніжок до Ø35); кріплення — гніздо під ключ далі від плоского боку головки
+FAMILY = ("X1C", "X1", "X1E", "X2D", "P1S", "P2S", "P3C", "A1", "A1-mini", "A2L", "P1P")      # для яких принтерів готуємо файли: X1 Carbon і схожі, серія A; решту з presets.PRINTERS можна зробити самому (make.py)
+ONLY = {"Keis_usi-detali": FAMILY}                                       # цих файлів для інших принтерів немає зовсім
+KINDS = {"Keis_usi-detali": ("PETG", "ABS")}                              # лише під ці пластики; решта файлів — під усі
+def has(f, printer, plastic): return printer in ONLY.get(f, (printer,)) and plastic in KINDS.get(f, (plastic,))
 def issue(f): return ISSUES.get(f, ISSUE)
 def fname(f, printer, plastic): return "%s_%s%s_%s.3mf" % (f, printer, tail(plastic), issue(f))
 def tail(plastic): return "" if plastic == "PETG" else "_" + plastic          # у назві файлу; PETG — без позначки
@@ -194,10 +216,11 @@ def tail(plastic): return "" if plastic == "PETG" else "_" + plastic          # 
 
 def names():
     """ключ деталі → (номер, назва, name)"""
-    fz = _mod("fzparts", os.path.join(FZ, "docs/sborka/parts.py")); br = _mod("brparts", os.path.join(CASE, "parts.py")); out = {}
+    fz = _mod("fzparts", os.path.join(FZ, "docs/sborka/parts.py")); br = _mod("brparts", os.path.join(CASE, "parts.py")); ks = _mod("ksparts", os.path.join(KEIS, "parts.py")); out = {}
     for k, (ref, uk, en, *_r) in P.items():
         if ref is None: out[k] = ("", uk, en); continue
         if ref in br.N: n, u, e = br.N[ref]
+        elif ref in ks.N: n, u, e = ks.N[ref]
         else: v = fz.I[ref]; n, u, e = str(v.n), v.uk, v.en
         out[k] = (n, u + (", " + uk if uk else ""), e + (", " + en if en else ""))
     return out

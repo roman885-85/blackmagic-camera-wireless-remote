@@ -34,7 +34,7 @@ The files are on the project’s releases page on GitHub.
 - Windows 10 or 11, 64-bit. Unpack `…-windows-x64.zip` into an ordinary folder and run `BMPCC Control.exe`. Java is included.
 - If Windows says the publisher is unknown, click “More info” → “Run anyway”.
 - When the firewall asks, allow private networks for the app and for Java.
-- `Проверка видео.bat` in the same folder checks capture, NDI and the encoder, and writes `report.txt`.
+- `Перевірка відео — Video check.bat` in the same folder checks capture, NDI and the encoder, and writes `report.txt`.
 
 ## Android
 
@@ -111,19 +111,31 @@ The Pocket 4K obeys these commands but does not report its colour correction, so
 
 %help lens
 
-![Device: choosing what turns zoom and focus](lens =112)
+![Device: choosing what turns zoom and focus](lens =96)
+
+## The FZ-1 unit
+
+%help fz
+
+![Device: the FZ-1 unit — mode, speed, smoothness](fz =96)
 
 # PTZ controller
 
 %help ptz
 
-![Device: the controller card](ptz =112)
+![Device: the controller card](ptz =96)
 
 # Recording, slate, presets
 
 %help rec
 
 ![The Slate tab](slate =104)
+
+# Updates
+
+%help upd
+
+![Device → Updates: the app, the bridge and the FZ-1 unit](upd =96)
 
 # On a phone
 
@@ -148,9 +160,10 @@ The app’s logs, if you need to dig deeper: Mac — `~/Library/Logs/BMPCC Contr
 | What | State |
 |---|---|
 | Intel Mac, Pocket Cinema Camera 4K, DeckLink, Zifon YT1500Pro head, Fomako KC608 Pro controller | works on real hardware |
-| Focus on whoever the head follows (new in 2.2.12) | on a model only, not on a live person |
+| Focus on whoever the head follows (since 2.2.12) | on a model only, not on a live person |
+| New in 2.2.13: updating the bridge and the FZ-1 unit from the app, FZ-1 settings, continuous zoom and focus commands, full VISCA support | on a computer only: with a simulated bridge and a model of the unit |
 | Mac with Apple Silicon | built, never run on such a Mac |
 | Windows | built and checked in parts on a Mac; 2.2.x has never been run on Windows |
-| Android | earlier versions ran in an emulator; 2.2.12 has only been built |
+| Android | earlier versions ran in an emulator; 2.2.12 and 2.2.13 have only been built |
 | Other Blackmagic cameras with Bluetooth | same protocol, setting limits taken from Blackmagic’s manuals; not tried on the cameras |
-| FZ-1 drive | simulator only: the device has not been assembled yet |
+| The FZ-1 unit | on a computer only: the device has not been assembled yet |

@@ -98,16 +98,18 @@ fun main(args: Array<String>) {
 
     if (only.isEmpty() || only in "одразу далі") {
         println("одразу далі: точку записали й тут-таки повели ручку, а зв’язок гальмує"); calm()
-        for ((k, fault) in listOf("uloss=1&late=0.6", "uloss=1&lost=0.4", "uloss=1&late=0.6", "uloss=1&lost=0.4", "delay=700&uloss=1", "late=0.7").withIndex()) {
+        val few = System.getProperty("bmpcc.faults")?.split("|")                 // лише ці перешкоди й лише «дві точки» — щоб швидко набрати статистику
+        for ((k, fault) in (few ?: listOf("uloss=1&late=0.6", "uloss=1&lost=0.4", "uloss=1&late=0.6", "uloss=1&lost=0.4", "delay=700&uloss=1", "late=0.7")).withIndex()) {
             onUi { st.head.stop(); st.head.selectBank(9) }; Thread.sleep(700); onUi { st.head.clearBank() }; Thread.sleep(900); onUi { st.head.loadBank() }; Thread.sleep(1500)
             // дві точки: кожну натиснули на місці — й за мить поїхали. Де голова була (за рахунком моста) — питаємо до перешкод і після них
             val a = spot(); get("/api/mockfault?$fault"); Thread.sleep(if ("uloss" in fault) 3500 else 800)
             val ta = truth(); onUi { st.head.addHere() }; Thread.sleep(80); stick(if (k % 2 == 0) 0.8f else -0.8f, 0.3f, 1000); Thread.sleep(if ("delay" in fault) 2200 else 500)       // запит у дорозі 0,7 с — голова спиняється пізніше
-            val tb = truth(); onUi { st.head.addHere() }; Thread.sleep(80); stick(if (k % 2 == 0) -0.6f else 0.6f, -0.2f, 900); Thread.sleep(400)
+            val tb = truth(); val press = System.currentTimeMillis(); onUi { st.head.addHere() }; Thread.sleep(80); stick(if (k % 2 == 0) -0.6f else 0.6f, -0.2f, 900); Thread.sleep(400)
             val t = System.currentTimeMillis(); while (kept() != 2 && System.currentTimeMillis() - t < 20_000) Thread.sleep(50); Thread.sleep(2500)
             get("/api/mockfault?delay=0&late=0&lost=0"); Thread.sleep(3500); val two = saved()
             val b1 = a.first + tb.first - ta.first to a.second + tb.second - ta.second
             check(two.size == 2 && far(two[0], a) < 0.8 && far(two[1], b1) < 1.2, "дві точки ${k + 1} ($fault)", "точок ${two.size}" + if (two.size == 2) ", похибка %.2f° і %.2f° (між точками %.1f°)".format(far(two[0], a), far(two[1], b1), far(a, b1)) else "")
+            if (few != null) { println("       натиснуто $press"); calm(); continue }
             if (two.size != 2) { calm(); continue }
             // «записати сюди»: другу точку переставили — і знову одразу поїхали
             calm(); Thread.sleep(1500); val c = spot(); get("/api/mockfault?$fault"); Thread.sleep(if ("uloss" in fault) 3500 else 800)

@@ -318,10 +318,14 @@ class OnvifServer(private val sink: PtzSink, private val host: OnvifHost) {
 
     private val pos = "http://www.onvif.org/ver10/tptz/PanTiltSpaces/PositionGenericSpace"
     private val zpos = "http://www.onvif.org/ver10/tptz/ZoomSpaces/PositionGenericSpace"
+    private val zrel = "http://www.onvif.org/ver10/tptz/ZoomSpaces/TranslationGenericSpace"
     private val vel = "http://www.onvif.org/ver10/tptz/PanTiltSpaces/VelocityGenericSpace"
     private val zvel = "http://www.onvif.org/ver10/tptz/ZoomSpaces/VelocityGenericSpace"
     private val spd = "http://www.onvif.org/ver10/tptz/PanTiltSpaces/GenericSpeedSpace"
     private val zspd = "http://www.onvif.org/ver10/tptz/ZoomSpaces/ZoomGenericSpeedSpace"
+    /** Зум «у положення» й «на стільки» оголошуємо, лише коли він справді вміє (блок FZ-1 із межами або моторний об’єктив). */
+    private fun zoomSpaces() = if (!sink.info().zoomTo) "" else "<tt:AbsoluteZoomPositionSpace>${range(zpos, 0, 1, false)}</tt:AbsoluteZoomPositionSpace>" +
+        "<tt:RelativeZoomTranslationSpace>${range(zrel, -1, 1, false)}</tt:RelativeZoomTranslationSpace>"
     private fun range(uri: String, lo: Int, hi: Int, y: Boolean) = "<tt:URI>$uri</tt:URI><tt:XRange><tt:Min>$lo</tt:Min><tt:Max>$hi</tt:Max></tt:XRange>" +
         if (y) "<tt:YRange><tt:Min>$lo</tt:Min><tt:Max>$hi</tt:Max></tt:YRange>" else ""
     // «PantTilt» — помилка в самій схемі ONVIF, саме такою назвою її й чекають
@@ -338,13 +342,13 @@ class OnvifServer(private val sink: PtzSink, private val host: OnvifHost) {
             val tag = if (op.name == "GetNode") "tptz:PTZNode" else "tptz:PTZNode"
             "<tptz:${op.name}Response><$tag token=\"ptznode\" FixedHomePosition=\"false\"><tt:Name>ptznode</tt:Name><tt:SupportedPTZSpaces>" +
                 "<tt:ContinuousPanTiltVelocitySpace>${range(vel, -1, 1, true)}</tt:ContinuousPanTiltVelocitySpace><tt:ContinuousZoomVelocitySpace>${range(zvel, -1, 1, false)}</tt:ContinuousZoomVelocitySpace>" +
-                "<tt:PanTiltSpeedSpace>${range(spd, 0, 1, false)}</tt:PanTiltSpeedSpace><tt:ZoomSpeedSpace>${range(zspd, 0, 1, false)}</tt:ZoomSpeedSpace></tt:SupportedPTZSpaces>" +
+                "${zoomSpaces()}<tt:PanTiltSpeedSpace>${range(spd, 0, 1, false)}</tt:PanTiltSpeedSpace><tt:ZoomSpeedSpace>${range(zspd, 0, 1, false)}</tt:ZoomSpeedSpace></tt:SupportedPTZSpaces>" +
                 "<tt:MaximumNumberOfPresets>$PRESETS</tt:MaximumNumberOfPresets><tt:HomeSupported>false</tt:HomeSupported></$tag></tptz:${op.name}Response>"
         }
         "GetConfigurations" -> "<tptz:GetConfigurationsResponse>" + ptzConfig("tptz:PTZConfiguration") + "</tptz:GetConfigurationsResponse>"
         "GetConfiguration" -> "<tptz:GetConfigurationResponse>" + ptzConfig("tptz:PTZConfiguration") + "</tptz:GetConfigurationResponse>"
         "GetConfigurationOptions" -> "<tptz:GetConfigurationOptionsResponse><tptz:PTZConfigurationOptions><tt:Spaces><tt:ContinuousPanTiltVelocitySpace>${range(vel, -1, 1, true)}</tt:ContinuousPanTiltVelocitySpace>" +
-            "<tt:ContinuousZoomVelocitySpace>${range(zvel, -1, 1, false)}</tt:ContinuousZoomVelocitySpace></tt:Spaces><tt:PTZTimeout><tt:Min>PT1S</tt:Min><tt:Max>PT60S</tt:Max></tt:PTZTimeout></tptz:PTZConfigurationOptions></tptz:GetConfigurationOptionsResponse>"
+            "<tt:ContinuousZoomVelocitySpace>${range(zvel, -1, 1, false)}</tt:ContinuousZoomVelocitySpace>${zoomSpaces()}</tt:Spaces><tt:PTZTimeout><tt:Min>PT1S</tt:Min><tt:Max>PT60S</tt:Max></tt:PTZTimeout></tptz:PTZConfigurationOptions></tptz:GetConfigurationOptionsResponse>"
         "GetCompatibleConfigurations" -> "<tptz:GetCompatibleConfigurationsResponse>" + ptzConfig("tptz:PTZConfiguration") + "</tptz:GetCompatibleConfigurationsResponse>"
         "GetServiceCapabilities" -> "<tptz:GetServiceCapabilitiesResponse><tptz:Capabilities EFlip=\"false\" Reverse=\"false\"/></tptz:GetServiceCapabilitiesResponse>"
         "ContinuousMove" -> {
@@ -372,7 +376,7 @@ class OnvifServer(private val sink: PtzSink, private val host: OnvifHost) {
         "GetStatus" -> {
             val i = sink.info()
             "<tptz:GetStatusResponse><tptz:PTZStatus><tt:Position><tt:PanTilt x=\"${f(i.panDeg / 180f)}\" y=\"${f(i.tiltDeg / 90f)}\" space=\"$pos\"/><tt:Zoom x=\"${f(i.zoom)}\" space=\"$zpos\"/></tt:Position>" +
-                "<tt:MoveStatus><tt:PanTilt>IDLE</tt:PanTilt><tt:Zoom>IDLE</tt:Zoom></tt:MoveStatus><tt:UtcTime>${utc()}</tt:UtcTime></tptz:PTZStatus></tptz:GetStatusResponse>"
+                "<tt:MoveStatus><tt:PanTilt>${going(i.headMoving)}</tt:PanTilt><tt:Zoom>${going(i.zoomMoving)}</tt:Zoom></tt:MoveStatus><tt:UtcTime>${utc()}</tt:UtcTime></tptz:PTZStatus></tptz:GetStatusResponse>"
         }
         "GetPresets" -> {
             val b = host.presetBase()
@@ -395,13 +399,23 @@ class OnvifServer(private val sink: PtzSink, private val host: OnvifHost) {
             "<tptz:RemovePresetResponse/>"
         }
         "SendAuxiliaryCommand" -> "<tptz:SendAuxiliaryCommandResponse/>"
-        "AbsoluteMove", "RelativeMove", "GotoHomePosition", "SetHomePosition" -> {
+        // зум у положення вміємо (блок FZ-1 або моторний об’єктив), голову — ні: вона свого положення не повідомляє
+        "AbsoluteMove", "RelativeMove", "GotoHomePosition", "SetHomePosition" -> if (zoomTo(op, from)) "<tptz:${op.name}Response/>" else {
             host.log(from, "ONVIF ${op.name} → " + w("не виконується: голова не повідомляє свого положення", "not done: the head does not report its position", "не выполняется: голова не сообщает своё положение"), false, false)
             null
         }
         else -> null
     }
 
+    private fun going(on: Boolean) = if (on) "MOVING" else "IDLE"
+    /** Зум із AbsoluteMove / RelativeMove; false — у команді його немає або зум «у положення» зараз не можна. */
+    private fun zoomTo(op: XmlNode, from: String): Boolean {
+        val rel = op.name == "RelativeMove"
+        val z = (if (rel) op.child("Translation") else if (op.name == "AbsoluteMove") op.child("Position") else null)?.child("Zoom") ?: return false
+        val i = sink.info(); if (!i.zoomTo || rel && !i.zoomKnown) return false
+        run(PtzCmd.ZoomTo(((if (rel) i.zoom else 0f) + z.num("x")).coerceIn(0f, 1f)), from)
+        return true
+    }
     // Те, що ми віддали пульту (справжні діафрагма й підсилення камери), — щоб «прочитав і записав назад» нічого не міняло
     @Volatile private var irisShown = 0.5f; @Volatile private var gainShown = 0.5f
     private fun imaging(op: XmlNode, from: String): String? = when (op.name) {
@@ -409,19 +423,22 @@ class OnvifServer(private val sink: PtzSink, private val host: OnvifHost) {
             "<tt:Focus><tt:AutoFocusMode>MANUAL</tt:AutoFocusMode></tt:Focus><tt:WhiteBalance><tt:Mode>MANUAL</tt:Mode></tt:WhiteBalance></timg:ImagingSettings></timg:GetImagingSettingsResponse>" }
         "GetOptions" -> "<timg:GetOptionsResponse><timg:ImagingOptions><tt:Exposure><tt:Mode>AUTO</tt:Mode><tt:Mode>MANUAL</tt:Mode><tt:Gain><tt:Min>0</tt:Min><tt:Max>1</tt:Max></tt:Gain><tt:Iris><tt:Min>0</tt:Min><tt:Max>1</tt:Max></tt:Iris></tt:Exposure>" +
             "<tt:Focus><tt:AutoFocusModes>AUTO</tt:AutoFocusModes><tt:AutoFocusModes>MANUAL</tt:AutoFocusModes></tt:Focus><tt:WhiteBalance><tt:Mode>AUTO</tt:Mode><tt:Mode>MANUAL</tt:Mode></tt:WhiteBalance></timg:ImagingOptions></timg:GetOptionsResponse>"
-        "GetMoveOptions" -> "<timg:GetMoveOptionsResponse><timg:MoveOptions><tt:Absolute><tt:Position><tt:Min>0</tt:Min><tt:Max>1</tt:Max></tt:Position></tt:Absolute><tt:Continuous><tt:Speed><tt:Min>-1</tt:Min><tt:Max>1</tt:Max></tt:Speed></tt:Continuous></timg:MoveOptions></timg:GetMoveOptionsResponse>"
+        "GetMoveOptions" -> "<timg:GetMoveOptionsResponse><timg:MoveOptions><tt:Absolute><tt:Position><tt:Min>0</tt:Min><tt:Max>1</tt:Max></tt:Position></tt:Absolute><tt:Relative><tt:Distance><tt:Min>-1</tt:Min><tt:Max>1</tt:Max></tt:Distance></tt:Relative><tt:Continuous><tt:Speed><tt:Min>-1</tt:Min><tt:Max>1</tt:Max></tt:Speed></tt:Continuous></timg:MoveOptions></timg:GetMoveOptionsResponse>"
         "Move" -> {
             val fx = op.child("Focus")
             val c = fx?.child("Continuous"); val a = fx?.child("Absolute"); val r = fx?.child("Relative")
             when {
                 c != null -> run(PtzCmd.Focus((c.child("Speed")?.text?.toFloatOrNull() ?: 0f).coerceIn(-1f, 1f)), from)
                 a != null -> run(PtzCmd.FocusTo((a.child("Position")?.text?.toFloatOrNull() ?: 0f).coerceIn(0f, 1f)), from)
-                r != null -> run(PtzCmd.Unsupported(w("фокус на відстань від поточного", "relative focus", "фокус относительно текущего")), from)
+                r != null -> sink.info().let { i ->                              // «на стільки від поточного» — лише якщо положення відоме
+                    val d = r.child("Distance")?.text?.toFloatOrNull() ?: 0f
+                    run(if (i.focusKnown) PtzCmd.FocusTo((i.focus + d).coerceIn(0f, 1f)) else PtzCmd.Unsupported(w("фокус на відстань від поточного", "relative focus", "фокус относительно текущего")), from)
+                }
             }
             "<timg:MoveResponse/>"
         }
         "Stop" -> { run(PtzCmd.Focus(0f), from); "<timg:StopResponse/>" }
-        "GetStatus" -> "<timg:GetStatusResponse><timg:Status><tt:FocusStatus20><tt:Position>${f(sink.info().focus)}</tt:Position><tt:MoveStatus>IDLE</tt:MoveStatus></tt:FocusStatus20></timg:Status></timg:GetStatusResponse>"
+        "GetStatus" -> sink.info().let { "<timg:GetStatusResponse><timg:Status><tt:FocusStatus20><tt:Position>${f(it.focus)}</tt:Position><tt:MoveStatus>${going(it.focusMoving)}</tt:MoveStatus></tt:FocusStatus20></timg:Status></timg:GetStatusResponse>" }
         "SetImagingSettings" -> {
             val s = op.child("ImagingSettings")
             val e = s?.child("Exposure")

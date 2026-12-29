@@ -62,7 +62,7 @@ import ua.bmpcc.control.core.Lang
 import ua.bmpcc.control.core.Prefs
 
 /** Версія програми — тримати нарівні з desktop/build.gradle.kts, android/app/build.gradle.kts і tools/win-package.ps1. */
-const val APP_VERSION = "2.2.12"
+const val APP_VERSION = "2.2.13"
 
 data class Mode(val id: String, val icon: String, val key: String)
 
@@ -82,6 +82,8 @@ class AppState(val bridge: Bridge, val prefs: Prefs, val scope: CoroutineScope, 
     val video by lazy { VideoCtl(prefs, scope).also { it.turn = { from, to -> head.turn(from, to, sight.scale / 256) } } }                                                                      // джерело відео вкладки «Зйомка»
     val af by lazy { AfCtl(AppAfEnv(this)) }                                                                          // автофокус по зоні екрана й стеження (Af.kt)
     val lens by lazy { LensCtl(this) }                                                                                // чим крутити зум і фокус: камерою чи FZ-1 (Lens.kt)
+    val fz by lazy { FzCtl(this) }                                                                                    // блок FZ-1: зв’язок, режим, швидкість, плавність (Fz.kt)
+    val update by lazy { UpdateCtl(this) }                                                                            // оновлення моста й блока (Update.kt)
     val follow by lazy { FollowCtl(this) }                                                                            // стеження головою за об’єктом (HeadFollow.kt)
     val ptz by lazy { PtzLink(this) }                                                                                 // PTZ-пульт (ONVIF/VISCA/NDI) → голова й камера (PtzLink.kt)
     private var toastN = 0
@@ -123,6 +125,7 @@ fun App(prefs: Prefs, wide: Boolean) {
     LaunchedEffect(Unit) { st.ptz.autostart() }            // пульт був увімкнений — слухати порти одразу
     LaunchedEffect(st.bridge.errors) { if (st.bridge.errors > 0 && st.bridge.online) st.say(errText(Exception(st.bridge.lastError)), true) }   // команда не дійшла — сказати
     LaunchedEffect(Unit) { st.sight.watch() }
+    LaunchedEffect(Unit) { st.fz.loop() }
     LaunchedEffect(st.af.active) { st.video.wantFocus(st.af.active) }                 // фокус стежить — кадри йдуть і на інших вкладках
     LaunchedEffect(st.follow.active) { st.video.wantFollow(st.follow.active) }        // голова веде об’єкт — так само
     LaunchedEffect(Unit) { st.video.watch() }              // відео: підхоплення від’єднаного й роздавання по NDI
@@ -218,11 +221,20 @@ private fun TopBar(st: AppState, side: Boolean = false) = BoxWithConstraints(Mod
             val title = if (b.online) i.model.ifEmpty { i.camera.ifEmpty { s("camera") } } else s("no_bridge")
             // телефон: назва камери цілком, до двох рядків (адреса — лише коли щось не так)
             // без зв’язку — так само два рядки: адресу показує смуга під верхнім рядком
-            if ((tight || side || mid) && (!b.online || b.failures == 0)) FitText(title, if (side) 13.sp else 13.5.sp, Modifier.fillMaxWidth(), min = 9.5.sp, weight = FontWeight.SemiBold, lines = 2, align = TextAlign.Start)
+            val f = st.fz; val fzOn = f.present
+            @Composable fun FzLine(size: androidx.compose.ui.unit.TextUnit) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.hint(f.trouble ?: s("fz_top_h"))) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(if (f.trouble != null) Pal.amber else Pal.ok))
+                FitText("FZ-1 · " + f.modeText, size, Modifier.weight(1f, fill = false), color = if (f.trouble != null) Pal.amber else Pal.dim, min = 8.5.sp, align = TextAlign.Start)
+            }
+            if ((tight || side || mid) && fzOn && b.failures == 0) {
+                FitText(title, if (side) 12.5.sp else 13.sp, Modifier.fillMaxWidth(), min = 9.sp, weight = FontWeight.SemiBold, align = TextAlign.Start)
+                FzLine(11.sp)
+            } else if ((tight || side || mid) && (!b.online || b.failures == 0)) FitText(title, if (side) 13.sp else 13.5.sp, Modifier.fillMaxWidth(), min = 9.5.sp, weight = FontWeight.SemiBold, lines = 2, align = TextAlign.Start)
             else {
                 if (tight) FitText(title, 14.sp, Modifier.fillMaxWidth(), min = 9.5.sp, weight = FontWeight.SemiBold, align = TextAlign.Start)
                 else Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (b.online) (if (i.name.isNotEmpty()) "${i.name}.local" else host) + (if (b.failures > 0) " · " + s("slow") else "") else host,
+                if (fzOn && b.failures == 0) FzLine(12.sp)
+                else Text(if (b.online) (if (i.name.isNotEmpty()) "${i.name}.local" else host) + (if (b.failures > 0) " · " + s("slow") else "") else host,
                     color = Pal.dim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

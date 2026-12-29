@@ -54,9 +54,9 @@ fun DeviceScreen(st: AppState) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (wide) 18.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // від головного до рідкісного: зв’язок, камера, об’єктив, пульт, програма (мова), годинник, усі параметри
             if (wide) Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) { BridgeCard(st); CameraCard(st); AppCard(st); ClockCard(st) }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) { LensCard(st); PtzCard(st); ExpertCard(st) }
-            } else { BridgeCard(st); CameraCard(st); LensCard(st); PtzCard(st); AppCard(st); ClockCard(st); ExpertCard(st) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) { BridgeCard(st); UpdateCard(st); CameraCard(st); AppCard(st); ClockCard(st) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) { FzCard(st); LensCard(st); PtzCard(st); ExpertCard(st) }
+            } else { BridgeCard(st); FzCard(st); UpdateCard(st); CameraCard(st); LensCard(st); PtzCard(st); AppCard(st); ClockCard(st); ExpertCard(st) }
         }
     }
 }

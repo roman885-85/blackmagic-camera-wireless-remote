@@ -44,7 +44,7 @@ compose.desktop {
             modules("java.logging", "java.prefs", "jdk.unsupported")
             appResourcesRootDir.set(layout.buildDirectory.dir("native/resources"))   // помічник захоплення відео (Mac)
             packageName = "BMPCC Control"
-            packageVersion = "2.2.12"
+            packageVersion = "2.2.13"
             description = "Керування камерою Blackmagic через міст BMPCC Bridge"
             vendor = "BMPCC Bridge"
             macOS {
@@ -95,7 +95,7 @@ tasks.register("macDmg") {
     dependsOn("createDistributable")
     val app = layout.buildDirectory.dir("compose/binaries/main/app/BMPCC Control.app").get().asFile
     val stage = layout.buildDirectory.dir("dmg-stage").get().asFile
-    val dmg = layout.buildDirectory.file("compose/binaries/main/dmg/BMPCC Control-2.2.12.dmg").get().asFile
+    val dmg = layout.buildDirectory.file("compose/binaries/main/dmg/BMPCC Control-2.2.13.dmg").get().asFile
     doLast {
         fun sh(vararg c: String) { check(ProcessBuilder(*c).inheritIO().start().waitFor() == 0) { c.joinToString(" ") } }
         // Помічник захоплення (він же сплиттер NDI і джерело для PTZ-пульта) — окремий виконуваний файл у ресурсах. Підписуємо його
@@ -125,7 +125,7 @@ tasks.register<JavaExec>("shot") {
     systemProperty("lang", (findProperty("lang") as String?) ?: "uk")
     dependsOn(captureHelper)
     systemProperty("bmpcc.helper", layout.buildDirectory.file("native/resources/macos/bmpcc-capture").get().asFile.absolutePath)
-    for (k in listOf("video", "videoDev", "drag", "font", "w", "h", "wait", "af", "afwait", "afshape", "afdrag", "afwheel", "photo", "hover", "topic", "prefs", "frame")) (findProperty(k) as String?)?.let { systemProperty(k, it) }
+    for (k in listOf("video", "videoDev", "drag", "font", "w", "h", "wait", "af", "afwait", "afshape", "afdrag", "afwheel", "photo", "hover", "topic", "prefs", "frame", "file")) (findProperty(k) as String?)?.let { systemProperty(k, it) }
     (findProperty("only") as String?)?.let { systemProperty("only", it) }
 }
 
@@ -301,11 +301,27 @@ tasks.register<JavaExec>("presetSim") {
     findProperty("old")?.let { systemProperty("bmpcc.old", it) }
 }
 
+// Оновлення моста й блока FZ-1, режим, швидкість і плавність блока — проти імітаторів, які піднімає сам: ./gradlew updSim [-Ponly=міст|старий міст|блок|мережа|files]
+tasks.register<JavaExec>("updSim") {
+    mainClass.set("ua.bmpcc.control.desktop.UpdSimKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    args(file("../../tools/mock-bridge.mjs").absolutePath)
+    systemProperty("bmpcc.nodiscovery", "1")
+    findProperty("only")?.let { systemProperty("only", it) }
+}
+
 // За скільки задане значення доходить до камери на поганому зв’язку — проти імітатора моста: ./gradlew paramSim -Phost=127.0.0.1:8803
 tasks.register<JavaExec>("paramSim") {
     mainClass.set("ua.bmpcc.control.desktop.ParamSimKt")
     classpath = sourceSets["main"].runtimeClasspath
     args((findProperty("host") ?: "127.0.0.1:8803").toString())
+}
+
+// Голова й об’єктив (FZ-1) одночасно — проти імітатора: ./gradlew lensSim -Phost=127.0.0.1:8806 [-Pway=link|http|old]
+tasks.register<JavaExec>("lensSim") {
+    mainClass.set("ua.bmpcc.control.desktop.LensSimKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    args((findProperty("host") ?: "127.0.0.1:8806").toString(), (findProperty("way") ?: "link").toString())
 }
 
 // Програми голови на поганому зв’язку: запис точок, «Пуск» одразу після ручки, повтор — проти імітатора: ./gradlew progSim -Phost=127.0.0.1:8805 [-Ponly=коло]

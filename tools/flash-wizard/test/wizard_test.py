@@ -7,7 +7,7 @@ HTML = os.path.abspath(sys.argv[1]); ONLY = sys.argv[2] if len(sys.argv) > 2 els
 DATA = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', open(HTML, encoding="utf-8").read(), re.S).group(1)); PRIV = DATA["private"]; MAC = DATA["bridge"].get("mac") or "24:6f:28:aa:bb:cc"
 import gzip; un = lambda e: gzip.decompress(base64.b64decode(e["gz"])); T = tempfile.mkdtemp(prefix="wt-", dir=os.environ.get("CHROME_TMP")); A = T + "/"
 for e in DATA["box"]: open(A + e["name"], "wb").write(un(e))
-HEX = {e["fw"]: e["name"] for e in DATA["box"]}; FW1, FW2 = sim.intel_hex(A + HEX[1]), sim.intel_hex(A + HEX[2]); APPS = {1: FW1, 2: FW2}; AVR = json.load(open(H + "/avrdude-6.3.json"))
+HEX = {e["fw"]: e["name"] for e in DATA["box"]}; FW1, FW2, FW3 = (sim.intel_hex(A + HEX[n]) for n in (1, 2, 3)); APPS = {1: FW1, 2: FW2, 3: FW3}; AVR = json.load(open(H + "/avrdude-6.3.json"))
 BR = [un(f) for f in DATA["bridge"]["fw"]]; USB = [(f["at"], un(f)) for f in DATA["bridge"]["usb"]]; KEY = re.search(r'AP_PASSWORD\s*(?:=|\s)\s*"([^"]+)"', open(os.environ.get("BRIDGE_SRC", H + "/../../../src") + "/config.h", encoding="utf-8").read()).group(1) if PRIV else "test-password"
 MOCK = open(H + "/mock.js", encoding="utf-8").read(); TIMES = "globalThis.WIZARD_TEST = {alien: 1500, banner: 2500, restart: 200, poll: 150, ready: 3000};"
 C = Chrome(); TESTS = []
@@ -52,19 +52,22 @@ def file(name, data): p = "%s/%s" % (T, name); open(p, "wb" if isinstance(data, 
 # ------------------------------------------------------------ блок FZ-1
 @test("блок: прошивка 2, украинский, команды те же, что у avrdude")
 def _(lang="uk"):
-    p = W(lang); b = p.board("n", nano()); p.box("fw0"); p.h1("Записати прошивку?", "Write the firmware?"); p.has("57600", "57600"); p.has("FZ1-fw2-2026-12-25.hex", "FZ1-fw2-2026-12-25.hex"); assert b.written == 0
+    p = W(lang); b = p.board("n", nano()); p.box("fw1"); p.h1("Записати прошивку?", "Write the firmware?"); p.has("57600", "57600"); p.has("FZ1-fw2-2026-12-25.hex", "FZ1-fw2-2026-12-25.hex"); assert b.written == 0
     b.cmds.clear(); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 2", "Done: the box runs firmware 2"); wrote(b, FW2); p.has("збереглися", "kept"); p.has("аркуш %d" % DATA["sheet"], "sheet %d" % DATA["sheet"])
     a = [c for c in AVR if c != "3020"]; m = [c.hex() for c in b.cmds if c.hex() != "3020"]; assert a == m, ("команды отличаются от avrdude", len(a), len(m), [(x, y) for x, y in zip(a, m) if x != y][:3]); return p
 @test("блок: прошивка 2, английский")
 def _(): return TESTS[0][1]("en")
+@test("блок: прошивка 3 — что дальше")
+def _():
+    p = W("uk"); b = p.board("n", nano(nrf=1, oled=1)); p.box("fw0"); p.h1("Записати прошивку?", ""); p.has("потрібен міст 2.2.13", ""); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 3", ""); wrote(b, FW3); p.has("2.2.13 або новішою", ""); p.has("«Пристрій» → «Оновлення»", ""); return p
 @test("блок: вернуть прошивку 1")
-def _(): p = W("en"); b = p.board("n", nano(fl=FW2)); p.box("fw1"); p.h1("", "Write the firmware?"); assert "warn" not in p.eval("document.querySelector('main').innerHTML"); p.do("boxFlash"); p.h1("", "Done: the box runs firmware 1"); wrote(b, FW1 + b""); assert "LANGUAGE" not in p.text(); return p
+def _(): p = W("en"); b = p.board("n", nano(fl=FW2)); p.box("fw2"); p.h1("", "Write the firmware?"); assert "warn" not in p.eval("document.querySelector('main').innerHTML"); p.do("boxFlash"); p.h1("", "Done: the box runs firmware 1"); wrote(b, FW1 + b""); assert "LANGUAGE" not in p.text(); return p
 @test("блок: только посмотреть")
 def _(): p = W(); b = p.board("n", nano(nrf=1, oled=1, cfg="defaults")); p.box("look"); p.h1("У блоці прошивка 1", ""); p.has("відповідає", ""); p.has("заводські", ""); p.has("Нічого не записано", ""); assert b.written == 0 and "не знайдено" not in p.text(); return p
 @test("блок: посмотреть пустой Nano")
 def _(): p = W("en"); b = p.board("n", nano(fl=b"")); p.box("look"); p.h1("", "The Nano holds no FZ-1 firmware"); assert b.written == 0; p.do("box"); p.h1("", "FZ-1 box: what to do?"); return p
 @test("блок: загрузчик на 115200")
-def _(): p = W(); b = p.board("n", nano(speed=115200)); p.box("fw0"); p.h1("Записати прошивку?", ""); p.has("115200", ""); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 2", ""); wrote(b, FW2); return p
+def _(): p = W(); b = p.board("n", nano(speed=115200)); p.box("fw0"); p.h1("Записати прошивку?", ""); p.has("115200", ""); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 3", ""); wrote(b, FW3); return p
 @test("блок: плата молчит, потом отвечает")
 def _():
     p = W(); b = p.board("n", nano(mute=True)); p.box("fw0"); t = time.time(); p.h1("Плата не відповідає", "", 40); p.t = time.time() - t; p.has("Нічого не записано", ""); assert b.written == 0; b.mute = False; p.do("boxCheck"); p.h1("Записати прошивку?", ""); return p
@@ -78,33 +81,33 @@ def _():
 @test("блок: кабель выдернут посреди записи, повтор")
 def _():
     p = W(); b = p.board("n", nano()); p.box("fw0"); p.h1("Записати прошивку?", ""); p.stop["n"] = lambda x: x.written > 60; p.do("boxFlash"); p.h1("Зв’язок із платою обірвався", ""); p.has("може лишитися половина прошивки", ""); half = bytes(b.fl); assert half != FW1 and b.written < 223
-    b2 = p.board("n2", nano(fl=half)); p.do("retry"); p.do("pick"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 2", ""); wrote(b2, FW2); return p
+    b2 = p.board("n2", nano(fl=half)); p.do("retry"); p.do("pick"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 3", ""); wrote(b2, FW3); return p
 @test("блок: байт записался неверно, повтор")
-def _(): p = W("en"); b = p.board("n", nano(flip=0x1234)); p.box("fw0"); p.h1("", "Write the firmware?"); p.do("boxFlash"); p.h1("", "The verification failed"); p.has("", "half of the firmware"); b.written = 0; p.do("retry"); p.do("pick"); p.h1("", "Write the firmware?"); p.do("boxFlash"); p.h1("", "Done: the box runs firmware 2"); wrote(b, FW2); return p
+def _(): p = W("en"); b = p.board("n", nano(flip=0x1234)); p.box("fw0"); p.h1("", "Write the firmware?"); p.do("boxFlash"); p.h1("", "The verification failed"); p.has("", "half of the firmware"); b.written = 0; p.do("retry"); p.do("pick"); p.h1("", "Write the firmware?"); p.do("boxFlash"); p.h1("", "Done: the box runs firmware 3"); wrote(b, FW3); return p
 @test("блок: свой файл .hex, чужой файл, заводская копия")
 def _():
     p = W(); b = p.board("n", nano()); p.do("box"); assert p.eval("document.querySelector('#file-job').hidden"); p.opt("job", "file"); p.do("boxNext"); p.h1("Блок FZ-1: що зробити?", ""); assert p.eval("document.activeElement.id") == "f-job"
     p.files("#f-job", file("photo.hex", "not a hex\n")); p.h1("Це не файл прошивки .hex", ""); p.do("retry"); p.files("#f-job", file("factory.hex", dump(FW1.ljust(0x7800, b"\xff") + bytes(range(256)) * 8))); p.h1("пише поверх завантажувача", ""); p.do("retry")
     p.files("#f-job", file("cut.hex", open(A + HEX[1]).read()[:5000])); p.h1("Це не файл прошивки .hex", ""); p.do("retry"); p.files("#f-job", A + HEX[1]); p.wait("document.querySelector('#file-job small')?.textContent.includes('FZ1-fw1')"); p.do("boxNext"); p.do("pick"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Готово: блок працює з прошивкою 1", ""); wrote(b, FW1); return p
 @test("блок: записано, но программа не отзывается")
-def _(): p = W(); b = p.board("n", nano(apps={})); p.box("fw0"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Записано, але блок не відгукнувся", ""); wrote(b, FW2); b.apps = APPS; p.do("boxTalk"); p.h1("Готово: блок працює з прошивкою 2", ""); return p
+def _(): p = W(); b = p.board("n", nano(apps={})); p.box("fw0"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Записано, але блок не відгукнувся", ""); wrote(b, FW3); b.apps = APPS; p.do("boxTalk"); p.h1("Готово: блок працює з прошивкою 3", ""); return p
 @test("блок: отозвалась не та прошивка")
-def _(): p = W("en"); b = p.board("n", nano(wrong=7)); p.box("fw0"); p.h1("", "Write the firmware?"); p.do("boxFlash"); p.h1("", "Firmware 2 was expected, but the box reports 7"); return p
+def _(): p = W("en"); b = p.board("n", nano(wrong=7)); p.box("fw0"); p.h1("", "Write the firmware?"); p.do("boxFlash"); p.h1("", "Firmware 3 was expected, but the box reports 7"); return p
 @test("блок: закрытие страницы во время записи")
 def _():
     p = W(); b = p.board("n", nano()); p.box("fw0"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Записую прошивку", ""); p.cast("Page.navigate", url="about:blank"); e = time.time() + 5
     while not p.dialogs and time.time() < e: time.sleep(.02)
-    assert p.dialogs == ["beforeunload"], p.dialogs; p.h1("Готово: блок працює з прошивкою 2", ""); wrote(b, FW2); return p
+    assert p.dialogs == ["beforeunload"], p.dialogs; p.h1("Готово: блок працює з прошивкою 3", ""); wrote(b, FW3); return p
 @test("блок: смена языка на каждом шаге")
 def _():
-    p = W("uk"); b = p.board("n", nano()); sw = lambda l: (p.click("[data-lang=%s]" % l), setattr(p, "lang", l)); p.do("box"); p.opt("job", "fw1"); sw("en"); p.h1("", "FZ-1 box: what to do?"); assert p.eval("document.querySelector('[name=job]:checked').value") == "fw1"; p.do("boxNext"); sw("uk"); p.h1("Під’єднайте блок", ""); p.do("pick"); p.h1("Записати прошивку?", ""); sw("en"); p.h1("", "Write the firmware?")
+    p = W("uk"); b = p.board("n", nano()); sw = lambda l: (p.click("[data-lang=%s]" % l), setattr(p, "lang", l)); p.do("box"); p.opt("job", "fw2"); sw("en"); p.h1("", "FZ-1 box: what to do?"); assert p.eval("document.querySelector('[name=job]:checked').value") == "fw2"; p.do("boxNext"); sw("uk"); p.h1("Під’єднайте блок", ""); p.do("pick"); p.h1("Записати прошивку?", ""); sw("en"); p.h1("", "Write the firmware?")
     p.do("boxFlash"); p.h1("", "Writing the firmware"); sw("uk"); p.h1("Записую прошивку", ""); p.h1("Готово: блок працює з прошивкою 1", ""); assert p.eval("document.documentElement.lang") == "uk"; wrote(b, FW1); return p
 
 # ------------------------------------------------------------ мост по Wi-Fi
 class Bridge:
     """HTTP-сервер моста: ответы как в src/web_ui.cpp."""
-    def __init__(s, rec=False, key=KEY, mode="ok"):
-        s.rec, s.key, s.mode, s.got, s.asked, s.down = rec, key, mode, None, [], 0; me = s
+    def __init__(s, rec=False, key=KEY, mode="ok", ver=None):
+        s.rec, s.key, s.mode, s.got, s.asked, s.down, s.ver, s.trial = rec, key, mode, None, [], 0, ver, 0; me = s
         class Q(http.server.BaseHTTPRequestHandler):
             def log_message(q, *a): pass
             def rep(q, c, o):
@@ -113,6 +116,7 @@ class Bridge:
             def do_GET(q):
                 me.asked.append(q.path)
                 if time.time() < me.down: q.close_connection = True; q.connection.close(); return
+                if q.path == "/api/version": q.rep(200, {"ok": True, "version": me.ver, "trial": time.time() < me.trial}) if me.ver else q.rep(404, {}); return
                 q.rep(200, {"hello": 1} if me.mode == "other" else {"ble": "connected", "recording": me.rec, "cam": "BMPCC 4K"})
             def do_POST(q):
                 me.asked.append(q.path); n = int(q.headers["Content-Length"])
@@ -120,8 +124,10 @@ class Bridge:
                 b = q.rfile.read(n)
                 u = urllib.parse.urlparse(q.path)
                 if u.path != "/update" or urllib.parse.parse_qs(u.query).get("key") != [me.key]: return q.rep(403, {"ok": False, "error": "key required"})
+                if me.mode in ("moving", "fz_busy"): return q.rep(409, {"ok": False, "error": me.mode})
                 if me.mode == "bad": return q.rep(500, {"ok": False, "error": "flash end failed"})
-                bd = re.search(r"boundary=(\S+)", q.headers["Content-Type"]).group(1).encode(); h, d = b.split(b"\r\n\r\n", 1); assert b'name="firmware"' in h; me.got = d[:d.rindex(b"\r\n--" + bd)]; q.rep(200, {"ok": True, "rebooting": True}); me.down = time.time() + (999 if me.mode == "dead" else .5)
+                bd = re.search(r"boundary=(\S+)", q.headers["Content-Type"]).group(1).encode(); h, d = b.split(b"\r\n\r\n", 1); assert b'name="firmware"' in h; me.got = d[:d.rindex(b"\r\n--" + bd)]; q.rep(200, {"ok": True, "rebooting": True}); me.down = time.time() + (999 if me.mode == "dead" else .5); v = re.search(rb"@BMPCC-BRIDGE:([\w.-]+):", me.got); me.trial = me.down + 1.5
+                if me.mode != "rollback": me.ver = v.group(1).decode() if v else None
         s.h = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Q); s.at = "127.0.0.1:%d" % s.h.server_port; threading.Thread(target=s.h.serve_forever, daemon=True).start()
 def host(p, a, key=None):
     p.eval("(() => { const h = document.querySelector('#host'); h.value = ''; h.focus(); })()"); p.call("Input.insertText", text=a)
@@ -144,6 +150,13 @@ def _(): s = Bridge(key="other"); p = W(); p.bridge(); host(p, s.at); p.do("wifi
 @test("мост, Wi-Fi: отказ, обрыв, не вернулся")
 def _():
     s = Bridge(mode="bad"); p = W("en"); p.bridge(); host(p, s.at); p.do("wifiFind"); p.h1("", "The bridge answers"); p.do("wifiFlash"); p.h1("", "The bridge refused"); p.has("", "flash end failed"); s.mode = "drop"; p.do("retry"); p.do("wifiFind"); p.h1("", "The bridge answers"); p.do("wifiFlash"); p.h1("", "The transfer broke off"); s.mode = "dead"; p.do("retry"); p.do("wifiFind"); p.h1("", "The bridge answers"); p.do("wifiFlash"); p.h1("", "The bridge has not come back yet"); return p
+
+@test("мост, Wi-Fi: новый мост занят, потом принял и проверил себя")
+def _():
+    s = Bridge(mode="moving", ver="2.2.13"); p = W(); p.bridge(); host(p, s.at); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Зараз міст не прийме прошивку", ""); p.has("Голова рухається", ""); assert s.got is None; s.mode = "fz_busy"; p.do("retry"); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Зараз міст не прийме прошивку", ""); p.has("оновлює блок FZ-1", "")
+    s.mode = "ok"; p.do("retry"); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Міст перевіряє нову прошивку", ""); p.h1("Готово: міст знову на зв’язку", ""); assert time.time() > s.trial; p.has("2.2.13", ""); p.has("«Пристрій» → «Оновлення»", ""); return p
+@test("мост, Wi-Fi: новая не запустилась, мост вернул прежнюю")
+def _(): s = Bridge(mode="rollback", ver="2.2.12"); p = W("en"); p.bridge(); host(p, s.at); p.do("wifiFind"); p.h1("", "The bridge answers"); p.do("wifiFlash"); p.h1("", "The bridge went back to its previous firmware"); p.has("", "The bridge works"); return p
 
 # ------------------------------------------------------------ мост по USB
 def bridge_in(b, img): return all(bytes(b.fl[a:a + len(d)]) == d for a, d in USB + [(0x10000, img)]) and bytes(b.fl[0x9000:0xe000]) == NVS
@@ -184,7 +197,7 @@ def _(): s = Bridge(); p = W("uk", serial=False); p.has("Цей браузер �
 def _():
     import hashlib; 
     for f in DATA["box"] + DATA["bridge"]["fw"] + DATA["bridge"]["usb"]: assert hashlib.sha256(un(f)).hexdigest() == f["sha"] and len(un(f)) == f["size"]
-    assert sim.intel_hex(file("a.hex", un(DATA["box"][0]).decode())) == FW2 and sim.intel_hex(file("b.hex", un(DATA["box"][1]).decode())) == FW1
+    assert sim.intel_hex(file("a.hex", un(DATA["box"][0]).decode())) == FW3 and sim.intel_hex(file("b.hex", un(DATA["box"][1]).decode())) == FW2 and sim.intel_hex(file("c.hex", un(DATA["box"][2]).decode())) == FW1
     t = open(HTML, encoding="utf-8").read(); t = t.replace(DATA["box"][0]["sha"], "0" * 64); p = W(html=file("bad.html", t)); b = p.board("n", nano()); p.box("fw0"); p.h1("Записати прошивку?", ""); p.do("boxFlash"); p.h1("Файл майстра пошкоджено", ""); assert b.written == 0; return p
 @test("журнал, адрес #en, язык системы")
 def _():

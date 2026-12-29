@@ -173,6 +173,7 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         val old = gone && !sets && "pos" in status
         statusAt = System.currentTimeMillis(); statusNs = if (slow) q.at else now
         status = if (old) r + ("pos" to status["pos"]) else r
+        if ("fz" in r) noteFz(r["fz"].obj())
         if (!old) { baseP = if (gone) q.pan else zp; baseT = if (gone) q.tilt else zt }; show()
         val mv = r["move"].obj()
         movePan = (mv.num("pan") ?: 0.0).toFloat(); moveTilt = (mv.num("tilt") ?: 0.0).toFloat()
@@ -297,8 +298,8 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
      * до 1,5 с, а рухати він нічого не може. Спершу питаємо, чи не пустив хтось програму: її «стоп» зупинив би.
      */
     suspend fun hail() {
-        poll(); if (answers != false || held || moving || engaged || guideP != 0f || guideT != 0f) return
-        b.ptzStop(); delay(120); poll()
+        poll(); if (answers != false || held || streaming || engaged || guideP != 0f || guideT != 0f) return
+        b.ptzStop(who = onHead); delay(120); poll()
     }
     private suspend fun refresh() { poll() }
     /** Показати новий стан, щойно прийде: дію вже зроблено, і наступна (найчастіше — «Пуск») на це не чекає. */
@@ -323,7 +324,9 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         return points(r)
     }
     /** Дія з точками банку [i], у якому було [was]: відповідь загубилась — перечитуємо банк і повторюємо, лише якщо нічого не змінилось. */
-    private suspend fun putPoint(i: Int, opName: String, q: Map<String, String>, was: List<MovePoint>): Map<String, Any?> {
+    private suspend fun putPoint(i: Int, opName: String, ask: Map<String, String>, was: List<MovePoint>): Map<String, Any?> {
+        // номер натискання: повторений запит новий міст удруге не виконає (старому — перевірки нижче)
+        val q = if (opName == "add") ask + ("id" to kotlin.random.Random.nextInt(1, Int.MAX_VALUE).toString()) else ask
         val done: ((List<MovePoint>) -> Boolean)? = when (opName) {
             "add" -> { { it.size == was.size + 1 } }
             "del" -> { { it.size == was.size - 1 } }
@@ -361,7 +364,7 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         sight?.open = panels > 0
         if (on) loadBank() else if (panels == 0) { startJob?.cancel(); origin = null }
     }
-    private val rests: Boolean get() = !moving && !running && System.nanoTime() - movedAt > 600_000_000L
+    private val rests: Boolean get() = !streaming && !running && System.nanoTime() - movedAt > 600_000_000L
     /** Початок — тут, де голова зараз. */
     fun markStart() {
         startJob?.cancel()
@@ -483,7 +486,10 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         }
     }
     // пульт ще м’яко гальмував після відпускання — далі веде програма: останні команди ручки її б зупинили
-    private fun handOff() { job?.cancel(); job = null; x = 0f; y = 0f; released = false; outPan = 0f; outTilt = 0f; linP = 0f; linT = 0f }
+    private fun handOff() {
+        if (b.apart && !lensIdle()) told = told and Bridge.LENS else { job?.cancel(); job = null }      // зум чи фокус тримають — їхній потік іде далі
+        hand = false; x = 0f; y = 0f; released = false; outPan = 0f; outTilt = 0f; linP = 0f; linT = 0f
+    }
     private fun start(i: Int, from: Int, only: Boolean, told: ((Throwable?) -> Unit)? = null): Job {
         onTaken?.invoke(true); if (onWay >= 0 || sending?.isActive == true) b.dropRun()      // попередній пуск іще в дорозі — цей його заступає
         forget(); starts++; return launchRun(i, from, only, Mine(i, only, from), told)
@@ -518,7 +524,7 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         val eye = sight?.hopeful == true; if (eye) { sight?.wake(); q["eye"] = "1" }
         // відповідь загубилась, а програма вже їде — удруге не пускаємо: голова вернулася б на перший крок
         // «Стоп» міг випередити пуск, що ще в дорозі: повторюємо його, доки не дізнаємось, чим пуск скінчився
-        val guard = scope.launch { while (true) { delay(350); if (epoch != my && starts == no && job?.isActive != true) { mark(0f, 0f); b.ptzStop() } } }
+        val guard = scope.launch { while (true) { delay(350); if (epoch != my && starts == no && !moving) { mark(0f, 0f); b.ptzStop(who = onHead) } } }
         val asked = asking(); val h = if (runningBank == i) null else Hope(i); hope = h      // та сама програма вже йшла — стан нічого не доведе
         val act = scope.async { runCatching {
             val told = b.runsByLink; val want = { epoch == my && h?.seen?.isCompleted != true }
@@ -529,10 +535,10 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
             catch (e: kotlinx.coroutines.CancellationException) { act.cancel(); throw e }
             catch (e: Exception) {
                 // міст мовчить: пуск, що дійде пізніше, зрушив би голову, коли на це вже ніхто не чекає
-                if (epoch == my) { mark(0f, 0f); b.ptzStop(); throw if (e is java.io.IOException) Exception("prog_err_run") else e }; emptyMap()
+                if (epoch == my) { mark(0f, 0f); b.ptzStop(who = onHead); throw if (e is java.io.IOException) Exception("prog_err_run") else e }; emptyMap()
             } finally { if (hope === h) hope = null }
         if (epoch != my) {                                // «Стоп» чи ручка випередили цей пуск; новий пуск і ручка, яку ще тримають, перекриють його самі
-            if (starts == no && job?.isActive != true) { mark(0f, 0f); b.ptzStop() }
+            if (starts == no && !moving) { mark(0f, 0f); b.ptzStop(who = onHead) }
             return
         }
         if (r["ok"] == false) throw Exception(r.str("error"))
@@ -570,9 +576,17 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
     private var linP = 0f; private var linT = 0f
     private var released = false
     private var lastStep = 0L
+    // Один потік команд і голові, і зуму з фокусом. Міст від 2.2.13 розрізняє, кому команда (b.apart): зум можна тримати й під час
+    // програми голови, а відпущений зум програми не спиняє. Старий міст цього не вміє — йому все разом, як і раніше.
     private var job: Job? = null
+    private var hand = false                          // голову тримають (коло, стрілки, пульт) — навіть коли ручка в центрі
+    private var told = 0                              // кому йдуть команди цього потоку (Bridge.HEAD, LENS)
     private var inFlight = false
-    val moving: Boolean get() = job?.isActive == true
+    private val onHead: Int get() = if (b.apart) Bridge.HEAD else Bridge.ALL
+    /** Голову веде рука — або голова після неї ще м’яко гальмує. */
+    val moving: Boolean get() = streaming && (!b.apart || hand || released)
+    /** Ідуть команди голові, зуму чи фокусу: картинка змінюється. */
+    val streaming: Boolean get() = job?.isActive == true
     fun switchSmooth(on: Boolean) { smooth = on; prefs.set("ptzSmooth", if (on) "1" else "0") }
     fun setRamp(up: Float? = null, down: Float? = null, softPct: Float? = null) {
         up?.let { rampUp = it.coerceIn(0.1f, 5f); prefs.set("ptzRampUp", rampUp.toString()) }
@@ -591,22 +605,33 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
             l += (tgt - l).coerceIn(-rate, rate); o += (l - o) * a; o
         }
     }
+    // Швидкість осей об’єктива: блок від прошивки 3 має власну найбільшу швидкість на кожну вісь (картка «FZ-1»); старшому й модулю зуму v1
+    // — частка «Швидкості» голови, як було
+    private fun lensGain() = if ((fz.num("fw") ?: 0.0) >= 3) 1f else speed / 100f
     // зум — блоком FZ-1 (або модулем зуму v1) на об’єктиві (nRF24; міст шле йому пакети кожні 20 мс): −1..1 × швидкість,
     // поки тримають W/T; фокус — лише блоком FZ-1 (lensFocus: «ближче» — мінус, «далі» — плюс)
     var zoom by mutableFloatStateOf(0f)
         private set
     var lensFocus by mutableFloatStateOf(0f)
         private set
-    fun zoomStart(dir: Int) { zoom = dir * speed / 100f; begin() }
-    fun zoomStop() { zoom = 0f; idleCheck() }
+    fun zoomStart(dir: Int) { zoom = dir * lensGain(); lensBegin() }
+    fun zoomStop() { zoom = 0f; lensEnd() }
     /** Зум із зовнішнього пульта (PtzLink): v −1..1 — частка «Швидкості»; 0 — зупинити. */
-    fun zoomSet(v: Float) { if (v == 0f) zoomStop() else { zoom = v.coerceIn(-1f, 1f) * speed / 100f; begin() } }
-    fun focusStart(dir: Int) { lensFocus = dir * speed / 100f; begin() }
-    fun focusStop() { lensFocus = 0f; idleCheck() }
+    fun zoomSet(v: Float) { if (v == 0f) zoomStop() else { zoom = v.coerceIn(-1f, 1f) * lensGain(); lensBegin() } }
+    fun focusStart(dir: Int) { lensFocus = dir * lensGain(); lensBegin() }
+    fun focusStop() { lensFocus = 0f; lensEnd() }
     /** Фокус блоком FZ-1 із зовнішнього пульта: v −1..1 — частка «Швидкості»; 0 — зупинити. */
-    fun focusSet(v: Float) { if (v == 0f) focusStop() else { lensFocus = v.coerceIn(-1f, 1f) * speed / 100f; begin() } }
+    fun focusSet(v: Float) { if (v == 0f) focusStop() else { lensFocus = v.coerceIn(-1f, 1f) * lensGain(); lensBegin() } }
     private fun lensIdle() = zoom == 0f && lensFocus == 0f
-    // відпустили кнопку об’єктива: голова теж стоїть — стоп; голова ще м’яко гальмує — потік закінчиться сам (step)
+    private fun lensBegin() { if (!b.apart) { begin(); hand = x != 0f || y != 0f } else if (job?.isActive != true) stream() }     // потік уже йде (ручка, стеження) — підхопить сам
+    private fun lensEnd() {
+        if (!b.apart) { idleCheck(); return }
+        if (!lensIdle()) return
+        if (job?.isActive == true) { if (moving) return; job?.cancel(); job = null }              // голову ще ведуть — «стоп» зумові пошле step()
+        told = 0; if (guided && (guideP != 0f || guideT != 0f)) push(guideP, guideT)
+        quit(Bridge.LENS)
+    }
+    // Старий міст. Відпустили кнопку об’єктива: голова теж стоїть — стоп; голова ще м’яко гальмує — потік закінчиться сам (step)
     private fun idleCheck() {
         if (x != 0f || y != 0f || !lensIdle()) return
         if (guided) { job?.cancel(); job = null; if (guideP != 0f || guideT != 0f) push(guideP, guideT) else quit(); return }     // голову далі веде стеження: зупиняємо лише об’єктив
@@ -615,7 +640,13 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
     }
 
     // ---- блок FZ-1 (стан — у /api/ptz «fz», опитування — разом зі станом голови)
-    val fz: Map<String, Any?> get() = status["fz"].obj()
+    /** Стан блока: з останнього опитування голови або коротшого власного запиту (Fz.kt) — що свіжіше. */
+    var fz by mutableStateOf<Map<String, Any?>>(emptyMap()); private set
+    var fzAt = 0L; private set
+    var onFz: (() -> Unit)? = null
+    fun noteFz(m: Map<String, Any?>) { fz = m; if (m.isNotEmpty()) b.apart = m.bool("apart"); fzAt = System.currentTimeMillis(); onFz?.invoke() }
+    /** Чи веде блок цю вісь: режим «лише фокус» або «лише зум» другу вимикає. */
+    fun fzAxis(axis: String): Boolean = fzPresent && "boot" !in fz && fz["axes"].arr().let { it.size != 2 || it[if (axis == "zoom") 0 else 1] == true }
     val fzPresent: Boolean get() = fz.bool("present")
     /** Положення кільця 0…1 між межами; null — межі на блоці не задані (або блок ще не відповів). */
     fun fzPos(axis: String): Float? = fz.num(axis)?.toFloat()
@@ -628,14 +659,14 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
     // ---- куди їде картинка: рамка на об’єкті (фокус, стеження) їде разом із нею
     private val path = HeadPath()
     private fun mark(p: Float, t: Float) { toldAt = System.nanoTime(); path.send(System.nanoTime() / 1e9, b.moveDelay, stepOf(p), stepOf(t)); show() }
-    private fun quit() { mark(0f, 0f); scope.launch { b.ptzStop() } }
+    private fun quit(who: Int = Bridge.ALL) { if (who and Bridge.HEAD != 0) mark(0f, 0f); scope.launch { b.ptzStop(who = who) } }
     // «Стоп» програмі має подіяти, хоч би як губились пакети: прошивка 2.2.8 його не підтверджує, тож дивимось, чи програма справді стала.
     // До 25.12.2026 усі шість «стоп» (за 0,13 с) могли згинути разом у тиші каналу — і програма їхала далі.
-    private fun quitProgram() {
+    private fun quitProgram(who: Int) {
         mark(0f, 0f); val my = epoch
         scope.launch {
             for (i in 0 until 8) {
-                b.ptzStop(long = true); if (epoch != my) return@launch
+                b.ptzStop(long = true, who = who); if (epoch != my) return@launch
                 val r = runCatching { poll() }.getOrNull(); if (epoch != my) return@launch
                 if (r != null && (r["prog"].obj().num("bank") ?: -1.0) < 0) return@launch
                 mark(0f, 0f)
@@ -648,29 +679,30 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         ?: if (running || movePan != 0f || moveTilt != 0f || to - movedAt < 700_000_000L) Turn(0f, 0f, ANY, ANY, focal) else null
 
     /** false — не пішло: попередня команда ще в дорозі. */
-    private fun push(p: Float, t: Float): Boolean {
+    private fun push(p: Float, t: Float, who: Int = onHead): Boolean {
         outPan = p; outTilt = t
         if (p != 0f || t != 0f) { movedAt = System.nanoTime(); ownAt = movedAt }
         if (inFlight) return false                   // HTTP: попередній ще в дорозі — не накопичуємо черги
-        inFlight = true; mark(p, t); sentP = p; sentT = t; sentZ = zoom; sentF = lensFocus; sentAt = System.nanoTime()
+        inFlight = true; if (who and Bridge.HEAD != 0) mark(p, t)
+        sentP = p; sentT = t; sentZ = zoom; sentF = lensFocus; sentWho = who; sentAt = System.nanoTime()
         val z = zoom; val f = lensFocus
-        scope.launch { runCatching { b.ptzMove(p.toDouble(), t.toDouble(), z.toDouble(), f.toDouble()) }; inFlight = false }
+        scope.launch { runCatching { b.ptzMove(p.toDouble(), t.toDouble(), z.toDouble(), f.toDouble(), who) }; inFlight = false }
         return true
     }
     private fun tick() = if (!b.linkActive) 120L else if (b.slow) 80L else 40L
-    private var sentP = 0f; private var sentT = 0f; private var sentZ = 0f; private var sentF = 0f; private var sentAt = 0L
+    private var sentP = 0f; private var sentT = 0f; private var sentZ = 0f; private var sentF = 0f; private var sentWho = 0; private var sentAt = 0L
     /** Те саме, що й щойно: повторюємо удвічі рідше — це лише «ще тримаю» (міст чекає 0,4 с), а дорога до моста тісна. */
-    private fun same(p: Float, t: Float) = p == sentP && t == sentT && zoom == sentZ && lensFocus == sentF && System.nanoTime() - sentAt < STEADY
-    /** Один крок потоку руху; false — плавно доїхали до нуля після відпускання. */
+    private fun same(p: Float, t: Float, who: Int) = who == sentWho && p == sentP && t == sentT && zoom == sentZ && lensFocus == sentF && System.nanoTime() - sentAt < STEADY
+    /** Один крок потоку руху; false — потік скінчився: плавно доїхали до нуля після відпускання, нікого вже не тримають. */
     private fun step(): Boolean {
         val now = System.nanoTime()
         val dt = if (lastStep == 0L) 0f else ((now - lastStep) / 1e9).toFloat().coerceIn(0f, 0.3f)
         lastStep = now
-        if (guided && x == 0f && y == 0f && !released) { linP = guideP; linT = guideT; push(guideP, guideT); return true }      // тримають зум чи фокус, а голову веде стеження
-        val tp = if (released) 0f else x * speed / 100
-        val tt = if (released) 0f else -y * speed / 100
+        val lead = guided && x == 0f && y == 0f && !released                  // тримають зум чи фокус, а голову веде стеження
+        val tp = if (lead) guideP else if (released) 0f else x * speed / 100
+        val tt = if (lead) guideT else if (released) 0f else -y * speed / 100
         var op = tp; var ot = tt
-        if (smooth) {
+        if (smooth && !lead) {
             fun lin(cur: Float, tgt: Float): Float {
                 val up = abs(tgt) > abs(cur) && (cur == 0f || sign(cur) == sign(tgt))
                 val rate = dt / (if (up) rampUp else rampDown).coerceAtLeast(0.05f)
@@ -682,38 +714,54 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
             op = outPan + (linP - outPan) * a; ot = outTilt + (linT - outTilt) * a
             if (released && linP == 0f && linT == 0f && abs(op) < 0.02f && abs(ot) < 0.02f) { op = 0f; ot = 0f }
         } else { linP = tp; linT = tt }
-        if (released && op == 0f && ot == 0f && lensIdle()) { outPan = 0f; outTilt = 0f; return false }
-        if (!same(op, ot)) push(op, ot)
+        val stood = released && op == 0f && ot == 0f                          // голова м’яко зупинилась
+        if (!b.apart) {
+            if (stood && lensIdle()) { outPan = 0f; outTilt = 0f; return false }
+            if (lead || !same(op, ot, Bridge.ALL)) push(op, ot, Bridge.ALL)
+            return true
+        }
+        if (stood) released = false
+        val who = (if (hand || released || op != 0f || ot != 0f) Bridge.HEAD else 0) or (if (lensIdle()) 0 else Bridge.LENS)
+        if (who == 0) { outPan = 0f; outTilt = 0f; return false }              // «стоп» тим, кого вели, — stream()
+        val gone = told and who.inv(); told = who
+        if (gone != 0) quit(gone)                                             // одне відпустили, а друге ще тримають
+        if (!same(op, ot, who)) push(op, ot, who)
         return true
     }
     // ---- ручне керування (коло, повзунки, клавіатура) — перебиває програму моста
     fun begin() {
-        released = false; forget()
-        if (job?.isActive == true) return                // уже йде (у т. ч. м’яке гальмування) — підхоплюємо
-        lastStep = 0L; sentAt = 0L; step()
+        released = false; hand = true; forget()
+        if (job?.isActive != true) stream()              // уже йде (у т. ч. м’яке гальмування) — підхоплюємо
+    }
+    private fun stream() {
+        lastStep = 0L; sentAt = 0L; told = 0; step()
         job = scope.launch {
             while (true) { delay(tick()); if (!step()) break }
-            job = null; mark(0f, 0f); b.ptzStop()        // м’яко зупинились
+            val who = if (b.apart) told else Bridge.ALL
+            job = null; told = 0; if (who and Bridge.HEAD != 0) mark(0f, 0f); if (who != 0) b.ptzStop(who = who)        // м’яко зупинились
         }
     }
-    /** Відпустили джойстик / стрілки: з плавністю — м’яке гальмування, без — одразу стоп. */
+    /** Відпустили джойстик / стрілки: з плавністю — м’яке гальмування, без — одразу стоп. Зуму й фокуса не чіпає. */
     fun release() {
-        x = 0f; y = 0f
+        if (b.apart && !hand) return                     // ручку вже забрали: «Стоп», програма — її «відпустили» нікого не спиняє
+        x = 0f; y = 0f; hand = false
         if (!smooth || job?.isActive != true) {
-            if (lensIdle() || job?.isActive != true) halt()
+            if (lensIdle() || job?.isActive != true) halt(onHead)
             else { linP = 0f; linT = 0f }                // зум чи фокус ще тримають: голова стає, потік для об’єктива йде далі
             return
         }
         released = true
     }
     /** «Стоп»: кнопка, Пробіл, Esc — зупиняє все, і стеження теж. */
-    fun stop() { onTaken?.invoke(false); halt() }
+    fun stop() { onTaken?.invoke(false); onStop?.invoke(); halt() }
+    /** «Стоп» людини: кільця, що їдуть у положення, спиняє той, хто їх послав (Lens.kt) — старий міст сам цього не зробить. */
+    var onStop: (() -> Unit)? = null
     /** Зупинити рух, не вимикаючи стеження: ручку відпустили чи замовк пульт. */
-    internal fun halt() {
+    internal fun halt(who: Int = Bridge.ALL) {
         val prog = running || mine != null || onWay >= 0
-        forget(); job?.cancel(); job = null; x = 0f; y = 0f; zoom = 0f; lensFocus = 0f
+        forget(); job?.cancel(); job = null; told = 0; hand = false; x = 0f; y = 0f; zoom = 0f; lensFocus = 0f
         released = false; outPan = 0f; outTilt = 0f; linP = 0f; linT = 0f
-        if (prog) quitProgram() else quit()              // зупиняє й програму моста
+        if (prog) quitProgram(who) else quit(who)        // зупиняє й програму моста
     }
     // ---- стеження головою (HeadFollow.kt) веде її цим самим потоком — поки ручку ніхто не тримає
     /** Голову забирають у стеження: програма чи пресет (true) або натиснули «Стоп» (false). */
@@ -733,7 +781,7 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
         val same = guided && p == guideP && t == guideT
         guideP = p; guideT = t; guided = true
         if (job?.isActive == true) return                // потік уже йде (зум, фокус): він візьме ці швидкості сам — step()
-        if (p == 0f && t == 0f) { if (went) { outPan = 0f; outTilt = 0f; quit() }; return }
+        if (p == 0f && t == 0f) { if (went) { outPan = 0f; outTilt = 0f; quit(onHead) }; return }
         val now = System.nanoTime()
         if (same && now - guidedAt < maxOf((tick() - 6) * 1_000_000L, STEADY)) return
         if (push(p, t)) guidedAt = now
@@ -742,7 +790,9 @@ class HeadCtl(private val b: Bridge, private val scope: CoroutineScope, private 
     fun guideEnd(stop: Boolean = true) {
         val went = guided && (guideP != 0f || guideT != 0f)
         guided = false; guideP = 0f; guideT = 0f
-        if (went && job?.isActive != true) { outPan = 0f; outTilt = 0f; if (stop) quit() else mark(0f, 0f) }
+        if (!went) return
+        if (job?.isActive != true) { outPan = 0f; outTilt = 0f; if (stop) quit(onHead) else mark(0f, 0f) }
+        else if (b.apart && !stop) { told = told and Bridge.LENS; mark(0f, 0f) }      // потік зуму йде далі: «стоп» голові він не пошле
     }
     fun changeSpeed(v: Float) { speed = v; prefs.set("ptzSpeed", v.toInt().toString()) }
 

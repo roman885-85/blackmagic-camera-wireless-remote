@@ -6,7 +6,7 @@ SCN = {}
 def sc(name, smp=56, **kw):
     def d(f): SCN[name] = (f, smp, kw); return f
     return d
-px = lambda rows: np.array(Q.screen(rows), np.float32); FZ, FD, FY = (0, 0, 1, .2), (0, 0, -1, .2), (0, 1, 0, .2)
+px = lambda m: np.array(m, np.float32); FZ, FD, FY = (0, 0, 1, .2), (0, 0, -1, .2), (0, 1, 0, .2)
 I4 = Matrix()
 
 
