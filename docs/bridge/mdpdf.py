@@ -97,7 +97,26 @@ def blocks(lines, lang, ref, heads, first):
         nxt = j < n and len(s) < 150 and re.match(r"\s*(- |\d+\. |\||```)", lines[j])
         out.append('<p class="%s">%s</p>' % ("warn" if s.startswith("⚠") else "lead" if lead and len(out) == 1 else "keep" if nxt else "", t)); i += 1
     return out
-def rd(lang): return open(os.path.join(MD, "%s.%s.md" % (STEM, lang)), encoding="utf-8").read()
+def rd(lang): return bcase(open(os.path.join(MD, "%s.%s.md" % (STEM, lang)), encoding="utf-8").read(), lang)
+def bcase(s, lang):
+    """корпус моста: {B1} → «Корпус (B1)», «%bcase print» — таблиця друку, «%bcase buy» — що ще потрібно"""
+    if not re.search(r"\{B\d+\}|%bcase", s): return s
+    def load(n, p): q = importlib.util.spec_from_file_location(n, p); x = importlib.util.module_from_spec(q); q.loader.exec_module(x); return x
+    sys.dont_write_bytecode = True; bp = load("bridge_parts", os.path.join(CASE, "parts.py")); k = 0 if lang == "uk" else 1; nm = lambda v: (v.uk, v.en)[k]; o = []
+    for l in s.split("\n"):
+        if l == "%bcase print":
+            pl = load("bambu_plan", os.path.join(CASE, "..", "tools", "bambu", "plan.py")); o += [("| № | Деталь | Скільки | Колір | Стінок | Заповнення | На столі |", "| No. | Part | Qty | Colour | Walls | Infill | On the bed |")[k], "|" + "---|" * 7]
+            for v in bp.I.values():
+                if v.g != "p": continue
+                c, st = pl.P[v.n][4:6]; cl = pl.COLOUR[c][1 + k]; o.append("| %s | %s | %d | %s | %s | %s | %s |" % (v.n, nm(v), v.swivel or v.fixed, cl, st["wall_loops"], st["sparse_infill_density"].replace("%", " %" if lang == "uk" else "%"), bp.BED[v.n][k]))
+        elif l == "%bcase buy":
+            o += [("| № | Що | Яке саме | З поворотом | Без повороту |", "| No. | Item | Which one | With swivel | Without swivel |")[k], "|" + "---|" * 5]
+            for g in ("f", "e"): o.append("| §%s | | | | |" % bp.GROUPS[g][k]); o += ["| %s | %s | %s | %s | %s |" % (v.n, nm(v), (v.a, v.b)[k], v.swivel or "—", v.fixed or "—") for v in bp.I.values() if v.g == g]
+        elif l == "%bcase opt":                                                                                                                     # друковане кріплення: що замість чого
+            o += [("| № | Деталь | З поворотом | Без повороту | Замість чого | На столі |", "| No. | Part | With swivel | Without swivel | Replaces | On the bed |")[k], "|" + "---|" * 6]
+            o += ["| %s | %s | %s | %s | %s | %s |" % (v.n, nm(v), v.swivel or "—", v.fixed or "—", ", ".join("%s (%s)" % (nm(bp.I[q]), q) for q in bp.INSTEAD[v.n]), bp.BED[v.n][k]) for v in bp.I.values() if v.g == "o"]
+        else: o.append(re.sub(r"\{(B\d+)\}", lambda m: "%s (%s)" % (nm(bp.I[m.group(1)]), m.group(1)), l))
+    return "\n".join(o)
 def text(lang, dst):
     """.md для репозиторію: картинки — у pics/<мова>/, кілька в рядку — таблицею"""
     s = rd(lang); d = os.path.join(dst, "pics", lang); os.makedirs(d, exist_ok=True); o = []

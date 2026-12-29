@@ -158,7 +158,7 @@ The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R
 
 ## Connecting the radio module
 
-**What to buy: {B18}, 2 pieces: MX1.25, 4-pin, female, 10–20 cm long.** One for P3, the other for P4.
+**What to buy: Plug with wires (B18), 2 pieces: MX1.25, 4-pin, female, 10–20 cm long.** One for P3, the other for P4.
 
 | Header on the board | Plug for the cable |
 |---|---|
@@ -248,20 +248,44 @@ The printed case protects the board and the radio module and holds the bridge on
 
 *Swivel angle, seen from above*
 
-⚠ The case has been checked only on the computer model; it has not been tried on the cage yet. The positions of the cage holes were taken from photographs, with an error of up to 0.5 mm. So print the {B3} first and try it on the cage.
+⚠ The case has been checked only on the computer model; it has not been tried on the cage yet. The positions of the cage holes were taken from photographs, with an error of up to 0.5 mm. So print the Template spacer (B3) first and try it on the cage.
 
 ## What to print
 
-%bcase print
+| No. | Part | Qty | Colour | Walls | Infill | On the bed |
+|---|---|---|---|---|---|---|
+| B1 | Body | 1 | black | 4 | 40% | screen side down |
+| B2 | Lid with neck | 1 | orange | 5 | 50% | outer side down |
+| B3 | Template spacer | 1 | black | 4 | 100% | as it is |
+| B4 | Cage bracket | 1 | orange | 5 | 60% | back down |
+| B5 | Clamp | 2 | black | 5 | 60% | flat side down |
+| B6 | Knob | 1 | orange | 4 | 40% | bottom down |
+| B7 | Lid without swivel | 1 | orange | 5 | 40% | outer side down |
+| B20 | Face insert | 1 | orange | 4 | 100% | flat side down, letters up |
 
-PETG or ABS, 0.4 mm nozzle, 0.2 mm layers (0.16 mm for the insert B20), no supports. If you do not need the swivel, one part replaces B2, B4, B5 and B6: {B7}.
+PETG or ABS, 0.4 mm nozzle, 0.2 mm layers (0.16 mm for the insert B20), no supports. If you do not need the swivel, one part replaces B2, B4, B5 and B6: Lid without swivel (B7).
 
-Every part is one colour, so there is no filament change while printing. The lettering and the frame of the screen are a separate solid part, the {B20}: orange, 100 % infill. Its letters go right through the black body B1, so the colour is dense. Ready files for Bambu Lab printers: “Printing on Bambu Lab” (instruction 9).
+Every part is one colour, so there is no filament change while printing. The lettering and the frame of the screen are a separate solid part, the Face insert (B20): orange, 100 % infill. Its letters go right through the black body B1, so the colour is dense. Ready files for Bambu Lab printers: “Printing on Bambu Lab” (instruction 9).
 
 
 ## What else you need
 
-%bcase buy
+| No. | Item | Which one | With swivel | Without swivel |
+|---|---|---|---|---|
+| §Fasteners | | | | |
+| B8 | M3 × 16 countersunk screw | DIN 7991 (ISO 10642) | 4 | 4 |
+| B9 | M3 insert | heat-set, up to 5 mm long | 4 | 4 |
+| B10 | 1/4″ screw | 1/4″-20 × 1/2″, low button head | 2 | 2 |
+| B11 | M6 washer | DIN 125, Ø12 × 1.6 | 3 | 2 |
+| B12 | M6 × 45 bolt | DIN 933, hex head | 1 | — |
+| B13 | M6 nut | DIN 934 | 1 | — |
+| B14 | Cable tie 2.5 mm |  | 1 | 1 |
+| §Electronics and cables | | | | |
+| B15 | Bridge board | LCDwiki E32R28T, ESP32-32E, 2.8″ | 1 | 1 |
+| B16 | nRF24 radio module | nRF24L01+ mini, 12 × 18 mm | 1 | 1 |
+| B17 | Capacitor | 10–47 µF, 6.3 V or more | 1 | 1 |
+| B18 | Plug with wires | MX1.25, 4-pin, female (for P3 and P4) | 2 | 2 |
+| B19 | USB-C cable | 5 V power | 1 | 1 |
 
 Without the pan-tilt head and the FZ-1 you do not need B16, B17 and B18. The printed parts B21–B24 can replace B10–B13: see “Printed fasteners instead of steel”. Tools: soldering iron, 2 mm and 4 mm hex keys.
 
@@ -309,7 +333,12 @@ Press BOOT and RESET with a paper clip through the holes in the lid. The lid cov
 
 If you have no steel screws, bolt and nut, you can print them from ABS. Such fasteners hold in normal use and when you touch the screen, but not against a blow: the steel ones (B10–B13) are stronger.
 
-%bcase opt
+| No. | Part | With swivel | Without swivel | Replaces | On the bed |
+|---|---|---|---|---|---|
+| B21 | Printed screw | 2 | 2 | 1/4″ screw (B10), M6 washer (B11) | cut side down |
+| B22 | Printed bolt | 1 | — | M6 × 45 bolt (B12) | cut side down |
+| B23 | Printed nut | 1 | — | M6 nut (B13) | end face down |
+| B24 | Printed washer | 1 | — | M6 washer (B11) | flat |
 
 All these parts lie on plate 3 of the file `FZ-1-i-mist_kriplennia`: 0.12 mm layers, 5 walls, 100 % infill, black, no supports. The screws and the bolt are printed lying down, which makes them strong in tension; do not print them upright. The lid screws B8 stay steel: an M3 thread made of plastic strips.
 

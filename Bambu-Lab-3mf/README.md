@@ -8,13 +8,13 @@
 
 | № | Файл | Що в ньому | Деталей | Столів | Час | Пластик |
 |---|---|---|---|---|---|---|
-| 1 | [**FZ-1_probni-detali_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_probni-detali_X1C_ABS_v7.3mf?raw=true) | пробні деталі FZ-1: друкувати першими | 5 | 4 | 4 год 27 хв | 65 г |
-| 2 | [**FZ-1_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/FZ-1_usi-detali_X1C_ABS_v8.3mf?raw=true) | усі деталі FZ-1 | 31 | 11 | 23 год 02 хв | 288 г |
-| 3 | [**FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf**](X1C/ABS/FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf?raw=true) | друковане кріплення FZ-1 і корпуса моста, із запасом | 42 | 3 | 4 год 12 хв | 27 г |
-| 4 | [**Korpus-mosta_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/Korpus-mosta_usi-detali_X1C_ABS_v8.3mf?raw=true) | усі деталі корпуса моста, обидва варіанти кришки | 9 | 6 | 5 год 45 хв | 87 г |
-| 5 | [**FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf?raw=true) | кільця з іншим отвором: лише якщо розмір не підійшов | 18 | 9 | 14 год 54 хв | 136 г |
-| 6 | [**FZ-1_staryi-variant_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_staryi-variant_X1C_ABS_v7.3mf?raw=true) | планка й кронштейни старого зразка, лише разом | 3 | 1 | 3 год 28 хв | 72 г |
-| 7 | [**Keis_usi-detali_X1C_ABS_v1.3mf**](X1C/ABS/Keis_usi-detali_X1C_ABS_v1.3mf?raw=true) | кейс для зберігання: усі деталі, друкувати останнім | 12 | 5 | 28 год 58 хв | 596 г |
+| 1 | [**FZ-1_probni-detali_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_probni-detali_X1C_ABS_v7.3mf?raw=true) | пробні деталі FZ-1: друкувати першими | 5 | 4 | 4&nbsp;год&nbsp;27&nbsp;хв | 65&nbsp;г |
+| 2 | [**FZ-1_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/FZ-1_usi-detali_X1C_ABS_v8.3mf?raw=true) | усі деталі FZ-1 | 31 | 11 | 23&nbsp;год&nbsp;02&nbsp;хв | 288&nbsp;г |
+| 3 | [**FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf**](X1C/ABS/FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf?raw=true) | друковане кріплення FZ-1 і корпуса моста, із запасом | 42 | 3 | 4&nbsp;год&nbsp;12&nbsp;хв | 27&nbsp;г |
+| 4 | [**Korpus-mosta_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/Korpus-mosta_usi-detali_X1C_ABS_v8.3mf?raw=true) | усі деталі корпуса моста, обидва варіанти кришки | 9 | 6 | 5&nbsp;год&nbsp;45&nbsp;хв | 87&nbsp;г |
+| 5 | [**FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf?raw=true) | кільця з іншим отвором: лише якщо розмір не підійшов | 18 | 9 | 14&nbsp;год&nbsp;54&nbsp;хв | 136&nbsp;г |
+| 6 | [**FZ-1_staryi-variant_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_staryi-variant_X1C_ABS_v7.3mf?raw=true) | планка й кронштейни старого зразка, лише разом | 3 | 1 | 3&nbsp;год&nbsp;28&nbsp;хв | 72&nbsp;г |
+| 7 | [**Keis_usi-detali_X1C_ABS_v1.3mf**](X1C/ABS/Keis_usi-detali_X1C_ABS_v1.3mf?raw=true) | кейс для зберігання: усі деталі, друкувати останнім | 12 | 5 | 28&nbsp;год&nbsp;58&nbsp;хв | 596&nbsp;г |
 
 ## Інший принтер або пластик
 

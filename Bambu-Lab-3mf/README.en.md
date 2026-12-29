@@ -8,13 +8,13 @@ All parts of the FZ-1 drive, the bridge case, the printed fasteners and the stor
 
 | No. | File | What is in it | Parts | Plates | Time | Plastic |
 |---|---|---|---|---|---|---|
-| 1 | [**FZ-1_probni-detali_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_probni-detali_X1C_ABS_v7.3mf?raw=true) | FZ-1 test pieces: print them first | 5 | 4 | 4 h 27 min | 65 g |
-| 2 | [**FZ-1_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/FZ-1_usi-detali_X1C_ABS_v8.3mf?raw=true) | all FZ-1 parts | 31 | 11 | 23 h 02 min | 288 g |
-| 3 | [**FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf**](X1C/ABS/FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf?raw=true) | printed fasteners for FZ-1 and the bridge case, with spares | 42 | 3 | 4 h 12 min | 27 g |
-| 4 | [**Korpus-mosta_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/Korpus-mosta_usi-detali_X1C_ABS_v8.3mf?raw=true) | all parts of the bridge case, both versions of the lid | 9 | 6 | 5 h 45 min | 87 g |
-| 5 | [**FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf?raw=true) | rings with another bore: only if the size does not fit | 18 | 9 | 14 h 54 min | 136 g |
-| 6 | [**FZ-1_staryi-variant_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_staryi-variant_X1C_ABS_v7.3mf?raw=true) | the old version of the rail and brackets, only together | 3 | 1 | 3 h 28 min | 72 g |
-| 7 | [**Keis_usi-detali_X1C_ABS_v1.3mf**](X1C/ABS/Keis_usi-detali_X1C_ABS_v1.3mf?raw=true) | storage case: all parts, print it last | 12 | 5 | 28 h 58 min | 596 g |
+| 1 | [**FZ-1_probni-detali_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_probni-detali_X1C_ABS_v7.3mf?raw=true) | FZ-1 test pieces: print them first | 5 | 4 | 4&nbsp;h&nbsp;27&nbsp;min | 65&nbsp;g |
+| 2 | [**FZ-1_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/FZ-1_usi-detali_X1C_ABS_v8.3mf?raw=true) | all FZ-1 parts | 31 | 11 | 23&nbsp;h&nbsp;02&nbsp;min | 288&nbsp;g |
+| 3 | [**FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf**](X1C/ABS/FZ-1-i-mist_kriplennia_X1C_ABS_v9.3mf?raw=true) | printed fasteners for FZ-1 and the bridge case, with spares | 42 | 3 | 4&nbsp;h&nbsp;12&nbsp;min | 27&nbsp;g |
+| 4 | [**Korpus-mosta_usi-detali_X1C_ABS_v8.3mf**](X1C/ABS/Korpus-mosta_usi-detali_X1C_ABS_v8.3mf?raw=true) | all parts of the bridge case, both versions of the lid | 9 | 6 | 5&nbsp;h&nbsp;45&nbsp;min | 87&nbsp;g |
+| 5 | [**FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_inshi-kiltsia_X1C_ABS_v7.3mf?raw=true) | rings with another bore: only if the size does not fit | 18 | 9 | 14&nbsp;h&nbsp;54&nbsp;min | 136&nbsp;g |
+| 6 | [**FZ-1_staryi-variant_X1C_ABS_v7.3mf**](X1C/ABS/FZ-1_staryi-variant_X1C_ABS_v7.3mf?raw=true) | the old version of the rail and brackets, only together | 3 | 1 | 3&nbsp;h&nbsp;28&nbsp;min | 72&nbsp;g |
+| 7 | [**Keis_usi-detali_X1C_ABS_v1.3mf**](X1C/ABS/Keis_usi-detali_X1C_ABS_v1.3mf?raw=true) | storage case: all parts, print it last | 12 | 5 | 28&nbsp;h&nbsp;58&nbsp;min | 596&nbsp;g |
 
 ## Another printer or plastic
 
