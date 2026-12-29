@@ -41,6 +41,11 @@ String ptzConfigure(const std::function<String(const char*)>& arg, const std::fu
 String ptzStatusJson();
 String ptzRxJson(uint32_t since);
 String ptzScanJson(int sweeps);
+// Перевірка радіо з блоком FZ-1 (fz.h): points — «канал.швидкість.потужність моста.потужність блока;…» (швидкість 0 — 1М, 1 — 2М,
+// 2 — 250К; потужність 0..4), по packets опитувань на точку; або маячок Bluetooth: модуль моста чи блока, power 0..4. "" або помилка.
+const char* ptzAirPoints(const char* points, int packets);
+const char* ptzAirBeacon(bool unit, int power, int ms);
+void ptzAirJson(char* out, int cap);
 
 // Рух за програмою: 10 банків (0..9) до 16 точок у NVS; положення голови — розрахунок моста (лише за підтвердженими
 // пакетами), який програма, що бачить картинку камери, уточнює через ptzSee. Ручний рух чи «стоп» перебивають програму.

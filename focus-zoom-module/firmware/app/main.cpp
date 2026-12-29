@@ -25,6 +25,7 @@ uint16_t adcRead(uint8_t ch) {
 
 static bool standing() { return !motionMoving(AX_Z) && !motionMoving(AX_F); }
 static void keep() {                                      // місця кілець — у «EEPROM», якщо змінилися
+  motionFlip();
   const int32_t z = motionPos(AX_Z), f = motionPos(AX_F);
   if (cfg.clean && cfg.pos[AX_Z] == z && cfg.pos[AX_F] == f && !g_dirty) return;
   cfg.pos[AX_Z] = z; cfg.pos[AX_F] = f; cfg.clean = 1;
@@ -293,6 +294,7 @@ int main() {
     wdt_reset();
     if (now16() != ms) {
       ms = now16();
+      motionFlip();
       power();
       if (past(ten, 10)) { ten = ms; drivers(); }
       if (past(sec, 1000)) {

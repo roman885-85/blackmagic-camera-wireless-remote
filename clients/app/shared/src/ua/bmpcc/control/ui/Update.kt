@@ -57,7 +57,8 @@ class UpdateCtl(private val st: AppState) {
     /** Що стоїть у мості: null — ще не питали; [none] — прошивка до 2.2.13, версії не каже. */
     var bridge by mutableStateOf<BridgeVersion?>(null); private set
     var none by mutableStateOf(false); private set
-    private var askedOf = ""
+    private var askedOf = ""                          // адреса й «котрий старт» моста: після перезапуску прошивка може бути інша
+    private val who get() = "${b.base}#${b.boots}"
     /** Найновіші образи: ті, що в програмі, або новіші з мережі. */
     var newBridge by mutableStateOf(Images.bundled(Target.BRIDGE)); private set
     var newUnit by mutableStateOf(Images.bundled(Target.FZ)); private set
@@ -77,8 +78,8 @@ class UpdateCtl(private val st: AppState) {
     val unitUsb: Boolean get() = st.fz.present && !st.fz.loader && st.fz.fw in 1..2
 
     suspend fun refresh(again: Boolean = false) {
-        if (busy || !b.online || !again && askedOf == b.base && (bridge != null || none)) return
-        try { bridge = Flash.version(b.base); none = bridge == null; askedOf = b.base } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+        if (busy || !b.online || !again && askedOf == who && (bridge != null || none)) return
+        try { val w = who; bridge = Flash.version(b.base); none = bridge == null; askedOf = w } catch (e: CancellationException) { throw e } catch (_: Exception) { }
     }
 
     private fun run(first: Target?, block: suspend () -> Unit) {

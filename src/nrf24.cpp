@@ -9,13 +9,13 @@ enum : uint8_t {
   R_REGISTER = 0x00, W_REGISTER = 0x20, R_RX_PAYLOAD = 0x61, W_TX_PAYLOAD = 0xA0, FLUSH_TX = 0xE1, FLUSH_RX = 0xE2,
   R_RX_PL_WID = 0x60, ACTIVATE = 0x50, NOP = 0xFF,
   CONFIG = 0x00, EN_AA = 0x01, EN_RXADDR = 0x02, SETUP_AW = 0x03, SETUP_RETR = 0x04, RF_CH = 0x05, RF_SETUP = 0x06,
-  STATUS = 0x07, RPD = 0x09, RX_ADDR_P0 = 0x0A, TX_ADDR = 0x10, RX_PW_P0 = 0x11, FIFO_STATUS = 0x17, DYNPD = 0x1C,
+  STATUS = 0x07, OBSERVE_TX = 0x08, RPD = 0x09, RX_ADDR_P0 = 0x0A, TX_ADDR = 0x10, RX_PW_P0 = 0x11, FIFO_STATUS = 0x17, DYNPD = 0x1C,
   FEATURE = 0x1D,
 };
 enum : uint8_t { PRIM_RX = 0x01, PWR_UP = 0x02, CRCO = 0x04, EN_CRC = 0x08, MAX_RT = 0x10, TX_DS = 0x20, RX_DR = 0x40 };
 
 static int s_sck = -1, s_mosi = -1, s_miso = -1, s_csn = -1, s_ce = -1, s_irq = -1;
-static bool s_present = false, s_listen = false;
+static bool s_present = false, s_listen = false, s_beacon = false;
 static Radio s_r;
 
 static inline void pin(int p, int v) { gpio_set_level((gpio_num_t)p, v); }
@@ -89,7 +89,10 @@ static uint8_t configBits() {
 // Пауза перед повтором: 500 мкс, а на 250 кбіт/с — 1500 мкс (підтвердження з даними йде довше; менше — модуль повторює, не
 // дочекавшись ACK, і рахує «втрату», хоча пакет отримано)
 static uint8_t retrBits(bool ack, uint8_t rate, uint8_t retries) { return ack ? (uint8_t)((rate == R250K ? 0x50 : 0x10) | (retries & 0x0F)) : 0; }
-static uint8_t rfBits(uint8_t rate, uint8_t power) { return (uint8_t)((rate == R2M ? 0x08 : rate == R250K ? 0x20 : 0x00) | ((power & 3) << 1)); }
+// Молодший біт RF_SETUP на nRF24L01+ нічого не значить, а в Si24R1 (він у наших модулях) це третій розряд потужності: 110 — 4 дБм,
+// 111 — 7 (та сама таблиця — в описі RF24::setPALevel, стовпець lnaEnable = 1). 29.12.2026 до FZ-1 доходила половина спроб на
+// 4 дБм, 15 % на 1 дБм і жодної на −4: зв’язок на межі чутності, і ці 3 дБ потрібні.
+static uint8_t rfBits(uint8_t rate, uint8_t power) { return (uint8_t)((rate == R2M ? 0x08 : rate == R250K ? 0x20 : 0x00) | (power > 3 ? 7 : power << 1)); }
 // Перейти в режим (TX — Standby-II у очікуванні пакета, RX — прийом). З CE на 3,3 В — через power-down.
 static void mode(bool rx) {
   if (s_ce >= 0) digitalWrite(s_ce, LOW);
@@ -102,6 +105,7 @@ static void mode(bool rx) {
 
 void configure(const Radio& r) {
   s_r = r;
+  s_beacon = false;
   if (!s_present) return;
   if (s_ce >= 0) digitalWrite(s_ce, LOW);
   wreg(CONFIG, configBits());
@@ -133,8 +137,32 @@ void configure(const Radio& r) {
   mode(s_listen);
 }
 
+void beaconOn(const uint8_t addr[4], uint8_t power) {
+  if (!s_present) return;
+  if (s_ce >= 0) digitalWrite(s_ce, LOW);
+  wreg(CONFIG, 0);
+  wreg(EN_AA, 0); wreg(SETUP_RETR, 0); wreg(FEATURE, 0); wreg(DYNPD, 0); wreg(SETUP_AW, 2);
+  wreg(RF_SETUP, rfBits(R1M, power));
+  wregN(TX_ADDR, addr, 4);
+  wreg(STATUS, RX_DR | TX_DS | MAX_RT);
+  cmd(FLUSH_TX);
+  wreg(CONFIG, PWR_UP);
+  delayMicroseconds(2000);                        // запуск генератора
+  s_beacon = true;
+}
+void beacon(uint8_t ch, const uint8_t* data, uint8_t len) {
+  if (!s_beacon) return;
+  wreg(RF_CH, ch & 0x7F);
+  wreg(STATUS, TX_DS);
+  cmd(W_TX_PAYLOAD, data, nullptr, len);
+  if (s_ce >= 0) { digitalWrite(s_ce, HIGH); delayMicroseconds(15); digitalWrite(s_ce, LOW); }
+  delayMicroseconds(130 + (5 + len) * 8 + 40);    // налаштування синтезатора, преамбула з адресою й пакет
+}
+void beaconOff() { if (s_beacon) configure(s_r); }
+
 Tx send(const uint8_t* data, uint8_t len) {
   if (!s_present) return Tx::NotPresent;
+  beaconOff();
   const bool back = s_listen;
   if (s_listen) mode(false);
   uint8_t buf[32] = {0};
@@ -164,6 +192,7 @@ Tx send(const uint8_t* data, uint8_t len) {
 // записи, ~0,1 мс; потім адреса голови повертається. Канал/швидкість/CRC не чіпаємо — голова не чекає довше.
 Tx sendTo(const uint8_t addr[5], const uint8_t* data, uint8_t len) {
   if (!s_present) return Tx::NotPresent;
+  beaconOff();
   const uint8_t aw = constrain(s_r.aw, 3, 5);
   uint8_t a[5], b[5];
   for (int i = 0; i < aw; i++) { a[i] = addr[aw - 1 - i]; b[i] = s_r.addr[aw - 1 - i]; }
@@ -173,21 +202,48 @@ Tx sendTo(const uint8_t addr[5], const uint8_t* data, uint8_t len) {
   return r;
 }
 
+// Дочекатися кінця обміну, не чіпаючи модуль: звертання по SPI, поки він передає чи приймає, може заважати йому самому (так
+// припускають і автори бібліотеки RF24 про копії Si24R1, issue 949; у нас не доведено, але й не шкодить). Тривалості відомі
+// з точністю до мікросекунд, тож стан питаємо в паузах: коли підтвердження (11 байтів) уже мало прийти і перед самою наступною спробою.
+// Довгу низку повторів — здебільшого проспати.
+static Tx quietWait(uint32_t t0, uint8_t len, const Via& v) {
+  const uint32_t byte = v.rate == R250K ? 32 : v.rate == R2M ? 4 : 8, ard = v.rate == R250K ? 1500 : 500;   // мкс
+  const uint32_t one = byte * (len + 9) + byte / 8, step = one + ard, reply = 130 + byte * 20 + byte / 8 + 20;   // преамбула, адреса, службові 9 бітів, CRC
+  uint8_t k = 0;                                  // спроба, кінця якої чекаємо
+  bool late = false;                              // друга пауза тієї самої спроби
+  for (;;) {
+    const uint32_t end = 130 + one + k * step, at = end + (!late ? reply : k < v.retries ? ard - 35 : ard + 15);
+    int32_t left;
+    while ((left = (int32_t)(at - (micros() - t0))) > 1200) vTaskDelay(1);
+    delayMicroseconds(left > 0 ? left : 60);
+    const uint8_t st = status();
+    if (st & TX_DS) return Tx::Ok;
+    if (st & MAX_RT) return Tx::NoAck;
+    const uint32_t el = micros() - t0;
+    if (el > 130 + one + v.retries * step + ard + 1500) return Tx::Timeout;
+    if (!late) late = true;
+    else if (k < 2 && k < v.retries) { k++; late = false; }
+    else k = min<uint8_t>(k + 3, v.retries);
+    while (k < v.retries && el > 130 + one + k * step + ard) k++;   // задачу затримали — наздогнати
+  }
+}
+
 // Канал, швидкість і повтори міняються лише між пакетами голови: черга порожня, модуль чекає (Standby-II) — запис регістрів
 // тоді дозволено, а синтезатор однаково налаштовується заново перед кожною передачею (130 мкс). Увесь обмін на 1 Мбіт/с —
 // ≈1,3 мс, загублений без повторів — ≈1,4 мс: уміщується в паузу між пакетами голови (3 мс).
-Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen, const Via& via) {
-  ackLen = 0;
+Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen, const Via& via, Seen& seen) {
+  ackLen = 0; seen = {0, false};
   if (!s_present) return Tx::NotPresent;
+  beaconOff();
   uint8_t a[5], b[5];
   const uint8_t aw = constrain(s_r.aw, 2, 5);
   for (int i = 0; i < 5; i++) a[i] = addr[4 - i];
   for (int i = 0; i < aw; i++) b[i] = s_r.addr[aw - 1 - i];
-  const bool back = s_listen, dpl = s_r.payload == 0, tune = via.ch != s_r.ch || via.rate != s_r.rate;
+  const bool back = s_listen, dpl = s_r.payload == 0, tune = via.ch != s_r.ch || via.rate != s_r.rate || via.power != s_r.power;
   const uint8_t cf = configBits() | PWR_UP, cf2 = EN_CRC | CRCO | PWR_UP;
   const uint8_t rt = retrBits(s_r.ack, s_r.rate, s_r.retries), rt2 = retrBits(true, via.rate, via.retries);
   if (s_listen) mode(false);
-  if (tune) { wreg(RF_CH, via.ch & 0x7F); wreg(RF_SETUP, rfBits(via.rate, s_r.power)); }
+  if (tune) { wreg(RF_CH, via.ch & 0x7F); wreg(RF_SETUP, rfBits(via.rate, via.power)); }
   if (cf != cf2) wreg(CONFIG, cf2);
   if (aw != 5) wreg(SETUP_AW, 0x03);
   if (!s_r.ack) wreg(EN_AA, 0x01);
@@ -199,16 +255,12 @@ Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack
   wreg(STATUS, RX_DR | TX_DS | MAX_RT);
   cmd(FLUSH_TX);
   cmd(FLUSH_RX);
-  cmd(W_TX_PAYLOAD, data, nullptr, (uint8_t)constrain(len, 1, 32));
+  len = (uint8_t)constrain(len, 1, 32);
+  cmd(W_TX_PAYLOAD, data, nullptr, len);
   if (s_ce >= 0) { digitalWrite(s_ce, HIGH); delayMicroseconds(15); digitalWrite(s_ce, LOW); }
-  Tx res = Tx::Timeout;
-  const uint32_t t0 = micros(), spin = via.rate == R250K ? 2600 : 1600;   // один обмін без повторів — без сну
-  while (micros() - t0 < 12000) {
-    const uint8_t st = status();
-    if (st & TX_DS) { res = Tx::Ok; break; }
-    if (st & MAX_RT) { res = Tx::NoAck; break; }
-    if (micros() - t0 < spin) delayMicroseconds(50); else vTaskDelay(1);
-  }
+  const Tx res = quietWait(micros(), len, via);
+  if (res == Tx::Ok) seen.tries = (uint8_t)((reg(OBSERVE_TX) & 0x0F) + 1);
+  seen.loud = reg(RPD) & 1;                       // модуль запам’ятав його в кінці приймання: сила відповіді, а без неї — чужа несуча
   if (res == Tx::Ok && !(reg(FIFO_STATUS) & 0x01)) {   // у підтвердженні були дані
     uint8_t w = 0;
     cmd(R_RX_PL_WID, nullptr, &w, 1);
@@ -233,6 +285,7 @@ Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack
 
 void listen(bool on) {
   if (!s_present) { s_listen = false; return; }
+  beaconOff();
   if (on != s_listen) mode(on);
   if (on) { cmd(FLUSH_RX); wreg(STATUS, RX_DR); }
 }
@@ -253,6 +306,7 @@ int receive(uint8_t* buf, uint8_t maxLen) {
 void scan(uint8_t counts[126], int sweeps) {
   memset(counts, 0, 126);
   if (!s_present) return;
+  beaconOff();
   const bool back = s_listen;
   const uint8_t ch0 = s_r.ch;
   wreg(EN_AA, 0x00);

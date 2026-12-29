@@ -13,7 +13,7 @@ enum Rate : uint8_t { R1M = 0, R2M = 1, R250K = 2 };
 struct Radio {
   uint8_t ch = 2;            // 0..125 (2400 + ch МГц)
   uint8_t rate = R2M;
-  uint8_t power = 3;         // 0..3 = −18 / −12 / −6 / 0 дБм
+  uint8_t power = 3;         // 0..3: nRF24L01+ −18 / −12 / −6 / 0 дБм, Si24R1 −12 / −4 / 1 / 4 дБм; 4 — повна: на Si24R1 7 дБм (на nRF24L01+ — ті самі 0)
   uint8_t aw = 5;            // довжина адреси 3..5 (2 — лише для пошуку чужих пакетів)
   uint8_t addr[5] = {0xE7, 0xE7, 0xE7, 0xE7, 0xE7};
   uint8_t payload = 32;      // 1..32 — фіксована довжина; 0 — динамічна (DPL)
@@ -34,8 +34,14 @@ Tx sendTo(const uint8_t addr[5], const uint8_t* data, uint8_t len);   // той 
 // Блок FZ-1 (протокол v2): пакет змінної довжини на іншу адресу, у підтвердженні — відповідь блока (ack, до 32 байт;
 // ackLen = 0 — підтвердження без даних). На час пакета — свій канал, швидкість і число повторів (голова їх не бачить),
 // адреса 5 байт, CRC 2 байти, DPL і ACK payload; потім налаштування голови — як були.
-struct Via { uint8_t ch, rate, retries; };
-Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen, const Via& via);
+struct Via { uint8_t ch, rate, retries, power; };
+struct Seen { uint8_t tries; bool loud; };     // з котрої спроби прийшло підтвердження (1..16; 0 — ні); чи був сигнал понад −64 дБм
+Tx sendDpl(const uint8_t addr[5], const uint8_t* data, uint8_t len, uint8_t* ack, uint8_t& ackLen, const Via& via, Seen& seen);
+// Маячок: пакети без CRC і підтверджень на адресу з 4 байтів, 1 Мбіт/с (оголошення Bluetooth LE — ble_beacon.h). Будь-яка інша дія
+// з модулем сама його вимикає й вертає налаштування голови.
+void beaconOn(const uint8_t addr[4], uint8_t power);
+void beacon(uint8_t ch, const uint8_t* data, uint8_t len);
+void beaconOff();
 void listen(bool on);                          // приймач на адресі з налаштувань
 bool listening();
 int receive(uint8_t* buf, uint8_t maxLen);     // -1 — нічого; інакше довжина прийнятого пакета

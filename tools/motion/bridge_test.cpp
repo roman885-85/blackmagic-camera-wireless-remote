@@ -66,8 +66,8 @@ Tx send(const uint8_t* d, uint8_t n) {
 }
 Tx sendTo(const uint8_t*, const uint8_t*, uint8_t) { spend(2600); return Tx::NoAck; }
 // Блок FZ-1 (спрощений: приймає рух, відповідає станом; справжню прошивку блока ганяє окремий стенд). Без g_unit — мовчить.
-Tx sendDpl(const uint8_t*, const uint8_t* d, uint8_t len, uint8_t* a, uint8_t& n, const Via& v) {
-  n = 0; spend(v.rate == R250K ? 2100 : 1100);
+Tx sendDpl(const uint8_t*, const uint8_t* d, uint8_t len, uint8_t* a, uint8_t& n, const Via& v, Seen& seen) {
+  n = 0; seen = {1, true}; spend(v.rate == R250K ? 2100 : 1100);
   if (!g_unit || v.rate == R250K || uni(0, 1) < g_loss) return Tx::NoAck;
   if (d[0] == 0xB3 && d[2] == 6) { g_go[d[3] & 1] = 1; g_ring[d[3] & 1] = 0; }                       // GOTO16
   if (d[0] == 0xB3 && d[2] == 5) for (int k = 0; k < 2; k++) if (d[7] >> k & 1) g_go[k] = 0;        // рух цією віссю — і «0» — скасовує
@@ -86,6 +86,9 @@ Tx sendDpl(const uint8_t*, const uint8_t* d, uint8_t len, uint8_t* a, uint8_t& n
   (void)len; return Tx::Ok;
 }
 void listen(bool) {}
+void beaconOn(const uint8_t*, uint8_t) {}
+void beacon(uint8_t, const uint8_t*, uint8_t) {}
+void beaconOff() {}
 bool listening() { return false; }
 int receive(uint8_t*, uint8_t) { return -1; }
 void scan(uint8_t c[126], int) { memset(c, 0, 126); }

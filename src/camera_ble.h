@@ -3,6 +3,7 @@
 #include "camera_state.h"
 
 void cameraBleBegin();
+void cameraBleStop();                      // перед перезапуском моста: роз’єднатися з камерою як годиться
 bool cameraSend(const bmd::Packet& p);     // поставить команду в очередь на отправку
 bool cameraSubmitPin(uint32_t pin);        // ввести 6-значный PIN, показанный камерой
 void cameraForgetPairing();                // удалить все сохранённые сопряжения
@@ -14,6 +15,15 @@ const char* bleStateLabel(BleState s);     // ASCII-подпись для дис
 // Возвращает число принятых пакетов, -1 — разметка неверна, -2 — камера не подключена, -3 — заблокировано во время
 // записи, -4 — очередь на камеру полна (клиенту стоит повторить через ~0,15 с).
 int cameraSendRaw(const uint8_t* data, size_t len);
+
+// Радіо в Wi-Fi і Bluetooth одне. cameraLinking — з’єднання саме встановлюється або йде перший набір значень (не довше 30 с):
+// мережу тим часом не чіпати. cameraHoldScan — стільки мілісекунд не шукати камеру (пошук, що триває, — спинити).
+bool cameraLinking();
+void cameraHoldScan(uint32_t ms);
+// Перевірка радіо: ms мілісекунд слухати оголошення, які шлють модулі nRF24 моста й блока FZ-1 (ble_beacon.h), — з'єднання з камерою
+// при цьому триває. false — зараз не можна: камеру шукають або вона саме з'єднується.
+bool cameraEar(uint32_t ms);
+int cameraEarJson(char* out, int cap);     // {"on":…,"own":[[скільки, середнє дБм, найменше, найбільше] ×3 канали],"unit":[…]}
 
 // Питание камеры (характеристика Camera Status): включить/выключить подключённую камеру
 bool cameraPower(bool on);

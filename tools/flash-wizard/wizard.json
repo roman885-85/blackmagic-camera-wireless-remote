@@ -6,27 +6,51 @@
  "esptool": "esptool-js/bundle.js",
  "box": [
   {
-   "file": "../../focus-zoom-module/firmware/release/FZ1-fw3-2026-12-28.hex",
-   "sha256": "4e7885624b657efae787b4df09f0b7a5bb29547305c3cc35b255a77768cfa485",
+   "file": "../../focus-zoom-module/firmware/release/FZ1-fw3.1.2-2026-12-29.hex",
+   "sha256": "4494f4fb793d8c9e718b72cfe06dd5916e6e3482e79f15b72f648dfada0b5abd",
    "fw": 3,
-   "title": ["Записати прошивку 3", "Write firmware 3"],
-   "about": ["Нова, від 28.12.2026: плавність, режим «фокус / зум», оновлення по радіо.", "The new one of 28 Dec 2026: smoothness, focus / zoom mode, updates over the radio."],
-   "note": ["Прошивку 3 перевірено тільки на комп’ютері, у самому Nano вона ще не працювала. Їй потрібен міст 2.2.13 або новіший. Якщо щось не так, поверніть прошивку 1.", "Firmware 3 has only been checked on a computer and has never run in the Nano itself. It needs bridge 2.2.13 or newer. If anything is wrong, go back to firmware 1."]
+   "title": [
+    "Записати прошивку 3",
+    "Write firmware 3"
+   ],
+   "about": [
+    "Остання, 3.1.2 від 29.12.2026: плавність, режим «фокус / зум», реверс моторів, оновлення по радіо.",
+    "The latest, 3.1.2 of 29 Dec 2026: smoothness, focus / zoom mode, motor reverse, updates over the radio."
+   ],
+   "note": [
+    "Прошивка працює у справжньому Nano з 29.12.2026: екран, радіо, оновлення по радіо. Рух моторів із нею ще не перевірено. Їй потрібен міст 2.2.13 або новіший. Якщо щось не так, поверніть прошивку 1.",
+    "The firmware has been running in a real Nano since 29 Dec 2026: the screen, the radio, updates over the radio. Moving the motors with it has not been checked yet. It needs bridge 2.2.13 or newer. If anything is wrong, go back to firmware 1."
+   ]
   },
   {
    "file": "../../focus-zoom-module/firmware/release/FZ1-fw2-2026-12-25.hex",
    "sha256": "e2888d66b6027a003f70a2837ea687ad2edb85609e1058b969cc5edaa1f6c37e",
    "fw": 2,
-   "title": ["Записати прошивку 2", "Write firmware 2"],
-   "about": ["Від 25.12.2026: меню українською та англійською, для мостів до 2.2.13.", "Of 25 Dec 2026: menu in Ukrainian and English, for bridges before 2.2.13."],
-   "note": ["Прошивку 2 перевірено тільки на комп’ютері, у самому Nano вона ще не працювала. Якщо щось не так, поверніть прошивку 1.", "Firmware 2 has only been checked on a computer and has never run in the Nano itself. If anything is wrong, go back to firmware 1."]
+   "title": [
+    "Записати прошивку 2",
+    "Write firmware 2"
+   ],
+   "about": [
+    "Від 25.12.2026: меню українською та англійською, для мостів до 2.2.13.",
+    "Of 25 Dec 2026: menu in Ukrainian and English, for bridges before 2.2.13."
+   ],
+   "note": [
+    "Прошивку 2 перевірено тільки на комп’ютері, у самому Nano вона ще не працювала. Якщо щось не так, поверніть прошивку 1.",
+    "Firmware 2 has only been checked on a computer and has never run in the Nano itself. If anything is wrong, go back to firmware 1."
+   ]
   },
   {
    "file": "../../focus-zoom-module/firmware/release/FZ1-fw1-2026-12-08.hex",
    "sha256": "117524d2d57a8a35d4dbad303c549fbc2fa5641871f5e0130b6495f9ae9abf35",
    "fw": 1,
-   "title": ["Повернути прошивку 1", "Go back to firmware 1"],
-   "about": ["Від 08.12.2026, меню російською.", "Of 8 Dec 2026, menu in Russian."]
+   "title": [
+    "Повернути прошивку 1",
+    "Go back to firmware 1"
+   ],
+   "about": [
+    "Від 08.12.2026, меню російською.",
+    "Of 8 Dec 2026, menu in Russian."
+   ]
   }
  ],
  "bridge": {
@@ -34,9 +58,15 @@
   "fw": [
    {
     "file": "../../.pio/build/esp32-32e/firmware.bin",
-    "title": ["2.2.13 — остання", "2.2.13, the latest"],
-    "about": ["Пароль точки доступу BMPCC-Bridge і прошивання по Wi-Fi: bmpcc-bridge. Свій пароль задають у src/config.h перед збиранням.", "Password of the BMPCC-Bridge access point and of Wi-Fi flashing: bmpcc-bridge. Set your own in src/config.h before building."],
-    "name": "bmpcc-bridge-2.2.13.bin"
+    "title": [
+     "2.2.19 — остання",
+     "2.2.19, the latest"
+    ],
+    "about": [
+     "Пароль точки доступу BMPCC-Bridge і прошивання по Wi-Fi: bmpcc-bridge. Свій пароль задають у src/config.h перед збиранням.",
+     "Password of the BMPCC-Bridge access point and of Wi-Fi flashing: bmpcc-bridge. Set your own in src/config.h before building."
+    ],
+    "name": "bmpcc-bridge-2.2.19.bin"
    }
   ],
   "usb": [

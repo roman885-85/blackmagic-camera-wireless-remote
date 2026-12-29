@@ -1,16 +1,16 @@
 {
  "app": {
-  "version": "2.2.13",
-  "page": "https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.13"
+  "version": "2.2.19",
+  "page": "https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.19"
  },
  "bridge": {
-  "version": "2.2.13",
-  "url": "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/clients/app/shared/res/fw/bmpcc-bridge-2.2.13.bin",
-  "sha256": "d0772395bc9ef7c1efb921b391618dd39cbc48d349f20520674b8f961d55b5a3"
+  "version": "2.2.19",
+  "url": "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/clients/app/shared/res/fw/bmpcc-bridge-2.2.19.bin",
+  "sha256": "b16c1a57adea9bfcaed9b10c9200df64ff697b3c415d4b10b907c19ee31e855a"
  },
  "fz1": {
-  "version": "3.0.0",
-  "url": "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/clients/app/shared/res/fw/FZ1-3.0.0.fz1",
-  "sha256": "d7d5edcd487349721ec91829063b9197b0f2e1217a9bce06f92f544e76877857"
+  "version": "3.1.2",
+  "url": "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/clients/app/shared/res/fw/FZ1-3.1.2.fz1",
+  "sha256": "fd00ba53f184ea04eafe623c0b46b671a7049798662ee52e0153632e57be22c3"
  }
 }

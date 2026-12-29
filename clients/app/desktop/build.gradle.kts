@@ -44,7 +44,7 @@ compose.desktop {
             modules("java.logging", "java.prefs", "jdk.unsupported")
             appResourcesRootDir.set(layout.buildDirectory.dir("native/resources"))   // помічник захоплення відео (Mac)
             packageName = "BMPCC Control"
-            packageVersion = "2.2.13"
+            packageVersion = "2.2.19"
             description = "Керування камерою Blackmagic через міст BMPCC Bridge"
             vendor = "BMPCC Bridge"
             macOS {
@@ -95,7 +95,7 @@ tasks.register("macDmg") {
     dependsOn("createDistributable")
     val app = layout.buildDirectory.dir("compose/binaries/main/app/BMPCC Control.app").get().asFile
     val stage = layout.buildDirectory.dir("dmg-stage").get().asFile
-    val dmg = layout.buildDirectory.file("compose/binaries/main/dmg/BMPCC Control-2.2.13.dmg").get().asFile
+    val dmg = layout.buildDirectory.file("compose/binaries/main/dmg/BMPCC Control-2.2.19.dmg").get().asFile
     doLast {
         fun sh(vararg c: String) { check(ProcessBuilder(*c).inheritIO().start().waitFor() == 0) { c.joinToString(" ") } }
         // Помічник захоплення (він же сплиттер NDI і джерело для PTZ-пульта) — окремий виконуваний файл у ресурсах. Підписуємо його
@@ -299,6 +299,14 @@ tasks.register<JavaExec>("presetSim") {
     classpath = sourceSets["main"].runtimeClasspath
     args((findProperty("host") ?: "127.0.0.1:8801").toString())
     findProperty("old")?.let { systemProperty("bmpcc.old", it) }
+}
+
+// Перезапуски моста й камери: програма бачить їх сама — проти імітатора моста: ./gradlew bootSim -Phost=127.0.0.1:8830 [-Pway=link|http] [-Pfw=old|new] [-Pseed=1]
+tasks.register<JavaExec>("bootSim") {
+    mainClass.set("ua.bmpcc.control.desktop.BootSimKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    args((findProperty("host") ?: "127.0.0.1:8830").toString(), (findProperty("way") ?: "link").toString(), (findProperty("fw") ?: "old").toString(), (findProperty("seed") ?: "1").toString())
+    findProperty("part")?.let { systemProperty("bmpcc.part", it) }
 }
 
 // Оновлення моста й блока FZ-1, режим, швидкість і плавність блока — проти імітаторів, які піднімає сам: ./gradlew updSim [-Ponly=міст|старий міст|блок|мережа|files]

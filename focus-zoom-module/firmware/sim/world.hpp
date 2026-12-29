@@ -53,7 +53,7 @@ struct World {
     if (p == 1) { u8 v = (u8)(btn | 0x36); if (oled.present && oled.drive) v &= (u8)~0x10; drv.power(vin > 4.7); if (!drv.level(mcu.t)) v &= (u8)~4; return v; }
     return (u8)(0xF3 | encoder());
   }
-  void on() { power = true; fz.por(); oled.por(); mcu.t = T; mcu.powerCutAt = ~0ull; mcu.power(); mcu.pollAt = air.next(); }
+  void on() { power = true; fz.por(); oled.por(T); mcu.t = T; mcu.powerCutAt = ~0ull; mcu.power(); mcu.pollAt = air.next(); }
   void off() { power = false; mcu.on = false; fz.por(); fz.ce = false; oled.por(); }
   void go(u64 dt) {
     u64 end = T + dt;

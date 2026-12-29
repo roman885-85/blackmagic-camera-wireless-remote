@@ -48,6 +48,7 @@ void motionJog(uint8_t ax, int32_t d);                               // ручк
 void motionStop(uint8_t ax);                                         // швидко, але без ривка
 void motionHalt(uint8_t ax);                                         // негайно (зникло живлення)
 void motionFree(uint8_t ax, bool on);                                // без меж, поки їх задають
+void motionFlip();                                                   // реверс змінили: осі, що стоять, перевернути (часто)
 bool motionLocal(uint8_t ax);                                        // ручку крутили менше секунди тому
 int8_t encTake();                                                    // клацання ручки
 
@@ -93,6 +94,7 @@ void uiBegin(bool updated);              // updated — перший запус�
 void uiTick();
 bool uiEditing();                        // значення саме змінюють — не записувати
 void uiClamp();                          // налаштування з «EEPROM» — у дозволені межі
+void uiFlip(uint8_t ax, int32_t sum);    // лік осі перевернуто: місце p стало sum − p
 int16_t getVal(uint8_t it);
 void setVal(uint8_t it, int16_t v);
 void rangeOf(uint8_t it, int16_t& lo, int16_t& hi, int16_t& st);

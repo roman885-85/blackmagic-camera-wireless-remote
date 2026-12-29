@@ -1,6 +1,7 @@
 // Интерфейс платы на движке ui_engine (полосы 16 строк, плитки 32×16, DMA, отдельная задача) — как в панели Home Assistant.
 // Сцена рисуется «в немедленном режиме»: render() рисует весь экран на каждой полосе, а анимации и переходы — просто
 // функции времени. Касания и логика — в tick(), его вызывает та же задача.
+#include "net_watch.h"
 #include "display_ui.h"
 
 #include <Preferences.h>
@@ -375,7 +376,7 @@ static const char* bleErrorText() {
     {"Connect failed", "не з’єдналася"}, {"Pairing failed (wrong PIN?)", "код не підійшов"},
     {"Camera refused the saved key", "камера не приймає ключ"}, {"Link lost, retrying", "зв’язок обірвався"},
     {"Camera service not found", "камера не відповідає"}, {"Control characteristic not found", "камера не відповідає"},
-    {"Pairing cleared", "сполучення скинуто"}};
+    {"Pairing cleared", "сполучення скинуто"}, {"Camera sends no data, reconnecting", "дані не йдуть, з’єднуюсь знову"}};
   for (auto& t : T) if (!strcmp(g_cam.lastError, t[0])) return t[1];
   return g_cam.lastError;
 }
@@ -608,7 +609,7 @@ static void drawSettings(Canvas& cv, uint32_t now) {
 }
 
 static String hms(uint32_t s) { char b[16]; snprintf(b, sizeof(b), "%02u:%02u:%02u", (unsigned)(s / 3600), (unsigned)((s / 60) % 60), (unsigned)(s % 60)); return b; }
-static String fzLine() {                                             // «3.0.0 · фокус і зум · 12,1 В»
+static String fzLine() {                                             // «3.1.0 · фокус і зум · реверс: зум · 12,1 В»
   if (!s_fzNow) return TX("не знайдено", "not found");
   const fz::State& f = fz::state();
   char b[80], v[16] = "";
@@ -616,6 +617,8 @@ static String fzLine() {                                             // «3.0.0 
   else if (f.st.at && s_fzNow != 4) snprintf(v, sizeof v, "fw%d · ", f.st.b[8]);
   snprintf(b, sizeof b, "%s%s", v, fzMode(s_fzNow));
   String s = b;
+  if (s_fzNow != 4 && f.info.got && (f.info.inv[0] || f.info.inv[1]))
+    s += f.info.inv[0] && f.info.inv[1] ? TX(" · реверс: фокус і зум", " · reversed: focus and zoom") : f.info.inv[0] ? TX(" · реверс: зум", " · reversed: zoom") : TX(" · реверс: фокус", " · reversed: focus");
   if (s_fzNow != 4 && f.st.at) s += (f.st.b[2] & 64) ? String(" · ") + String(f.st.b[7] / 10.0f, 1) + TX(" В", " V") : String(TX(" · немає 12 В", " · no 12 V"));
   return s;
 }
@@ -1044,7 +1047,7 @@ static void onPress(uint16_t id) {
     case B_S_LANG: S.lang ^= 1; saveSettings(); break;
     case B_I_NAME: entryStart(Entry::Name, Page::Info); break;
     case B_I_FORGET: confirmAsk(TX("Забути сполучення з камерою?", "Forget the camera pairing?"), [] { cameraForgetPairing(); uiShowMessage(TX("Сполучення скинуто", "Pairing cleared")); }); break;
-    case B_I_REBOOT: confirmAsk(TX("Перезавантажити міст?", "Reboot the bridge?"), [] { ESP.restart(); }); break;
+    case B_I_REBOOT: confirmAsk(TX("Перезавантажити міст?", "Reboot the bridge?"), [] { bridgeRestart(Why::User, "from the menu"); }); break;
     case B_W_NETS: startScan(); go(Page::WifiList, 1); break;
     case B_W_FORGET: if (wifiSavedSsid().length()) confirmAsk(TX("Забути збережену мережу?", "Forget the saved network?"), [] { wifiForget(); }); break;
     case B_N_UP: s_listTarget = max(0.0f, (s_listTarget >= 0 ? s_listTarget : s_listScroll) - 4 * NL_P); break;

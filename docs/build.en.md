@@ -158,7 +158,7 @@ They need no real bridge or camera.
 | Command | What it tests |
 |---|---|
 | `clients/build.sh test` | camera packets, all parameters and translations, remembered values, the queue of commands, iris, head movement |
-| `tools/hosttest/run.sh` | the web server of the bridge and the app's channel, built on the computer |
+| `tools/hosttest/run.sh` | the web server of the bridge, the app's channel and the Bluetooth link with the camera, built on the computer; the camera is a model that falls silent, disappears and drops the link (`ble`, random runs with `MANY=2000`) |
 | `focus-zoom-module/firmware/sim/boot_all.sh` | the FZ-1 loader: updates by radio and over USB, power cuts, lost packets |
 | `focus-zoom-module/firmware/sim/run_app.sh "<scenario>" …` | the FZ-1 program: movement, limits, smoothness, menu, radio together with the head |
 | `tools/flash-wizard/test/all.sh <file>` | the wizard with simulators of both boards: writing, broken connections, a wrong board |
@@ -191,7 +191,7 @@ The commands are run in `clients/app/desktop`. No window opens, except with `win
 | `./gradlew shot -Phost=127.0.0.1:8788 -Pout=<folder>` | pictures of all screens; `-Plang=en`, `-Ponly=shoot` |
 | `./gradlew window` | the app with its own separate settings |
 | `./gradlew ptzSim` | commands of a PTZ controller: VISCA, ONVIF, Pelco-D, NDI; needs the simulator on port 8799 |
-| `./gradlew updSim`, `lensSim`, `progSim`, `presetSim`, `paramSim` | updates of the bridge and the box, zoom and focus together with the head, head programs, presets, camera parameters; the same simulator, the port is `-Phost=` |
+| `./gradlew updSim`, `bootSim`, `lensSim`, `progSim`, `presetSim`, `paramSim` | updates of the bridge and the box, a restart of the bridge while the app is running, zoom and focus together with the head, head programs, presets, camera parameters; the same simulator, the port is `-Phost=` |
 | `./gradlew afSim`, `afChain`, `roiSim` | autofocus by the picture on a model lens |
 | `./gradlew followSim`, `sightSim`, `followChain` | tracking with the head |
 | `./gradlew helperSim` | the capture helper: NDI, noise reduction, RTSP |

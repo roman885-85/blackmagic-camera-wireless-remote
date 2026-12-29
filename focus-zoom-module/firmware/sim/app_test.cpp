@@ -12,6 +12,7 @@ static u8 crc8(const u8* d, int n) { u8 c = 0xFF; while (n--) { c ^= *d++; for (
 struct Ax { int32_t lo = 0, hi = 40000; int vmax = 500, cal = 1, inv = 0, cs = 3, csh = 1, sm = 0; };
 struct Set { int knob = 1, accel = 1500, ch = 82, rate = 0, flip = 0, encInv = 0, clean = 1, lock = 0, lang = 0, mode = 0, r3 = -1; int32_t pos[2] = {20000, 20000}; Ax ax[2]; };
 static void le(u8* p, uint32_t v, int n) { while (n--) { *p++ = (u8)v; v >>= 8; } }
+static std::string imgVer() { char b[21] = ""; if (FILE* f = fopen("build/FZ1.fz1", "rb")) { (void)!fread(b, 1, 21, f); fclose(f); } return std::string(b + 12, strnlen(b + 12, 9)); }   // версія з заголовка образу
 static void put(const Set& s, int slot = 0, int seq = 1) {
   u8 c[64] = {0}; le(c, 0xF21A, 2); c[2] = 1; c[3] = (u8)s.knob;
   for (int i = 0; i < 2; i++) { u8* a = c + 4 + 16 * i; le(a, s.ax[i].lo, 4); le(a + 4, s.ax[i].hi, 4); le(a + 8, s.ax[i].vmax, 2); a[10] = (u8)s.ax[i].cal; a[11] = (u8)s.ax[i].inv; a[12] = (u8)s.ax[i].cs; a[13] = (u8)s.ax[i].csh; a[14] = (u8)s.ax[i].sm; }
@@ -31,7 +32,7 @@ static std::string cmd(const std::string& s, double wait = 30) {   // рядок
 }
 static bool has(const std::string& s, const char* p) { return s.find(p) != std::string::npos; }
 static void start(const Set& s, double ms = 700) { put(s); W->on(); W->ms(ms); W->steps[0] = s.pos[0]; W->steps[1] = s.pos[1]; }
-enum { A_SIZE = 140, A_LOCAL = 124, A_MODE = 135, A_MOVING = 139, A_P = 0, A_READY = 137, A_REF = 24, A_TS = 128, A_V = 4, A_WANT = 8 };
+enum { A_SIZE = 141, A_LOCAL = 124, A_MODE = 135, A_MOVING = 139, A_P = 0, A_READY = 137, A_REF = 24, A_TS = 128, A_V = 4, A_WANT = 8 };
 static int32_t axv(int ax, int off, int n) { return ram(sym("_ZL4s_ax") + A_SIZE * ax + off, n); }
 static bool still(int ax) { return !axv(ax, A_MODE, 1) && !axv(ax, A_MOVING, 1); }
 static u64 s_irq = 0;
@@ -187,11 +188,11 @@ static void t_old(int seed) {
 // Налаштування з програми: діють одразу, пам'ятаються після вимкнення.
 static void t_keep(int seed) {
   Set s; s.ax[0].sm = s.ax[1].sm = 4; if (seed & 4) { s.ch = 10; s.rate = 2; }
-  put(s); W->air.loss = seed % 3 * 0.15; W->air.seed = seed + 1; bridgeBoot(); W->on(); bridge(W->air.loss > .2 ? 7000 : 3000); CHECK(fz::state().info.got, "опис блока отримано"); CHECK(!strcmp(fz::state().info.ver, "3.0.0"), "версія %s", fz::state().info.ver);
-  uint16_t want[fz::K_COUNT] = {0, (uint16_t)(rand() % 11), (uint16_t)(rand() % 11), (uint16_t)(100 + rand() % 29 * 50), (uint16_t)(100 + rand() % 29 * 50), (uint16_t)(200 + rand() % 49 * 100), (uint16_t)(seed & 1)};
-  u8 was[64]; memcpy(was, saved(), 64); const bool run = seed & 2; if (run) { fz::speed(0, 0.3f); bridge(500); }
+  put(s); W->air.loss = seed % 3 * 0.15; W->air.seed = seed + 1; bridgeBoot(); W->on(); bridge(W->air.loss > .2 ? 7000 : 3000); CHECK(fz::state().info.got, "опис блока отримано"); CHECK(imgVer() == fz::state().info.ver, "версія %s, в образі %s", fz::state().info.ver, imgVer().c_str());
+  uint16_t want[fz::K_COUNT] = {0, (uint16_t)(rand() % 11), (uint16_t)(rand() % 11), (uint16_t)(100 + rand() % 29 * 50), (uint16_t)(100 + rand() % 29 * 50), (uint16_t)(200 + rand() % 49 * 100), (uint16_t)(seed & 1), (uint16_t)(rand() & 1), (uint16_t)(rand() & 1)};
+  u8 was[64]; memcpy(was, saved(), 64); const bool run = seed & 2; if (run) { want[fz::K_INV_Z] = want[fz::K_INV_F] = 0; fz::speed(0, 0.3f); bridge(500); }   // реверс на ходу — сценарій inv
   for (int k = 1; k < fz::K_COUNT; k++) { const char* e = fz::set((uint8_t)k, want[k]); CHECK(!*e, "ключ %d: %s", k, e); bridge(rand() % 60); }
-  auto look = [&](const char* w) { const auto& i = fz::state().info; const uint16_t g[] = {i.mode, i.sm[0], i.sm[1], i.vmax[0], i.vmax[1], i.accel, i.lang}; for (int k = 0; k < fz::K_COUNT; k++) CHECK(g[k] == want[k], "%s: ключ %d = %d, треба %d", w, k, g[k], want[k]); };
+  auto look = [&](const char* w) { const auto& i = fz::state().info; const uint16_t g[] = {i.mode, i.sm[0], i.sm[1], i.vmax[0], i.vmax[1], i.accel, i.lang, i.inv[0], i.inv[1]}; for (int k = 0; k < fz::K_COUNT; k++) CHECK(g[k] == want[k], "%s: ключ %d = %d, треба %d", w, k, g[k], want[k]); };
   bridge(900); look("одразу"); if (run) { const u8* c = saved(); CHECK(c && !memcmp(c + 12, was + 12, 7) && !memcmp(c + 28, was + 28, 7) && !memcmp(c + 36, was + 36, 2) && c[60] == was[60], "поки їде — у пам'ять не пише"); fz::speed(0, 0); bridge(5000); }
   want[0] = (uint16_t)(seed % 3); fz::set(fz::K_MODE, want[0]); bridge(1000); look("режим"); bridge(1500); const int32_t p[2] = {cnt(0), cnt(1)}; W->vin = 0; bridge(25); W->off(); W->vin = 12; bridge(4500); CHECK(!fz::state().present, "вимкнули — міст помітив");
   g_notes.clear(); const u64 t = W->T; W->on(); bridge(W->air.loss > .2 ? 6500 : 3000); CHECK(fz::usable(), "увімкнули — знову на зв'язку"); if (!g_notes.empty()) CHECK((g_notes[0].first - t) / MS < (W->air.loss > .2 ? 6000 : 2300), "через %.0f мс: %s", (g_notes[0].first - t) / (double)MS, g_notes[0].second.c_str()); if (V) for (auto& n : g_notes) printf("  · %s\n", n.second.c_str());
@@ -220,6 +221,74 @@ static void t_v2(int) {
   cmd(pk({0xB3, 30, 2, 1})); const double t = waitStop(0, 1500); CHECK(t < 480, "STOP лише зуму: %.0f мс", t);
   waitStop(1, 3000); for (int ax = 0; ax < 2; ax++) { const int p = ax ? 2500 : 7500; cmd(pk({0xB3, 40 + ax, 3, ax, p & 255, p >> 8, 80})); W->ms(300); waitStop(ax, 20000); CHECK(labs(cnt(ax) - (-10000 + 50000L * p / 10000)) <= 1, "GOTO осі %d: %d", ax, cnt(ax)); }
   a[0] = W->steps[0]; cmd(pk({0xB3, 50, 1, 50, 0, 1, 7})); cmd("r2 B3 33 01 32 00 01 00"); W->ms(300); CHECK(W->steps[0] == a[0], "пакет не тієї довжини чи з хибною сумою не рухає"); same("v2");
+}
+// Реверс мотора. Кільце (W->steps) від самої зміни не рушає ніколи; лік з реверсом — дзеркальний навколо середини меж, тож
+// межі — на тих самих краях кільця; на ходу вісь спершу м'яко стає, друга їде далі.
+static int invNow(int ax) { return W->mcu.d[sym("cfg") + 4 + 16 * ax + 11]; }
+// tol: STEP міг лишитися високим, коли зникло живлення, — імітатор рахує цей фронт кроком (драйвер крокує за обома фронтами)
+static void face(const char* w, const Set& s, int tol = 0) {
+  for (int i = 0; i < 2; i++) { const long sum = s.ax[i].cal ? (long)s.ax[i].lo + s.ax[i].hi : 0, need = invNow(i) ? sum - W->steps[i] : W->steps[i]; CHECK(std::labs(cnt(i) - need) <= tol, "%s: вісь %d — лiчильник %d, кiльце %ld, реверс %d", w, i, cnt(i), W->steps[i], invNow(i)); }
+}
+static std::string inv(int ax, int on, double wait = 30) { return cmd(std::string(ax ? "set 8 " : "set 9 ") + (on ? "1" : "0"), wait); }
+static void t_inv(int seed) {
+  Set s; s.accel = 5000; for (int i = 0; i < 2; i++) { s.ax[i].lo = -2000; s.ax[i].hi = 10000; s.ax[i].vmax = 1500; s.ax[i].sm = 1; } s.pos[0] = 1000; s.pos[1] = 8000;
+  const char* JOG[2] = {"z ", "f "}; const char* G[2] = {"gz ", "gf "}; auto go = [&](int ax, int p) { cmd(G[ax] + std::to_string(p)); waitStop(ax); };
+  if (seed == 1) {                                 // стоїть, межі є
+    start(s, 2200);
+    for (int ax = 0; ax < 2; ax++) { const long q = W->steps[ax], o = W->steps[!ax]; CHECK(has(inv(ax, 1), "ok"), "пункт прийнято"); W->ms(50); CHECK(W->steps[ax] == q && W->steps[!ax] == o, "кiльця не рушили"); CHECK(invNow(ax) == 1 && still(ax), "реверс увiмкнено"); face("увiмкнули", s);
+      go(ax, 10000); CHECK(W->steps[ax] == -2000, "100 %% — де був 0 %%: %ld", W->steps[ax]); go(ax, 0); CHECK(W->steps[ax] == 10000, "0 %% — де було 100 %%: %ld", W->steps[ax]);
+      cmd(std::string(JOG[ax]) + "50"); W->ms(400); CHECK(W->steps[ax] < 9900, "«+» крутить навпаки: %ld", W->steps[ax]); cmd(std::string(JOG[ax]) + "0"); waitStop(ax); face("поїздили", s);
+      cmd(std::string(JOG[ax]) + "100"); W->ms(3500); CHECK(W->steps[ax] == -2000, "межа тримає: %ld", W->steps[ax]); cmd(std::string(JOG[ax]) + "0"); waitStop(ax);
+      inv(ax, 0); W->ms(50); CHECK(W->steps[ax] == -2000, "вимкнули — стоїть"); face("вимкнули", s); go(ax, 10000); CHECK(W->steps[ax] == 10000, "100 %% — на своєму мiсцi: %ld", W->steps[ax]); }
+    W->ms(1500); const u8* c = saved(); CHECK(c && c[4 + 11] == 0 && c[20 + 11] == 0, "записано"); CHECK(W->minDirSetup > 1 * US, "DIR перед STEP %.1f мкс", W->minDirSetup / (double)US); return;
+  }
+  if (seed == 2 || seed == 3) {                    // на ходу: ця м'яко стає, друга їде рівно
+    const int a = seed & 1, b = !a; s.ax[b].lo = -400000; s.ax[b].hi = 400000; s.ax[a].sm = 6; start(s, 2200); cmd(std::string(JOG[b]) + "40"); cmd(std::string(JOG[a]) + (a ? "-70" : "70")); W->ms(900);
+    const long dir = a ? -1 : 1; W->stepLog[a].clear(); W->stepLog[b].clear(); W->logSteps = true; const long q = W->steps[a]; W->mcu.uartSend(a ? "set 8 1\n" : "set 9 1\n", W->mcu.t); W->ms(8); const double t = waitStop(a, 3000);
+    CHECK(t < 480, "стала за %.0f мс", t); CHECK((W->steps[a] - q) * dir > 0, "докотилася у той самий бiк: %ld", W->steps[a] - q); bool back = false; for (auto& e : W->stepLog[a]) back |= e.second != dir; CHECK(!back, "жодного кроку назад"); W->ms(50); CHECK(invNow(a) == 1, "реверс дiє"); face("на ходу", s);
+    const long r = W->steps[a]; W->ms(700); CHECK(W->steps[a] == r, "далi стоїть"); cmd(std::string(JOG[a]) + (a ? "-70" : "70")); W->ms(500); CHECK((W->steps[a] - r) * dir < 0, "та сама команда — у зворотний бiк: %ld", W->steps[a] - r); W->logSteps = false;
+    auto& l = W->stepLog[b]; double mn = 1e9, mx = 0; for (size_t i = 2; i < l.size(); i++) { const double d = (l[i].first - l[i - 1].first) / (double)US; mn = std::min(mn, d); mx = std::max(mx, d); } CHECK(l.size() > 4000 && mx - mn < 60 + mn * 0.05, "друга вiсь iшла рiвно: крокiв %zu, промiжки %.0f…%.0f мкс", l.size(), mn, mx);
+    cmd("x"); waitStop(0); waitStop(1); face("кiнець", s); return;
+  }
+  if (seed == 4) {                                 // меж немає
+    for (int i = 0; i < 2; i++) { s.ax[i].cal = 0; s.ax[i].lo = s.ax[i].hi = 0; } start(s, 2200);
+    for (int ax = 0; ax < 2; ax++) { inv(ax, 1); W->ms(30); face("без меж", s); const long q = W->steps[ax]; cmd(std::string(JOG[ax]) + "50"); W->ms(400); CHECK(W->steps[ax] < q, "крутить навпаки"); cmd("x"); waitStop(ax); face("без меж, поїхали", s); }
+    CHECK(has(cmd("?"), "p10k=-1") || has(cmd("?"), "p10k=65535"), "вiдсоткiв немає"); return;
+  }
+  if (seed == 5 || seed == 6) {                    // реверс змінили (з мосту), поки на блоці задають межі
+    W->encoder = encNow; if (seed == 6) { s.ax[1].cal = 0; s.ax[1].lo = s.ax[1].hi = 0; } start(s, 2200); const long sum = s.ax[1].cal ? 8000 : 0;
+    key('o'); key('o'); knob(-6, 60); W->ms(900); const long p1 = W->steps[1]; key('o'); knob(3, 60); inv(1, 1, 5); W->ms(700); knob(-4, 60); W->ms(900); face("посеред меж", s); knob(-20, 60); W->ms(1800); const long p2 = W->steps[1]; CHECK(p2 > p1 + 200, "другий край %ld, перший %ld", p2, p1); key('o'); W->ms(1500);
+    const u8* c = saved(); int32_t e[2]; memcpy(e, c + 20, 8); CHECK(c[20 + 10] == 1 && c[20 + 11] == 1 && e[0] == sum - p2 && e[1] == sum - p1, "межi %d…%d, треба %ld…%ld", e[0], e[1], sum - p2, sum - p1);
+    key('b'); W->ms(200); go(1, 0); CHECK(W->steps[1] == p2, "0 %% — другий край: %ld", W->steps[1]); go(1, 10000); CHECK(W->steps[1] == p1, "100 %% — перший: %ld", W->steps[1]); return;
+  }
+  if (seed == 7 || seed == 8) {                    // меню: ручка міняє, НАЗАД повертає; міст бачить зміну
+    W->encoder = encNow; put(s); bridgeBoot(); W->on(); bridge(3600); W->steps[0] = 1000; W->steps[1] = 8000; const int ax = seed & 1, it = ax ? 8 : 9; CHECK(fz::state().info.got && fz::state().info.canInv && !fz::state().info.inv[ax], "блок умiє реверс, вимкнено");
+    key('o'); bridge(150); for (int i = 0; i < it; i++) { knob(1, 40); bridge(60); } key('o'); bridge(100); knob(1, 60); bridge(200); CHECK(invNow(ax) == 1, "ручка ввiмкнула"); face("у меню", s); key('b'); bridge(150); CHECK(invNow(ax) == 0, "НАЗАД — як було"); face("назад", s);
+    key('o'); bridge(100); knob(1, 60); key('o'); bridge(2600); CHECK(invNow(ax) == 1, "ОК — лишилося"); CHECK(fz::state().info.inv[ax] && !fz::state().info.inv[!ax], "мiст бачить: зум %d, фокус %d", fz::state().info.inv[0], fz::state().info.inv[1]); face("ОК", s);
+    char j[1200]; const int n = fz::json(j, sizeof j); CHECK(strstr(j, ax ? "\"reverse\":[false,true]" : "\"reverse\":[true,false]") != nullptr, "%s", j); CHECK(n < 1000, "опис блока — %d байтiв", n); key('b'); bridge(200);
+    // і скидання: реверсу немає, кільце стоїть
+    const long q = W->steps[ax]; key('o'); bridge(100); for (int i = 0; i < 21; i++) { knob(1, 40); bridge(40); } key('o'); bridge(200); key('o'); bridge(3000); CHECK(invNow(ax) == 0 && saved()[4 + 16 * ax + 10] == 0, "скинули — реверсу й меж немає"); CHECK(W->steps[ax] == q, "кiльце стоїть"); fz::speed(ax, 0.5f); bridge(500); CHECK(W->steps[ax] > q, "«+» знову вперед"); fz::stop(); bridge(700); return;
+  }
+  if (seed == 9 || seed == 10) {                   // міст веде кільце й не відпускає: стало, перевернулося, поїхало назад — швидко
+    const int ax = seed & 1; s.ax[ax].lo = -90000; s.ax[ax].hi = 90000; put(s); bridgeBoot(); W->on(); bridge(3200); W->steps[0] = 1000; W->steps[1] = 8000; fz::speed(ax, 0.6f); bridge(700); const long q = W->steps[ax];
+    CHECK(!*fz::set(ax ? fz::K_INV_F : fz::K_INV_Z, 1), "мiст прийняв"); const u64 t0 = W->T; long top = q; double turn = -1; while (W->T - t0 < 2500 * MS) { bridge(5); if (W->steps[ax] > top) top = W->steps[ax]; else if (turn < 0 && W->steps[ax] < top - 40) turn = (W->T - t0) / (double)MS; }
+    CHECK(turn > 0 && turn < 900, "повернула через %.0f мс (докотилася на %ld мкк)", turn, top - q); CHECK(W->steps[ax] < q, "їде назад: %ld", W->steps[ax] - q); CHECK(fz::state().info.inv[ax], "мiст знає"); fz::stop(); bridge(900); face("мiст", s);
+    CHECK(!*fz::set(ax ? fz::K_INV_F : fz::K_INV_Z, 0), "i назад"); bridge(1200); CHECK(!fz::state().info.inv[ax], "мiст знає: вимкнено"); face("мiст, вимкнули", s); return;
+  }
+  if (seed <= 14) {                                // живлення зникає одразу після зміни на ходу
+    const int ax = seed & 1; start(s, 2200); cmd(std::string(JOG[ax]) + (ax ? "-80" : "80")); W->ms(350); inv(ax, 1, 1); W->ms((seed - 11) * 35); W->vin = 0; W->ms(12); const long q = W->steps[ax]; W->ms(80); CHECK(W->steps[ax] == q, "стоїть");
+    const u8* c = saved(); int32_t p[2]; memcpy(p, c + 52, 8); CHECK(c[49] == 1 && c[4 + 16 * ax + 11] == 1 && p[ax] == 8000 - q, "записано: реверс %d, мiсце %d (треба %ld)", c[4 + 16 * ax + 11], p[ax], 8000 - q);
+    W->off(); W->ms(300); W->vin = 12; W->con.clear(); W->on(); W->ms(2200); face("пiсля ввiмкнення", s, 1); CHECK(has(cmd("?"), "trust=1"), "мiсцям можна вiрити"); go(ax, 0); CHECK(std::labs(W->steps[ax] - 10000) <= 1, "0 %% — де треба: %ld", W->steps[ax]); return;
+  }
+  if (seed <= 24) {                                // блок вимкнули зовсім (без запису) в довільну мить після зміни: або все старе, або все нове
+    start(s, 2200); const int ax = seed & 1; inv(ax, 1, 1); W->ms((seed - 15) * 131 % 1310); W->off(); W->ms(200); W->con.clear(); W->on(); W->ms(1200); face("обрив", s, 1); CHECK(has(cmd("?"), "trust=1"), "мiсцям можна вiрити"); return;
+  }
+  // довільні команди, ручка й зміни реверсу: кільце — між межами, лік сходиться щоразу, коли вісь стала
+  for (int i = 0; i < 2; i++) { s.ax[i].inv = rand() & 1; s.ax[i].sm = 1 + rand() % 7; s.ax[i].vmax = 600 + rand() % 19 * 50; } W->encoder = encNow; start(s, 2200); for (int i = 0; i < 2; i++) if (s.ax[i].inv) W->steps[i] = 8000 - s.pos[i]; face("початок", s); int n = 0;
+  long mn[2] = {99999, 99999}, mx[2] = {-99999, -99999}; W->tick = [&] { for (int i = 0; i < 2; i++) { mn[i] = std::min(mn[i], W->steps[i]); mx[i] = std::max(mx[i], W->steps[i]); } };
+  for (int k = 0; k < 34; k++) { const int ax = rand() & 1, w = rand() % 10; if (w < 4) { inv(ax, rand() & 1, 1); n++; } else if (w < 6) cmd(JOG[ax] + std::to_string(rand() % 201 - 100), 1); else if (w < 8) cmd(G[ax] + std::to_string(rand() % 10001), 1); else if (w < 9) cmd("x", 1); else knob(rand() % 9 - 4, 30); W->ms(rand() % 420);
+    if (k % 6 == 5) { cmd("x", 1); waitStop(0, 5000); waitStop(1, 5000); W->ms(20); face("довiльно", s); } }
+  W->tick = nullptr; for (int i = 0; i < 2; i++) CHECK(mn[i] >= -2000 && mx[i] <= 10000, "вiсь %d мiж межами: %ld…%ld", i, mn[i], mx[i]); if (V) printf("  змiн реверсу %d, повторiв команд %d\n", n, s_again);
 }
 // Оновлення з працюючої програми: осі їдуть — м'яко стають, місця й налаштування лишаються, нова програма запускається сама.
 // «доїхати за N секунд»: швидкість рахує програма (clients: FzCtl.partFor) — тут та сама формула, а час міряємо на прошивці
@@ -309,14 +378,70 @@ static void t_boot() {
   W->ms(2500); W->oled.text(stdout);
   printf("tmc: записів %ld, читань %ld, помилок %ld, зарано %ld, накладань %ld; стек до 0x%X, переривання вимкнені до %.1f мкс\n", W->drv.writes, W->drv.reads, W->drv.errors, W->drv.tooSoon, W->drv.talkOver, W->mcu.spMin, W->mcu.irqMaxOff / (double)US);
 }
+// Заставка — після кожного ввімкнення, а не лише після скидання: щойно ввімкнений екран перші десятки мілісекунд не відповідає
+// (29.12.2026, справжній блок: програма вирішувала «екрана немає» і через 2 с показувала одразу головний екран).
+static void t_splash(int seed) {
+  auto ring = [] { std::string s; for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) if (y < 8 || y > 55) s += W->oled.px(x, y) ? '1' : '0'; return s; };   // верх і низ зубчастого кільця: нерухомі
+  auto all = [] { std::string s; for (int y = 0; y < 64; y++) for (int x = 0; x < 128; x++) s += W->oled.px(x, y) ? '1' : '0'; return s; };
+  Set s; put(s); W->oled.wake = 0; W->on(); W->ms(1500); const std::string R = ring(), A = all();                        // як після скидання: екран уже живий
+  CHECK(std::count(R.begin(), R.end(), '1') > 150, "зразок заставки порожній: %d", (int)std::count(R.begin(), R.end(), '1')); W->ms(1500); const std::string M = all(); CHECK(M != A && ring() != R, "за 3 с ще не головний екран"); W->off(); W->ms(50);
+  for (int w : {1, 5, 20, 60, 100, 130, 250, 400, 700, 1200, 1600, 1750}) {
+    W->oled.wake = (u64)((w + rand() % 9) * MS); W->oled.wake = seed > 1 ? (u64)(rand() % 1750) * MS : W->oled.wake; W->on(); const u64 t0 = W->mcu.t; int seen = 0, first = -1, full = 0, mainAt = -1;
+    for (int k = 0; k < 500; k++) { W->ms(10); const std::string r = ring(); if (r == R) { seen++; if (first < 0) first = k * 10; if (all() == A) full++; } else if (seen && mainAt < 0) mainAt = k * 10; }
+    const int wk = (int)(W->oled.wake / MS); CHECK(seen >= 150, "екран ожив через %d мс: заставку видно %d мс", wk, seen * 10); CHECK(first >= 0 && first < wk + 230, "екран ожив через %d мс, заставка — через %d", wk, first); CHECK(full >= 40, "екран ожив через %d мс: остання картинка заставки — лише %d мс", wk, full * 10);
+    CHECK(mainAt > 0 && mainAt < first + 2100, "екран ожив через %d мс: головний екран — через %d", wk, mainAt); if (V) printf("ожив через %4d мс: заставка з %d мс, %d мс; головний — %d мс\n", wk, first, seen * 10, mainAt); (void)t0; W->off(); W->ms(30 + rand() % 400);
+  }
+  W->oled.wake = 2600 * MS; W->on(); W->ms(5200); CHECK(W->oled.on && ring() != R, "екран ожив аж через 2,6 с — головного немає"); W->off(); W->ms(50);                     // запізно для заставки — просто головний
+  W->oled.wake = 0; W->on(); W->ms(400); const std::string q = ring(); CHECK(q == R, "заставки немає"); key('e'); W->ms(260); CHECK(ring() != R, "клавіша не прибрала заставку"); W->off();
+}
+// Перевірка радіо (команда 10): точки на інших каналах, маячок Bluetooth з обох модулів — і потім усе як було: канал, регістри, пам'ять.
+static std::string regs(const Nrf& m, bool bridge) { std::string o((const char*)m.r, 7); o.append((const char*)m.r + 0x0C, 4); o.append((const char*)m.r + 0x11, 6); o.append((const char*)m.r + 0x1C, 2); o.append((const char*)m.a1, 5); if (bridge) { o.append((const char*)m.a0, 5); o.append((const char*)m.ta, 5); } return o; }
+static std::string kept() { const char* c = (const char*)saved(); return std::string(c, 49) + c[50] + c[60] + c[61]; }   // усе, крім положення, лічильника й CRC
+static bool airRun(double lim) { const u64 t0 = W->T; while (fz::airBusy() && W->T - t0 < lim * MS) bridge(10); return !fz::airBusy(); }
+static int bleIs(const Pkt& p) { if (p.esb || p.crc || p.aw != 4 || p.n != BEACON_LEN || p.rate || memcmp(p.addr, BEACON_ADDR, 4)) return -1; for (int i = 0; i < 6; i++) { u8 o[BEACON_LEN]; beaconMake(o, (u8)(i / 3), (u8)(i % 3)); if (p.ch == BEACON_CH[i % 3] && !memcmp(o, p.d, BEACON_LEN)) return i; } return -1; }
+static void t_air(int seed) {
+  const double loss = seed % 3 == 0 ? 0.25 : seed % 3 == 1 ? 0 : 0.1; const bool deaf = seed & 1; Set s; s.ax[0].sm = s.ax[1].sm = 1; s.ch = seed % 4 == 3 ? 10 : 82; s.rate = seed % 4 == 3 ? 2 : 0;
+  put(s); W->air.seed = seed + 5; bridgeBoot(); W->on(); bridge(4000); CHECK(fz::usable() && fz::state().info.canAir, "блок є й уміє перевірку");
+  if (seed % 4 == 3) { CHECK(!*fz::airStart((const fz::Point[]){{40, 0, 4, 4, 0, 0, 0, 0, 0, 0}}, 1, 20), "на каналі голови — теж"); CHECK(airRun(9000), "скінчилась"); }
+  bridge(300); const std::string u0 = regs(W->fz, false), b0 = regs(W->br, true), e0 = kept(); const u8 home = W->fz.r[5];
+  W->air.loss = loss; std::map<int, std::pair<int, int>> ans; int ble[6] = {0}, stray = 0, pw = -1;
+  auto spy = [&](const Pkt& p) { const int i = bleIs(p); if (i >= 0) { ble[i]++; pw = p.from->r[6]; } else if (!p.esb) stray++; if (p.ack && p.from == &W->fz) { ans[p.ch].first++; ans[p.ch].second = W->fz.r[6]; } return deaf && p.ch == 100; };
+  W->air.drop = spy;
+  const std::vector<fz::Point> P = {{5, 0, 4, 4, 0, 0, 0, 0, 0, 0}, {40, 2, 3, 3, 0, 0, 0, 0, 0, 0}, {100, 1, 2, 1, 0, 0, 0, 0, 0, 0}, {60, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {10, 2, 4, 4, 0, 0, 0, 0, 0, 0}, {125, 0, 4, 2, 0, 0, 0, 0, 0, 0}};
+  static const int RF[6] = {0x07, 0x26, 0x0A, 0x00, 0x27, 0x04}; const u64 t0 = W->T;
+  CHECK(!*fz::airStart(P.data(), (int)P.size(), 100), "почалась"); CHECK(!strcmp(fz::airStart(P.data(), 1, 100), "busy"), "друга — ні"); CHECK(airRun(30000), "перевірка скінчилась"); const double took = (W->T - t0) / (double)MS;
+  char js[3000]; fz::airJson(js, sizeof js); if (V) printf("  %.0f мс  %s\n", took, js); CHECK(!*fz::air.err, "без помилки (%s)", fz::air.err); CHECK(took < (deaf ? 12000 : 9000), "за %.0f мс", took);
+  for (size_t i = 0; i < P.size(); i++) { const fz::Point& q = fz::air.p[i]; const double k = q.sent ? (double)q.ok / q.sent : 0, w = (1 - loss) * (1 - loss);
+    if (deaf && q.ch == 100) { CHECK(q.tuned && q.sent == 40 && !q.ok, "глухий канал: %d з %d", q.ok, q.sent); continue; }
+    CHECK(q.tuned && q.sent == 100, "точка %d: перейшов, %d пакетів", (int)i, q.sent); if (loss == 0) CHECK(q.ok == 100, "точка %d: %d зі 100", (int)i, q.ok); else CHECK(fabs(k - w) < 0.2, "точка %d: %.2f, має бути ≈ %.2f", (int)i, k, w);
+    if (loss > 0) CHECK(q.half + q.mute > 0 && q.half + q.mute <= q.sent - q.ok, "точка %d: не дійшло підтвердження %d, не чув блок %d", (int)i, q.half, q.mute);
+    CHECK(ans[q.ch].first >= q.ok && ans[q.ch].second == RF[i], "точка %d: відповідав там (%d), RF_SETUP %02X", (int)i, ans[q.ch].first, ans[q.ch].second); }
+  auto calmAgain = [&](const char* w) { W->air.loss = 0; bridge(600); CHECK(fz::usable() && W->fz.r[5] == home, "%s: блок удома, канал %d", w, W->fz.r[5]); CHECK(regs(W->fz, false) == u0, "%s: регістри блока ті самі", w); CHECK(regs(W->br, true) == b0, "%s: регістри моста ті самі", w);
+    CHECK(kept() == e0, "%s: налаштування в пам'яті блока ті самі", w); CHECK(!stray, "%s: чужих пакетів %d", w, stray); W->air.loss = loss; };
+  calmAgain("після точок");
+  for (int who = 0; who < 2; who++) for (int p = 0; p < 5; p += 1 + (seed + who) % 2) {
+    memset(ble, 0, sizeof ble); const u64 t = W->T; CHECK(!*fz::airBeacon(who, (u8)p, 6), "маячок почався"); CHECK(airRun(4000), "маячок скінчився"); const double ms = (W->T - t) / (double)MS;
+    if (V) printf("  маячок %s, потужність %d: %d %d %d за %.0f мс\n", who ? "блока" : "моста", p, ble[who * 3], ble[who * 3 + 1], ble[who * 3 + 2], ms);
+    for (int i = 0; i < 6; i++) CHECK(i / 3 == who ? ble[i] >= 60 : !ble[i], "маячок %d, канал %d: %d", who, i % 3, ble[i]); CHECK(pw == (p > 3 ? 7 : p << 1), "потужність %d: RF_SETUP %02X", p, pw); CHECK(ms < 1200, "за %.0f мс", ms);
+  }
+  calmAgain("після маячків");
+  // рух посеред перевірки важливіший: перевірка кидає все, блок вертається й їде
+  W->air.loss = 0; for (int k = 0; k < 4; k++) { CHECK(!*fz::airStart(P.data(), 2, 200), "почалась"); bridge(60 + rand() % 900); CHECK(fz::airBusy(), "іде"); fz::speed(k & 1, 0.4f); const u64 t = W->T; bridge(30); CHECK(!fz::airBusy(), "рух її спинив"); while (still(k & 1) && W->T - t < 3000 * MS) bridge(5);
+    const double ms = (W->T - t) / (double)MS; if (V) printf("  поїхав через %.0f мс\n", ms); CHECK(ms < 250, "мотор поїхав через %.0f мс", ms); CHECK(*fz::airStart(P.data(), 2, 200), "під час руху — не починає"); fz::speed(k & 1, 0); bridge(900); CHECK(still(0) && still(1), "став"); }
+  CHECK(!*fz::airBeacon(false, 4, 20), "маячок"); bridge(300); fz::speed(1, 0.4f); { const u64 t = W->T; while (still(1) && W->T - t < 3000 * MS) bridge(5); CHECK(W->T - t < 150 * MS, "маячок моста перебито: %.0f мс", (W->T - t) / (double)MS); } fz::speed(1, 0); bridge(900);
+  // міст перезапустили посеред перевірки або голова рушила: блок вертається сам
+  CHECK(!*fz::airStart(P.data(), 3, 400), "почалась"); bridge(900); W->air.drop = spy; bridgeBoot(); { const u64 t = W->T; while (!fz::usable() && W->T - t < 8000 * MS) bridge(10); CHECK(W->T - t < 4500 * MS, "після перезапуску моста блок знайдено через %.0f мс", (W->T - t) / (double)MS); }
+  bridge(1500); CHECK(!*fz::airStart(P.data(), 3, 400), "почалась"); bridge(900); g_head = true; bridge(40); CHECK(!fz::airBusy(), "голова рушила — перевірка скінчилась"); bridge(2300); g_head = false; bridge(500); stray = 0; calmAgain("наприкінці");
+  W->air.drop = nullptr;
+}
 int main(int n, char** a) {
   if (n < 2) return 2;
   const std::string sc = a[1]; const int seed = n > 2 ? atoi(a[2]) : 1; for (int i = 2; i < n; i++) if (!strcmp(a[i], "v")) V = true;
   srand(seed); static World w; W = &w; loadSym(); w.mcu.loadHex("build/FZ1.hex");
   if (sc == "dbg1") { Set s; start(s, 800); printf("%s", cmd("r1 B2 01 64 05 D2").c_str()); for (int i = 0; i < 12; i++) { W->ms(50); printf("%d: mode %d moving %d p %.1f v %d ref %.1f кроки %ld\n", i, axv(0, A_MODE, 1), axv(0, A_MOVING, 1), axv(0, A_P, 4) / 256.0, axv(0, A_V, 4), axv(0, A_REF, 4) / 256.0, W->steps[0]); if (i == 3) printf("%s", cmd("r1 B2 00 00 06 B4").c_str()); } return 0; }
   if (sc == "edges") { Set s; put(s); W->on(); u64 p0 = 0; W->tick = [&] { for (; p0 < W->drv.e.size() && p0 < 40; p0++) printf("%.2f %d\n", W->drv.e[p0].first / (double)US, (int)W->drv.e[p0].second); }; W->ms(400); return 0; }
-  if (sc == "boot") t_boot(); else if (sc == "goto") t_goto(seed); else if (sc == "time") t_time(seed); else if (sc == "ramp") t_ramp(seed); else if (sc == "fine") t_fine(seed); else if (sc == "limits") t_limits(seed);
-  else if (sc == "both") t_both(seed); else if (sc == "keep") t_keep(seed); else if (sc == "old") t_old(seed); else if (sc == "ui") t_ui(seed); else if (sc == "doc") t_doc(seed); else if (sc == "mode") t_mode(seed); else if (sc == "v2") t_v2(seed); else if (sc == "upd") t_upd(seed); else if (sc == "lack") t_lack(seed); else if (sc == "knob") t_knob(); else if (sc == "safe") t_safe(); else if (sc == "fuzz") t_fuzz(seed); else { puts("немає сценарію"); return 2; }
+  if (sc == "boot") t_boot(); else if (sc == "air") t_air(seed); else if (sc == "splash") t_splash(seed); else if (sc == "goto") t_goto(seed); else if (sc == "time") t_time(seed); else if (sc == "ramp") t_ramp(seed); else if (sc == "fine") t_fine(seed); else if (sc == "limits") t_limits(seed);
+  else if (sc == "both") t_both(seed); else if (sc == "keep") t_keep(seed); else if (sc == "old") t_old(seed); else if (sc == "ui") t_ui(seed); else if (sc == "doc") t_doc(seed); else if (sc == "mode") t_mode(seed); else if (sc == "v2") t_v2(seed); else if (sc == "upd") t_upd(seed); else if (sc == "lack") t_lack(seed); else if (sc == "inv") t_inv(seed); else if (sc == "knob") t_knob(); else if (sc == "safe") t_safe(); else if (sc == "fuzz") t_fuzz(seed); else { puts("немає сценарію"); return 2; }
   if (bad) { printf("✗ %s %d: %d\n", sc.c_str(), seed, bad); return 1; }
   if (V || seed <= 1) printf("✓ %s\n", sc.c_str());
   return 0;

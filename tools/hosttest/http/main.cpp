@@ -1,4 +1,5 @@
 #include "http_server.cpp"
+#include <thread>
 // Ті самі шляхи, що й справжні: коротка JSON, довга, рядок на межі пакета, картинка, 304, 204, 409, екран шматками, виключення
 static std::string big(size_t n) { std::string s(n, 'x'); for (size_t i = 0; i < n; i++) s[i] = 'a' + i % 26; return s; }
 static void cors() { http::sendHeader("Access-Control-Allow-Origin", "*"); http::sendHeader("Cache-Control", "no-store"); if (http::method() == http::OPTIONS) { http::sendHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS"); http::sendHeader("Access-Control-Allow-Headers", "Content-Type"); http::sendHeader("Access-Control-Allow-Private-Network", "true"); http::sendHeader("Access-Control-Max-Age", "600"); } }
@@ -12,7 +13,10 @@ int main(int argc, char** argv) {
   on("/boom", GET, [] { throw std::bad_alloc(); });
   on("/late", GET, [] { send(200, "text/plain", "part"); throw std::bad_alloc(); });
   on("/low", GET, [] { g_free = 3000; send(200, "text/plain", "ok"); });
-  on("/shot", GET, [] { cors(); beginChunks(200, "image/bmp"); for (int i = 0; i < 5; i++) sendChunk(e.data() + i * 1000, 1000); endChunks(); });
+  on("/shot", GET, [] { cors(); beginParts(200, "image/bmp", 5000); for (int i = 0; i < 5; i++) sendPart(e.data() + i * 1000, 1000); endParts(); });
+  // пам’ять закінчується посеред знімка (на третій частині) і через back мс повертається
+  on("/shotlow", GET, [] { static uint32_t back; back = atoi(arg("back").c_str()); beginParts(200, "image/bmp", 5000); for (int i = 0; i < 5; i++) {
+    if (i == 2) { g_free = 15000; std::thread([] { usleep(back * 1000); g_free = 50000; }).detach(); } sendPart(e.data() + i * 1000, 1000); } endParts(); });
   on("/none", GET, [] {});
   on("/break", GET, [] { g_breakAfter = atoi(arg("at").c_str()); send(200, "text/plain", (const uint8_t*)d.data(), d.size()); });
   onBody("/update", [](const uint8_t*, size_t, size_t done, size_t total, bool first, bool last) { if (last) fprintf(stderr, "[тіло] %zu із %zu\n", done, total); return true; }, [] { cors(); send(200, "application/json", "{\"ok\":true}"); });

@@ -15,7 +15,7 @@ JARS = os.environ.get("JARS", "/Applications/BMPCC Control.app/Contents/app"); R
 SHOTS = [(1440, 900, {"shoot-video-hf": "shoot", "shoot-video-vset": "video"}), (1280, 800, {"head-prog": "program", "help": "help"}), (1280, 1120, {"look": "look"}), (1280, 660, {"audio": "audio", "slate": "slate"}),
          (1280, 1500, {"device-fz": "fz", "device-lens": "lens"}), (1280, 1700, {"device-ptz-ptz": "ptz"}), (1280, 820, {"head": "head"}), (412, 900, {"shoot-video-split-hf-phone": "phone-shoot", "head-phone": "phone-head"})]
 LATE = [(1280, 1500, {"device-upd": "upd"})]                                           # окремо: у мості стоїть старіша прошивка — видно «Оновити»
-CUT = {"device": "upd:10,232,632,352|fz:639,78,632,392|lens:639,466,632,316", "device-ptz": {"uk": "ptz:639,780,632,462", "en": "ptz:639,780,632,492"}}      # картки: назва:x,y,ширина,висота
+CUT = {"device": "upd:10,232,632,352|fz:639,78,632,410|lens:639,484,632,316", "device-ptz": {"uk": "ptz:639,780,632,462", "en": "ptz:639,780,632,492"}}      # картки: назва:x,y,ширина,висота
 BASE = {"device-upd": "device", "device-fz": "device", "device-lens": "device", "device-ptz-ptz": "device-ptz"}                 # з якого знімка картка
 def cut(n, lang): c = CUT[n]; return c[lang] if isinstance(c, dict) else c
 def run(job):

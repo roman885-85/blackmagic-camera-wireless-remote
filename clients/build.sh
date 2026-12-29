@@ -29,6 +29,7 @@ do_test() {
   step "Тесты памяти заданных значений (веб)"
   node web/test/memo.test.mjs
   node web/test/send.test.mjs
+  node web/test/boot.test.mjs
   node web/test/iris.test.mjs
   node web/test/ptz.test.mjs
   node web/test/drive.test.mjs

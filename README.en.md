@@ -34,10 +34,10 @@ the camera and opens it to the whole network.
 
 | Part | What it is | Sources | Ready to use |
 |---|---|---|---|
-| **Bridge** | firmware for the ESP32-32E board with a 2.8″ screen | [`src/`](src) | [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.13) |
+| **Bridge** | firmware for the ESP32-32E board with a 2.8″ screen | [`src/`](src) | [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.19) |
 | **Bridge web page** | control from a browser, nothing to install | [`clients/web/`](clients/web) | already inside the bridge firmware |
-| **BMPCC Control** | app for Mac, Windows and Android: live video, focus by the picture, tracking, PTZ controller | [`clients/app/`](clients/app) | [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.13) |
-| **FZ-1** | motor drive for the focus and zoom rings: printed parts, board (perfboard or factory-made), firmware | [`focus-zoom-module/`](focus-zoom-module) | [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-29) |
+| **BMPCC Control** | app for Mac, Windows and Android: live video, focus by the picture, tracking, PTZ controller | [`clients/app/`](clients/app) | [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.19) |
+| **FZ-1** | motor drive for the focus and zoom rings: printed parts, board (perfboard or factory-made), firmware | [`focus-zoom-module/`](focus-zoom-module) | [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-29-v8.1) |
 | **Bridge case** | a printed case for the bridge board and the radio module: sits on the camera cage, the screen swivels | [`bridge-case/`](bridge-case) | in the bridge release |
 | **Storage case** | a printed case for the whole kit: three trays, latches, a lid with a handle | [`storage-case/`](storage-case) | in the FZ-1 release |
 | **Files for Bambu Lab** | ready projects for the X1 Carbon, printers like it and the A series: all parts of FZ-1, the bridge case and the storage case, and the printed fasteners, one spool per plate, no AMS needed. PETG and ABS, for the X1 Carbon also ASA and PLA | [`tools/bambu/`](tools/bambu) | [`Bambu-Lab-3mf/`](Bambu-Lab-3mf/README.en.md), [print files release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
@@ -51,7 +51,7 @@ Only the bridge is required. The app, the case, the head, FZ-1 and the controlle
 
 **1. Flash the bridge.** You need an ESP32-32E 2.8″ board (LCDwiki E32R28T) and a USB cable that carries data.
 
-- Download `flashing-wizard.html` from the [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.13) and open it in Chrome or Edge.
+- Download `flashing-wizard.html` from the [bridge release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.19) and open it in Chrome or Edge.
 - “BMPCC bridge” → “By USB cable” → “Choose the port” → “Write”. Details: [flashing](focus-zoom-module/FLASHING.md).
 
 **2. Connect the camera.** On the bridge screen: touch the four crosses, choose your Wi-Fi network (“MENU” → “Wi-Fi” → “Networks”). Turn Bluetooth on in the camera and type on the bridge the 6 digits
@@ -59,7 +59,7 @@ that the camera shows. Details: [bridge guide](docs/bridge/bridge.en.md).
 
 **3. Control it.** Open `http://bmpcc.local` in a browser: everything works already.
 
-**4. Install the app** if you need live video, focus by the picture, tracking or a PTZ controller: [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.13), then the
+**4. Install the app** if you need live video, focus by the picture, tracking or a PTZ controller: [app release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.19), then the
 [user guide](docs/app/app.en.md). It finds the bridge by itself.
 
 **5. Add a head or FZ-1.** An nRF24L01+ radio module is connected to the bridge: [eight wires](docs/bridge/bridge.en.md), section “Connecting the radio module”. One module serves both the head and FZ-1 at the same time. The board and the module fit into a [printed case](bridge-case).
@@ -107,12 +107,12 @@ the app show what they set last.
 | What | State | Note |
 |---|---|---|
 | ESP32-32E 2.8″ board (ILI9341V, XPT2046 touch) | ✅ | other ESP32 boards need changes in `src/config.h` and `platformio.ini` |
-| nRF24L01+ mini radio module (Si24R1 chip) | ✅ | 3.3 V supply, a 10–47 µF capacitor at the module |
+| nRF24L01+ mini radio module (Si24R1 chip) | ✅ | 3.3 V supply, a 10–47 µF capacitor at the module; the antenna must not be above the board or near metal |
 | Zifon YT1500Pro pan-tilt head | ✅ | remote control channel 00 |
 | Other pan-tilt heads | ❌ | a protocol can be added in `src/ptz_protocol.cpp` |
 | Fomako KC608 Pro controller | ✅ | VISCA over the network and the RTSP picture; ONVIF search is 🧪 |
 | Other VISCA, ONVIF, Pelco-D, NDI controllers | 🧪 | tested with test commands |
-| FZ-1 | ❔ | not assembled yet; the models and the joints are checked on a computer only; firmware 1 has started on a Nano board, firmware 3 only on a simulator |
+| FZ-1 | ❔ | not assembled yet; the models and the joints are checked on a computer only; firmware 3.1.2 runs on a Nano board with the screen and the radio module, the motors are not connected yet |
 | FZ-1 factory boards | ❔ | the schematic, the layout and the factory files are checked in KiCad; no board has been made yet |
 | Bridge case for the Tilta TA-T01-B cage | ❔ | not tried on the cage yet; the cage holes come from photographs, with an error of up to 0.5 mm |
 | Storage case | ❔ | checked on a model and in Bambu Studio; not printed yet |
@@ -121,18 +121,17 @@ the app show what they set last.
 
 | System | State | Note |
 |---|---|---|
-| macOS 11+, Intel | ✅ | DeckLink, a USB card, NDI into Wirecast; 2.2.12 is in use, the new 2.2.13 was tested with simulators |
+| macOS 11+, Intel | ✅ | DeckLink, a USB card, NDI into Wirecast; build 2.2.15 is in use; 2.2.19 differs only in the firmware inside |
 | macOS 11+, Apple Silicon | ❔ | the universal build is ready, it has never been started on such a Mac |
 | Windows 10, 11 (64-bit) | ❔ | the package is ready, this version has not been started on Windows yet; run `Перевірка відео — Video check.bat` first |
-| Android 8+ | ❔ | the early version 2.0 worked in an emulator with the real bridge; 2.2.13 has only been built |
+| Android 8+ | ❔ | the early version 2.0 worked in an emulator with the real bridge; 2.2.19 has only been built |
 | Bridge web page, Chrome | ✅ | other browsers are ❔ |
 
 ### Ready firmware
 
-- **Bridge 2.2.13 and FZ-1 firmware 3** are new, of 29 Dec 2026: updates from the app, the head, zoom and focus moving at the same time, speed and smoothness, a smooth menu on the bridge. They were tested only with simulators and have not been written to real boards yet.
+- **Bridge 2.2.19 and FZ-1 3.1.2** are the latest, of 29 Dec 2026. Both run in real boards: the bridge with the camera, the head and the controller, the box with its screen and radio module. The motion of the FZ-1 motors was tested only with a simulator.
 - **Update in this order:** the app, the bridge, FZ-1. A bridge older than 2.2.13 does not see a box with firmware 3. Firmware 3 is written over USB the first time, then by radio.
-- **Bridge 2.2.12** is in the [previous release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.12): its program was written to the real bridge on 25 Dec 2026, and the bridge works with it.
-- **FZ-1 firmware 1** has been written to a real Nano board; firmware 2 has only been checked on a computer.
+- Earlier versions are in the [older releases](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases). If new firmware fails, the bridge rejects it and goes back to the previous one by itself.
 
 ## How it works
 

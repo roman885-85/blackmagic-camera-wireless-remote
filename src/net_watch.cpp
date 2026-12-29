@@ -3,6 +3,7 @@
 #include <WiFi.h>
 #include <esp_attr.h>
 
+#include "camera_ble.h"
 #include "http_server.h"
 #include "mem.h"
 #include "ping/ping_sock.h"
@@ -15,12 +16,23 @@ static IPAddress s_gw;
 
 // Причина перезапуску сторожем: пам’ять RTC переживає ESP.restart(); після вмикання живлення там сміття, тому — повні
 // 32-бітні мітки. Інакше в /api/diag було лише «software restart», і причину доводилось вгадувати.
-static const uint32_t WHY_MEMORY = 0x4D454D21, WHY_NONET = 0x4E455421;
+static const uint32_t WHY[] = {0x4D454D21, 0x4E455421, 0x43414D21, 0x55535221, 0x55504421};
+static const char* const WHY_TXT[] = {"memory", "no network", "camera", "user", "update"};
 RTC_NOINIT_ATTR static uint32_t s_why;
 static uint32_t s_prevWhy = 0, s_memDrops = 0;
 static bool s_dropped = false;
 uint32_t netWatchMemDrops() { return s_memDrops; }
-const char* netWatchLastRestart() { return s_prevWhy == WHY_MEMORY ? "memory" : s_prevWhy == WHY_NONET ? "no network" : ""; }
+const char* netWatchLastRestart() {
+  for (int i = 0; i < 5; i++) if (s_prevWhy == WHY[i]) return WHY_TXT[i];
+  return "";
+}
+void bridgeRestart(Why why, const char* log) {
+  s_why = WHY[(int)why];
+  Serial.printf("[MAIN] restart: %s\n", log);
+  cameraBleStop();
+  delay(100);
+  ESP.restart();
+}
 
 void netWatchSawTraffic() { s_lastHttp = millis(); }
 static volatile uint32_t s_holdUntil = 0;
@@ -28,7 +40,9 @@ void netWatchHold(uint32_t ms) { s_holdUntil = millis() + ms; }
 uint32_t netWatchKicks() { return s_kicks; }
 uint32_t netWatchPingAgeS() { const int32_t d = (int32_t)(millis() - s_lastPingOk); return d > 0 ? d / 1000 : 0; }
 
-static void onPingOk(esp_ping_handle_t, void*) { s_lastPingOk = millis(); }
+static volatile uint32_t s_pingHit = 0;            // справжня відповідь (s_lastPingOk сторож пересуває й сам, поки мережі немає)
+static void onPingOk(esp_ping_handle_t, void*) { s_lastPingOk = s_pingHit = millis(); }
+uint32_t netWatchLastSeen() { const uint32_t p = s_pingHit, h = s_lastHttp; return (int32_t)(p - h) > 0 ? p : h; }
 
 // [fast] — «перепитати»: чотири швидкі пінги, перш ніж перепідключати Wi-Fi
 static void startPing(IPAddress gw, bool fast = false) {
@@ -63,7 +77,7 @@ void netWatchLoop() {
   // З 08.12.2026 спершу, через 1 с, закриваємо веб-з’єднання (не під час оновлення прошивки) — вони тримають найбільше.
   if (dramFree() < 4096) {
     if (!s_lowHeapSince) s_lowHeapSince = now;
-    else if (now - s_lowHeapSince > 5000) { s_why = WHY_MEMORY; Serial.println("[NET] heap exhausted — restart"); delay(100); ESP.restart(); }
+    else if (now - s_lowHeapSince > 5000) bridgeRestart(Why::Memory, "[NET] heap exhausted");
     else if (now - s_lowHeapSince > 1000 && !s_dropped && (int32_t)(s_holdUntil - now) <= 0) {
       s_dropped = true;
       s_memDrops++;
@@ -95,5 +109,5 @@ void netWatchLoop() {
     s_kicks++;
     wifiKick();                                   // через wifi_manager: свій повтор (RETRY_MS) не переб’є цю спробу
   }
-  if (quiet > 120000) { s_why = WHY_NONET; Serial.println("[NET] no network 2 min — restart"); delay(100); ESP.restart(); }
+  if (quiet > 120000) bridgeRestart(Why::NoNet, "[NET] no network 2 min");
 }

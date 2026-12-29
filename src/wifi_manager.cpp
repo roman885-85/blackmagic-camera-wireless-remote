@@ -1,11 +1,17 @@
+#include "net_watch.h"
 #include "wifi_manager.h"
+#include "wifi_roam.h"
 
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
 
+#include "camera_ble.h"
 #include "config.h"
+#include "fz.h"
 #include "json_util.h"
+#include "ptz.h"
+#include "version.h"
 
 #include <esp_wifi.h>
 
@@ -57,6 +63,26 @@ static volatile bool s_mdnsRestart = false;
 // Поэтому на время поиска попытки подключения приостанавливаются (s_scanPaused), потом возобновляются.
 static bool s_scanPaused = false;
 static uint32_t s_scanTouched = 0;     // когда последний раз просили результат поиска
+
+// ---- Завжди найсильніша точка (29.12.2026; рішення — wifi_roam.h). Найсильнішу з почутих модуль вибирає вже під час підключення
+// (WIFI_ALL_CHANNEL_SCAN нижче), але в першу секунду після ввімкнення на тому самому радіо Bluetooth шукає камеру, і потрібну
+// точку можна просто не почути: 24.12 — −75 дБм замість −52, 29.12 — −71 замість −47 (пінг 0,1–1,3 с, оновлення обірвалось). А далі міст
+// лишався на ній, доки не обірветься. Тепер перевіряє й потім: за 8 с після підключення та коли сигнал слабкий або просів. Є та сама
+// мережа на ≥ 8 дБ сильніша — переходить (1–2 с без мережі) і переконується, що роутер відповідає; ні — вертається назад.
+// Шукає і переходить лише в спокої: голова й об’єктив стоять 10 с, прошивку не передають, з’єднання з камерою не встановлюється.
+static Roam s_roam;
+enum class Step : uint8_t { Rest, Scan, Move, Prove, Back };
+static Step s_step = Step::Rest;
+static uint32_t s_stepAt = 0, s_calmSince = 0, s_hold = 0;
+static bool s_scanOurs = false, s_spoiled = false, s_wasUp = false, s_hadNet = false;
+static bool s_locked = false;          // підключені до точки за її адресою (перейшли самі), а не до будь-якої з цим ім’ям
+static RoamAp s_from, s_to;
+static struct { uint16_t checks, moves, fails; int16_t from, to; uint32_t at; uint8_t n; RoamAp ap[6]; } s_rl;   // для /api/wifi
+static const uint32_t CALM_MS = 10000, MOVE_MS = 9000;
+// Пошук, підключення й зміну мережі роблять три задачі (loop, веб, екран) — по одній. Рекурсивний: одне кличе друге.
+static SemaphoreHandle_t s_mx = nullptr;
+struct WLock { WLock() { if (s_mx) xSemaphoreTakeRecursive(s_mx, portMAX_DELAY); } ~WLock() { if (s_mx) xSemaphoreGiveRecursive(s_mx); } };
+static void roamReset() { s_step = Step::Rest; s_wasUp = false; }
 
 static void onWifiEvent(arduino_event_id_t event, arduino_event_info_t info) {
   switch (event) {
@@ -128,6 +154,8 @@ static void dropAp() {
 }
 
 static void staBegin() {
+  roamReset();
+  s_locked = false;
   s_scanPaused = false;
   if (!s_apUp) WiFi.mode(WIFI_STA);
   s_connectStart = millis();
@@ -140,6 +168,7 @@ static void staBegin() {
 }
 
 void wifiBegin() {
+  s_mx = xSemaphoreCreateRecursiveMutex();
   s_prefs.begin("wifi", false);
   s_ssid = s_prefs.getString("ssid", STA_SSID);
   s_pass = s_prefs.getString("pass", STA_PASSWORD);
@@ -154,6 +183,7 @@ void wifiBegin() {
 
   if (s_ssid.length()) {
     staBegin();
+    cameraHoldScan(2200);            // перший пошук точок (13 каналів, ≈2 с) — без пошуку камери: канали 7–13 припадали на нього, і точку на 10-му не чули
   } else {
     WiFi.setAutoReconnect(false);
     ensureAp();
@@ -173,11 +203,127 @@ static void scanResume() {
   }
 }
 
+// Ніхто не керує й нічого не передають — можна на секунду-другу лишити мережу
+static bool calmNow() { return !ptzBusy() && fz::idle() && !fz::updating() && !cameraLinking(); }
+static bool sameAp(const uint8_t* a, const uint8_t* b) { return a && b && !memcmp(a, b, 6); }
+static void join(const RoamAp& a, uint32_t now) {
+  s_lastBeginAt = now;
+  s_locked = true;
+  WiFi.begin(s_ssid.c_str(), s_pass.c_str(), a.ch, a.id);
+}
+static void rejoin(uint32_t now) {                 // до будь-якої точки своєї мережі: модуль сам вибере найсильнішу
+  s_lastBeginAt = now;
+  s_locked = false;
+  WiFi.disconnect(false, false);                   // лише STA; своя точка (якщо піднята) лишається
+  WiFi.begin(s_ssid.c_str(), s_pass.c_str());
+}
+
+static void roam(uint32_t now, bool connected) {
+  static uint32_t levelAt = 0;
+  const bool calm = calmNow();
+  switch (s_step) {
+    case Step::Rest: {
+      if (!connected) { s_wasUp = false; return; }
+      if (!s_wasUp) { s_wasUp = true; s_roam.joined(now); s_calmSince = now; }
+      if (now - levelAt >= 2000) { levelAt = now; s_roam.level(now, WiFi.RSSI()); }
+      if (s_apUp || s_scanPaused || otaTrial() || now - s_calmSince < CALM_MS || !s_roam.due(now)) return;
+      if ((int32_t)(g_httpBusyUntil - now) > 0) return;              // велика передача: сторінка, прошивка
+      const int n = WiFi.scanComplete();                             // чужий пошук (сторінка, екран): триває або результату ще не забрали
+      if (n == WIFI_SCAN_RUNNING) return;
+      if (n >= 0) { if (now - s_scanTouched < 8000) return; WiFi.scanDelete(); }
+      cameraHoldScan(4000);                                          // радіо спільне: поки Bluetooth шукає камеру, точку можна не почути
+      s_hold = g_httpBusyUntil;
+      static char name[33];
+      strlcpy(name, s_ssid.c_str(), sizeof(name));
+      if (WiFi.scanNetworks(true, false, false, 180, 0, name) == WIFI_SCAN_FAILED) { s_roam.later(now, 30000); return; }
+      s_scanOurs = true;
+      s_spoiled = false;
+      s_step = Step::Scan;
+      s_stepAt = now;
+      return;
+    }
+    case Step::Scan: {
+      const int n = WiFi.scanComplete();
+      const bool need = !calm || !connected || (int32_t)(g_httpBusyUntil - s_hold) > 0;   // мережа комусь потрібна: керують або почалася велика передача
+      if (n == WIFI_SCAN_RUNNING && now - s_stepAt < 8000) {
+        if (need && !s_spoiled) { s_spoiled = true; esp_wifi_scan_stop(); }
+        return;
+      }
+      s_step = Step::Rest;
+      if (n < 0 || s_spoiled || need) { if (n >= 0) WiFi.scanDelete(); s_roam.later(now, n < 0 && !s_spoiled ? 30000 : 5000); return; }
+      RoamAp ap[12];
+      int k = 0;
+      for (int i = 0; i < n && k < 12; i++) {                        // найсильніші — перші (модуль сортує сам)
+        if (!WiFi.BSSID(i) || WiFi.SSID(i) != s_ssid || (WiFi.encryptionType(i) == WIFI_AUTH_OPEN) != !s_pass.length()) continue;   // тезка без пароля — не наша
+        memcpy(ap[k].id, WiFi.BSSID(i), 6);
+        ap[k].rssi = (int16_t)WiFi.RSSI(i);
+        ap[k++].ch = (uint8_t)WiFi.channel(i);
+      }
+      WiFi.scanDelete();
+      s_rl.checks++;
+      s_rl.n = (uint8_t)min(k, 6);
+      memcpy(s_rl.ap, ap, sizeof(RoamAp) * s_rl.n);
+      const uint8_t* cur = WiFi.BSSID();
+      if (!cur) return;
+      memcpy(s_from.id, cur, 6);
+      s_from.rssi = (int16_t)WiFi.RSSI();
+      s_from.ch = (uint8_t)WiFi.channel();
+      const int i = s_roam.choose(ap, k, s_from.id, s_from.rssi, now);
+      if (i < 0) return;
+      s_to = ap[i];
+      for (int j = 0; j < k; j++) if (sameAp(ap[j].id, s_from.id)) s_from.rssi = ap[j].rssi;
+      s_hadNet = (int32_t)(now - netWatchLastSeen()) < 6000;
+      Serial.printf("[WiFi] stronger AP of the same network: %d dBm ch %u (now %d dBm ch %u) — moving\n", s_to.rssi, s_to.ch, s_from.rssi, s_from.ch);
+      s_rl.from = s_from.rssi;
+      s_rl.to = s_to.rssi;
+      s_rl.at = now;
+      join(s_to, now);
+      s_step = Step::Move;
+      s_stepAt = now;
+      return;
+    }
+    case Step::Move:
+      if (connected && sameAp(WiFi.BSSID(), s_to.id)) { s_step = Step::Prove; s_stepAt = now; return; }
+      if (now - s_stepAt < MOVE_MS) return;
+      break;
+    case Step::Prove:                                                // мережа за нею справді є? (пінг роутера чи дані від програм)
+      if (!connected) { roamReset(); return; }                       // зникла — далі звичайне підключення
+      if (!s_hadNet || (int32_t)(netWatchLastSeen() - s_stepAt) > 0) { s_rl.moves++; s_roam.worked(s_to.id); roamReset(); return; }
+      if (now - s_stepAt < MOVE_MS) return;
+      break;
+    case Step::Back:
+      if (connected) { roamReset(); return; }
+      if (now - s_stepAt < MOVE_MS) return;
+      roamReset();
+      rejoin(now);
+      return;
+  }
+  // Не пустила або за нею немає мережі — назад, звідки прийшли; цю точку 10 хв не пробувати
+  Serial.printf("[WiFi] that AP does not work (reason %u) — back\n", (unsigned)s_lastReason);
+  s_roam.refused(s_to.id, now);
+  s_rl.fails++;
+  join(s_from, now);
+  s_step = Step::Back;
+  s_stepAt = now;
+}
+
+void wifiRoamJson(String& s) {
+  WLock l;
+  char b[96];
+  snprintf(b, sizeof(b), "{\"checks\":%u,\"moves\":%u,\"fails\":%u,\"from\":%d,\"to\":%d,\"ago\":%ld,\"aps\":[", s_rl.checks, s_rl.moves, s_rl.fails,
+           s_rl.from, s_rl.to, s_rl.at ? (long)((millis() - s_rl.at) / 1000) : -1L);
+  s += b;
+  for (int i = 0; i < s_rl.n; i++) { snprintf(b, sizeof(b), "%s[%d,%u]", i ? "," : "", s_rl.ap[i].rssi, s_rl.ap[i].ch); s += b; }
+  s += "]}";
+}
+
 void wifiLoop() {
   static uint32_t last = 0;
   const uint32_t now = millis();
-  if (now - last < 500) return;
+  if (!calmNow()) s_calmSince = now;
+  if (now - last < (s_step == Step::Scan ? 50u : 500u)) return;      // поки шукаємо — частіше: ручку голови взяли — одразу спинити
   last = now;
+  WLock l;
 
   if (s_mdnsRestart) {
     s_mdnsRestart = false;
@@ -190,21 +336,19 @@ void wifiLoop() {
   if (!s_ssid.length()) return;  // сеть не задана — работает только своя точка
 
   const bool connected = WiFi.status() == WL_CONNECTED;
+  roam(now, connected);
   // свій повтор підключення (див. RETRY_MS) — не під час пошуку мереж
   if (connected) {
     s_downSince = 0;
   } else {
     if (!s_downSince) s_downSince = now;
     if (!s_scanPaused && now - s_lastBeginAt > RETRY_MS && WiFi.scanComplete() != WIFI_SCAN_RUNNING) {
-      s_lastBeginAt = now;
       Serial.printf("[WiFi] still not connected (status %d, reason %u) — retrying '%s'\n", (int)WiFi.status(), (unsigned)s_lastReason, s_ssid.c_str());
-      WiFi.disconnect(false, false);              // лише STA; своя точка (якщо піднята) лишається
-      WiFi.begin(s_ssid.c_str(), s_pass.c_str());
+      roamReset();
+      rejoin(now);
     }
     if (s_everConnected && now - s_downSince > DOWN_RESTART_MS && WiFi.softAPgetStationNum() == 0) {
-      Serial.println("[WiFi] network lost for 5 min — restart");
-      delay(100);
-      ESP.restart();
+      bridgeRestart(Why::NoNet, "[WiFi] network lost for 5 min");
     }
   }
   if (!s_apUp) {
@@ -241,8 +385,12 @@ String wifiIp() {
 
 String wifiSavedSsid() { return s_ssid; }
 void wifiKick() {                                  // перепідключення від сторожа мережі — враховуємо як спробу
+  WLock l;
+  roamReset();
   s_lastBeginAt = millis();
-  WiFi.reconnect();
+  if (!s_locked) { WiFi.reconnect(); return; }
+  s_locked = false;                                // точка, на яку перейшли самі, замовкла — не триматися за неї, вибрати наново
+  WiFi.begin(s_ssid.c_str(), s_pass.c_str());
 }
 int wifiChannel() { return WiFi.status() == WL_CONNECTED ? (int)WiFi.channel() : 0; }
 
@@ -268,6 +416,7 @@ const char* wifiReasonText() {
 int wifiRssi() { return WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0; }
 
 void wifiSave(const String& ssid, const String& pass) {
+  WLock l;
   s_ssid = ssid;
   s_pass = pass;
   s_prefs.putString("ssid", ssid);
@@ -278,6 +427,9 @@ void wifiSave(const String& ssid, const String& pass) {
 }
 
 void wifiForget() {
+  WLock l;
+  roamReset();
+  s_locked = false;
   s_scanPaused = false;
   s_prefs.remove("ssid");
   s_prefs.remove("pass");
@@ -290,7 +442,10 @@ void wifiForget() {
 }
 
 int wifiScanResults(WifiNet* out, int maxOut) {
+  WLock l;
   s_scanTouched = millis();
+  if (s_step != Step::Rest) return -1;             // саме шукаємо сильнішу точку або переходимо на неї — кілька секунд
+  if (s_scanOurs) { s_scanOurs = false; WiFi.scanDelete(); }   // залишок того пошуку: там лише своя мережа
   const int n = WiFi.scanComplete();
   if (n == WIFI_SCAN_RUNNING) return -1;
   if (n < 0) {  // поиск не запускался или не удался — (пере)запускаем

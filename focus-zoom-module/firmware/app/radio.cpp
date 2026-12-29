@@ -4,13 +4,29 @@
 //   труба 2 (v2, адреса з останнім байтом ^ 7F, довжина змінна): [B3, номер, команда, …, XOR]; відповідь — у підтвердженні.
 #include "app.h"
 
+#include <stddef.h>
+#include <util/delay.h>
+
 bool g_radio = false, g_link = false;
 uint32_t g_rxN = 0;
 uint16_t g_rxBad = 0;
 uint8_t g_rxProto = 0;
 static uint8_t s_seq = 0;
 static bool s_info = false;                               // наступна відповідь — про прошивку й налаштування
-static uint16_t s_rxAt = 0, s_ackAt = 0;
+static uint16_t s_rxAt = 0, s_ackAt = 0, s_pollAt = 0;
+static uint8_t s_loud = 0;                                // 0x40 — останній пакет був сильний (понад −64 дБм)
+
+// ---- Перевірка радіо на прохання моста (команда 10). Усе тимчасове: у налаштуваннях нічого не міняється, і блок вертається сам.
+//   0, канал, швидкість | потужність << 4, секунди — слухати там; назад — минув час, міст мовчить 1,5 с або канал > 125 («досить»)
+//   1, потужність, десяті секунди, 0               — слати оголошення Bluetooth LE: їхню силу в дБм виміряє ESP32 моста
+// Потужність 0..4: 3 — 4 дБм, 4 — повна, 7 дБм.
+enum : uint8_t { J_NONE, J_GO, J_CALL, J_TUNED, J_BEACON };
+static uint8_t s_job = J_NONE, s_ch = 0, s_jA, s_jB, s_jC;
+static uint16_t s_jobAt;
+static const uint8_t BLE[3][18] PROGMEM = {               // канал nRF24 і готовий пакет: Bluetooth 37, 38, 39 (міст: src/ble_beacon.h)
+  {2, 0xF3, 0x7B, 0xAA, 0x85, 0x30, 0xBF, 0x04, 0x6E, 0x0E, 0x73, 0x77, 0xED, 0xE9, 0x4A, 0x20, 0xB0, 0x82},
+  {26, 0x29, 0x93, 0x62, 0x04, 0x16, 0x21, 0xE5, 0x92, 0x78, 0x5A, 0x0A, 0xBD, 0x5E, 0x16, 0x8E, 0xCA, 0x77},
+  {80, 0xBA, 0xDC, 0x12, 0xFA, 0x2D, 0x35, 0x5B, 0x3A, 0x23, 0x94, 0x5C, 0xDD, 0x84, 0x7E, 0x45, 0x66, 0xD1}};
 
 static uint8_t reg(uint8_t r) { uint8_t v; r_nrf(N_RREG | r, &v, 1); return v; }
 static void wreg(uint8_t r, uint8_t v) { r_nrf(N_WREG | r, &v, 1); }
@@ -18,7 +34,7 @@ static uint8_t xorN(const uint8_t* d, uint8_t n) { uint8_t x = 0; while (n--) x 
 static uint8_t* put16(uint8_t* p, uint16_t v) { *p++ = (uint8_t)v; *p++ = (uint8_t)(v >> 8); return p; }
 
 uint8_t radioStatus(uint8_t* s) {
-  uint8_t f = g_vinOk ? 0x40 : 0, g = (uint8_t)((g_trust ? 0 : 1) | (cfg.lock ? 2 : 0) | 0x10 | g_rev);
+  uint8_t f = g_vinOk ? 0x40 : 0, g = (uint8_t)((g_trust ? 0 : 1) | (cfg.lock ? 2 : 0) | 0x10 | g_rev | s_loud);
   s[0] = 0xB4; s[1] = s_seq;
   uint8_t* p = s + 3;
   for (uint8_t i = 0; i < 2; i++) {
@@ -48,7 +64,8 @@ uint8_t radioInfo(uint8_t* s) {
   }
   *p++ = cfg.lang;
   memcpy_P(p, (const void*)(APP_BASE + 12), 9);           // Hdr.ver
-  s[30] = g_tmcOk; s[31] = xorN(s, 31);
+  s[30] = (uint8_t)(g_tmcOk | cfg.ax[AX_Z].inv << 4 | cfg.ax[AX_F].inv << 5 | 0xC0);   // драйвери, реверс зуму / фокуса, «перевірку радіо умію», «реверс умію»
+  s[31] = xorN(s, 31);
   return 32;
 }
 
@@ -61,7 +78,7 @@ static void loadAck() {
 }
 
 static void setKey(uint8_t k, uint16_t v) {               // налаштування з програми — ті самі пункти меню, ті самі межі
-  static const uint8_t KEY[] PROGMEM = {I_MODE, I_SM_Z, I_SM_F, I_VMAX_Z, I_VMAX_F, I_ACCEL, I_LANG};
+  static const uint8_t KEY[] PROGMEM = {I_MODE, I_SM_Z, I_SM_F, I_VMAX_Z, I_VMAX_F, I_ACCEL, I_LANG, I_INV_Z, I_INV_F};
   if (k >= sizeof KEY) return;
   const uint8_t it = pgm_read_byte(&KEY[k]);
   int16_t lo, hi, st;
@@ -98,18 +115,73 @@ void radioPacket(uint8_t pipe, const uint8_t* d, uint8_t n) {
     case 7: if (n == 7) setKey(d[3], (uint16_t)(d[4] | d[5] << 8)); break;
     case 8: s_info = true; break;
     case 9: if (n == 7 && d[3] == 'F' && d[4] == 'Z' && d[5] == 'U') enterLoader(1); break;
+    case 10:                                              // перевірка радіо — лише поки мотори стоять
+      if (n != 8 || d[3] > 1 || motionMoving(AX_Z) || motionMoving(AX_F)) break;
+      s_job = d[3] ? J_CALL : J_GO; s_jA = d[4]; s_jB = d[5]; s_jC = d[6];
+      break;
   }                                                       // 4 — POLL і невідомі: лише відповідь
 }
 
-bool radioBegin() {
-  g_radio = r_nrf_begin(&cfg);
-  if (g_radio) loadAck();
+static bool tune(uint8_t ch, uint8_t rate, uint8_t pwr) {
+  uint8_t t[offsetof(Cfg, clean) - offsetof(Cfg, ch)];    // резидент бере з налаштувань лише поля від каналу до адреси
+  memcpy(t, &cfg.ch, sizeof t);
+  t[0] = s_ch = ch; t[1] = rate; t[2] = pwr > 3 ? 3 : pwr;
+  g_radio = r_nrf_begin((const Cfg*)((uint16_t)t - offsetof(Cfg, ch)));
+  if (g_radio) {
+    // Si24R1 (він у наших модулях) має третій розряд потужності — молодший біт RF_SETUP: 111 — 7 дБм, 110 — лише 4 (так само міст,
+    // src/nrf24.cpp). nRF24L01+ цього біта не помічає.
+    if (pwr > 3) wreg(NR_RF_SETUP, (uint8_t)(reg(NR_RF_SETUP) | 1));
+    loadAck();
+  }
   return g_radio;
 }
+bool radioBegin() { s_job = J_NONE; return tune(cfg.ch, cfg.rate, cfg.pwr == 3 ? 4 : cfg.pwr); }
 
+static void ce(bool on) { if (on) PORTB |= _BV(1); else PORTB &= (uint8_t)~_BV(1); }
+static void beaconOn() {                                  // передавач: адреса 4 байти, без CRC і підтверджень, 1 Мбіт/с
+  static const uint8_t SET[] PROGMEM = {NR_CONFIG, 0, NR_EN_AA, 0, NR_DYNPD, 0, NR_FEATURE, 0, NR_SETUP_AW, 2};
+  ce(false);
+  for (uint8_t i = 0; i < sizeof SET; i += 2) wreg(pgm_read_byte(&SET[i]), pgm_read_byte(&SET[i + 1]));
+  wreg(NR_RF_SETUP, s_jA > 3 ? 7 : (uint8_t)(s_jA << 1));
+  uint8_t a[4] = {0x71, 0x91, 0x7D, 0x6B};                // адреса доступу Bluetooth LE — 0x8E89BED6
+  r_nrf(N_WREG | 0x10, a, 4);                             // TX_ADDR
+  r_nrf(N_FLUSHTX, nullptr, 0);
+  wreg(NR_CONFIG, 2);
+  s_job = J_BEACON;
+}
+static void beacon() {                                    // кожні 2 мс — по черзі на трьох каналах
+  static uint8_t k = 0;
+  if (!past(s_jobAt, 4)) return;                          // запуск генератора модуля
+  uint8_t p[18];
+  memcpy_P(p, BLE[k], sizeof p);
+  k = k == 2 ? 0 : (uint8_t)(k + 1);
+  wreg(NR_STATUS, 0x70); wreg(NR_RF_CH, p[0]);
+  r_nrf(0xA0, p + 1, 17);
+  ce(true); _delay_us(20); ce(false);
+}
+static bool job() {                                       // true — приймач зараз не слухає
+  if (s_job == J_BEACON) {
+    if (past(s_jobAt, (uint16_t)(s_jB * 100))) radioBegin(); else beacon();
+    return true;
+  }
+  if (s_job == J_TUNED) {
+    if (past(s_rxAt, 1500) || past(s_jobAt, (uint16_t)(s_jC * 1000u))) radioBegin();
+  } else if (past(s_rxAt, 20)) {                          // міст ще міг повторювати: підтвердження до нього не дійшло
+    s_jobAt = now16();
+    if (s_job == J_CALL) beaconOn();
+    else if (s_jA > 125) radioBegin();
+    else { tune(s_jA, s_jB & 3, s_jB >> 4); s_job = J_TUNED; }
+  }
+  return s_job == J_BEACON;
+}
+
+// Модуль питаємо раз на 2 мс, а не щопроходу: кожне звертання по SPI — завада приймачу, і між ними він має слухати в тиші.
+// Нічого не губиться: пакети йдуть щонайменше за 4 мс один від одного, а черга модуля вміщує три.
 void radioPoll() {
   if (g_link && past(s_rxAt, 1000)) g_link = false;
-  if (!g_radio) return;
+  if (!g_radio || !past(s_pollAt, 2)) return;
+  s_pollAt = now16();
+  if (s_job && job()) return;
   for (uint8_t k = 0; k < 4; k++) {
     const uint8_t st = r_nrf(N_NOP, nullptr, 0), pipe = st >> 1 & 7;
     if (pipe == 7) { if (st & NR_RX_DR) wreg(NR_STATUS, NR_RX_DR); break; }   // черга порожня
@@ -120,6 +192,7 @@ void radioPoll() {
     }
     r_nrf(N_RXPL, d, n);
     wreg(NR_STATUS, NR_RX_DR);
+    s_loud = reg(0x09) & 1 ? 0x40 : 0;                    // RPD
     radioPacket(pipe, d, n);
     if (pipe == 2 && reg(NR_FIFO) & 0x10) loadAck();      // відповідь пішла з підтвердженням — покласти свіжу
   }
@@ -128,7 +201,8 @@ void radioPoll() {
 }
 
 void radioCheck() {                                       // модуль могли під’єднати пізніше; завада могла збити регістри
-  if (!g_radio || reg(NR_CONFIG) != NR_CONFIG_RX || reg(NR_RF_CH) != (cfg.ch & 0x7F) || reg(NR_DYNPD) != 4) radioBegin();
+  if (s_job == J_BEACON && g_radio) return;
+  if (!g_radio || reg(NR_CONFIG) != NR_CONFIG_RX || reg(NR_RF_CH) != (s_ch & 0x7F) || reg(NR_DYNPD) != 4) radioBegin();
 }
 
 void radioDump() {

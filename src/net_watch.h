@@ -15,7 +15,12 @@ void netWatchSawTraffic();
 // і дані мовчали по 8+ с (журнал 01.12.2026), а потім ішли далі — обрив робив сам сторож. Чи справді
 // зв’язок помер, вирішує тайм-аут прийому тіла (http_server: recvSome), а сторож чекає.
 void netWatchHold(uint32_t ms);
+uint32_t netWatchLastSeen();     // millis() останньої ознаки життя мережі: відповідь роутера на пінг або дані від клієнта
 uint32_t netWatchPingAgeS();     // скільки секунд роутер не відповідає на пінг (для журналу)
 uint32_t netWatchKicks();        // скільки разів сторож перепідключав Wi-Fi від запуску (/api/diag)
 uint32_t netWatchMemDrops();     // скільки разів закривав веб-з’єднання через пам’ять від запуску (/api/diag)
-const char* netWatchLastRestart();   // чому сторож перезапустив міст минулого разу: "memory", "no network" або ""
+const char* netWatchLastRestart();   // чому міст перезапустився сам минулого разу: "memory", "no network", "camera", "user", "update" або ""
+// Запланований перезапуск (з будь-якої задачі): причина лишається для /api/diag, а з камерою міст прощається — інакше вона ще
+// кілька секунд вважає старе з’єднання живим.
+enum class Why : uint8_t { Memory, NoNet, Camera, User, Update };
+void bridgeRestart(Why why, const char* log);

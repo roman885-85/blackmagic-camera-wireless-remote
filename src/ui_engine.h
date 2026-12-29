@@ -75,7 +75,7 @@ bool flipped();
 // Диагностика
 struct Stats {
   float fps; uint32_t frames, tilesSent, tilesTotal, renderUs, lastFrameUs;
-  bool scan; float panelHz;                                  // чи читається рядок розгортки; частота кадрів панелі
+  bool read; uint32_t checks, wrong, redraws, inits;         // пам’ять панелі: чи читається; перевірок, хибних; екран наново; ініціалізацій понад першу
   uint32_t slides, slideFrames, slideUs, slideLate, slideGapUs;   // переходів; в останньому: кадрів, тривалість, пропущено кадрів, найбільша пауза
 };
 Stats stats();

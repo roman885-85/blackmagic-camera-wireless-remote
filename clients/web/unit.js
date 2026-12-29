@@ -21,7 +21,7 @@ export class Unit {
     this.was = null;                                      // що вже сказали: 0 — блока немає, 1–3 — режим, 9 — чекає прошивку
     this.want = new Map(); this.sending = false;
     bridge.on('online', (v) => { if (v) this.silent = false; });
-    bridge.on('reset', () => { this.at = 0; });
+    bridge.on('reset', () => { this.at = 0; this.silent = false; });      // міст перезапустився — може, вже з новою прошивкою
     setInterval(() => { if (!document.hidden && bridge.online && !this.silent && Date.now() - this.at > 3600) this.ask(); }, 1000);
   }
   async ask() {
@@ -68,6 +68,8 @@ export class Unit {
     return ['FZ-1', this.axis(0) && t('fz_st_z', pct(this.d.zoom)), this.axis(1) && t('fz_st_f', pct(this.d.focus))].filter(Boolean).join(' · ');
   }
   get canSet() { return this.on && this.fw >= 3 && !this.loader; }
+  /** Блок уміє реверс моторів (прошивка від 3.1.0, міст від 2.2.14). */
+  get canTurn() { return Array.isArray(this.info.reverse); }
 
   // ---- налаштування: показуємо задане одразу, шлемо не частіше 5 разів/с, чекаємо, поки блок підтвердить
   real(key) {
@@ -75,6 +77,7 @@ export class Unit {
     switch (key) {
       case 'smoothZoom': return i.smooth && i.smooth[0]; case 'smoothFocus': return i.smooth && i.smooth[1];
       case 'speedZoom': return i.vmax && i.vmax[0]; case 'speedFocus': return i.vmax && i.vmax[1];
+      case 'reverseZoom': return this.canTurn ? Number(i.reverse[0]) : null; case 'reverseFocus': return this.canTurn ? Number(i.reverse[1]) : null;
       default: return i[key];
     }
   }
@@ -186,7 +189,13 @@ export function unitSettings(unit, ups) {
   };
   const axes = [['Zoom', 'zoom', 0], ['Focus', 'focus', 1]].map(([k, name, ax]) => {
     const sp = 'speed' + k, sm = 'smooth' + k;
-    const el = h('div', { class: 'fzax' }, h('h3', {}, t(name)),
+    // реверс — у рядку назви: мотор, що стоїть розвернутим, крутить навпаки; блок цього не вміє — перемикача немає
+    const rv = 'reverse' + k, inp = h('input', { type: 'checkbox', role: 'switch', 'aria-describedby': 'fzrev' + ++ids });
+    const turn = h('label', { class: 'fzrev', title: t('fz_rev_h') }, h('span', {}, t('fz_rev')), h('span', { hidden: true, id: 'fzrev' + ids }, t('fz_rev_h')), h('span', { class: 'switch' }, inp, h('span')));
+    inp.setAttribute('aria-label', `${t('fz_rev')} · ${t(name)}`);
+    inp.addEventListener('change', () => unit.set(rv, inp.checked ? 1 : 0));
+    rows.push(() => { turn.hidden = !unit.canTurn; inp.checked = unit.value(rv) === 1; inp.disabled = !unit.canSet; });
+    const el = h('div', { class: 'fzax' }, h('div', { class: 'fzhead' }, h('h3', {}, t(name)), turn),
       slider(t('fz_speed'), t('fz_speed_h'), 0, 1, 0.01, () => { const v = unit.value(sp); return v == null ? null : toBar(v); }, (x) => unit.set(sp, fromBar(x)),
         () => { const v = unit.value(sp), way = unit.span(ax); return way ? t('fz_travel', dec(way / v)) : t('fz_steps', v); }),
       slider(t('fz_smooth'), t('fz_smooth_h'), 0, 10, 1, () => unit.value(sm), (x) => unit.set(sm, x), (v) => (v ? t('fz_ramp', dec(SMOOTH[v] ?? 0, 2)) : t('fz_smooth_off'))));
@@ -373,7 +382,7 @@ export function updateCard(up, ups, onLeave) {
       bar.setAttribute('aria-label', name);
       if (s.pct == null) bar.removeAttribute('value'); else bar.value = s.pct;      // частка невідома — смужка просто бігає
     }
-    const r = up.result; said.hidden = !r; if (r && said.textContent !== r.text) said.textContent = r.text; if (r) said.classList.toggle('bad', r.bad);
+    const r = up.result, tx = r ? r.text : ''; if (said.textContent !== tx) said.textContent = tx; said.classList.toggle('bad', !!r && r.bad);   // сам блок лишається на сторінці
     if (up.fresh && !s) { up.fresh = false; const mine = location.host && b.base.replace(/^https?:\/\//, '') === location.host; if (mine) setTimeout(() => location.reload(), 2500); }
   });
   up.refresh(); const tm = setInterval(() => { if (!document.hidden) up.refresh(); }, 5000); onLeave(() => clearInterval(tm));

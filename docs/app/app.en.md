@@ -261,13 +261,15 @@ Speed is how many seconds the ring needs for its full travel with the rocker pus
 
 Smoothness is how softly a move starts and stops: from instant to 4 seconds. Acceleration is the limit for the motors: if a motor rattles and loses steps, lower it.
 
+Reverse is for a motor that had to be mounted turned around (on a short lens it does not fit otherwise): that motor runs the other way. It is switched separately for zoom and for focus, here, in the web page or in the unit’s menu. The ring does not move when you switch it; if it is moving, it first stops softly. After re-mounting a motor, set the ring limits again.
+
 While the rocker is held, commands go without a break; let go and the ring stops smoothly. The unit itself stores every change: the same numbers are in its menu, in the web page and here, and they stay after power-off.
 
 Units with firmware 1 and 2 do not accept these settings from here — update the firmware (see “Updates”).
 
-![Device: the FZ-1 unit — mode, speed, smoothness](pics/en/fz.png)
+![Device: the FZ-1 unit — mode, speed, smoothness, reverse](pics/en/fz.png)
 
-*Device: the FZ-1 unit — mode, speed, smoothness*
+*Device: the FZ-1 unit — mode, speed, smoothness, reverse*
 
 # PTZ controller
 
@@ -341,7 +343,7 @@ Space or Esc stops. F — autofocus, W — white balance, I — auto iris.
 
 Red dot, “Bridge does not respond” — check that the bridge is powered and on the same Wi-Fi network as the computer.
 
-Yellow dot — turn on the camera and Bluetooth in its menu; the camera should be within a few metres of the bridge.
+Yellow dot — turn on the camera and Bluetooth in its menu; the camera should be within a few metres of the bridge. The bridge then connects by itself. If the camera falls silent, the bridge notices and reconnects: no restart is needed (bridge firmware 2.2.15 or newer).
 
 No picture — see “Where the picture comes from”. No sound — see “Sound”.
 
@@ -368,8 +370,10 @@ The app’s logs, if you need to dig deeper: Mac — `~/Library/Logs/BMPCC Contr
 | Intel Mac, Pocket Cinema Camera 4K, DeckLink, Zifon YT1500Pro head, Fomako KC608 Pro controller | works on real hardware |
 | Focus on whoever the head follows (since 2.2.12) | on a model only, not on a live person |
 | New in 2.2.13: updating the bridge and the FZ-1 unit from the app, FZ-1 settings, continuous zoom and focus commands, full VISCA support | on a computer only: with a simulated bridge and a model of the unit |
+| New in 2.2.19: after a bridge restart the camera and all its values come back by themselves | with the real bridge and camera, 29 Dec 2026 |
+| New in 2.2.19: reverse for the FZ-1 motors | on a computer only: with a simulated bridge and a model of the unit |
 | Mac with Apple Silicon | built, never run on such a Mac |
 | Windows | built and checked in parts on a Mac; 2.2.x has never been run on Windows |
-| Android | earlier versions ran in an emulator; 2.2.12 and 2.2.13 have only been built |
+| Android | earlier versions ran in an emulator; versions from 2.2.12 have only been built |
 | Other Blackmagic cameras with Bluetooth | same protocol, setting limits taken from Blackmagic’s manuals; not tried on the cameras |
-| The FZ-1 unit | on a computer only: the device has not been assembled yet |
+| The FZ-1 unit | the screen, the radio link and updating over the radio: on a real board, 29 Dec 2026; the motion: on a computer only, the motors are not connected yet |

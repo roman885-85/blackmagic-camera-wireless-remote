@@ -86,9 +86,10 @@ int main(int argc, char** argv) {
     g_cam.ble = BleState::Scanning; s_barFrom = s_barTo = 0x4208; page(Page::Main); shot("main-search");
     page(Page::Splash); g_now = 1003300; s_splashT0 = 1000000; shot("splash");
     page(Page::Main); g_otaPct = 63; shot("ota"); g_otaPct = -1;
-    fakeFz.present = true; fakeFz.info.got = true; fakeFz.info.fw = 3; strcpy(fakeFz.info.ver, "3.0.0"); fakeFz.st.at = 1; fakeFz.st.b[2] = 0x40; fakeFz.st.b[7] = 121; g_cam.ble = BleState::Connected; s_barFrom = s_barTo = C_DGREEN; fakeFz.st.b[8] = 3;   // FZ-1 на зв’язку
+    fakeFz.present = true; fakeFz.info.got = true; fakeFz.info.fw = 3; strcpy(fakeFz.info.ver, "3.1.2"); fakeFz.info.canInv = true; fakeFz.st.at = 1; fakeFz.st.b[2] = 0x40; fakeFz.st.b[7] = 121; g_cam.ble = BleState::Connected; s_barFrom = s_barTo = C_DGREEN; fakeFz.st.b[8] = 3;   // FZ-1 на зв’язку
     for (int m = 0; m < 3; m++) { fakeFz.info.mode = m; fzWatch(g_now); fzWatch(g_now + 5000); s_msgUntil = 0; page(Page::Main); shot(m == 0 ? "main-fz" : m == 1 ? "main-fz-f" : "main-fz-z"); }
     fakeFz.info.mode = 0; fzWatch(g_now + 6000); fzWatch(g_now + 12000); page(Page::Info); shot("info-fz");
+    fakeFz.info.inv[0] = fakeFz.info.inv[1] = true; page(Page::Info); shot("info-fz-rev"); fakeFz.info.inv[1] = false; page(Page::Info); shot("info-fz-rev1"); fakeFz.info.inv[0] = false;
     s_fzNow = s_fzTold = 0; fzWatch(g_now); fzWatch(g_now + 5000); page(Page::Main); s_msgT0 = g_now - 1000; s_msgUntil = g_now + 1000; shot("main-fz-found"); s_msgUntil = 0;
     fakePhase = fz::U_DATA; fakePct = 41; page(Page::Main); shot("fz-update"); fakePhase = fz::U_IDLE;
     fakeFz = {}; s_fzNow = s_fzTold = 0; s_msgUntil = 0;

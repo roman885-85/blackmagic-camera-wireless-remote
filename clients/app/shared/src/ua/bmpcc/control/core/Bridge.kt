@@ -191,9 +191,34 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
     /** Скільки йде команда руху до голови, с: по Link — половина дороги й радіо, по HTTP — майже весь запит. */
     val moveDelay: Double get() = if (link.alive) (link.rtt / 2000.0 + 0.05).coerceIn(0.06, 0.4) else (httpMove * 0.0007 + 0.05).coerceIn(0.1, 0.8)
     @Volatile private var httpMove = 130f
-    private var linkSeqApplied = -1L
     private var linkPartsSeq = -1L
     private val linkParts = HashSet<Int>()
+
+    // Перезапуск моста (29.12.2026, «камера не на зв’язку»). До прошивки 2.2.15 міст після кожного старту рахував сесії й зміни спочатку.
+    // Камера під’єдналась раніше, ніж озвався Wi-Fi, — сесія «та сама», лічильник менший, і програма вважала свіжі відповіді
+    // запізнілими, доки лічильник не дожене старого (хоч і годину), а на екрані стояло останнє, що встигла: «підключається…». Новий міст
+    // чисел не повторює, але старих ще багато, тож перезапуск розпізнаємо самі.
+    /** Скільки разів міст починав спочатку: що він уміє, яка в ньому прошивка й межі — треба питати ще раз. */
+    var boots by mutableStateOf(0); private set
+    private var top = 0L                                    // найбільший лічильник змін, що його ми бачили в цій сесії
+    private var epochWas = -1L                              // попередня сесія: її пакет міг просто запізнитися
+    private var backAt = 0L; private var backN = 0          // стани «з минулого» поспіль: відколи й скільки
+    private var wantAll = false                             // лічильник пішов назад: чекаємо відповіді саме на «дай усе»
+    @Volatile private var allTill = 0L                      // доти просимо все: в дорозі ще можуть бути відповіді на давніші питання
+    /** Почалася нова сесія моста чи камери — усе, що знали, перечитуємо. */
+    private fun session(ep: Long, sq: Long) {
+        // камера під’єдналась знову — номер сесії більший на одиницю, а лічильник змін росте далі; інакше — міст стартував
+        if (epoch != 0L && (sq < top || ep !in epoch..epoch + 50)) { boots++; limitsAt = 0L }
+        wantAll = ep == epoch
+        if (wantAll) allTill = System.currentTimeMillis() + (link.rtt * 4).toLong().coerceIn(1000, 4000)
+        epochWas = epoch; epoch = ep; seq = 0; top = 0; backN = 0
+        decoded.clear(); linkParts.clear(); linkPartsSeq = -1
+    }
+    /** Стан «з минулого»: пакет, що запізнився, за мить обженуть свіжі; якщо ж ідуть лише такі — міст рахує спочатку. */
+    private fun again(now: Long): Boolean {
+        if (backN == 0 || now - backAt > 4000) { backAt = now; backN = 0 }
+        return ++backN >= 3 && now - backAt >= 600
+    }
 
     // Запис: Pocket 4K не повідомляє зупинку — стан веде міст (rec/recMs), а ми — коротко після своєї команди
     var recording by mutableStateOf(false)
@@ -210,11 +235,10 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
         val b = normalizeBase(host)
         if (b == base) return
         base = b
-        epoch = 0; seq = 0
+        epoch = 0; seq = 0; top = 0; epochWas = -1; backN = 0; wantAll = false
         decoded.clear(); pending.clear()
         online = false
         if (b.isNotEmpty()) prefs.set("host", b)
-        linkSeqApplied = -1
         limits = CamModel()                                      // інший міст — межі заново
         startLimits(); startCamx()
         poke()
@@ -233,8 +257,10 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
             launch(Dispatchers.IO) {
                 while (true) {
                     val b = base
-                    if (b.isNotEmpty()) { link.target(b); link.hello(epoch, if (linkSeqApplied < 0) 0 else seq) }
                     val t = System.currentTimeMillis()
+                    // мовчав довше, ніж триває перешкода, — може, перезапускався: просимо все, хоч би який був лічильник
+                    if (!link.alive) allTill = t + 1000
+                    if (b.isNotEmpty()) { link.target(b); link.hello(epoch, if (t < allTill) 0 else seq) }
                     val gap = if (!link.alive) 400L else if (t - activeAt < 3000) 100L else if (t - keenAt < 1500) 200L else 250L
                     val most = if (link.alive) (link.rtt * 2.5f).toLong().coerceIn(250, 1000) else 400L
                     do { delay(20); val past = System.currentTimeMillis() - t } while (past < gap || link.waiting && past < most)
@@ -259,16 +285,20 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
     private suspend fun poll(): Long {
         if (base.isEmpty()) return 1000
         return try {
-            val r = askAgain("$base/api/state?since=$seq&epoch=$epoch")
+            val knew = top; val askedEp = epoch
+            val from = if (failures > 0) 0L else seq        // після перерви — усе: міст міг перезапуститися
+            val r = askAgain("$base/api/state?since=$from&epoch=$askedEp")
             val b = r.body.obj()
             if (r.status != 200 || b["items"] == null) throw BridgeError("bad")
             failures = 0
             lastOk = System.currentTimeMillis()
             online = true
-            val ep = (b.num("epoch") ?: 0.0).toLong()
-            if (ep != epoch) { decoded.clear() }
-            epoch = ep
-            seq = (b.num("seq") ?: 0.0).toLong()
+            val ep = (b.num("epoch") ?: 0.0).toLong(); val sq = (b.num("seq") ?: 0.0).toLong()
+            if (epoch != askedEp || ep == epoch && sq in knew until top) return 100      // поки чекали, Link розповів новіше
+            // відповідь свіжіша за питання, а лічильник менший, ніж ми вже бачили, — міст перезапустився
+            val back = ep == epoch && sq < knew; val all = ep != epoch || from == 0L
+            if (ep != epoch || back) session(ep, sq)
+            top = sq; if (all || !back) { seq = sq; wantAll = false }
             info = Info(
                 ble = b.str("ble"), camera = b.str("camera"), model = b.str("model"), proto = b.str("proto"),
                 status = b.num("status")?.toInt(), tc = b["tc"] as? String, ip = b.str("ip"), name = b.str("name"),
@@ -294,7 +324,7 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
                 if (!key.startsWith(POWER)) changed = true
             }
             if (changed) activeAt = System.currentTimeMillis()
-            if (System.currentTimeMillis() - activeAt < 3000) 250 else 800
+            if (back && !all) 50 else if (System.currentTimeMillis() - activeAt < 3000) 250 else 800        // значень тут немає — одразу питаємо все
         } catch (e: Exception) {
             failures++
             if (failures >= 3 && System.currentTimeMillis() - lastOk > 6000) online = false
@@ -306,8 +336,10 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
     // старішим seq не застосовуються — інакше старе значення перекрило б нове.
     private fun applyLink(st: LinkState) {
         val now = System.currentTimeMillis()
-        if (st.epoch != epoch) { decoded.clear(); epoch = st.epoch; seq = 0; linkSeqApplied = -1; linkParts.clear(); linkPartsSeq = -1 }
-        else if (st.seq < linkSeqApplied) return
+        val old = if (st.epoch == epoch) st.seq < top else st.epoch == epochWas
+        if (old && !again(now)) return
+        if (old || st.epoch != epoch) session(st.epoch, st.seq)
+        backN = 0; top = st.seq
         lastOk = now; failures = 0; online = true
         info = Info(ble = st.ble, camera = st.camera, model = st.model, proto = st.proto, status = st.status, tc = null,
             ip = st.ip, name = st.name, rec = st.rec, recMs = st.recMs, error = st.error)
@@ -327,10 +359,13 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
             if (it.cat != 9) changed = true
         }
         if (changed) activeAt = now
+        // Доки просимо все, числа не просуваємо: у відповідях на давніші питання є лише частина значень (чи й жодного)
+        if (now < allTill || wantAll && st.items.isEmpty()) return
+        wantAll = false
         // since просуваємо лише коли прийшли всі частини відповіді (зазвичай вона одна)
         if (st.seq != linkPartsSeq) { linkPartsSeq = st.seq; linkParts.clear() }
         linkParts += st.part
-        if (st.last && linkParts.size == st.part + 1) { seq = st.seq; linkSeqApplied = st.seq }
+        if (st.last && linkParts.size == st.part + 1) seq = st.seq
         if (ipTried.isEmpty()) scope.launch { preferIp() }
     }
 
@@ -517,8 +552,8 @@ class Bridge(private val scope: CoroutineScope, private val prefs: Prefs) {
         camxJob = scope.launch { while (true) { if (online) runCatching { camxOp() }
             // Крутили фокус після останнього читання — перечитати за мить (де він тепер); інакше зрідка. До 25.12.2026 перечитували
             // після КОЖНОЇ зміни будь-якого параметра: відповідь моста — кілька пакетів поспіль, і поруч губилися самі команди
-            val t = System.currentTimeMillis()
-            pause { if (camx["focus"].obj().bool("moving")) 800 else rest(if (focusUserAt > t) 1500 else if (!online) 1000 else 10_000) } } }
+            val t = System.currentTimeMillis(); val n = boots
+            pause { if (boots != n) 0 else if (camx["focus"].obj().bool("moving")) 800 else rest(if (focusUserAt > t) 1500 else if (!online) 1000 else 10_000) } } }
     }
 
     // ---- межі камери й об’єктива — з моста (/api/limits): при підключенні, при зміні об’єктива чи формату, далі раз на хвилину

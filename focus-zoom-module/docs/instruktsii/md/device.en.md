@@ -57,7 +57,7 @@ In brackets: the distance from the front face of the cage bottom to the middle o
 - **Nikon:** set the focus (M/A–M) and VR switches BEFORE you install the FOCUS motor unit: you cannot reach them afterwards.
 - **Lumix:** the motor units extend past the front of the lens but do not enter the picture (check 5); do not use the lens hood. Beyond the 35 mm mark the zoom ring goes on for another ~40° into its parking range (the lens collapses), so in the menu set the zoom limit at the 35 mm mark and not at the very end of the travel.
 - **Olympus (14 mm is a wide angle):** nothing is in front of the lens.
-- **Changing the lens:** take off the brackets and the ring gears; move the M4 nuts {#nm4} to the other pockets; on the table, set the motor units by the scale and turn them round where needed; put on the ring gears of the other lens, fit the brackets, set the limits again.
+- **Changing the lens:** take off the brackets and the ring gears; move the M4 nuts {#nm4} to the other pockets; on the table, set the motor units by the scale and turn them round where needed; put on the ring gears of the other lens, fit the brackets, set the limits again. A motor turned round with its pinion to the other side runs backwards: switch its reverse on.
 - **Checks in the model** (`rail.scad`, `part="check"`, `lens_i` 0–2, `chk` 1–7: the rail; the brackets; the motor units with the lens, the rings and the cage with an estimated camera grip; one motor unit against the other; the field of view from the front element at the widest angle; the screws, washers and nuts; the access of the key to the M4 × 20 screws): all 21 are empty, nothing intersects. A separate check shows that a nut cannot come out sideways or turn, and that the bracket cannot shift while the screws are in.
 
 ## Ring gears
@@ -186,7 +186,7 @@ A 128×64 screen, the encoder knob {#knob}, the dial buttons OK (by the dot) and
 | FOCUS SPEED, ZOOM SPEED | the highest speed of the ring: what a fully deflected joystick, controller rocker or button gives | 100–1500 steps/s (500) |
 | FOCUS SMOOTHNESS, ZOOM SMOOTHNESS | how softly a move starts and ends: 0 is abrupt, 3 is soft, 10 is a very long ramp (4 s) | 0–10 (3) |
 | ACCELERATION | the acceleration limit of both rings | 200–5000 steps/s² (1500) |
-| FOCUS DIRECTION, ZOOM DIRECTION | **set them so that “Focus farther” in the app leads to infinity and “Zoom T · closer” zooms in** | FWD / REV (FWD) |
+| FOCUS REVERSE, ZOOM REVERSE | the motor turns the other way: for a motor mounted turned around. **“Focus farther” in the app must lead to infinity, “Zoom T · closer” must zoom in** | NO / YES (NO) |
 | FOCUS CURRENT, ZOOM CURRENT | motor current; half of it at rest | 31–500 mA, shown in mA (≈ 120 mA) |
 | KNOB STEP, KNOB DIRECTION | how far the ring goes per click; which way to turn | MEDIUM; FWD |
 | RADIO CHANNEL, RADIO RATE | the frequency of the link with the bridge: **82, 1M** is the box’s own channel, the head on its channel 10 does not disturb it | 0–125 (82); 1M / 2M / 250K (1M) |
@@ -197,13 +197,26 @@ A 128×64 screen, the encoder knob {#knob}, the dial buttons OK (by the dot) and
 | RESET SETTINGS | everything except the language; the ring limits are erased too | — |
 | EXIT | main screen | — |
 
-Mode, speed, smoothness and acceleration can also be changed in the app or on the bridge’s web page. They are the same settings: they are stored in the box, so they are equal everywhere.
+Mode, speed, smoothness, acceleration and reverse can also be changed in the app or on the bridge’s web page. They are the same settings: they are stored in the box, so they are equal everywhere.
+
+### A short lens: the motor is turned around
+
+On a short lens there may be no room for the motor, so it is mounted turned around, with its pinion facing the other way. Such a motor turns the ring backwards, so **reverse** is switched on for it. Each motor has its own.
+
+1. Switch reverse on wherever it is convenient. In the box’s menu: “FOCUS REVERSE” or “ZOOM REVERSE” set to YES. In the app: “Device” → “FZ-1 unit”, the “Reverse” switch next to the word “Focus” or “Zoom”. On the bridge’s web page: “System” → “FZ-1 unit · zoom and focus”. No resoldering is needed.
+2. Check: “far” in the app leads focus to infinity, “T” zooms in. If not, change the reverse of that motor.
+3. If the motor was moved, set the limits of its ring again.
+
+- Reverse applies to everything: the knob, the app, the web page and the KC608 Pro controller.
+- Switching it does not move the ring. If the ring is moving, the box waits until it stops.
+- The limits stay at the same ends of the ring, while 0 % and 100 % change places.
+- It needs box firmware 3.1.0 and bridge firmware 2.2.14 or newer. With an older bridge, switch reverse on in the box’s menu.
 
 **Position and power.** Settings and position are kept in non-volatile memory in two copies (written in turn, the newest intact one is read). If the motor supply drops below 6.8 V, the motors stop at once and the position is saved. If the box was switched off in mid-move without saving, the screen says “CHECK POSITION” (and the app shows a warning): check the rings and confirm “POSITION IS CORRECT”, or set the limits again. The watchdog is 2 s; the drivers are checked over UART every 2 s and after the supply comes on.
 
 ## What to control it with
 
-- **BMPCC Control** (Mac, Windows, Android) notices by itself that the box is on: the message “FZ-1 connected” and a mark at the top of the window with the mode: “focus and zoom”, “focus only” or “zoom only”. “Control” and the “Head” block on “Shoot” have the levers **“W – T”** (zoom) and **“near – far”** (focus): the further you push, the faster; while a lever is held the ring moves without pauses, focus and zoom together or one at a time, and the head as well. “Device” → “FZ-1 unit” sets the mode, speed, smoothness and acceleration of the rings.
+- **BMPCC Control** (Mac, Windows, Android) notices by itself that the box is on: the message “FZ-1 connected” and a mark at the top of the window with the mode: “focus and zoom”, “focus only” or “zoom only”. “Control” and the “Head” block on “Shoot” have the levers **“W – T”** (zoom) and **“near – far”** (focus): the further you push, the faster; while a lever is held the ring moves without pauses, focus and zoom together or one at a time, and the head as well. “Device” → “FZ-1 unit” sets the mode, speed, smoothness, acceleration and reverse of the rings.
 - **The bridge’s web page:** the same levers and line in “Control”; a click on the FZ-1 mark at the top opens the same settings.
 - **The bridge’s screen** tells when the box appears and when it is gone.
 - **KC608 Pro controller** (through the app, “Device” → “PTZ controller”): the zoom rocker turns the zoom ring, the further it is pushed the faster; focus far / near turns the focus ring if the box is found (without the box, the camera’s focus); zoom and focus to a position go to a point between the limits; the app answers inquiries with the ring positions. The “Control” screen does not have to be open for this.
@@ -217,20 +230,21 @@ Mode, speed, smoothness and acceleration can also be changed in the app or on th
 
 **Building (Mac):**
 
-- `firmware/build.sh` builds without the Arduino IDE (avr-gcc 7.3 from “Arduino AVR Boards”). The results are `build/FZ1.hex` for USB and `build/FZ1.fz1` for updating over the radio. Firmware 3.0.0: the permanent part takes 3,052 of 3,072 B, the program 23,336 of 26,624 B.
+- `firmware/build.sh` builds without the Arduino IDE (avr-gcc 7.3 from “Arduino AVR Boards”). The results are `build/FZ1.hex` for USB and `build/FZ1.fz1` for updating over the radio. Firmware 3.1.2: the permanent part takes 3,052 of 3,072 B, the program 24,584 of 26,624 B.
 - `firmware/upload.sh /dev/cu.<Nano port>` writes it over USB (avrdude: 57,600, then 115,200). To find the port, connect the Nano by USB-C and look at `ls /dev/cu.*`: a new `cu.usbserial-…` or `cu.wchusbserial-…` appears. ⚠ Do not mix it up with the bridge (ESP32, CH340): opening its port restarts the bridge.
 - Without a board: `firmware/sim/` is a simulator of the LGT8F328P chip together with the radio, the drivers and the screen: the firmware runs instruction by instruction, as in the board. `sim/build.sh` builds it, `sim/boot_all.sh` checks updating (power loss, broken links, wrong files), `sim/run_app.sh` checks motion, limits, menu and radio.
 
 **This is not an ordinary Nano.** The board carries an LGT8F328P, a compatible clone of the ATmega328P with important differences: 32 MHz instead of 16, a different way of writing flash memory (4 bytes at a time, 1 KB pages), 29.7 KB for the program instead of 30.7, a different ADC (12 bits). Firmware 3 is written for this very chip: it will not start on an ordinary Nano with an ATmega328P.
 
-**Console** (USB, 115,200, a line + Enter): `?` shows the state; `z N` / `f N` set the zoom / focus speed −100…100 %; `gz N` / `gf N` go to a position 0…10000 (limits needed); `x` stops; `lz A B` / `lf A B` set the limits in microsteps; `r1 HEX` / `r2 HEX` feed in a v1 / v2 radio packet as if from the bridge; `nrf`, `tmc` show the radio and driver registers; `addr HEX10`, `ch N` set the address and channel; `set`, `save` are for the settings; `dry` counts steps without motor power (for a check on the table).
+**Console** (USB, 115,200, a line + Enter): `?` shows the state; `z N` / `f N` set the zoom / focus speed −100…100 %; `gz N` / `gf N` go to a position 0…10000 (limits needed); `x` stops; `lz A B` / `lf A B` set the limits in microsteps; `r1 HEX` / `r2 HEX` feed in a v1 / v2 radio packet as if from the bridge; `nrf`, `tmc` show the radio and driver registers; `addr HEX10`, `ch N` set the address and channel; `set`, `save` are for the settings (`set 8 1` / `set 9 1`: focus / zoom reverse); `dry` counts steps without motor power (for a check on the table).
 
 **The link with the bridge** uses the box’s own channel **82 (2482 MHz), 1 Mbit/s**, 2-byte CRC, automatic acknowledgement; the head works on channel 10 at 250 kbit/s through the same radio module of the bridge. The bridge puts the box’s packet into the pause right after a head packet, so the head’s motion is not delayed.
 
 - Address 42 5A 4F 4F 32, variable length, the box answers inside the ACK. Bridge → box: `[B3, number, command, arguments…, XOR]`: MOVE (1), STOP (2), GOTO (3), POLL (4); from firmware 3 also the fine MOVE16 (5) and GOTO16 (6: position ×10000, speed 0.01 %, smoothness), SET (7) for settings, INFO (8), UPDATE (9). Box → bridge: state `B4`, information about the box `B8`.
 - While a button or a rocker is held, the bridge sends a command every 20 ms; without commands for 400 ms the ring stops smoothly. The link is alive while the box answers; after 3 s of silence the bridge says that the box is gone.
 - The new bridge finds boxes with firmware 1 and 2 (channel 10, 250 kbit/s) by itself. Not the other way round: **a bridge with firmware older than 2.2.13 does not see a box with firmware 3**, so the bridge is updated first. If the bridge is still old, set channel 10 and 250K in the box’s menu.
-- HTTP: `/api/fz` gives the state and settings of the box; `/api/ptz/move?…&zoom=&focus=&who=lens` moves while commands keep coming; `/api/ptz/lens?axis=zoom|focus&pos=0..1&speed=%&smooth=0..10` goes to a position, `…&stop=1` stops one ring smoothly, `/api/ptz/lens?stop=1` stops both.
+- To check the radio: `tools/radio-check.py BRIDGE-ADDRESS beacon` shows the signal strength of both modules in dBm, `points` shows how many attempts succeed each way. Closer than a metre the box should be heard at −30…−50 dBm. It needs bridge 2.2.19 and box firmware 3.1.2.
+- HTTP: `/api/fz` gives the state and settings of the box (reverse: `reverseFocus=0|1`, `reverseZoom=0|1`); `/api/ptz/move?…&zoom=&focus=&who=lens` moves while commands keep coming; `/api/ptz/lens?axis=zoom|focus&pos=0..1&speed=%&smooth=0..10` goes to a position, `…&stop=1` stops one ring smoothly, `/api/ptz/lens?stop=1` stops both.
 
 ## Decisions
 
@@ -298,7 +312,7 @@ The same with pictures is in {A}, sheet {@measure}; here the names of the parame
 
 - Checked in the models: nothing intersects (rail: 21 checks with the ring gears and the same 21 with UNI; control box 12; motor unit; shoe; UNI lock 9; the exact models of the camera, the cage and the bought parts against the printed ones); the mesh of the 18/80 pair over the whole pitch (`test_mesh.scad`).
 - The board connections were compared by a script with the pins in the firmware (`firmware/common/fz1.h`): 21 out of 21 match.
-- Firmware 3 was tested on the bench: 192 checks of the loader and the updates (lost packets, power cut in the middle of writing, a wrong file), 33 of writing over USB, 231 of the program (movement, smoothness, limits, modes, menu, old settings, the radio together with the head). No errors. The bench follows the chips’ documentation; a real chip may behave differently.
-- ⏳ **Firmware 3 has not run on a real box yet:** the first time it is written over USB, {W}. On a real board only the writing of firmware 1 was checked. The bridge supports firmware 3 from version 2.2.13.
-- ⏳ Not verified on hardware: the rail {#rail} and the brackets {#armr}, {#arml} in their present form have not been tried on a camera yet; the factory boards have not been made or switched on. The sizes of the rings, the cage, the cage handle and the camera grip are estimates; the pin layout of the modules is the typical one; the radio, the screen, the buttons, the 12 V supply, and the speed and current of the 28BYJ-48 on a real ring have not been tried; firmware version 2 has not been run on the board.
+- Firmware 3 was tested on the bench: 192 checks of the loader and the updates (lost packets, power cut in the middle of writing, a wrong file), 33 of writing over USB, 311 of the program (movement, smoothness, reverse, limits, modes, menu, old settings, the radio together with the head, the radio check). No errors. The bench follows the chips’ documentation; a real chip may behave differently.
+- **Firmware 3.1.2 runs in a real Nano {#nano}:** the screen, the radio link with the bridge and updating over the radio were checked. Real motors have not been tried yet. The bridge must be version 2.2.13 or newer.
+- ⏳ Not verified on hardware: the rail {#rail} and the brackets {#armr}, {#arml} in their present form have not been tried on a camera yet; the factory boards have not been made or switched on. The sizes of the rings, the cage, the cage handle and the camera grip are estimates; the pin layout of the modules is the typical one; the buttons, the 12 V supply, the speed, current and reverse of the 28BYJ-48 on a real ring have not been tried.
 - ⏳ To find out from the test pieces: on which axle the pair turns easily and almost without play; which hole, A, B or C, fits the shaft tightly; whether the blocks of the rail flange rest on the cage and the screws go into the threads; whether the box lid fits the OLED module.

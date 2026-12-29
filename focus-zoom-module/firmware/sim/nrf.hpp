@@ -20,6 +20,7 @@ struct Nrf {
   struct Pl { u8 n, pipe; bool noack; u8 pid; u8 d[32]; }; std::deque<Pl> rx, tx;
   enum St { OFF, WAKE, IDLE, RX, TXSET, TXING, ACKWAIT, ACKSET, ACKTX } st = OFF;
   u64 ev = ~0ull, rxFrom = ~0ull; int arc = 0; u8 pid = 0; bool ackHad = false; int lastPid = -1; u32 lastSum = 0; u8 lastPipe = 9; Pkt cur; u8 ackPipe = 0;
+  bool loud = false;                                                 // RPD: сильний сигнал у прийнятому пакеті
   bool ce = false, csn = true, sck = false, mosi = false, miso = true;
   std::function<void(const Pkt&, u64)> onRx;                          // стенд: кожен прийнятий (новий) пакет
   int bit = 0, idx = -1; u8 in = 0, out = 0, cmd = 0; std::vector<u8> buf; u64 now = 0;
@@ -60,7 +61,7 @@ struct Nrf {
         break;
       case ACKWAIT:
         if (arc < (r[4] & 15)) { arc++; if (tx.empty()) { st = IDLE; ev = ~0ull; go(t); break; } cur.t0 = t; cur.t1 = t + air_t(cur); air.send(cur); st = TXING; ev = cur.t1; }
-        else { r[7] |= 0x10; st = IDLE; ev = ~0ull; }
+        else { r[7] |= 0x10; st = IDLE; ev = ~0ull; loud = false; }
         break;
       case ACKSET: {
         cur = make(t); const u8* a = ackPipe == 0 ? a0 : a1; memcpy(cur.addr, a, 5); if (ackPipe >= 2) cur.addr[0] = r[0x0A + ackPipe]; cur.ack = true; cur.pid = 0;
@@ -74,7 +75,7 @@ struct Nrf {
   void receive(const Pkt& p, u64 t) {
     if (p.ack) {
       if (st != ACKWAIT || memcmp(p.addr, a0, p.aw)) return;
-      r[7] |= 0x20; if (!tx.empty()) tx.pop_front();
+      r[7] |= 0x20; loud = true; if (!tx.empty()) tx.pop_front();
       if (p.n && rx.size() < 3) { Pl q; memset(&q, 0, sizeof q); q.n = p.n; q.pipe = 0; memcpy(q.d, p.d, 32); rx.push_back(q); r[7] |= 0x40; }
       st = IDLE; ev = ~0ull; rxFrom = ~0ull; go(t); return;
     }
@@ -114,7 +115,7 @@ struct Nrf {
   }
   u8 rreg(int a, int i) {
     switch (a) { case 7: return status(); case 0x0A: return i < 5 ? a0[i] : 0; case 0x0B: return i < 5 ? a1[i] : 0; case 0x10: return i < 5 ? ta[i] : 0;
-      case 0x17: return (u8)((rx.empty() ? 1 : 0) | (rx.size() >= 3 ? 2 : 0) | (tx.empty() ? 0x10 : 0) | (tx.size() >= 3 ? 0x20 : 0)); case 8: return (u8)arc; default: return r[a]; }
+      case 0x17: return (u8)((rx.empty() ? 1 : 0) | (rx.size() >= 3 ? 2 : 0) | (tx.empty() ? 0x10 : 0) | (tx.size() >= 3 ? 0x20 : 0)); case 8: return (u8)arc; case 9: return loud; default: return r[a]; }
   }
   void byte(u8 v, u64) {
     spiBytes++;

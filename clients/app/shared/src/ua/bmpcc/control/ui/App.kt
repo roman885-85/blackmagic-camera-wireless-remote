@@ -62,7 +62,7 @@ import ua.bmpcc.control.core.Lang
 import ua.bmpcc.control.core.Prefs
 
 /** Версія програми — тримати нарівні з desktop/build.gradle.kts, android/app/build.gradle.kts і tools/win-package.ps1. */
-const val APP_VERSION = "2.2.13"
+const val APP_VERSION = "2.2.19"
 
 data class Mode(val id: String, val icon: String, val key: String)
 
@@ -339,6 +339,7 @@ private fun Banner(st: AppState) {
         !b.online -> s("b_off", host) to true
         pin -> s("b_pin") to false
         i.ble != "connected" && i.error.startsWith("Pairing failed") -> s("b_pin_bad") to false
+        i.ble != "connected" && i.error.startsWith("Camera sends no data") -> s("b_again") to false           // міст помітив, що камера мовчить, і лагодить зв’язок сам
         i.ble != "connected" -> s("b_nocam", s("ble_" + i.ble.ifEmpty { "idle" })) to false
         else -> "" to false
     }

@@ -16,7 +16,7 @@ struct StoreEntry {
   uint32_t epoch;   // в какой сессии (подключении к камере) значение получено в последний раз
 };
 
-void storeBegin();
+void storeBegin();                       // найпершим у setup(): веб і Link відповідають клієнтам іще до старту Bluetooth
 void storeNewSession();                  // новое подключение к камере: epoch++ (значения остаются)
 void storePut(uint8_t cat, uint8_t param, uint8_t type, const uint8_t* data, uint8_t len);
 uint32_t storeSeq();

@@ -156,7 +156,7 @@ def make(key, lang, dst):
     files, uk, en, toc = DOCS[key]; name = uk if lang == "uk" else en; ref, t, heads, body = REF[lang], T[lang], [], []
     for k, f in enumerate(files): body += blocks(expand(rd(f, lang), lang, f).split("\n"), lang, ref, heads, k == 0)
     tag = "%s-%s" % (key, lang); htm = os.path.join(W, tag + ".html"); tmp = os.path.join(W, tag + ".pdf")
-    css = CSS % dict(foot=re.sub(r"^\d\. ", "", name).replace('"', "'") + " · " + t["iss"] + t["date"])
+    css = CSS % dict(foot=re.sub(r"^\d\. ", "", name).replace('"', "'") + " · " + (t["iss"].replace("8", "8.1") if key in ("device", "flash") else t["iss"]) + t["date"])
     def write(pg):
         b = list(body)
         if key == "device":

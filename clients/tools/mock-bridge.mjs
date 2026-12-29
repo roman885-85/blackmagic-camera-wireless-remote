@@ -18,6 +18,11 @@
 // BMPCC Link (src/link.h) — на том же номере порта, только UDP: стенд указывает его программе (Link.port), обычные программы ходят
 // на 5006 и сюда не попадают. Помехи Link: /api/mockfault?uloss=0..1 (потеря каждого пакета, в каждую сторону) &udmin=&udmax= (мс, в одну сторону);
 // &umute=мс&uevery=мс — каждые uevery мс столько мс не доходят ответы моста, а команды к нему доходят (uback=1 — не доходят и они).
+// /api/mockboot?down=5000&cam=3000&say=1500 — міст перезапустився, як справжній: down мс мовчить (HTTP і Link), камеру знаходить через cam мс
+//   від старту (cam=-1 — камери немає), ще через say мс — «під’єднана», далі надходять значення. new=1 — прошивка від 2.2.15: номер сесії й
+//   лічильник змін ніколи не повторюються; без цього — як до неї: сесія з 1, лічильник з 0. v= — інша версія прошивки, set=1.14:20030000 —
+//   поки міст мовчав, у камері змінили значення; /api/mockseq?v=4600 — міст працює давно (лічильник великий); /api/mockcam?on=0|1 — камеру
+//   вимкнули чи ввімкнули; /api/mockset?k=1.14&hex=20030000 — значення змінили на самій камері; /api/mockfault?tick=1000 — камера щосекунди шле напругу; &uswap=0..1 — частка пакетів Link, що приходять не по черзі.
 //   MOCK_TRACE=файл — ход двигателя (ступени, положение, фаза, поправки) и всё, что программа сообщает о картинке.
 //   MOCK_OLD=1 — отвечать как прошивка до 23.12.2026 (без motion, phase, eta): проверить программы со старым мостом.
 import { spawn, spawnSync } from 'node:child_process';
@@ -32,7 +37,9 @@ import { parseStream, fromHex, toHex } from '../web/protocol.js';
 const port = Number(process.argv[2] || 8788);
 const state = new Map();       // 'c.p' -> {cat,param,type,hex,seq}
 let seq = 0, epoch = 1;
-const put = (cat, param, type, hex) => { state.set(`${cat}.${param}`, { cat, param, type, hex, seq: ++seq }); };
+// camera — що задано в самій камері: перезапуск моста цього не змінює, міст лише дізнається все наново
+const camera = new Map();
+const put = (cat, param, type, hex) => { const e = { cat, param, type, hex, seq: ++seq }; state.set(`${cat}.${param}`, e); camera.set(`${cat}.${param}`, e); };
 const dump = [[12, 14, 1, '00'], [1, 14, 3, '800c0000'], [1, 7, 1, '01'], [1, 15, 1, '0301'], [9, 7, 2, '8702520400000000' + '10270000'],
   [1, 8, 1, '00'], [1, 2, 2, '4e0c0000'], [0, 2, 128, 'c4270000'], [0, 3, 128, '0000'], [0, 7, 2, '5000'], [9, 1, 1, '000000'],
   [3, 3, 1, '01321401'], [9, 5, 1, '000d0005'], [9, 6, 1, '0001'], [1, 9, 2, '1e001e00001070080000'], [1, 12, 3, '64000000'],
@@ -44,7 +51,7 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const send = (res, code, obj) => { res.writeHead(code, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
 // late, latems — частка відповідей, що приходять на стільки мс пізніше: команду вже виконано, загубився пакет відповіді; lost — не приходять зовсім
-const fault = { delay: 0, busy: 0, drop: 0, all: 0, head: 0, deaf: 0, oneway: 0, cut: 0, uloss: 0, udmin: 0, udmax: 0, umute: 0, uevery: 3000, uback: 0, late: 0, lost: 0, latems: 3000, road: 0, oldlink: Number(process.env.MOCK_OLDLINK || 0) };
+const fault = { delay: 0, busy: 0, drop: 0, all: 0, head: 0, deaf: 0, oneway: 0, cut: 0, tick: 0, uswap: 0, uloss: 0, udmin: 0, udmax: 0, umute: 0, uevery: 3000, uback: 0, late: 0, lost: 0, latems: 3000, road: 0, oldlink: Number(process.env.MOCK_OLDLINK || 0) };
 // road — довга дорога до моста, мс в один бік (виміряно 25.12.2026 о 05:36: пінг 0,8–2 с, запит новим з’єднанням 2,6–3,7 с)
 const way = () => fault.road * (0.8 + Math.random() * 0.6), again = () => (Math.random() < 0.12 ? 1000 : 0);      // again — пакет загубився, TCP досилає за 1 с
 // Категории, которые «камера» НЕ отражает эхом. Настоящая Pocket 4K сообщает лишь ~36 параметров (нет всей категории 8 —
@@ -128,7 +135,7 @@ setInterval(() => {                                      // «мертва ру�
 }, 20);
 // Блок FZ-1 на объективе (имитация): /api/mockfz?on=1|0 — «найден» / «пропал»; кольца едут по zoom/focus из /api/ptz/move,
 // «в положение» — /api/ptz/lens (едет с заданной скоростью). Как у моста: стан — в /api/ptz «fz», протокол с ним «умеет зум».
-const fz = { on: false, z: 0.5, f: 0.5, vz: 0, vf: 0, fw: 3, ver: '3.0.0', loader: false, vin: 12.1, drv: 3, locked: 0, trusted: 1,
+const fz = { on: false, z: 0.5, f: 0.5, vz: 0, vf: 0, fw: 3, ver: '3.1.0', rev: [0, 0], turn: 1, loader: false, vin: 12.1, drv: 3, locked: 0, trusted: 1,
   mode: 0, smooth: [3, 3], vmax: [500, 500], accel: 1500, lang: 0, span: [1800, 2400], upd: { phase: 'idle', pct: 0, err: '', ver: '' }, img: null, fail: '', saves: 0, to: [null, null], toV: [1, 1], lim: true };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const RAMP = [0, 0.4, 0.5, 0.65, 0.8, 1, 1.3, 1.7, 2.2, 3, 4];           // с від нуля до найбільшої швидкості — як у блоці
@@ -148,6 +155,8 @@ setInterval(() => {                                      // кільця їду�
   fz.vz = go(0, fz.vz, want(0, head.zoom || 0, fz.z, fz.vz)); fz.vf = go(1, fz.vf, want(1, head.focus || 0, fz.f, fz.vf));
   fz.z = clamp01(fz.z + fz.vz * fz.vmax[0] / fz.span[0] * 0.02); fz.f = clamp01(fz.f + fz.vf * fz.vmax[1] / fz.span[1] * 0.02);
 }, 20);
+// реверс мотора: кільце стоїть, а відсотки — дзеркальні (0 % і 100 % міняються місцями), як у прошивці 3.1.0
+const turnAxis = (a, v) => { if (fz.rev[a] === v) return; fz.rev[a] = v; fz.to[a] = null; if (a) { fz.f = 1 - fz.f; fz.vf = 0; } else { fz.z = 1 - fz.z; fz.vz = 0; } };
 const fzStatus = () => {                                 // ті самі поля, що дає міст (src/fz.cpp, json)
   const ap = apart() ? { apart: true } : {};
   if (!fz.on) return { present: false, ok: 0, noack: 0, ...ap, v: [0, 0], upd: fz.upd };
@@ -155,14 +164,14 @@ const fzStatus = () => {                                 // ті самі пол
   if (fz.loader) return { ...o, link: { ch: 82, rate: '1M' }, boot: { state: 0, why: 3, res: 1, hw: 1 }, upd: fz.upd };
   Object.assign(o, { age: 120, zoom: fz.lim && axisOn(0) ? fz.z : null, focus: fz.lim && axisOn(1) ? fz.f : null, moving: [!!fz.vz, !!fz.vf], drv: [!!(fz.drv & 1), !!(fz.drv & 2)],
     vin: fz.vin, vinOk: fz.vin > 8.5, local: false, trusted: !!fz.trusted, locked: !!fz.locked, axes: [axisOn(0), axisOn(1)], canUpdate: fz.fw >= 3, fw: fz.fw });
-  if (fz.fw >= 3) o.info = { ver: fz.ver, fw: fz.fw, res: 1, hw: 1, mode: fz.mode, smooth: fz.smooth, vmax: fz.vmax, accel: fz.accel, current: [3, 3], span: fz.lim ? fz.span : [0, 0], lang: fz.lang };
+  if (fz.fw >= 3) o.info = { ver: fz.ver, fw: fz.fw, res: 1, hw: 1, mode: fz.mode, smooth: fz.smooth, vmax: fz.vmax, accel: fz.accel, ...(fz.turn ? { reverse: fz.rev.map(Boolean) } : {}), current: [3, 3], span: fz.lim ? fz.span : [0, 0], lang: fz.lang };
   return { ...o, link: fz.fw >= 3 ? { ch: 82, rate: '1M' } : { ch: 10, rate: '250k' }, upd: fz.upd };
 };
 // ---- оновлення: міст (/update, /api/version, /api/key) і блок (/api/fz, /api/fz/update). OLD — прошивка, що цього не знає (404).
 //   /api/mockver?v=2.2.12&key=…&old=1&next=ok|silent|rollback — що «стоїть» у мості, його ключ і чим скінчиться наступне оновлення
-//   /api/mockfz?on=&fw=&ver=&limits=0|1&loader=&vin=&drv=&locked=&trusted=&mode=&fail=radio|flash|no_start — стан блока й чим зіпсувати передачу
+//   /api/mockfz?on=&fw=&ver=&turn=0|1&limits=0|1&loader=&vin=&drv=&locked=&trusted=&mode=&fail=radio|flash|no_start — стан блока й чим зіпсувати передачу
 const PUBLIC_KEY = 'bmpcc-bridge';
-const br = { ver: '2.2.13', key: PUBLIC_KEY, own: false, old: false, next: 'ok', at: Date.now() - 3600000, trialTo: 0, down: 0, flashed: 0, rec: false };
+const br = { ver: '2.2.19', boots: 1, key: PUBLIC_KEY, own: false, old: false, next: 'ok', at: Date.now() - 3600000, trialTo: 0, down: 0, flashed: 0, rec: false };
 const crc16 = (b) => { let c = 0xFFFF; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = c & 1 ? c >> 1 ^ 0x8408 : c >> 1; } return c; };
 const fzImage = (b) => (b && b.length > 256 && b.subarray(0, 4).toString('latin1') === 'FZ1A' && b.readUInt16LE(6) === b.length && crc16(b.subarray(6)) === b.readUInt16LE(4)
   ? { ver: b.subarray(12, 24).toString('latin1').replace(/\0.*/s, ''), bytes: b } : null);
@@ -190,6 +199,19 @@ function fzUpdate() {
   }, 80);
   return '';
 }
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return true; };
+/** Старт моста: доки не минуло down мс, він не відповідає; камера живе своїм часом і може під’єднатися раніше за Wi-Fi. */
+function boot({ down = 5000, cam = 3000, say = 1500, new: fresh = false } = {}) {
+  const no = ++br.boots, all = [...camera.values()], later = (ms, f) => setTimeout(() => { if (no === br.boots) f(); }, ms);
+  br.down = Date.now() + down; br.at = Date.now(); state.clear(); ble.state = 'scanning'; ble.error = '';
+  seq = fresh ? no * 2 ** 22 : 0; epoch = fresh ? no * 4096 + 1 : 1;
+  if (cam >= 0) join(cam, say, all, later);
+}
+/** Камера під’єднується: нова сесія починається ще до «під’єднана» (так у прошивці), значення надходять уже після. */
+function join(cam, say, all, later) {
+  later(cam, () => { ble.state = 'connecting'; }); later(cam + say / 2, () => { epoch++; });
+  later(cam + say, () => { ble.state = 'connected'; all.forEach((e, i) => later(20 * i, () => put(e.cat, e.param, e.type, e.hex))); });
+}
 async function updateRoute(u, req, res) {
   const q = u.searchParams, p = u.pathname, bad = (code, error) => send(res, code, { ok: false, error });
   if (p === '/update') {
@@ -200,7 +222,7 @@ async function updateRoute(u, req, res) {
     const m = /@BMPCC-BRIDGE:([\d.]+):/.exec(b.toString('latin1'));
     send(res, 200, { ok: true, rebooting: true });
     note('U', m ? m[1] : '?', b.length, br.next);
-    br.down = Date.now() + (br.next === 'silent' ? 1e9 : 2500); br.at = br.down; br.flashed++;
+    boot({ down: br.next === 'silent' ? 1e9 : 2500, cam: 1200, say: 900, new: m && newer(m[1], '2.2.15') }); br.flashed++;
     if (br.next !== 'rollback') { br.ver = m ? m[1] : ''; br.old = !m; br.trialTo = br.down + 4000; if (!br.own) br.key = PUBLIC_KEY; }
     return;
   }
@@ -224,7 +246,9 @@ async function updateRoute(u, req, res) {
   }
   // /api/fz: стан або налаштування — їх пам’ятає сам блок
   const KEYS = { mode: [0, 2, (v) => { fz.mode = v; }], smoothZoom: [0, 10, (v) => { fz.smooth[0] = v; }], smoothFocus: [0, 10, (v) => { fz.smooth[1] = v; }],
-    speedZoom: [100, 1500, (v) => { fz.vmax[0] = v; }], speedFocus: [100, 1500, (v) => { fz.vmax[1] = v; }], accel: [200, 5000, (v) => { fz.accel = v; }], lang: [0, 1, (v) => { fz.lang = v; }] };
+    speedZoom: [100, 1500, (v) => { fz.vmax[0] = v; }], speedFocus: [100, 1500, (v) => { fz.vmax[1] = v; }], accel: [200, 5000, (v) => { fz.accel = v; }], lang: [0, 1, (v) => { fz.lang = v; }],
+    ...(fz.turn ? { reverseZoom: [0, 1, (v) => turnAxis(0, v)], reverseFocus: [0, 1, (v) => turnAxis(1, v)] } : {}) };
+  if (!fz.turn && (q.has('reverseZoom') || q.has('reverseFocus'))) return bad(409, 'old_fw');
   let any = false;
   for (const [k, [a, z, set]] of Object.entries(KEYS)) {
     if (!q.has(k)) continue;
@@ -368,6 +392,7 @@ const link = REAL ? null : dgram.createSocket('udp4');
 const linkDone = new Map(), linkEye = new Map(), wires = [0, 0];       // выполненные команды камеры; номера «ока»; Wi-Fi: пакеты не обгоняют друг друга
 function wire2(dir, f) {
   if (Math.random() < fault.uloss || fault.umute && (dir === 1 || fault.uback) && Date.now() % fault.uevery < fault.umute) return;
+  if (fault.uswap && dir === 1 && Math.random() < fault.uswap) return void setTimeout(f, 150 + Math.random() * 550);      // цей пакет обженуть наступні
   const now = Date.now(); wires[dir] = Math.max(wires[dir], now + fault.udmin + Math.random() * Math.max(0, fault.udmax - fault.udmin));
   if (wires[dir] - now < 1) f(); else setTimeout(f, wires[dir] - now);
 }
@@ -425,7 +450,9 @@ function linkPacket(b, from) {
     wire2(1, () => link.send(a, from.port, from.address));
   }
 }
-link?.on('message', (b, from) => { if (b.length >= 8 && b[0] === 66 && b[1] === 76 && b[2] === 1) wire2(0, () => linkPacket(b, from)); });
+link?.on('message', (b, from) => { if (Date.now() >= br.down && b.length >= 8 && b[0] === 66 && b[1] === 76 && b[2] === 1) wire2(0, () => linkPacket(b, from)); });
+let volts = 0;
+setInterval(() => { if (fault.tick && ble.state === 'connected' && Date.now() - volts >= fault.tick) { volts = Date.now(); const e = camera.get('9.0'); if (e) put(9, 0, e.type, (volts & 1 ? '70' : '6f') + e.hex.slice(2)); } }, 50).unref();
 link?.on('error', (e) => console.log('link:', e.message));
 link?.bind(port, '127.0.0.1');
 
@@ -444,12 +471,25 @@ function handle(u, req, res) {
     try { const b = fs.readFileSync(new URL('../web/' + page, import.meta.url)); res.writeHead(200, { 'Content-Type': PAGE[page.split('.').pop()], 'Cache-Control': 'no-store', ...cors }); return res.end(b); }
     catch { res.writeHead(404, cors); return res.end(); }
   }
+  if (u.pathname === '/api/mockboot') {
+    const q = u.searchParams, n = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+    for (const p of q.getAll('set')) { const [k, hex] = p.split(':'), e = camera.get(k); if (e) camera.set(k, { ...e, hex }); }
+    if (q.has('v')) { br.ver = q.get('v'); br.old = q.get('v') === ''; }
+    boot({ down: n('down', 5000), cam: n('cam', 3000), say: n('say', 1500), new: q.get('new') === '1' }); return send(res, 200, { epoch, seq });
+  }
+  if (u.pathname === '/api/mockseq') { const base = Math.floor(seq / 2 ** 22) * 2 ** 22, v = Number(u.searchParams.get('v') || 0); if (v) seq = base + v; return send(res, 200, { epoch, seq, ble: ble.state, items: [...state.values()].map((e) => [e.cat, e.param, e.hex]) }); }
+  if (u.pathname === '/api/mockset') { const e = camera.get(u.searchParams.get('k')); if (e) put(e.cat, e.param, e.type, u.searchParams.get('hex')); return send(res, 200, { ok: !!e }); }
+  if (u.pathname === '/api/mockcam') {
+    const no = ++br.boots, later = (ms, f) => setTimeout(() => { if (no === br.boots) f(); }, ms);
+    if (u.searchParams.get('on') === '0') ble.state = 'scanning'; else join(500, Number(u.searchParams.get('say') || 1500), [...camera.values()], later);
+    return send(res, 200, { ok: true });
+  }
   if (u.pathname === '/api/mocksilent') { silent.clear(); for (const c of String(u.searchParams.get('cats') || '').split(',').filter(Boolean)) silent.add(Number(c)); return send(res, 200, [...silent]); }
   if (u.pathname === '/api/mockfault') { for (const k of Object.keys(fault)) if (u.searchParams.has(k)) fault[k] = Number(u.searchParams.get(k)); return send(res, 200, fault); }
   if (u.pathname === '/api/mockfz') {
     const q = u.searchParams;
     if (q.has('on')) fz.on = q.get('on') === '1';
-    for (const k of ['fw', 'vin', 'drv', 'locked', 'trusted', 'mode']) if (q.has(k)) fz[k] = Number(q.get(k));
+    for (const k of ['fw', 'vin', 'drv', 'locked', 'trusted', 'mode', 'turn']) if (q.has(k)) fz[k] = Number(q.get(k));
     if (q.has('ver')) fz.ver = q.get('ver');
     if (q.has('limits')) fz.lim = q.get('limits') === '1';      // межі кілець на блоці задано
     if (q.has('fail')) fz.fail = q.get('fail');

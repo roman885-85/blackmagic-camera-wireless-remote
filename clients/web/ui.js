@@ -1703,6 +1703,7 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
     else if (!bridge.online) { msg = t('b_offline', hst); bad = true; }
     else if (i.ble === 'waiting_pin') msg = t('b_pin');
     else if (i.ble !== 'connected' && String(i.error || '').startsWith('Pairing failed')) msg = t('b_pin_bad');
+    else if (i.ble !== 'connected' && String(i.error || '').startsWith('Camera sends no data')) msg = t('b_again');      // міст помітив, що камера мовчить, і лагодить зв’язок сам
     else if (i.ble !== 'connected') msg = t('b_nocam', t('ble_' + (i.ble || 'idle')));
     const pin = bridge.online && i.ble === 'waiting_pin';
     const key = `${bad}|${pin}|${msg}`;
@@ -1793,6 +1794,7 @@ export function mountApp(root, { bridge, cam, prefs, native }) {
   loadCx();
   setInterval(() => { if (!document.hidden) loadCx(); }, 2000);
   bridge.on('online', (v) => { if (v) loadLimits(); });
+  bridge.on('reset', () => setTimeout(() => { loadLimits(); loadCx(); if (updater.ver) updater.refresh(); }, 0));   // нова сесія камери чи перезапуск моста: усе прочитане — старе
   window.addEventListener('resize', () => mqAll(document));
 
   // гарячі клавіші

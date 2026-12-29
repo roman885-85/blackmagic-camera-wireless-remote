@@ -19,7 +19,7 @@ X=(-Os -std=gnu++11 -fno-exceptions -fno-threadsafe-statics -mcall-prologues -mr
 "$BIN/avr-size" "$O/boot.elf"
 
 # ---- програма: 0x0C00–0x73FF; функції резидента — за його таблицею переходів (boot/boot.S)
-VER="${FZ_VERSION:-3.0.0}"; DATE="${FZ_DATE:-$(date +%Y%m%d)}"
+VER="${FZ_VERSION:-3.1.2}"; DATE="${FZ_DATE:-$(date +%Y%m%d)}"
 DEF=(-DFZ_VERSION="\"$VER\"" -DFZ_DATE="\"$DATE\"")
 OBJ=(); rm -f "$O"/a_*.o
 for f in head step; do

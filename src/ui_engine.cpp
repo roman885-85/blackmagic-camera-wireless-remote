@@ -222,13 +222,116 @@ void Canvas::textSub(const char* t, int x, int sub, int y, uint8_t font, uint16_
 }
 
 // ---------------------------------------------------------------- кадр
+// Відбиток плитки. Без зсуву старший байт слова лишав у ньому тільки 8 біт: дві зміни одна під одною часом гасили одна одну,
+// і пара пікселів лишалася старою (29.12.2026, знайдено на моделі панелі: заставка, раз на кілька сотень кадрів).
 static inline uint32_t tileHash(const uint16_t* p) {
   uint32_t h = 2166136261u;
   for (int r = 0; r < STRIP_H; r++) {
     const uint32_t* w = (const uint32_t*)(p + r * W);
-    for (int i = 0; i < TILE_W / 2; i++) h = (h ^ w[i]) * 16777619u;
+    for (int i = 0; i < TILE_W / 2; i++) { h ^= w[i]; h = (h << 15 | h >> 17) * 0x9E3779B1u; }
   }
   return h;
+}
+
+// ---------------------------------------------------------------- панель під наглядом
+// Панель нічим не показує, що команди не прийняла, а плитки, які не змінюються, вдруге не надсилаються. 29.12.2026 через це
+// екран годинами стояв порваний: читання параметра за номером (D9h, readcommand8 бібліотеки; ним брався рядок розгортки)
+// лишило панель у режимі, де кожен наступний байт іде в той самий параметр, — вікна не ставали на місце, доки хтось не
+// прочитає її пам’ять (2Eh). Відтоді D9h тут не вживається зовсім, а картинка доглядає себе сама:
+//   • раз на 0,2 с одна смуга йде ще раз, хоч би й не змінилася: увесь екран освіжається за 3 с;
+//   • 64 пікселі з неї читаються назад. Не те — весь екран наново з перевіркою кожної смуги; знову не те — панель
+//     ініціалізується з нуля; і це не допомогло — читанню не віримо, лише освіжаємо (і регістри теж);
+//   • після запуску — чотири мітки туди й назад ще до підсвітки; після переходу між сторінками — усі смуги.
+static constexpr uint32_t FRESH_MS = 200, UNREAD_MS = 60000;
+static constexpr int PEEK = 64;
+static bool g_read = false, g_canRead = false;       // читанню віримо зараз; пам’ять панелі взагалі читається
+static bool g_proof = false, g_dark = false;         // після повного кадру — перевірити всі смуги; підсвітку вернути після нього
+static uint8_t g_ill = 0, g_next = 0;                // невдалих перевірок поспіль; котру смугу освіжати
+static uint32_t g_freshAt = 0, g_unreadAt = 0, g_unread = UNREAD_MS, g_initAt = 0;
+
+static void scrollRegs(int v) {                      // уся довга сторона прокручується: 0 рядків згори, 320 рухомих, 0 знизу
+  tft.writecommand(0x33);
+  for (uint8_t b : {0, 0, W >> 8, W & 255, 0, 0}) tft.writedata(b);
+  tft.writecommand(0x37); tft.writedata(v >> 8); tft.writedata(v & 255);
+}
+static void panelInit() {                            // від скидання до чорного екрана, ≈0,35 с; підсвітка весь час погашена
+  ledcWrite(BL_CH, 0);
+  tft.init();
+  ledcAttachPin(BL_PIN, BL_CH);                      // init() бібліотеки вмикає підсвітку звичайним виходом
+  tft.setRotation(g_flip ? 3 : 1);
+  tft.writecommand(0xB1); tft.writedata(0x00); tft.writedata(0x1F);     // кадр панелі 61 Гц — для переходів (runSlide)
+  tft.invertDisplay(g_invert);
+  tft.fillScreen(TFT_BLACK);
+  scrollRegs(0);
+  g_haveHashes = false;
+  g_proof = g_dark = true;
+}
+// Те, чого в пам’яті не видно: зміщення прокрутки, інверсія, сон, вимкнений показ. Панель, де все гаразд, цих команд не помічає
+static void panelRegs() {
+  if (!g_read) { tft.setRotation(g_flip ? 3 : 1); tft.writecommand(0x3A); tft.writedata(0x55); }   // збите тут видно читанням
+  tft.invertDisplay(g_invert);
+  scrollRegs(0);
+  tft.writecommand(0x11);
+  tft.writecommand(0x29);
+}
+static bool near565(uint16_t a, uint16_t b) {        // панель зберігає 18 біт на піксель: молодший біт може не збігтися
+  a = sw16(a); b = sw16(b);
+  return abs((a >> 11) - (b >> 11)) <= 1 && abs((a >> 5 & 63) - (b >> 5 & 63)) <= 2 && abs((a & 31) - (b & 31)) <= 1;
+}
+static bool sameThere(int x, int y, int w, const uint16_t* px) {       // поза startWrite()/endWrite()
+  uint16_t back[PEEK];
+  int bad = 0;
+  tft.readRect(x, y, w, 1, back);
+  for (int i = 0; i < w; i++) bad += !near565(back[i], px[i]);
+  g_stats.checks++;
+  if (bad <= w / 8) return true;
+  g_stats.wrong++;
+  return false;
+}
+// Чи стала на місце смуга, яка щойно пішла: 64 пікселі з рядка, де найбільше подробиць
+static bool peek(int s, const uint16_t* px) {
+  int at = 0, most = -1;
+  for (int row = 2; row < STRIP_H; row += 6)
+    for (int x = 0; x < W; x += PEEK) {
+      const uint16_t* p = px + row * W + x;
+      int n = 0;
+      for (int i = 1; i < PEEK; i++) n += p[i] != p[i - 1];
+      if (n > most) { most = n; at = row * W + x; }
+    }
+  tft.dmaWait();
+  tft.endWrite();
+  const bool ok = sameThere(at % W, s * STRIP_H + at / W, PEEK, px + at);
+  tft.startWrite();
+  return ok;
+}
+static bool panelProbe() {                           // мітки в чотирьох місцях тим самим шляхом, що й картинка, — і чорний кут
+  static const int16_t AT[4][2] = {{40, 22}, {232, 57}, {72, 135}, {264, 201}};
+  constexpr int PW = 24;
+  bool ok = true;
+  for (int i = 0; i < 4; i++) {
+    for (int k = 0; k < PW; k++) stage[k] = sw16((uint16_t)(0x9A53 * (i + 1) + k * 0x1863));
+    tft.startWrite();
+    tft.pushImageDMA(AT[i][0], AT[i][1], PW, 1, stage);
+    tft.dmaWait();
+    tft.endWrite();
+    ok = sameThere(AT[i][0], AT[i][1], PW, stage) && ok;
+  }
+  memset(stage, 0, PW * 2);
+  ok = sameThere(0, 0, PW, stage) && ok;
+  tft.fillScreen(TFT_BLACK);
+  return ok;
+}
+static void judge(bool ok) {                         // підсумок кадру, у якому щось перевіряли
+  if (ok) { g_ill = 0; g_unread = UNREAD_MS; return; }
+  const uint32_t now = millis();
+  g_haveHashes = false;
+  g_proof = g_force = true;
+  g_stats.redraws++;
+  if (++g_ill == 1) return;                          // міг збитися один кадр: весь екран наново
+  if (g_ill == 2 && (!g_stats.inits || now - g_initAt > 3000)) { panelInit(); g_stats.inits++; g_initAt = millis(); return; }
+  g_read = g_proof = false;                          // нова ініціалізація не допомогла: не віримо читанню — щоразу довше
+  g_unreadAt = now;
+  g_unread = min(g_unread * 2, (uint32_t)3600000);
 }
 
 static void renderFrame() {
@@ -236,6 +339,16 @@ static void renderFrame() {
   uint32_t sent = 0;
   uint16_t* px = (uint16_t*)spr.getPointer();
   g_frameMs = millis();
+  const bool full = !g_haveHashes, proof = full && g_proof;
+  int fresh = -1;                                    // смуга, яка піде ще раз, хоч би й не змінилася
+  bool looked = false, ok = true;
+  if (!g_read && g_canRead && g_frameMs - g_unreadAt > g_unread) { g_read = true; g_ill = 0; }
+  if (!full && g_frameMs - g_freshAt >= FRESH_MS) {
+    g_freshAt = g_frameMs;
+    fresh = g_next;
+    g_next = (g_next + 1) % STRIPS;
+    if (!fresh) panelRegs();
+  }
   tft.startWrite();
   for (int s = 0; s < STRIPS; s++) {
     Canvas cv(&spr, 0, s * STRIP_H, W, STRIP_H);
@@ -244,7 +357,7 @@ static void renderFrame() {
     bool ch[TILES];
     for (int t = 0; t < TILES; t++) {
       hs[t] = tileHash(px + t * TILE_W);
-      ch[t] = !g_haveHashes || hs[t] != hashes[s][t];
+      ch[t] = full || s == fresh || hs[t] != hashes[s][t];
       hashes[s][t] = hs[t];
     }
     for (int t = 0; t < TILES;) {                  // соседние изменившиеся плитки — одним прямоугольником
@@ -262,10 +375,15 @@ static void renderFrame() {
       sent += t2 - t;
       t = t2;
     }
+    if (g_read && (proof || s == fresh)) { looked = true; ok = peek(s, px) && ok; }
   }
   tft.dmaWait();
   tft.endWrite();
   g_haveHashes = true;
+  g_proof = false;
+  if (g_dark) { g_dark = false; ledcWrite(BL_CH, g_bright); }
+  if (looked) judge(ok);
+  g_stats.read = g_read;
   g_stats.frames++;
   g_stats.tilesSent += sent;
   g_stats.tilesTotal += STRIPS * TILES;
@@ -273,68 +391,15 @@ static void renderFrame() {
 }
 
 // ---------------------------------------------------------------- розгортка панелі
-// ILI9341 показує кадр рядок за рядком уздовж довгої сторони (у нас — уздовж x) і бере нове зміщення прокрутки на
-// початку кадру. Номер поточного рядка читається командою 45h; за ним перехід іде крок у крок із кадрами панелі. Якщо
-// читання не дає чистої «пилки» — працюємо за таймером: чорний край ширший на один крок, решта та сама.
-static bool g_scan = false;
-static uint8_t g_scanIx = 0;
-static uint32_t g_panelT = 16340, g_panelN = 324;    // кадр панелі, мкс (61 Гц: B1h = 1Fh, див. begin); рядків у ньому
-
-static int scanLine(uint8_t ix) {                    // лише поза startWrite()/endWrite()
-  int hi = tft.readcommand8(0x45, ix) & 3;
-  for (int k = 0; k < 3; k++) {
-    const int lo = tft.readcommand8(0x45, ix + 1), h2 = tft.readcommand8(0x45, ix) & 3;
-    if (h2 == hi) return hi << 8 | lo;               // старший байт не змінився, поки читали молодший
-    hi = h2;
-  }
-  return -1;
-}
-// Чотири кадри спостереження: номер рядка лише росте, скидається з однаковим кроком, найбільший — трохи за 320
-static bool scanTry(uint8_t ix) {
-  int prev = -1, top = 0, wraps = 0, bad = 0;
-  uint32_t first = 0, last = 0, lo = 0xFFFFFFFF, hi = 0;
-  const uint32_t t0 = micros();
-  uint32_t moved = t0;
-  while (micros() - t0 < 140000 && wraps < 5) {
-    const int v = scanLine(ix);
-    const uint32_t t = micros();
-    if (v < 0 || v > 400) { if (++bad > 8) return false; continue; }
-    if (prev >= 0 && v < prev) {
-      if (prev < 250 || v > 90) { if (++bad > 4) return false; }
-      else {
-        const uint32_t start = t - (uint32_t)v * (g_panelT / 324);
-        if (wraps) { const uint32_t d = start - last; if (d < lo) lo = d; if (d > hi) hi = d; } else first = start;
-        last = start;
-        wraps++;
-      }
-    }
-    if (v != prev) moved = t;
-    else if (t - moved > 20000) return false;        // стоїть на місці — не той байт
-    if (v > top) top = v;
-    prev = v;
-  }
-  if (wraps < 5 || top < 318 || top > 360 || lo < 8000 || hi > 25000 || hi - lo > lo / 12) return false;
-  g_panelT = (last - first) / (wraps - 1);
-  g_panelN = top + 1;
-  return true;
-}
-static void scanBegin() {
-  for (uint8_t k = 0; k < 12 && !g_scan; k++) if (scanTry(k & 3)) { g_scan = true; g_scanIx = k & 3; }
-  g_stats.scan = g_scan;
-  g_stats.panelHz = 1e6f / g_panelT;
-  Serial.printf("[UI] panel: %s, %.1f Hz, %u lines\n", g_scan ? "scan line ok" : "no scan line", g_stats.panelHz, (unsigned)g_panelN);
-}
+// ILI9341 показує кадр рядок за рядком уздовж довгої сторони (у нас — уздовж x) і бере нове зміщення прокрутки на початку
+// кадру. Номер рядка (45h) по SPI читається лише через D9h, а він ламає екран (див. вище), тому перехід іде за таймером.
+static constexpr uint32_t PANEL_T = 16340;           // кадр панелі, мкс (регістр B1h — у panelInit)
 
 // ---------------------------------------------------------------- перехід між сторінками
-// Пам’ять панелі — рівно один екран, тож відкривається саме те, що щойно сховалося з протилежного краю.
-// Нова сторінка заходить з краю, який промінь розгортки проходить ОСТАННІМ («вперед»; на повернутому екрані — «назад»):
+// Пам’ять панелі — рівно один екран, тож відкривається саме те, що щойно сховалося з протилежного краю:
 //   1) стовпчики, які зараз сховаються, — чорні; нове зміщення — у регістр 37h (панель візьме його з наступного кадру);
-//   2) кадр почався — малюємо в цих стовпчиках нову сторінку: вони вже на іншому краю, промінь дійде туди аж за 15 мс.
-// Заходить із краю, який промінь проходить ПЕРШИМ, — часу після початку кадру нема. Тоді пишемо слідом за променем: він
-// щойно показав стовпчик зі старим біля одного краю й за мить покаже його біля іншого вже з новим (race). Шина пише
-// стовпчик 96 мкс, промінь на двох проходах витрачає 2 × 50 — тому кадр панелі 61 Гц, а не 73. Стовпчики готові заздалегідь
-// одним шматком, рядками панелі; після старту DMA процесор не потрібен. Спізнились — пропускаємо кадр, екран цілий.
-// Рядок розгортки не читається — завжди перший спосіб, із запасом в один крок (вузька чорна смужка скраю).
+//   2) кадр почався — малюємо в цих стовпчиках нову сторінку, із запасом в один крок (вузька чорна смужка скраю):
+//      справжній початок кадру панелі нам невідомий.
 static constexpr int STAGE_PX = W * STAGE_ROWS, COL_W = W * STRIP_H / H, STEP_MAX = 64;
 static constexpr uint32_t SLIDE_US = 345000, LATCH_US = 600, SLIP_MAX = 8;
 
@@ -364,45 +429,6 @@ static void pushCols(int x, int w, const uint16_t* px) {   // px == nullptr — 
     tft.pushImageDMA(x, y, w, h, stage);
   }
 }
-// Стовпчики зі spr (рядками по w) — у порядок панелі: стовпчик за стовпчиком по H; rev — останній стовпчик перший
-static void turnCols(int w, bool rev) {
-  uint16_t* a = (uint16_t*)spr.getPointer();
-  constexpr int HH = H / 2;                          // 21 × 120 px уміщається в stage
-  for (int part = 0; part < 2; part++)
-    for (int c = 0; c < w; c++) {
-      const uint16_t* s = a + part * HH * w + (rev ? w - 1 - c : c);
-      uint16_t* d = (part ? a : stage) + c * HH;
-      for (int y = 0; y < HH; y++, s += w) *d++ = *s;
-    }
-  for (int c = w - 1; c >= 0; c--) {                 // верх лежить у stage, низ — на місці верху: скласти з кінця
-    memcpy(a + c * H + HH, a + c * HH, HH * 2);
-    memcpy(a + c * H, stage + c * HH, HH * 2);
-  }
-}
-// Початок наступного кадру за номером рядка: середнє з чотирьох читань (і рядок, і читання — по 50 мкс)
-static bool scanNext(uint32_t& next) {
-  uint32_t base = 0;
-  int32_t sum = 0;
-  int n = 0;
-  tft.endWrite();
-  for (int i = 0; i < 4; i++) {
-    const uint32_t a = micros();
-    const int v = scanLine(g_scanIx);
-    const uint32_t b = micros();
-    if (v < 0 || v >= (int)g_panelN || b - a > 200) continue;      // зіпсоване або перерване читання
-    const uint32_t st = a + (b - a) / 2 - ((uint32_t)v * 2 + 1) * g_panelT / (g_panelN * 2);
-    if (!n) base = st;
-    int32_t d = (int32_t)(st - base);
-    if (d > (int32_t)g_panelT / 2) d -= g_panelT;
-    sum += d;
-    n++;
-  }
-  tft.startWrite();
-  if (n < 2) return false;
-  next = base + sum / n + g_panelT;
-  while (since(next) > 0) next += g_panelT;
-  return true;
-}
 static void drawCols(int x, int w) {
   tft.dmaWait();
   spr.shape(w, H);
@@ -414,74 +440,49 @@ static void runSlide(int dir) {
   const UBaseType_t prio = uxTaskPriorityGet(nullptr);
   vTaskPrioritySet(nullptr, 2);                      // третина секунди попереду loop(); голова (4) і мережа — однаково раніше
   g_frameMs = millis();
-  uint32_t frame = t0, clock = 0, seen = t0, gap = 0, frames = 0, late = 0, pushed = t0, cost = 5000;
+  uint32_t frame = t0, clock = 0, seen = t0, gap = 0, frames = 0, late = 0, pushed = t0;
   int reg = 0, drawn = 0;                            // зміщення в регістрі; скільки нової сторінки вже в пам’яті
-  bool fast = false, race = g_scan && (dir > 0) == g_flip;
-  const int32_t line = g_panelT / g_panelN;
+  bool fast = false;
   tft.startWrite();
-  if (race) tft.setRotation(g_flip ? 0 : 6);         // порядок запису — рядками панелі; показ від цього не залежить
   while (drawn < W) {
     if (!fast && g_touched && g_touched()) fast = true;              // торкнулися посеред переходу — докінчити щонайшвидше
-    if (race && (fast || late > SLIP_MAX)) { tft.dmaWait(); tft.setRotation(g_flip ? 3 : 1); race = false; }
-    if (!g_scan || !scanNext(frame)) frame += g_panelT;              // коли почнеться наступний кадр панелі
+    frame += PANEL_T;                                // коли почнеться наступний кадр панелі
     int s;
     for (;;) {                                       // не встигаємо до нього — рух на мить завмирає, а не стрибає на два кроки
       const uint32_t at = clock + (frame - seen);
       s = fast ? W : (int)(W * slideCurve((float)at / SLIDE_US) + 0.5f);
-      s = constrain(s, reg, min((int)W, reg + (race ? (int)COL_W : STEP_MAX)));
-      const int32_t need = race ? cost + (s - reg) * line + 300 : 300 + (s - reg) * 105;    // чорне — 0,1 мс на стовпчик
-      if (since(frame) < -need) { clock = at; seen = frame; break; }
-      frame += g_panelT;
-      if (++late <= SLIP_MAX) seen += g_panelT;
+      s = constrain(s, reg, min((int)W, reg + STEP_MAX));
+      if (since(frame) < -(300 + (s - reg) * 105)) { clock = at; seen = frame; break; }      // чорне — 0,1 мс на стовпчик
+      frame += PANEL_T;
+      if (++late <= SLIP_MAX) seen += PANEL_T;
     }
     const int before = reg, d = s - reg;
     if (!d && drawn == reg) { waitTill(frame + LATCH_US); continue; }
-    if (race) {
-      const int x = dir > 0 ? reg : W - s;
-      const uint32_t c0 = micros();
-      drawCols(x, d);
-      turnCols(d, g_flip);
-      cost = max(cost - cost / 8, (uint32_t)(micros() - c0));
-      const int32_t slack = line / 2 + d * max(0, (int)(2 * line - 96));      // на скільки можна спізнитися без сліду
-      uint32_t go = frame - d * line - 30;           // промінь минув перший із цих стовпчиків (30 мкс — команди до DMA)
-      waitTill(go);
-      while (since(go) > slack) {                    // нас перервали: те саме — рівно за кадр
-        go += g_panelT; frame += g_panelT; seen += g_panelT;
-        late++;
-        waitTill(go);
-      }
-      setScroll(dir * s);
-      tft.pushImageDMA(0, g_flip ? W - x - d : x, H, d, (uint16_t*)spr.getPointer());
-      drawn = s;
-    } else if (d) {
+    if (d) {
       pushCols(dir > 0 ? reg : W - s, d, nullptr);
       setScroll(dir * s);
       while (since(frame) > -100) {                  // не встигли до початку — подіє з наступного
-        frame += g_panelT;
-        if (++late <= SLIP_MAX) seen += g_panelT;
+        frame += PANEL_T;
+        if (++late <= SLIP_MAX) seen += PANEL_T;
       }
-    }
-    if (d) {
       if (frames && micros() - pushed > gap) gap = micros() - pushed;
       pushed = micros();
       reg = s;
       frames++;
     }
-    if (race) continue;
     waitTill(frame + LATCH_US);
-    for (const int ok = g_scan ? reg : before; drawn < ok;) {      // домалювати те, що вже точно на своєму місці
-      const int w = min(ok - drawn, (int)COL_W), x = dir > 0 ? drawn : W - drawn - w;
+    while (drawn < before) {                         // домалювати те, що вже точно на своєму місці
+      const int w = min(before - drawn, (int)COL_W), x = dir > 0 ? drawn : W - drawn - w;
       drawCols(x, w);
       pushCols(x, w, (const uint16_t*)spr.getPointer());
       drawn += w;
     }
   }
   tft.dmaWait();
-  if (race) tft.setRotation(g_flip ? 3 : 1);
   tft.endWrite();
   spr.shape(W, STRIP_H);
   g_haveHashes = false;                              // відбитки плиток — старої сторінки: наступний кадр піде цілим
-  g_force = true;
+  g_force = g_proof = true;
   g_stats.slides++;
   g_stats.slideFrames = frames;
   g_stats.slideUs = micros() - t0;
@@ -490,31 +491,33 @@ static void runSlide(int dir) {
   vTaskPrioritySet(nullptr, prio);
 }
 
+static void uiStep() {
+  static uint32_t lastFrame = 0, fpsT0 = 0, fpsN = 0;
+  const uint32_t now = millis();
+  const uint32_t period = g_tick ? g_tick(now) : 120;     // движется — ≈35 кадров/с, фон — 15, покой — 8; на шину уходят только изменившиеся плитки
+  if (g_slide) {
+    const int dir = g_slide;
+    g_slide = 0;                                         // екран ще не малювали або щойно повернули — просто новий кадр
+    if (g_haveHashes && xSemaphoreTake(g_mutex, pdMS_TO_TICKS(500)) == pdTRUE) { runSlide(dir); xSemaphoreGive(g_mutex); }
+  }
+  if (g_force || now - lastFrame >= period) {
+    g_force = false;
+    lastFrame = now;
+    if (xSemaphoreTake(g_mutex, pdMS_TO_TICKS(60)) == pdTRUE) {
+      renderFrame();
+      xSemaphoreGive(g_mutex);
+      fpsN++;
+    }
+  }
+  if (now - fpsT0 >= 1000) {
+    g_stats.fps = fpsN * 1000.0f / (now - fpsT0);
+    fpsN = 0;
+    fpsT0 = now;
+  }
+}
 static void uiTask(void*) {
-  uint32_t lastFrame = 0, fpsT0 = millis(), fpsN = 0;
-  if (xSemaphoreTake(g_mutex, portMAX_DELAY) == pdTRUE) { scanBegin(); xSemaphoreGive(g_mutex); }
   for (;;) {
-    const uint32_t now = millis();
-    const uint32_t period = g_tick ? g_tick(now) : 120;   // движется — ≈35 кадров/с, фон — 15, покой — 8; на шину уходят только изменившиеся плитки
-    if (g_slide) {
-      const int dir = g_slide;
-      g_slide = 0;                                       // екран ще не малювали або щойно повернули — просто новий кадр
-      if (g_haveHashes && xSemaphoreTake(g_mutex, pdMS_TO_TICKS(500)) == pdTRUE) { runSlide(dir); xSemaphoreGive(g_mutex); }
-    }
-    if (g_force || now - lastFrame >= period) {
-      g_force = false;
-      lastFrame = now;
-      if (xSemaphoreTake(g_mutex, pdMS_TO_TICKS(60)) == pdTRUE) {
-        renderFrame();
-        xSemaphoreGive(g_mutex);
-        fpsN++;
-      }
-    }
-    if (now - fpsT0 >= 1000) {
-      g_stats.fps = fpsN * 1000.0f / (now - fpsT0);
-      fpsN = 0;
-      fpsT0 = now;
-    }
+    uiStep();
     vTaskDelay(pdMS_TO_TICKS(6));
   }
 }
@@ -527,25 +530,20 @@ void begin(RenderFn render, TickFn tick, uint8_t brightness, bool invert, bool f
   g_flip = flip;
   g_mutex = xSemaphoreCreateMutex();
 
-  tft.init();
-  tft.setRotation(flip ? 3 : 1);
-  tft.writecommand(0xB1); tft.writedata(0x00); tft.writedata(0x1F);     // кадр панелі 61 Гц — для переходів (runSlide)
-  tft.invertDisplay(invert);
-  tft.fillScreen(TFT_BLACK);
+  ledcSetup(BL_CH, 20000, 8);          // подсветка — ШИМ (яркость и плавное затухание)
+  panelInit();
   tft.initDMA();
   spr.setColorDepth(16);
   spr.createSprite(W, STRIP_H);
-  tft.writecommand(0x33);                // уся довга сторона прокручується: 0 рядків згори, 320 рухомих, 0 знизу
-  for (uint8_t b : {0, 0, W >> 8, W & 255, 0, 0}) tft.writedata(b);
   const size_t bytes = (size_t)W * STAGE_ROWS * 2;
   stage = (uint16_t*)heap_caps_malloc(bytes, MALLOC_CAP_DMA);
   Serial.printf("[UI] engine: strips %dx%d, tiles %dx%d, DMA buffer %u B %s, dram %u KB\n", W, STRIP_H, TILE_W, STRIP_H, (unsigned)bytes,
                 stage ? "ok" : "FAILED", (unsigned)(dramFree() / 1024));
 
-  ledcSetup(BL_CH, 20000, 8);          // подсветка — ШИМ (яркость и плавное затухание)
-  ledcAttachPin(BL_PIN, BL_CH);
-  ledcWrite(BL_CH, 0);                  // чёрный экран без вспышки подсветки, пока рисуется первый кадр
-  g_bright = brightness;
+  for (int k = 0; stage && !(g_canRead = g_read = panelProbe()) && k < 2; k++) { panelInit(); g_stats.inits++; }
+  g_initAt = millis();
+  Serial.printf("[UI] panel memory: %s, starts %u\n", g_read ? "ok" : "can't be read back", (unsigned)g_stats.inits + 1);
+  g_bright = brightness;                // чёрный экран без вспышки подсветки, пока рисуется первый кадр
   g_force = true;
   // Пріоритет 1 — як у loop() з веб-сервером на тому ж ядрі: вони чергуються щотіка, і кадр (~20 мс) не тримає HTTP.
   // З пріоритетом 2 при бігучому рядку (~30 кадр/с) відповіді моста розтягувалися до 0,3–2,5 с.
@@ -568,6 +566,7 @@ void setFlip(bool on) {
   if (xSemaphoreTake(g_mutex, pdMS_TO_TICKS(200)) == pdTRUE) {
     tft.setRotation(on ? 3 : 1);
     g_haveHashes = false;               // экран перенастроен — перерисовать всё
+    g_proof = true;
     xSemaphoreGive(g_mutex);
     g_force = true;
   }

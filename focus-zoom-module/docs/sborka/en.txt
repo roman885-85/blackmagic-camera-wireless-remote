@@ -22,8 +22,8 @@
 "Моделі деталей і гвинтів складено на комп’ютері: ніщо не зачіпає, ключ дістає до гвинтів, кронштейни тримаються на планці."
 "The models of the parts and screws were assembled on a computer: nothing touches, a key reaches the screws, the brackets stay on the rail."
 
-"Прошивку 1 записано в справжній Nano, від USB працює. Прошивку 3 перевірено тільки на комп’ютері, аркуш {@on}."
-"Firmware 1 was written into a real Nano and runs on USB power. Firmware 3 was only checked on a computer, sheet {@on}."
+"Прошивка 3.1.2 працює в справжньому Nano: екран і радіозв’язок із мостом перевірено, мотори з нею ще не рухалися, аркуш {@on}."
+"Firmware 3.1.2 runs in a real Nano: the screen and the radio link with the bridge were checked, the motors have not moved with it yet, sheet {@on}."
 
 "Для прошивки 3 потрібні міст і BMPCC Control 2.2.13+."
 "Firmware 3 needs the bridge and BMPCC Control 2.2.13+."
@@ -745,8 +745,8 @@
 "Налаштувати"
 "Set up"
 
-"Напрямки, межі, перевірка з програмою й пультом."
-"Directions, limits, a check with the app and the controller."
+"Реверс, межі, перевірка з програмою й пультом."
+"Reverse, limits, a check with the app and the controller."
 
 "Паяльник із регулюванням"
 "Temperature-controlled soldering iron"
@@ -1804,8 +1804,8 @@
 "Якщо крутить не так"
 "If it turns the wrong way"
 
-"**Крутить у зворотний бік** — змінити напрямок у меню («ФОКУС НАПРЯМОК», «ЗУМ НАПРЯМОК»), перепаювати не потрібно."
-"**Turns in reverse** — change the direction in the menu (“FOCUS DIRECTION”, “ZOOM DIRECTION”), no resoldering needed."
+"**Крутить у зворотний бік** — увімкнути в меню реверс цього мотора («ФОКУС РЕВЕРС», «ЗУМ РЕВЕРС»), перепаювати не потрібно."
+"**Turns the wrong way** — switch on the reverse of that motor in the menu (“FOCUS REVERSE”, “ZOOM REVERSE”), no resoldering needed."
 
 "**Смикається на місці** — переплутано пари: перевірте, що контакти 1 і 2 — це помаранчевий і рожевий, а 3 і 4 — жовтий і синій."
 "**Jerks in place**: the pairs are mixed up. Check that contacts 1 and 2 are orange and pink, and 3 and 4 yellow and blue."
@@ -2191,8 +2191,8 @@
 "Надіти кільце-шестерню зуму {#ringz} — впритул до камери, потім кільце-шестерню фокуса {#ringf} — вона попереду."
 "Put on the zoom ring gear {#ringz}, right up to the camera, then the focus ring gear {#ringf}, the one in front."
 
-"Тут мотори стоять **шестернею до камери**, кронштейн — перед мотором. Тому кронштейни міняються місцями: кронштейн L {#arml} — праворуч, під мотор ЗУМ; кронштейн R {#armr} — ліворуч, під мотор ФОКУС."
-"Here the motors stand **pinion towards the camera**, the bracket in front of the motor. So the brackets change places: bracket L {#arml} on the right, for the ZOOM motor; bracket R {#armr} on the left, for the FOCUS motor."
+"Тут мотори стоять **шестернею до камери**, кронштейн — перед мотором. Тому кронштейни міняються місцями: кронштейн L {#arml} — праворуч, під мотор ЗУМ; кронштейн R {#armr} — ліворуч, під мотор ФОКУС. Розвернутий мотор крутить навпаки: реверс — аркуш {@limits}."
+"Here the motors stand **pinion towards the camera**, the bracket in front of the motor. So the brackets change places: bracket L {#arml} on the right, for the ZOOM motor; bracket R {#armr} on the left, for the FOCUS motor. A motor turned around runs the other way: reverse, sheet {@limits}."
 
 "Фокус «по проводу»: у кільця немає упорів, камера рахує його оберти. Щоб точки повторювалися, вести його повільно й з однією швидкістю."
 "Focus by wire: the ring has no stops, the camera counts its turns. For repeatable points move it slowly and at a constant speed."
@@ -2983,11 +2983,17 @@
 "не задано"
 "not set"
 
-"ФОКУС НАПРЯМОК, ЗУМ НАПРЯМОК"
-"FOCUS DIRECTION, ZOOM DIRECTION"
+"ФОКУС РЕВЕРС, ЗУМ РЕВЕРС"
+"FOCUS REVERSE, ZOOM REVERSE"
 
-"у який бік їде кільце"
-"which way the ring moves"
+"ТАК — мотор крутить у зворотний бік: коли його поставлено розвернутим"
+"YES: the motor turns the other way, for a motor mounted turned around"
+
+"НІ / ТАК"
+"NO / YES"
+
+"НІ"
+"NO"
 
 "ПРЯМ. / ЗВОР."
 "FWD / REV"
@@ -3154,23 +3160,23 @@
 "Спочатку"
 "Initially"
 
-"У меню: крутити ручку — вибирати, **ОК** або натискання на ручку — увійти й прийняти, **НАЗАД** — скасувати й вийти. Змінене записується саме за секунду після зупинки кілець і зберігається без живлення. Режим, швидкість, плавність і розгін можна міняти й у програмі: це ті самі налаштування."
-"In the menu: turn the knob to choose, **OK** or a press on the knob to enter and accept, **BACK** to cancel and leave. A change is saved by itself a second after the rings stop and is kept without power. Mode, speed, smoothness and acceleration can also be changed in the app: they are the same settings."
+"У меню: крутити ручку — вибирати, **ОК** або натискання на ручку — увійти й прийняти, **НАЗАД** — скасувати й вийти. Змінене записується саме за секунду після зупинки кілець і зберігається без живлення. Режим, швидкість, плавність, розгін і реверс можна міняти й у програмі: це ті самі налаштування."
+"In the menu: turn the knob to choose, **OK** or a press on the knob to enter and accept, **BACK** to cancel and leave. A change is saved by itself a second after the rings stop and is kept without power. Mode, speed, smoothness, acceleration and reverse can also be changed in the app: they are the same settings."
 
 "Мова екрана — українська або англійська; на рисунках українська"
 "Screen language: Ukrainian or English; the pictures show English"
 
-"Напрямки, межі та керування з програми"
-"Directions, limits and control from the app"
+"Реверс, межі та керування з програми"
+"Reverse, limits and control from the app"
 
-"Напрямки"
-"Directions"
+"Реверс: мотор стоїть розвернутим"
+"Reverse: the motor is turned around"
 
-"У програмі відхилити важіль фокуса до **«далі»**: фокус має йти до нескінченності. Ні — «ФОКУС НАПРЯМОК» змінити на ЗВОР."
-"In the app push the focus lever towards **“far”**: focus must move towards infinity. If not, change “FOCUS DIRECTION” to REV."
+"На короткому об’єктиві мотор ставлять шестернею в інший бік, і він крутить кільце навпаки. Увімкнути його **реверс**: у меню «ФОКУС РЕВЕРС» або «ЗУМ РЕВЕРС» — ТАК, чи в програмі, «Пристрій» → «Блок FZ-1»."
+"On a short lens the motor is mounted with its pinion facing the other way, so it turns the ring backwards. Switch on its **reverse**: “FOCUS REVERSE” or “ZOOM REVERSE” set to YES in the menu, or in the app, “Device” → “FZ-1 unit”."
 
-"Відхилити важіль зуму до **«T»**: картинка має наближатися. Ні — змінити «ЗУМ НАПРЯМОК»."
-"Push the zoom lever towards **“T”**: the picture must zoom in. If not, change “ZOOM DIRECTION”."
+"Перевірка: важіль фокуса до **«далі»** — фокус іде до нескінченності, важіль зуму до **«T»** — картинка наближається. Ні — змінити реверс цього мотора."
+"Check: the focus lever towards **“far”** moves focus to infinity, the zoom lever towards **“T”** zooms in. If not, change the reverse of that motor."
 
 "Межі — для кожного кільця окремо"
 "Limits: for each ring separately"
@@ -3229,8 +3235,8 @@
 "Перевірено й не перевірено"
 "Checked and not checked"
 
-"Програму, міст і прошивку блока перевірено на комп’ютері, на моделях плат. **На справжніх моторах і кільцях вони ще не працювали** — почніть із малої швидкості й рукою на вимикачі."
-"The app, the bridge and the box firmware were checked on a computer, on models of the boards. **They have not run on real motors and rings yet**: start at a low speed, with a hand on the switch."
+"У справжньому Nano прошивка працює: екран і радіозв’язок із мостом перевірено. Рух, межі, реверс і оновлення по радіо перевірено лише на комп’ютері, на моделях плат. **Справжніх моторів і кілець прошивка ще не рухала** — почніть із малої швидкості й рукою на вимикачі."
+"The firmware runs in a real Nano: the screen and the radio link with the bridge were checked. Movement, limits, reverse and updates over the radio were checked only on a computer, on models of the boards. **The firmware has not moved real motors and rings yet**: start at a low speed, with a hand on the switch."
 
 "Налаштувати один раз; межі — заново для кожного об’єктива"
 "Set up once; limits again for each lens"
@@ -3623,8 +3629,8 @@
 "кришку тримають три зачепи й два гвинти знизу"
 "the lid is held by three hooks and two screws from below"
 
-"Випуск 8 від 29.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
-"Issue 8 of 29 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
+"Випуск 8.1 від 29.12.2026 · аркушів: %d<br>Зображення побудовано за моделями деталей"
+"Issue 8.1 of 29 Dec 2026 · sheets: %d<br>Pictures are made from the models of the parts"
 
 "Дивіться на головку: потайні (DIN 7991, у магазинах ще й ISO 10642) і напівкруглі (ISO 7380) звичайними гвинтами не замінити — кришка блока, плата й кронштейни не сядуть."
 "Mind the heads: countersunk (DIN 7991, also sold as ISO 10642) and button-head (ISO 7380) screws cannot be replaced by ordinary ones, or the box lid, the board and the brackets will not seat."

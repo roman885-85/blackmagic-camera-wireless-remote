@@ -136,7 +136,7 @@ struct Avr {
     if (adcDone && adcDone < e) e = adcDone;
     nextEvt = e;
   }
-  u64 baudByte() const { const u32 ub = (u32)(d[0xC4] | (d[0xC5] & 15) << 8) + 1; return (u64)ub * ((d[0xC0] & 2) ? 8 : 16) * 10; }
+  u64 baudByte() const { const u32 ub = (u32)(d[0xC4] | (d[0xC5] & 15) << 8) + 1; return ((u64)ub * ((d[0xC0] & 2) ? 8 : 16) * 10) << clkps; }   // дільник такту ядра (CLKPR) діє й на UART
   void events() {
     sync0(); sync1();
     if (udreAt && t >= udreAt) { d[0xC0] |= 0x20; udreAt = 0; }

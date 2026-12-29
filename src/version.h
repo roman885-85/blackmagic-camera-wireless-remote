@@ -1,6 +1,6 @@
 #pragma once
 // Версія моста — одна з програмами BMPCC Control; її показують екран («Відомості»), /api/version і розділ «Оновлення» програм.
-#define BRIDGE_VERSION "2.2.13"
+#define BRIDGE_VERSION "2.2.19"
 // Мітка у файлі прошивки: за нею програма й веб впізнають, що це міст, яка версія і для якої плати (core/Updates.kt, web/update.js)
 #define BRIDGE_MARK "@BMPCC-BRIDGE:" BRIDGE_VERSION ":esp32-32e@"
 

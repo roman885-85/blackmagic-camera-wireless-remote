@@ -33,6 +33,7 @@ bool storeLoad() {
 }
 
 void storeSave() {
+  motionFlip();                                           // реверс і місце кільця — лише разом
   s_slot ^= 1;
   cfg.magic = 0xF21A; cfg.ver = 1;
   cfg.seq++;

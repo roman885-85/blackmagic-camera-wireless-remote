@@ -154,7 +154,7 @@ def _():
 @test("мост, Wi-Fi: новый мост занят, потом принял и проверил себя")
 def _():
     s = Bridge(mode="moving", ver="2.2.13"); p = W(); p.bridge(); host(p, s.at); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Зараз міст не прийме прошивку", ""); p.has("Голова рухається", ""); assert s.got is None; s.mode = "fz_busy"; p.do("retry"); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Зараз міст не прийме прошивку", ""); p.has("оновлює блок FZ-1", "")
-    s.mode = "ok"; p.do("retry"); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Міст перевіряє нову прошивку", ""); p.h1("Готово: міст знову на зв’язку", ""); assert time.time() > s.trial; p.has("2.2.13", ""); p.has("«Пристрій» → «Оновлення»", ""); return p
+    s.mode = "ok"; p.do("retry"); p.do("wifiFind"); p.h1("Міст на зв’язку", ""); p.do("wifiFlash"); p.h1("Міст перевіряє нову прошивку", ""); p.h1("Готово: міст знову на зв’язку", ""); assert time.time() > s.trial; p.has(DATA["bridge"]["fw"][0]["title"][0].split()[0], ""); p.has("«Пристрій» → «Оновлення»", ""); return p
 @test("мост, Wi-Fi: новая не запустилась, мост вернул прежнюю")
 def _(): s = Bridge(mode="rollback", ver="2.2.12"); p = W("en"); p.bridge(); host(p, s.at); p.do("wifiFind"); p.h1("", "The bridge answers"); p.do("wifiFlash"); p.h1("", "The bridge went back to its previous firmware"); p.has("", "The bridge works"); return p
 

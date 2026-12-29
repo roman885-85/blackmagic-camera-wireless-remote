@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <stdarg.h>
 
+#include "ble_beacon.h"
 #include "nrf24.h"
 
 namespace fz {
@@ -12,14 +13,16 @@ static uint8_t s_addr[5] = {0x42, 0x5A, 0x4F, 0x4F, 0x4D ^ 0x7F};
 static uint8_t s_seq = 0, s_tail[2] = {0, 0}, s_stopLeft[2] = {0, 0}, s_goLeft[2] = {0, 0}, s_go[2][6], s_goN[2];   // усе — окремо для кожної осі
 static bool s_going[2];                          // їде «у положення»: «стоп» має спинити й це
 static bool s_turn = false, s_fresh = false;   // чия черга під час руху; швидкість щойно змінилась
-static uint8_t s_setMask = 0, s_setTry = 0;    // налаштування, які ще не дійшли до блока
+static uint16_t s_setMask = 0; static uint8_t s_setTry = 0;   // налаштування, які ще не дійшли до блока
 static uint16_t s_setVal[K_COUNT];
 static uint32_t s_lastSend = 0;
 static bool s_wantInfo = false;
 static uint8_t s_rev = 0;
-static nrf::Via s_via[2] = {{82, nrf::R1M, 1}, {10, nrf::R250K, 1}};   // 0 — свій канал блока, 1 — канал голови (прошивки 1–2)
+static nrf::Via s_via[2] = {{82, nrf::R1M, 1, 3}, {10, nrf::R250K, 1, 3}};   // 0 — свій канал блока, 1 — канал голови (прошивки 1–2)
 static uint8_t s_p = 0, s_good = 0;            // на якому зараз питаємо; на якому блок відповідав востаннє
 static bool s_head = false;                    // голова їде: без повторів — утрачене надішле наступний пакет
+static uint8_t s_lost = 0, s_lostVia = 0;      // номер і канал останнього пакета без відповіді: чи дійшов він до блока — видно з наступної
+static bool s_missed = false;                  // останній пакет лишився без відповіді: рух повторити в наступну ж паузу
 
 const State& state() { return s; }
 static uint8_t xorN(const uint8_t* d, int n) { uint8_t x = 0; while (n-- > 0) x ^= *d++; return x; }
@@ -31,13 +34,17 @@ void setAddr(const uint8_t a[5]) {
   memcpy(n, a, 5); n[4] ^= 0x7F;
   if (memcmp(n, s_addr, 5)) { memcpy(s_addr, n, 5); s.present = false; s.st.at = 0; s.info.got = false; s.boot.on = false; }
 }
-void setRadio(uint8_t ch, uint8_t rate, uint8_t headCh, uint8_t headRate) { s_via[0].ch = ch; s_via[0].rate = rate; s_via[1].ch = headCh; s_via[1].rate = headRate; }
+void setRadio(uint8_t ch, uint8_t rate, uint8_t power, uint8_t headCh, uint8_t headRate, uint8_t headPower) {
+  s_via[0].ch = ch; s_via[0].rate = rate; s_via[0].power = power; s_via[1].ch = headCh; s_via[1].rate = headRate; s_via[1].power = headPower;
+}
 bool usable() { return s.present && !s.boot.on && !updating(); }
 bool idle() { return s.v[0] == 0 && s.v[1] == 0; }
 
 static void parse(const uint8_t* a, uint8_t n, uint32_t now) {
   if (n < 5 || xorN(a, n)) return;
   if (a[0] == 0xB4 && n == 11) {
+    // у відповіді — номер останнього пакета, який блок чув до цього; попередній лишився без відповіді — чи дійшов він туди?
+    if (s_missed && s_lostVia == s_p && s_lost == (uint8_t)(s_seq - 1)) { if (a[1] == s_lost) s.half++; else s.mute++; }
     s.boot.on = false;
     memcpy(s.st.b, a, 11); s.st.at = now | 1;
     if (a[8] < 3) { s.info.got = false; s_wantInfo = false; }
@@ -47,7 +54,8 @@ static void parse(const uint8_t* a, uint8_t n, uint32_t now) {
     i.fw = a[2]; i.res = a[3]; i.hw = a[4]; i.mode = a[5]; i.sm[0] = a[6]; i.sm[1] = a[7];
     i.vmax[0] = u16(a + 8); i.vmax[1] = u16(a + 10); i.accel = u16(a + 12); i.cs[0] = a[14]; i.cs[1] = a[15];
     i.span[0] = u16(a + 16); i.span[1] = u16(a + 18); i.lang = a[20];
-    memcpy(i.ver, a + 21, 9); i.ver[9] = 0; i.drv = a[30];
+    memcpy(i.ver, a + 21, 9); i.ver[9] = 0;
+    i.drv = a[30] & 3; i.canInv = a[30] >> 7; i.canAir = a[30] >> 6 & 1; i.inv[0] = a[30] >> 4 & 1; i.inv[1] = a[30] >> 5 & 1;
     for (char* c = i.ver; *c; c++) if (*c < 32 || *c > 126 || *c == '"' || *c == '\\') *c = '_';
     if (!i.got) note(i.mode == 1 ? "FZ-1: focus only" : i.mode == 2 ? "FZ-1: zoom only" : "FZ-1: focus and zoom");
     i.got = true; i.at = now; s_wantInfo = false;
@@ -58,20 +66,28 @@ static void parse(const uint8_t* a, uint8_t n, uint32_t now) {
 }
 static bool raw(const uint8_t* pk, uint8_t n) {
   uint8_t ack[32], al = 0;
+  nrf::Seen seen = {0, false};
   nrf::Via& via = s_via[s_p];
-  via.retries = s_head || !s.present ? 0 : updating() ? 3 : 1;
-  const nrf::Tx r = nrf::sendDpl(s_addr, pk, n, ack, al, via);
+  // Голова стоїть — ефір і час вільні: модуль сам повторює до 16 разів (≤ 10 мс; на 250 кбіт/с пакет утричі довший —
+  // до 6 разів, ≤ 12 мс), погана година зв’язку не рве руху.
+  const bool slow = via.rate == nrf::R250K;
+  via.retries = s_head ? 0 : s.present ? (slow ? 5 : 15) : slow ? 1 : 7;
+  const nrf::Tx r = nrf::sendDpl(s_addr, pk, n, ack, al, via, seen);
   const uint32_t now = millis();
   s_lastSend = now;
   if (r != nrf::Tx::Ok) {
-    s.noack++;
+    s_missed = true; s_lost = pk[1]; s_lostVia = s_p;
+    s.noack++; s.alien += seen.loud;
     if (s.present && now - s.seenAt > 3000) { s.present = false; s.info.got = false; s.boot.on = false; s.st.at = 0; note("FZ-1 lost"); }
     if (!s.present || now - s.seenAt > 400) s_p = s_head ? s_good : (uint8_t)(s_p ^ 1);   // мовчить — шукати на обох каналах
     return false;
   }
   s.ok++; s.seenAt = now; s_good = s_p;
+  if (seen.tries) s.tries[(seen.tries - 1) & 15]++;
+  s.loud += seen.loud;
   if (!s.present) { s.present = true; s.foundAt = now; s_wantInfo = false; note("FZ-1 found"); }
   if (al) parse(ack, al, now);
+  s_missed = false;
   return true;
 }
 static bool send(uint8_t cmd, const uint8_t* args = nullptr, uint8_t n = 0) {
@@ -138,16 +154,136 @@ const char* go(int ax, float pos, float sp, int smooth) {
 const char* set(uint8_t key, uint16_t val) {
   if (key >= K_COUNT) return "key";
   if (!usable()) return "no_unit";
-  if (!fw3()) return "old_fw";
-  s_setVal[key] = val; s_setMask |= (uint8_t)(1 << key); s_setTry = 10;
+  if (!fw3() || (key >= K_INV_Z && s.info.got && !s.info.canInv)) return "old_fw";
+  s_setVal[key] = val; s_setMask |= (uint16_t)(1 << key); s_setTry = 10;
   return "";
 }
 static void sendSet() {
   uint8_t k = 0;
   while (!(s_setMask >> k & 1)) k++;
   const uint8_t a[3] = {k, (uint8_t)s_setVal[k], (uint8_t)(s_setVal[k] >> 8)};
-  if (send(7, a, 3)) { s_setMask &= (uint8_t)~(1 << k); s_wantInfo = true; s_setTry = 10; }
+  if (send(7, a, 3)) { s_setMask &= (uint16_t)~(1 << k); s_wantInfo = true; s_setTry = 10; }
   else if (!s_setTry || !--s_setTry) s_setMask = 0;
+}
+
+// ---- перевірка радіо
+enum : uint8_t { A_TUNE, A_WAIT, A_RUN, A_HOME, A_CALL, A_QUIET, A_OWN };
+static struct {
+  bool on, last, missed, unit; uint8_t step, tries, again, power; int at, n, packets; uint32_t t0, sentAt, quiet; const char* err;
+  Point p[AIR_POINTS]; nrf::Via via, home; uint8_t pk[3][BEACON_LEN];   // via — де блок зараз; home — де він живе
+} air = {};
+bool airBusy() { return air.on; }
+static void airEnd(const char* e) { nrf::beaconOff(); air.on = false; air.err = e; s_missed = false; s_lastSend = millis(); }
+static void airTo(uint8_t step, uint32_t now) { air.step = step; air.t0 = now; air.sentAt = now - 1000; air.tries = 0; air.missed = false; }
+static bool airSend(uint8_t cmd, const uint8_t* args, uint8_t n, const nrf::Via& via, Point* p) {
+  uint8_t pk[16] = {0xB3, ++s_seq, cmd}, ack[32], al = 0;
+  if (n) memcpy(pk + 3, args, n);
+  pk[3 + n] = xorN(pk, 3 + n);
+  nrf::Seen seen = {0, false};
+  const bool ok = nrf::sendDpl(s_addr, pk, (uint8_t)(4 + n), ack, al, via, seen) == nrf::Tx::Ok;
+  const uint32_t now = millis();
+  s_lastSend = air.sentAt = now;
+  if (p) p->sent++;
+  if (!ok) { air.missed = true; return false; }
+  s.seenAt = now;
+  if (p) {
+    p->ok++; p->loud += seen.loud;
+    if (air.missed && al == 11 && ack[0] == 0xB4 && !xorN(ack, al)) { if (ack[1] == (uint8_t)(s_seq - 1)) p->half++; else p->mute++; }
+  }
+  air.missed = false;
+  if (al) parse(ack, al, now);
+  return true;
+}
+static nrf::Via viaOf(const Point& p, uint8_t retries) { return {p.ch, p.rate, retries, p.mine}; }
+// Рух посеред перевірки: гукнути блоку «досить» там, де він зараз (вернеться за 20 мс); не почув — вернеться сам за 1,5 с.
+static void airStop() {
+  if (air.step <= A_RUN) {
+    const uint8_t a[4] = {0, 255, 0, 0};
+    const uint8_t retries = s_head ? 0 : 5;
+    nrf::Via v = air.step == A_TUNE || air.at >= air.n ? air.via : viaOf(air.p[air.at], 0);
+    v.retries = retries;
+    airSend(10, a, 4, v, nullptr);
+  }
+  airEnd("stopped");
+}
+static void airStep(uint32_t now) {
+  Point& p = air.p[air.at < air.n ? air.at : 0];
+  switch (air.step) {
+    case A_TUNE: {                                 // попросити блок перейти; не підтвердив шість разів — може, все ж почув
+      if (now - air.sentAt < 8) return;
+      const uint8_t a[4] = {0, p.ch, (uint8_t)(p.rate | p.its << 4), 10};
+      if (airSend(10, a, 4, air.via, nullptr)) p.tuned = 1;
+      if (p.tuned || ++air.tries >= 6) airTo(A_WAIT, millis());
+      return; }
+    case A_WAIT:                                   // блок переходить через 20 мс після останнього почутого пакета
+      if (now - air.t0 < 40) return;
+      p.sent = p.ok = p.half = p.mute = p.loud = 0;
+      airTo(A_RUN, now);
+      return;
+    case A_RUN:
+      if (now - air.sentAt < 4) return;            // блок питає модуль раз на 2 мс
+      airSend(4, nullptr, 0, viaOf(p, 0), &p);
+      if (p.sent < air.packets && !(p.sent >= 40 && !p.ok)) return;
+      if (!p.tuned && !p.ok && !air.again) { air.again = 1; airTo(A_HOME, millis()); return; }   // чи він там узагалі був? — ще раз
+      air.again = 0; air.at++;
+      if (p.ok * 10 < p.sent) { airTo(A_HOME, millis()); return; }   // ледь чути: просити тут марно — блок сам вернеться додому
+      air.via = viaOf(p, 15);
+      if (air.at < air.n) { airTo(A_TUNE, millis()); return; }
+      air.last = true; airTo(A_HOME, millis());
+      return;
+    case A_HOME: {                                 // додому: сказати «досить» там, де блок зараз, і шукати його на своєму каналі
+      if (air.last && air.tries < 6) {
+        if (now - air.sentAt < 8) return;
+        const uint8_t a[4] = {0, 255, 0, 0};
+        if (airSend(10, a, 4, air.via, nullptr)) air.tries = 6; else air.tries++;
+        air.t0 = millis();
+        return;
+      }
+      if (now - air.t0 > 6000) { airEnd("lost"); return; }
+      if (now - air.t0 < 40 || now - air.sentAt < 60) return;
+      if (!airSend(4, nullptr, 0, air.home, nullptr)) return;
+      air.via = air.home;
+      if (air.at < air.n) airTo(A_TUNE, millis()); else airEnd("");
+      return; }
+    case A_CALL: {                                 // блоку: слати оголошення
+      if (now - air.sentAt < 8) return;
+      const uint8_t a[4] = {1, air.power, (uint8_t)(air.quiet / 100), 0};
+      if (airSend(10, a, 4, air.via, nullptr) || ++air.tries >= 6) airTo(A_QUIET, millis());
+      return; }
+    case A_QUIET: if (now - air.t0 > air.quiet + 40) airTo(A_HOME, now); return;
+    default:                                       // A_OWN: оголошення шле модуль моста
+      if (now - air.t0 > air.quiet) { airEnd(""); return; }
+      for (int k = 0; k < 3; k++) nrf::beacon(BEACON_CH[k], air.pk[k], BEACON_LEN);
+  }
+}
+static const char* airReady(bool unit) {
+  if (air.on || updating() || !idle() || s_head) return "busy";
+  if (unit && !usable()) return "no_unit";
+  if (unit && !(s.info.got && s.info.canAir)) return "old_fw";
+  return "";
+}
+static void airBegin(uint8_t step) {
+  air.on = true; air.last = false; air.again = 0; air.at = 0; air.err = "";
+  air.home = s_via[s_good]; air.home.retries = 15; air.via = air.home;
+  s_missed = false;
+  airTo(step, millis());
+}
+const char* airStart(const Point* p, int n, int packets) {
+  if (n < 1 || n > AIR_POINTS) return "points";
+  const char* e = airReady(true);
+  if (*e) return e;
+  for (int i = 0; i < n; i++) { air.p[i] = p[i]; air.p[i].tuned = 0; air.p[i].sent = air.p[i].ok = air.p[i].half = air.p[i].mute = air.p[i].loud = 0; }
+  air.n = n; air.packets = constrain(packets, 20, 1000);
+  airBegin(A_TUNE);
+  return "";
+}
+const char* airBeacon(bool unit, uint8_t power, int tenths) {
+  const char* e = airReady(unit);
+  if (*e) return e;
+  air.n = 0; air.unit = unit; air.power = power; air.quiet = (uint32_t)constrain(tenths, 1, 100) * 100;
+  airBegin(unit ? A_CALL : A_OWN);
+  if (!unit) { for (int k = 0; k < 3; k++) beaconMake(air.pk[k], 0, (uint8_t)k); nrf::beaconOn(BEACON_ADDR, power); }
+  return "";
 }
 
 // ---- оновлення. Блок у завантажувачі приймає сторінки по 1 КБ: 35 шматків, команда «записати» з CRC-16, відповідь — із
@@ -295,7 +431,10 @@ static void updStep(uint32_t now) {
 void task(uint32_t now, bool headMoving, bool listening) {
   s_head = headMoving;
   if (updating()) { updStep(now); return; }
-  if (now - s_lastSend < (s_fresh ? 4u : 20u)) return;   // нова команда — одразу
+  if (air.on) {                                    // рух важливіший за перевірку: блок вернеться на свій канал сам
+    if (headMoving || mask() || s_goLeft[0] || s_goLeft[1] || s_stopLeft[0] || s_stopLeft[1] || listening) airStop(); else { airStep(now); return; }
+  }
+  if (now - s_lastSend < (s_fresh || (s_missed && s.present && !s_p) ? 4u : 20u)) return;   // нова команда або втрачена — одразу
   if (s.boot.on) {                                 // завантажувач без справної програми: образ є — полагодити самому
     if (listening || now - s_lastSend < 250) return;
     boot(4);
@@ -320,29 +459,43 @@ void task(uint32_t now, bool headMoving, bool listening) {
   else if (!listening) {
     if (!s.present && headMoving) s_p = 0;         // шукати на каналі голови, поки вона їде, — задовго
     const bool miss = s.present && now - s.seenAt > 270;      // останнє опитування лишилось без відповіді — перепитати одразу, не чекаючи
-    const uint32_t gap = !s.present ? (headMoving ? 1000 : 250) : headMoving && s_p ? (now - s.seenAt > 1100 ? 200 : 1000) : s_wantInfo ? 30 : miss ? (headMoving ? 60 : 30) : 250;
+    const uint32_t gap = !s.present ? (headMoving ? 100 : 125) : headMoving && s_p ? (now - s.seenAt > 1100 ? 200 : 1000) : s_wantInfo ? 30 : miss ? (headMoving ? 60 : 30) : 250;
     if (now - s_lastSend < gap) return;
     send(s_wantInfo ? 8 : 4);
   }
 }
 
 // ---- стан для /api/ptz
+struct Add {                                   // дописати за зразком; не вміщується — далі нічого
+  char* out; int cap; int& n;
+  void operator()(const char* fmt, ...) const {
+    if (n >= cap) return;
+    va_list v; va_start(v, fmt); n += vsnprintf(out + n, cap - n, fmt, v); va_end(v);
+  }
+};
+int airJson(char* o, int cap) {
+  int k = 0;
+  Add add{o, cap, k};
+  add("{\"busy\":%s,\"err\":\"%s\",\"at\":%d,\"packets\":%d,\"points\":[", air.on ? "true" : "false", air.err ? air.err : "", air.at, air.packets);
+  for (int i = 0; i < air.n; i++) {
+    const Point& p = air.p[i];
+    add("%s[%d,%d,%d,%d,%d,%d,%d,%d,%d,%d]", i ? "," : "", p.ch, p.rate, p.mine, p.its, p.tuned, p.sent, p.ok, p.half, p.mute, p.loud);
+  }
+  add("]}");
+  return k < cap ? k : cap - 1;
+}
 int json(char* o, int cap) {
   int k = 0;
-  struct Add {                                 // дописати за зразком; не вміщується — далі нічого
-    char* out; int cap; int& n;
-    void operator()(const char* fmt, ...) const {
-      if (n >= cap) return;
-      va_list v; va_start(v, fmt); n += vsnprintf(out + n, cap - n, fmt, v); va_end(v);
-    }
-  } add{o, cap, k};
+  Add add{o, cap, k};
   const uint32_t now = millis();
   static const char* B[2] = {"false", "true"};
-  add("{\"present\":%s,\"ok\":%lu,\"noack\":%lu,\"apart\":true,\"v\":[%.4f,%.4f]", B[s.present], (unsigned long)s.ok, (unsigned long)s.noack, s.v[0], s.v[1]);
+  add("{\"present\":%s,\"ok\":%lu,\"noack\":%lu,\"apart\":true,\"v\":[%.4f,%.4f],\"tries\":[", B[s.present], (unsigned long)s.ok, (unsigned long)s.noack, s.v[0], s.v[1]);
+  for (int i = 0; i < 16; i++) add(i ? ",%lu" : "%lu", (unsigned long)s.tries[i]);
+  add("],\"loud\":%lu,\"alien\":%lu,\"mute\":%lu,\"half\":%lu", (unsigned long)s.loud, (unsigned long)s.alien, (unsigned long)s.mute, (unsigned long)s.half);
   if (s.st.at) {
     const uint8_t* t = s.st.b;
     const uint8_t f = t[2], g = t[9];
-    add(",\"age\":%lu", (unsigned long)(now - s.st.at));
+    add(",\"age\":%lu,\"flags\":[%d,%d]", (unsigned long)(now - s.st.at), f, g);
     for (int a = 0; a < 2; a++) {
       const uint16_t p = u16(t + 3 + 2 * a);
       if (p > 10000) add(",\"%s\":null", a ? "focus" : "zoom"); else add(",\"%s\":%.4f", a ? "focus" : "zoom", p / 10000.0);
@@ -353,6 +506,7 @@ int json(char* o, int cap) {
   if (s.info.got) {
     const Info& i = s.info;
     add(",\"info\":{\"ver\":\"%s\",\"fw\":%d,\"res\":%d,\"hw\":%d,\"mode\":%d,\"smooth\":[%d,%d],\"vmax\":[%d,%d],\"accel\":%d", i.ver, i.fw, i.res, i.hw, i.mode, i.sm[0], i.sm[1], i.vmax[0], i.vmax[1], i.accel);
+    if (i.canInv) add(",\"reverse\":[%s,%s]", B[i.inv[0]], B[i.inv[1]]);
     add(",\"current\":[%d,%d],\"span\":[%d,%d],\"lang\":%d}", i.cs[0], i.cs[1], i.span[0], i.span[1], i.lang);
   }
   if (s.present) add(",\"link\":{\"ch\":%d,\"rate\":\"%s\"}", s_via[s_good].ch, s_via[s_good].rate == nrf::R250K ? "250k" : s_via[s_good].rate == nrf::R2M ? "2M" : "1M");

@@ -1,7 +1,7 @@
 // Резидент разом зі справжнім послідовним завантажувачем плати (optiboot для LGT8F328P): запис об’єднаного hex через USB так, як
 // це робить avrdude, старт програми, зависання, оновлення по радіо поверх. ./usb_test сценарій зерно [втрати %] [швидкість порту]
 #include "bridge.hpp"
-static const char* OPTI = "build/optiboot_lgt8f328p.hex";
+static const char* OPTI = getenv("FZ_OPTI") ? getenv("FZ_OPTI") : "build/optiboot_lgt8f328p.hex";   // інший завантажувач — FZ_OPTI=файл.hex
 static int fails = 0;
 static void ck(bool c, const char* w) { if (!c) { fails++; printf("  ПОМИЛКА: %s (T=%.3f с, pc=%04x)\n", w, W->T / (double)SEC, W->mcu.pc * 2); } }
 static void ck(bool c, const std::string& w) { ck(c, w.c_str()); }

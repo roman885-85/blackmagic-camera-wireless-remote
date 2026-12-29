@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File \\Mac\Home\...\clients\app\tools\win-package.ps1
 # Результат: desktop/build/win/BMPCC-Control-<версія>-windows-x64.zip (на Mac).
 $ErrorActionPreference = 'Stop'
-$ver = '2.2.13'
+$ver = '2.2.19'
 $src = (Resolve-Path "$PSScriptRoot\..\desktop").ProviderPath
 $w = 'C:\bmpcc-build'
 New-Item -ItemType Directory -Force $w | Out-Null

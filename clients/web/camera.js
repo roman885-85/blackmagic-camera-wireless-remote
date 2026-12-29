@@ -70,8 +70,9 @@ export class Bridge extends Emitter {
   constructor() {
     super();
     this.base = '';
-    this.epoch = 0;
+    this.epoch = 0;            // сессия камеры и счётчик изменений, как их называет мост
     this.seq = 0;
+    this.life = 0;             // растёт, когда всё прежнее забыто: ответ на вопрос из прошлой жизни уже ничего не значит
     this.online = false;
     this.info = {};            // последний ответ /api/state без items
     this.items = new Map();    // 'cat.param' -> {cat,param,type,hex}
@@ -99,6 +100,7 @@ export class Bridge extends Emitter {
     this.base = b;
     this.epoch = 0;
     this.seq = 0;
+    this.life++;
     this.items.clear();
     this.setOnline(false);
     this.emit('reset');
@@ -135,22 +137,30 @@ export class Bridge extends Emitter {
     // стояли бы старые значения. Нет ответа 0,7 с — спрашиваем ещё раз, не дожидаясь; пришедшее позже и устаревшее пропускаем.
     // Ждут ответа не больше двух: место третьему освобождает самый старый.
     const base = this.base, me = { cut: false };
+    // Мост молчал — спрашиваем всё сразу: он мог перезапуститься, и «изменения после N» по новому счёту были бы не те.
+    const life = this.life, knew = this.seq, since = this.failures ? 0 : knew;
     let late = false;
     if (this.polls.length > 1) this.polls[0].abort();
     this.polls.push(me);
     const hurry = setTimeout(() => { late = true; this.pollSoon(0); }, POLL_LATE);
     try {
-      const { status, body } = await getJson(`${base}/api/state?since=${this.seq}&epoch=${this.epoch}`, {}, 4000, me);
+      const { status, body } = await getJson(`${base}/api/state?since=${since}&epoch=${this.epoch}`, {}, 4000, me);
       if (base !== this.base) return;
       if (status !== 200 || !body || body.items === undefined) throw new Error('bad reply ' + status);
       this.failures = 0;
       this.lastOk = Date.now();
       this.setOnline(true);
       const { items, ...info } = body;
-      if (info.epoch === this.epoch && info.seq < this.seq) return;       // более поздний ответ уже показан
-      if (info.epoch !== this.epoch) { this.items.clear(); this.emit('reset'); }
+      if (life !== this.life) return;                                     // вопрос из прошлой жизни
+      const same = info.epoch === this.epoch;
+      // Счётчик меньше, чем мост сам называл до вопроса, — он перезапустился. До 29.12.2026 такой ответ считался запоздалым, и страница
+      // показывала «камера не подключена», пока счётчик не догонял прежний, — хоть и час. (Мост 2.2.15 номеров не повторяет.)
+      const again = same && info.seq < knew;
+      if (same && !again && info.seq < this.seq) return;                  // более поздний ответ уже показан
+      if (again || !same) { this.life++; this.items.clear(); this.emit('reset'); }
       this.epoch = info.epoch;
-      this.seq = info.seq;
+      this.seq = again && since ? 0 : info.seq;                           // просили лишь изменения — значений в ответе нет: спросить всё
+      if (again && since) next = 0;
       this.info = info;
       const changed = [];
       for (const [cat, param, type, hex, fresh] of items) {

@@ -23,6 +23,7 @@ struct Axis {
   uint8_t mode, src;
   bool ready, free;
   volatile bool moving;
+  uint8_t inv;                           // реверс, з яким вісь їде зараз; замовлений — cfg.ax[].inv (motionFlip)
 };
 static Axis s_ax[2];
 
@@ -50,7 +51,7 @@ static void out(uint8_t ax, uint16_t rate, bool back) {   // швидкість 
   volatile Dda& d = g_dda[ax];
   const uint8_t z = back && rate ? 0xFF : 0;
   if (z) rate = (uint16_t)-rate;
-  const bool dir = back != (cfg.ax[ax].inv != 0);
+  const bool dir = back != (s_ax[ax].inv != 0);
   cli();
   d.rate[0] = (uint8_t)rate; d.rate[1] = (uint8_t)(rate >> 8); d.rate[2] = z;
   if (rate) {
@@ -129,7 +130,10 @@ void motionTick() {
 // ---- команди
 static const uint8_t TS[11] PROGMEM = {2, 6, 8, 10, 12, 16, 20, 27, 34, 47, 62};   // плавність → вікно 32·ts: 0,06 … 2 с
 
-static bool may(const Axis& s, uint8_t src) { return s.ready && (src != SRC_RADIO || !(cfg.lock || s.local)); }
+static bool may(uint8_t ax, uint8_t src) {                // реверс щойно змінили, а вісь ще не стала — нових команд не беремо
+  const Axis& s = s_ax[ax];
+  return s.ready && s.inv == cfg.ax[ax].inv && (src != SRC_RADIO || !(cfg.lock || s.local));
+}
 
 static void unclean(const Axis& s) {                      // перший рух після чистого вимкнення: записане місце вже не вірне
   if (cfg.clean && !s.moving) { cfg.clean = 0; storeSave(); }
@@ -175,7 +179,7 @@ static void shape(Axis& s, uint8_t ax, uint8_t ts, int32_t vm, bool toGoal) {
 
 void motionSpeed(uint8_t ax, int16_t v, uint8_t src) {
   Axis& s = s_ax[ax];
-  if (!may(s, src)) return;
+  if (!may(ax, src)) return;
   if (!v) {                                               // відпустили — зупинка з тією самою плавністю
     Hold h;
     if (s.mode == M_SPEED || (s.mode == M_POS && s.src == src)) { s.mode = M_SPEED; s.want = 0; }
@@ -193,7 +197,7 @@ void motionSpeed(uint8_t ax, int16_t v, uint8_t src) {
 bool motionGoto(uint8_t ax, uint16_t p10k, uint16_t v, uint8_t sm, uint8_t src) {
   Axis& s = s_ax[ax];
   const AxisCfg& c = cfg.ax[ax];
-  if (!may(s, src) || !c.cal || s.free) return false;
+  if (!may(ax, src) || !c.cal || s.free) return false;
   if (p10k > 10000) p10k = 10000;
   if (v > 10000) v = 10000;
   const uint32_t span = (uint32_t)(c.hi - c.lo);
@@ -211,11 +215,12 @@ bool motionGoto(uint8_t ax, uint16_t p10k, uint16_t v, uint8_t sm, uint8_t src) 
 
 void motionJog(uint8_t ax, int32_t d) {
   Axis& s = s_ax[ax];
-  if (s.ready && d) unclean(s);
+  const bool go = d && may(ax, SRC_LOCAL);
+  if (go) unclean(s);
   const int32_t vm = vmaxQ(ax);
   Hold h;
   s.local = 1000;                                         // ручка важливіша: міст секунду не перебиває
-  if (!s.ready || !d) return;
+  if (!go) return;
   shape(s, ax, 2, vm, false);
   d *= 256;
   int32_t g = (s.mode == M_POS && s.src == SRC_LOCAL ? s.goal : s.p) + d;
@@ -249,6 +254,28 @@ bool motionMoving(uint8_t ax) { return s_ax[ax].moving || s_ax[ax].mode == M_POS
 bool motionLocal(uint8_t ax) { cli(); const uint16_t l = s_ax[ax].local; sei(); return l != 0; }
 int32_t motionPos(uint8_t ax) { cli(); const int32_t p = g_dda[ax].pos; sei(); return p; }
 
+static void setPos(uint8_t ax, int32_t p) {
+  const int32_t h = HARD >> 8;
+  if (p > h) p = h; else if (p < -h) p = -h;
+  cli(); g_dda[ax].pos = p; sei();
+}
+
+// Реверс мотора (його поставили на об’єктив розвернутим): вісь стала — далі мотор крутить навпаки. Кільце з місця не рушить, а
+// лік перевертаємо навколо середини між межами: межі лишаються на тих самих краях кільця, 0 % і 100 % міняються місцями.
+void motionFlip() {
+  for (uint8_t ax = 0; ax < 2; ax++) {
+    Axis& s = s_ax[ax];
+    const AxisCfg& c = cfg.ax[ax];
+    if (s.inv == c.inv || s.mode != M_IDLE) continue;
+    s.inv = c.inv;
+    const int32_t sum = c.lo + c.hi;                      // меж немає — обидві 0
+    setPos(ax, sum - motionPos(ax));
+    cfg.pos[ax] = sum - cfg.pos[ax];                      // і записане місце (воно ж, якщо запис чинний)
+    uiFlip(ax, sum);
+    g_dirty = true;
+  }
+}
+
 uint16_t motionPos10k(uint8_t ax) {
   const AxisCfg& c = cfg.ax[ax];
   if (!c.cal) return 0xFFFF;
@@ -276,9 +303,9 @@ int8_t encTake() {                                        // клацання: 4
 
 void motionBegin() {
   for (uint8_t i = 0; i < 2; i++) {
-    const int32_t p = cfg.pos[i], h = HARD >> 8;
-    g_dda[i].pos = p > h ? h : p < -h ? -h : p;
+    setPos(i, cfg.pos[i]);
     g_dda[i].frac[1] = 0x80;
+    s_ax[i].inv = cfg.ax[i].inv;
   }
   TCCR1A = 0; TCNT1 = 0; OCR1A = F_CPU / 40000 - 1;       // 40 кГц
   TCCR1B = _BV(WGM12) | _BV(CS10);

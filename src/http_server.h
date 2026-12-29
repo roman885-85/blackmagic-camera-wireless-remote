@@ -39,9 +39,10 @@ void sendHeader(const char* name, const String& value);
 void sendHeader(const char* name, const char* value);   // обидва рядки — літерали: без копії в купі
 void send(int code, const char* type = nullptr, const String& body = String());
 void send(int code, const char* type, const uint8_t* data, size_t len);
-void beginChunks(int code, const char* type);
-bool sendChunk(const void* data, size_t len);
-void endChunks();
+// велика відповідь частинами: довжина відома наперед; частина (до 1,4 КБ) — один пакет; false — відповідь урвано
+bool beginParts(int code, const char* type, size_t total);
+bool sendPart(const void* data, size_t len);
+void endParts();
 
 struct Stats { uint32_t requests, errors, opened; };   // запитів, помилок, з’єднань відкрито всього
 Stats stats();

@@ -41,7 +41,7 @@ struct Ctx {
   uint8_t nhdr = 0;
   String path;
   uint8_t method = 0;
-  bool sent = false, chunked = false;
+  bool sent = false, parts = false;
   bool broken = false;                       // відповідь не дійшла до кінця: з’єднання закрити, щоб клієнт не чекав решти
 };
 Ctx* C = nullptr;
@@ -307,7 +307,7 @@ esp_err_t dispatchImpl(httpd_req_t* req) {
     if (r) r->fn();
     else if (g_notFound) g_notFound();
   }
-  if (ctx.chunked) endChunks();
+  if (ctx.parts) endParts();
   if (!ctx.sent) send(404, "text/plain", "Not found");
   C = nullptr;
   return ctx.broken ? ESP_FAIL : ESP_OK;
@@ -431,9 +431,9 @@ void send(int code, const char* type, const String& body) { send(code, type, (co
 // (чекання перед кожним шматком), а всі інші запити стояли в черзі.
 // 02.12.2026: поріг — по звичайній пам’яті (mem.h); старі 12 КБ рахувались разом з IRAM і не спрацьовували.
 static const uint32_t HEAP_FLOOR = 10240;
-static bool waitHeap() {
+static bool waitHeap(uint32_t least = HEAP_FLOOR) {
   const uint32_t t0 = millis();
-  while (dramFree() < HEAP_FLOOR) {
+  while (dramFree() < least) {
     if (millis() - t0 > 1000) return false;
     vTaskDelay(pdMS_TO_TICKS(15));
   }
@@ -471,23 +471,38 @@ void send(int code, const char* type, const uint8_t* data, size_t len) {
   }
 }
 
-void beginChunks(int code, const char* type) {
-  if (!C || C->sent) return;
-  bigBegin();
-  httpd_resp_set_status(C->req, statusLine(code));
-  if (type) httpd_resp_set_type(C->req, type);
-  for (uint8_t i = 0; i < C->nhdr; i++) httpd_resp_set_hdr(C->req, C->hdr[i].name, C->hdr[i].value);
-  C->chunked = true;
+// Велика відповідь частинами (знімок екрана, 230 КБ): довжина відома наперед, частина — один пакет, перед кожною — той самий
+// «протитиск», що й у send(). До 29.12.2026 знімок ішов через httpd_resp_send_chunk: три пакети на рядок і без огляду на
+// пам’ять — він сам вибирав її з 51 КБ до 1–3. Це діагностика, тож поріг удвічі вищий, а коли пам’яті бракує довше секунди
+// або передача тягнеться понад 20 с — відповідь уривається: з’єднання закрите, клієнт бачить, що файл неповний.
+static const uint32_t PART_FLOOR = 2 * HEAP_FLOOR, PART_MS = 20000;
+static uint32_t s_partsAt = 0;
+bool beginParts(int code, const char* type, size_t total) {
+  if (!C || C->sent) return false;
   C->sent = s_begun = true;
+  Out size(nullptr, 0);
+  putHead(size, code, type, total);
+  char* const b = (char*)malloc(size.n);
+  if (!b) { s_errors++; sendAll(BUSY, sizeof(BUSY) - 1); return false; }
+  Out o(b, size.n);
+  putHead(o, code, type, total);
+  C->parts = true;
+  s_partsAt = millis();
+  bigBegin();
+  const bool ok = sendAll(b, o.n);
+  free(b);
+  return ok;
 }
-bool sendChunk(const void* data, size_t len) {
-  if (!C || !C->chunked) return false;
-  return httpd_resp_send_chunk(C->req, (const char*)data, len) == ESP_OK;
+bool sendPart(const void* data, size_t len) {
+  if (!C || !C->parts || C->broken) return false;
+  if (!waitHeap(PART_FLOOR) || millis() - s_partsAt > PART_MS) { s_errors++; C->broken = true; return false; }
+  vTaskDelay(pdMS_TO_TICKS(4));
+  netWatchSawTraffic();
+  return sendAll((const char*)data, len);
 }
-void endChunks() {
-  if (!C || !C->chunked) return;
-  httpd_resp_send_chunk(C->req, nullptr, 0);
-  C->chunked = false;
+void endParts() {
+  if (!C || !C->parts) return;
+  C->parts = false;
   bigEnd();
 }
 

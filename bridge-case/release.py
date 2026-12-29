@@ -4,7 +4,7 @@
 STL, вихідні моделі OpenSCAD, картинки з підписами, інструкція 6 двома мовами, README; окремим архівом — 3D-моделі для перегляду. --folder — усе разом просто папкою."""
 import os, sys, zipfile, hashlib, shutil
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import parts
-NAME, DATE = "Korpus-mosta-2026-12-29-v8", "29.12.2026"
+NAME, DATE = "Korpus-mosta-2026-12-29-v8.1", "29.12.2026"
 MAIN = ["bridge-swivel-operator", "bridge-swivel-front", "bridge-swivel-close", "bridge-swivel-parts", "bridge-swivel-angles", "bridge-case-parts", "bridge-case-front", "bridge-case-back", "bridge-case-open", "bridge-case-radio", "bridge-board-front", "bridge-board-back", "bridge-radio", "bridge-nrf-wiring", "bridge-fixed-parts", "bridge-fixed-front", "bridge-with-fz1-front", "bridge-with-fz1-operator", "bridge-swivel-printed-parts"]
 
 D3 = {"Міст на клітці камери": "bridge-on-cage", "Міст у корпусі, рознесений": "bridge-case-exploded", "Плата моста з радіомодулем nRF24": "bridge-board-nrf24"}          # 3d/*.usdz — render/usd.sh

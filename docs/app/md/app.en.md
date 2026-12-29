@@ -117,7 +117,7 @@ The Pocket 4K obeys these commands but does not report its colour correction, so
 
 %help fz
 
-![Device: the FZ-1 unit — mode, speed, smoothness](fz =96)
+![Device: the FZ-1 unit — mode, speed, smoothness, reverse](fz =96)
 
 # PTZ controller
 
@@ -162,8 +162,10 @@ The app’s logs, if you need to dig deeper: Mac — `~/Library/Logs/BMPCC Contr
 | Intel Mac, Pocket Cinema Camera 4K, DeckLink, Zifon YT1500Pro head, Fomako KC608 Pro controller | works on real hardware |
 | Focus on whoever the head follows (since 2.2.12) | on a model only, not on a live person |
 | New in 2.2.13: updating the bridge and the FZ-1 unit from the app, FZ-1 settings, continuous zoom and focus commands, full VISCA support | on a computer only: with a simulated bridge and a model of the unit |
+| New in 2.2.19: after a bridge restart the camera and all its values come back by themselves | with the real bridge and camera, 29 Dec 2026 |
+| New in 2.2.19: reverse for the FZ-1 motors | on a computer only: with a simulated bridge and a model of the unit |
 | Mac with Apple Silicon | built, never run on such a Mac |
 | Windows | built and checked in parts on a Mac; 2.2.x has never been run on Windows |
-| Android | earlier versions ran in an emulator; 2.2.12 and 2.2.13 have only been built |
+| Android | earlier versions ran in an emulator; versions from 2.2.12 have only been built |
 | Other Blackmagic cameras with Bluetooth | same protocol, setting limits taken from Blackmagic’s manuals; not tried on the cameras |
-| The FZ-1 unit | on a computer only: the device has not been assembled yet |
+| The FZ-1 unit | the screen, the radio link and updating over the radio: on a real board, 29 Dec 2026; the motion: on a computer only, the motors are not connected yet |

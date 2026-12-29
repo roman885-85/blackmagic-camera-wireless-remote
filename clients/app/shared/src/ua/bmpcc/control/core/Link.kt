@@ -39,7 +39,9 @@ class Link(private val onState: (LinkState) -> Unit) {
     @Volatile var lastRx = 0L                       // коли востаннє щось прийшло від моста (мс)
         private set
 
-    val alive: Boolean get() = System.currentTimeMillis() - lastRx < 2500
+    /** Коли востаннє прийшов стан, який ми зрозуміли: незрозумілі (інша прошивка) не мають вимикати запасної дороги — HTTP. */
+    @Volatile private var stateAt = 0L
+    val alive: Boolean get() = System.currentTimeMillis() - stateAt < 2500
     @Volatile private var askedAt = 0L
     @Volatile private var againAt = 0L              // «я тут» довелося повторити: на який із двох відповіли — невідомо
     @Volatile var rtt = 60f                         // скільки йде запит стану й відповідь, мс (згладжено)
@@ -57,7 +59,7 @@ class Link(private val onState: (LinkState) -> Unit) {
     fun target(base: String) {
         val h = base.removePrefix("http://").removePrefix("https://").substringBefore('/').substringBefore(':')
         if (h.isEmpty() || h == host && (target != null || System.currentTimeMillis() - triedAt < 3000)) return
-        if (h != host) { host = h; target = null; lastRx = 0 }
+        if (h != host) { host = h; target = null; lastRx = 0; stateAt = 0 }
         target = runCatching { InetSocketAddress(InetAddress.getByName(h), port) }.getOrNull()
         triedAt = System.currentTimeMillis()
         open()
@@ -82,7 +84,7 @@ class Link(private val onState: (LinkState) -> Unit) {
             lastRx = System.currentTimeMillis()
             when (buf[3].toInt().toChar()) {
                 'A' -> if (n >= 10) acks[i32(buf, 4)]?.complete(i16(buf, 8))
-                'S' -> { timed(lastRx); runCatching { parseState(buf, n) }.getOrNull()?.let(onState) }
+                'S' -> { timed(lastRx); runCatching { parseState(buf, n) }.getOrNull()?.let { stateAt = lastRx; onState(it) } }
             }
         }
     }

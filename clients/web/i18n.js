@@ -38,6 +38,7 @@ export const S = {
   pin_note: ['Камера показує 6 цифр лише при першому сполученні з мостом. Далі вона підключатиметься сама.', 'The camera shows 6 digits only when it pairs with the bridge for the first time. After that it connects by itself.', 'Камера показывает 6 цифр только при первом сопряжении с мостом. Дальше она будет подключаться сама.'],
   pin_sent: ['Код передано камері', 'Code sent to the camera', 'Код передан камере'],
   e_pin: ['Міст не прийняв код: камера має показувати його саме зараз, і потрібні всі 6 цифр', 'The bridge did not accept the code: the camera must be showing it right now, and all 6 digits are needed', 'Мост не принял код: камера должна показывать его прямо сейчас, и нужны все 6 цифр'],
+  b_again: ['Камера перестала надсилати дані — міст з’єднується з нею знову. Зачекайте кілька секунд.', 'The camera stopped sending data — the bridge is reconnecting to it. Wait a few seconds.', 'Камера перестала присылать данные — мост соединяется с ней заново. Подождите несколько секунд.'],
   b_nocam: ['Міст на зв’язку, камери поки немає ({0}). Увімкніть Bluetooth на камері.', 'Bridge online, no camera yet ({0}). Turn on Bluetooth on the camera.',
     'Мост на связи, камеры пока нет ({0}). Включите Bluetooth на камере.'],
   f_start: ['запуск пошуку', 'starting', 'запуск поиска'],
@@ -157,6 +158,10 @@ export const S = {
   fz_smooth_h: ['За який час вісь розганяється від спокою до найбільшої швидкості і так само гальмує. Більше — м’якший початок і кінець руху.', 'How long the axis takes to go from rest to its highest speed, and the same to stop. Higher means a softer start and end.', 'За какое время ось разгоняется от покоя до наибольшей скорости и так же тормозит. Больше — мягче начало и конец движения.'],
   fz_smooth_off: ['різко', 'sharp', 'резко'],
   fz_ramp: ['{0} с', '{0} s', '{0} с'],
+  fz_rev: ['Реверс', 'Reverse', 'Реверс'],
+  fz_rev_h: ['Увімкніть, якщо цей мотор стоїть на об’єктиві розвернутим: він крутитиме в інший бік. Кільце з місця не зрушить, межі лишаться на тих самих краях, а 0 % і 100 % поміняються місцями.',
+    'Turn this on if the motor is mounted turned around on the lens: it will run the other way. The ring does not move, the limits stay at the same ends, and 0 % and 100 % change places.',
+    'Включите, если этот мотор стоит на объективе развёрнутым: он будет крутить в другую сторону. Кольцо с места не сдвинется, пределы останутся на тех же краях, а 0 % и 100 % поменяются местами.'],
   fz_accel: ['Прискорення', 'Acceleration', 'Ускорение'],
   fz_accel_h: ['Межа прискорення моторів. На тугому кільці поставте менше — мотор не пропускатиме кроків.', 'The acceleration limit of the motors. Set it lower on a stiff ring so that the motor does not lose steps.', 'Предел ускорения моторов. На тугом кольце поставьте меньше — мотор не будет пропускать шаги.'],
   fz_steps: ['{0} кр/с', '{0} st/s', '{0} ш/с'],
@@ -623,7 +628,8 @@ export const HELP = {
     { h: 'Блок FZ-1: зум і фокус', p: [
       'FZ-1 крутить кільця зуму й фокуса моторами. Увімкніть його — міст сам знайде блок за секунду-дві: угорі з’явиться «FZ-1» і режим. Обидва кільця й голова можуть їхати одночасно.',
       'На «Управлінні» — два важелі: чим далі відхилите, тим швидше; відпустили — м’яка зупинка. З клавіатури — стрілки, коли важіль вибрано (Shift — уся швидкість).',
-      'Режим (фокус і зум, лише фокус, лише зум), швидкість, плавність і прискорення — кнопка ⚙ біля важелів або «Система» → «Блок FZ-1». Зберігає їх сам блок: ті самі числа — в його меню й у програмі.'] },
+      'Режим (фокус і зум, лише фокус, лише зум), швидкість, плавність і прискорення — кнопка ⚙ біля важелів або «Система» → «Блок FZ-1». Зберігає їх сам блок: ті самі числа — в його меню й у програмі.',
+      'Реверс — окремо для зуму й для фокуса: для мотора, який стоїть на об’єктиві розвернутим (на короткий інакше не стає). Він крутить навпаки; кільце під час перемикання стоїть. Переставили мотор — задайте межі кільця наново.'] },
     { h: 'Оновлення', p: [
       '«Система» → «Оновлення» → «З файла…»: прошивка моста (.bin) або блока FZ-1 (.fz1). Що саме у файлі, сторінка визначить сама. Ключ — пароль власної точки Wi-Fi моста (BMPCC-Bridge).',
       'Спершу міст, потім FZ-1: нова прошивка моста бачить і старі, і нові блоки, а стара нового блока не чує. Блок оновлюється по радіо через міст; прошивку 1 чи 2 перший раз міняють по USB.',
@@ -654,7 +660,8 @@ export const HELP = {
     { h: 'Блок FZ-1: зум и фокус', p: [
       'FZ-1 крутит кольца зума и фокуса моторами. Включите его — мост сам найдёт блок за секунду-две: вверху появится «FZ-1» и режим. Оба кольца и голова могут ехать одновременно.',
       'На «Управлении» — две качельки: чем дальше отклоните, тем быстрее; отпустили — мягкая остановка. С клавиатуры — стрелки, когда качелька выбрана (Shift — вся скорость).',
-      'Режим (фокус и зум, только фокус, только зум), скорость, плавность и ускорение — кнопка ⚙ возле качелек или «Система» → «Блок FZ-1». Хранит их сам блок: те же числа — в его меню и в программе.'] },
+      'Режим (фокус и зум, только фокус, только зум), скорость, плавность и ускорение — кнопка ⚙ возле качелек или «Система» → «Блок FZ-1». Хранит их сам блок: те же числа — в его меню и в программе.',
+      'Реверс — отдельно для зума и для фокуса: для мотора, который стоит на объективе развёрнутым (на короткий иначе не встаёт). Он крутит наоборот; кольцо при переключении стоит. Переставили мотор — задайте пределы кольца заново.'] },
     { h: 'Обновления', p: [
       '«Система» → «Обновления» → «Из файла…»: прошивка моста (.bin) или блока FZ-1 (.fz1). Что именно в файле, страница определит сама. Ключ — пароль собственной точки Wi-Fi моста (BMPCC-Bridge).',
       'Сначала мост, потом FZ-1: новая прошивка моста видит и старые, и новые блоки, а старая нового блока не слышит. Блок обновляется по радио через мост; прошивку 1 или 2 первый раз меняют по USB.',
@@ -685,7 +692,8 @@ export const HELP = {
     { h: 'FZ-1 unit: zoom and focus', p: [
       'FZ-1 turns the zoom and focus rings with motors. Switch it on and the bridge finds it in a second or two: “FZ-1” and its mode appear at the top. Both rings and the head can move at the same time.',
       'The Control page has two rockers: push further to go faster, let go for a soft stop. From the keyboard, use the arrow keys while a rocker is selected (Shift for full speed).',
-      'Mode (focus and zoom, focus only, zoom only), speed, smoothness and acceleration: the ⚙ button next to the rockers, or System → FZ-1 unit. The unit itself stores them: the same numbers are in its menu and in the app.'] },
+      'Mode (focus and zoom, focus only, zoom only), speed, smoothness and acceleration: the ⚙ button next to the rockers, or System → FZ-1 unit. The unit itself stores them: the same numbers are in its menu and in the app.',
+      'Reverse is separate for zoom and for focus: it is for a motor mounted turned around on the lens (on a short one it does not fit otherwise). That motor runs the other way; the ring does not move when you switch. After re-mounting a motor, set the ring limits again.'] },
     { h: 'Updates', p: [
       'System → Updates → From a file…: firmware of the bridge (.bin) or of the FZ-1 unit (.fz1). The page works out which one it is. The key is the password of the bridge’s own Wi-Fi access point (BMPCC-Bridge).',
       'The bridge first, then FZ-1: the new bridge firmware sees both old and new units, while the old one does not hear a new unit. The unit is updated by radio through the bridge; firmware 1 or 2 has to be replaced over USB the first time.',

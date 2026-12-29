@@ -143,10 +143,10 @@ static void sendZoom(float v) {
 // Тут — лише коли його пакет виходить в ефір і де зберігається його канал. Голова чутлива до пауз (> 3 мс — ривок), тож поки
 // вона їде, пакет блока йде одразу за її пакетом і вміщується в паузу до наступного: ритм голови від блока не залежить.
 // Є блок — зум іде йому (не модулю v1), фокус — лише йому.
-static uint8_t s_fzCh = 82, s_fzRate = nrf::R1M;
+static uint8_t s_fzCh = 82, s_fzRate = nrf::R1M, s_fzPwr = 4;
 static void fzRadio() {
   fz::setAddr(s_zoomAddr);
-  fz::setRadio(s_fzCh, s_fzRate, s_proto ? s_radio.ch : 10, s_proto ? s_radio.rate : (uint8_t)nrf::R250K);
+  fz::setRadio(s_fzCh, s_fzRate, s_fzPwr, s_proto ? s_radio.ch : 10, s_proto ? s_radio.rate : (uint8_t)nrf::R250K, s_radio.power);
 }
 
 // Ритм пакетів голови під час руху — найдовша пауза й число довгих (/api/diag): видно, чи їй щось заважає.
@@ -191,6 +191,8 @@ static void loadSettings() {
   if (p.isKey("zaddr")) p.getBytes("zaddr", s_zoomAddr, 5);
   s_fzCh = p.getUChar("fzch", s_fzCh);
   s_fzRate = p.getUChar("fzrate", s_fzRate);
+  s_fzPwr = p.getUChar("fzpwr", s_fzPwr);
+  if (s_fzPwr == 3 || s_fzPwr > 4) s_fzPwr = 4;        // до 2.2.18 найбільшою була 3
   p.end();
   s_proto = ptzProtocolById(s_protoId);
   if (s_proto && s_proto->radio) s_proto->radio(s_radio);
@@ -203,7 +205,7 @@ static void saveSettings() {
   p.putBytes("addr", s_radio.addr, 5); p.putUChar("pl", s_radio.payload); p.putUChar("crc", s_radio.crc);
   p.putBool("ack", s_radio.ack); p.putUChar("retr", s_radio.retries); p.putString("proto", s_protoId);
   p.putBool("zon", s_zoomOn); p.putBytes("zaddr", s_zoomAddr, 5);
-  p.putUChar("fzch", s_fzCh); p.putUChar("fzrate", s_fzRate);
+  p.putUChar("fzch", s_fzCh); p.putUChar("fzrate", s_fzRate); p.putUChar("fzpwr", s_fzPwr);
   p.end();
 }
 
@@ -352,7 +354,7 @@ static void ptzTask(void*) {
     if (fh < g_heapLow) g_heapLow = fh;
     // Під час руху (і поки шлемо «стоп») — прокидаємося щомілісекунди: пакети мають іти рівно, кожні repeatMs
     // (оригінальний пульт шле безперервно; пауза > 3 мс — і голова смикається). У спокої — раз на 5 мс.
-    vTaskDelay((s_moving || s_stopping || fz::updating()) ? 1 : pdMS_TO_TICKS(5));
+    vTaskDelay((s_moving || s_stopping || fz::updating() || fz::airBusy()) ? 1 : pdMS_TO_TICKS(5));
   }
 }
 
@@ -456,6 +458,26 @@ const char* ptzLensRest(int axis) {
 }
 const char* ptzLensSet(uint8_t key, uint16_t value) { Lock l; return nrf::present() ? fz::set(key, value) : "no_module"; }
 void ptzFzJson(char* out, int cap) { Lock l; fz::json(out, cap); }
+const char* ptzAirPoints(const char* c, int packets) {
+  fz::Point* p = (fz::Point*)calloc(fz::AIR_POINTS, sizeof(fz::Point));
+  if (!p) return "busy";
+  int n = 0; bool good = true;
+  while (*c && good) {
+    int v[4], i = 0;
+    for (; i < 4 && isdigit((unsigned char)*c); i++) { v[i] = (int)strtoul(c, (char**)&c, 10); if (i < 3 && *c == '.') c++; }
+    good = i == 4 && n < fz::AIR_POINTS && v[0] <= 125 && v[1] <= 2 && v[2] <= 4 && v[3] <= 4 && (!*c || *c == ';');
+    if (good) { p[n].ch = (uint8_t)v[0]; p[n].rate = (uint8_t)v[1]; p[n].mine = (uint8_t)v[2]; p[n].its = (uint8_t)v[3]; n++; if (*c) c++; }
+  }
+  const char* e = "points";
+  if (good && n) { Lock l; e = !nrf::present() ? "no_module" : s_moving || s_stopping || s_runBank >= 0 ? "moving" : fz::airStart(p, n, packets); }
+  free(p);
+  return e;
+}
+const char* ptzAirBeacon(bool unit, int power, int ms) {
+  Lock l;
+  return !nrf::present() ? "no_module" : s_moving || s_stopping || s_runBank >= 0 ? "moving" : fz::airBeacon(unit, (uint8_t)constrain(power, 0, 4), ms / 100);
+}
+void ptzAirJson(char* out, int cap) { Lock l; fz::airJson(out, cap); }
 bool ptzBusy() { return s_moving || s_stopping || s_runBank >= 0; }
 const char* ptzLensUpdate(bool start) {
   Lock l;
@@ -503,6 +525,7 @@ String ptzConfigure(const std::function<String(const char*)>& arg, const std::fu
   if (has("zaddr")) { uint8_t a[5]; if (hexParse(arg("zaddr"), a, 5) != 5) return "zaddr: 5 bytes hex"; memcpy(s_zoomAddr, a, 5); }
   if (has("fzch")) { const int v = arg("fzch").toInt(); if (v < 0 || v > 125) return "fzch: 0..125"; s_fzCh = (uint8_t)v; }
   if (has("fzrate")) { const String v = arg("fzrate"); s_fzRate = v == "250k" ? nrf::R250K : v == "2M" ? nrf::R2M : nrf::R1M; }
+  if (has("fzpwr")) { const int v = arg("fzpwr").toInt(); if (v < 0 || v > 4) return "fzpwr: 0..4"; s_fzPwr = (uint8_t)v; }
   if (has("proto")) {
     const String id = arg("proto");
     const PtzProtocol* pr = id.length() ? ptzProtocolById(id) : nullptr;
@@ -551,8 +574,8 @@ String ptzStatusJson() {
   s += ",\"zoomDev\":{\"on\":"; s += s_zoomOn ? "true" : "false"; s += ",\"addr\":\""; hexAppend(s, s_zoomAddr, 5);
   s += "\",\"v\":"; s += String(s_zv, 2); s += ",\"ok\":"; s += s_zOk; s += ",\"noack\":"; s += s_zNoAck; s += '}';
   s += ",\"fz\":";
-  if (char* b = (char*)malloc(1100)) { fz::json(b, 1100); s += b; free(b); } else s += "null";
-  s += ",\"fzRadio\":{\"ch\":"; s += s_fzCh; s += ",\"rate\":\""; s += RATES[s_fzRate % 3]; s += "\"}";
+  if (char* b = (char*)malloc(1400)) { fz::json(b, 1400); s += b; free(b); } else s += "null";
+  s += ",\"fzRadio\":{\"ch\":"; s += s_fzCh; s += ",\"rate\":\""; s += RATES[s_fzRate % 3]; s += "\",\"pwr\":"; s += s_fzPwr; s += "}";
   static const char* PHASES[] = {"idle", "move", "settle", "align", "hold"};
   const bool run = s_runBank >= 0;
   const uint32_t now = millis();

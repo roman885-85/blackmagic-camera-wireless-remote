@@ -83,7 +83,7 @@ Back: the arrow at the top left, or swipe to the right. An ordinary button acts 
 
 ![Wi-Fi: connected](wifi) ![Wi-Fi: wrong password](wifi-bad) ![Wi-Fi: own access point](wifi-ap)
 
-**Wi-Fi.** “Networks” lists the networks nearby: “*” means a password is needed, the bars show the signal, green is the saved one. “Scan” refreshes the list, “Other (hidden)” lets you type a name yourself. After “Forget network” the bridge no longer connects to it.
+**Wi-Fi.** “Networks” lists the networks nearby: “*” means a password is needed, the bars show the signal, green is the saved one. “Scan” refreshes the list, “Other (hidden)” lets you type a name yourself. After “Forget network” the bridge no longer connects to it. If several access points share one name, the bridge moves to the strongest one by itself, but not while the head or the lens is being controlled.
 
 **Help** is a short guide on the screen of the bridge. Its “Wi-Fi” part also shows the password of the bridge’s own access point.
 
@@ -176,6 +176,8 @@ The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R
 
 ![The finished connection](case/bridge-nrf-wiring =158)
 
+⚠ **Do not glue the module onto the bridge board.** Its antenna is the zigzag at the edge of the module, and above copper it goes deaf. On a real bridge, a module glued between connectors P3 and P4 heard the FZ-1 box 20–35 dB worse than the bridge’s own antenna next to it (measured on 29 Dec 2026). Stand the module on its edge beside the board, as in the case from section 9. No case yet: let the antenna end stick out past the edge of the board by the full length of the zigzag, away from the screen, screws, wires and the cage.
+
 ## Pan-tilt head
 
 The tested head is the **Zifon YT1500Pro**, with its remote on channel 00.
@@ -198,7 +200,7 @@ There is nothing to set up: the bridge looks for the box by itself through the s
 
 - **Switch the box on**, and within a second the bridge shows “FZ-1 connected” and the mode: “focus and zoom”, “focus only” or “zoom only”. The **FZ-1** mark appears at the top. The app and the bridge page show the same.
 - **Control** from the app, the bridge page or the controller: zoom and focus move together and do not disturb the head. While the lever is held the ring moves without pauses; let go and it stops smoothly.
-- **Mode, speed, smoothness and acceleration** are in the app: “Device” → “FZ-1 unit”, on the page: “System” → “FZ-1 unit · zoom and focus”, or in the menu of the box. They are the same settings; the box stores them.
+- **Mode, speed, smoothness, acceleration and reverse** are in the app: “Device” → “FZ-1 unit”, on the page: “System” → “FZ-1 unit · zoom and focus”, or in the menu of the box. They are the same settings; the box stores them.
 - **The limits of the rings** are set on the box itself.
 - **The firmware of the box** is updated over the radio through the bridge: “Updates” → “Update”. The bridge and the box show a progress bar.
 
@@ -306,6 +308,9 @@ Assemble the case in the same way, but with the lid B7. Hold the spacer B3 again
 | “Pairing failed (wrong PIN?)” | The camera shows a new PIN; type it in |
 | “Camera refused the saved key” | Delete the old pairing in the camera, on the bridge “Info” → “Forget camera”, pair again |
 | “Link lost, retrying” | The bridge reconnects by itself. If it happens often, move it closer, away from metal |
+| “Camera sends no data, reconnecting” | The camera is connected but has gone silent. The bridge reconnects by itself, there is no need to switch it off. If several attempts do not help, it restarts once, but not while recording, moving the head or updating |
+| The app says there is no camera, the bridge says it is connected | This happened after a bridge restart in versions before 2.2.15. Close the app and open it again, then update both the app and the bridge |
+| The camera is connected, but some values are missing: the lens, ISO, white balance | This happened after switching the bridge on in versions before 2.2.16: update the bridge. Until then, use “Refresh values” in the app |
 | Your network is not in the list | It is a 5 GHz network: switch on 2.4 GHz in the router |
 | “wrong password” | “Networks” → the same network → type the password again; “Show” lets you see what you typed |
 | http://bmpcc.local does not open | Type the address from the bridge screen; check that the computer is in the same network |
@@ -317,6 +322,7 @@ Assemble the case in the same way, but with the lid B7. Hold the spacer B3 again
 | The screen is dark after flashing | Flash it again over a USB cable, section 7 |
 | “The bridge key is wrong” | Type the password of the bridge’s own access point: “MENU” → “Help”, part “Wi-Fi” |
 | No FZ-1 mark at the top | The box is off or too far; in “Info” the row “PTZ head” must say that nRF24 is found; a box with firmware 3 is seen only by bridge 2.2.13 or newer |
+| The link with FZ-1 or the head drops out, depends on where the head points | The antenna of the radio module is above the board, near the screen or metal: place the module as in section 8. The capacitor goes on the module itself |
 
 # 11. For programmers
 
@@ -326,17 +332,18 @@ The bridge answers over HTTP on port 80. The app and the page use the same.
 |---|---|
 | `GET /api/status` | Camera, network, recording, main values |
 | `GET /api/cmd?a=…&v=…` | One command: `record`, `iso`, `iso_step`, `shutter_step`, `wb`, `fstop`, `focus`, `af`, `awb`, `pin`… |
-| `GET /api/state?since=…&epoch=…` | All camera parameters, only what has changed |
+| `GET /api/state?since=…&epoch=…` | All camera parameters, only what has changed. A new `epoch` means that the bridge restarted or the camera reconnected: take everything again, `since=0` |
 | `POST /api/raw` | A packet of the Blackmagic Camera Control protocol as it is |
 | `GET /api/screen` | A picture of the bridge screen, BMP |
 | `GET /api/ptz`, `/api/ptz/move`, `/stop`, `/point`, `/run` | The head, its points and programs. `who=head` or `who=lens`: only the head or only the rings; without it, everything |
 | `GET /api/ptz/lens?axis=…&pos=0…1` | An FZ-1 ring to a position: 0 is zoom, 1 is focus; `speed` 0.01–100 %, `smooth` 0–10; `axis=…&stop=1` stops one ring smoothly |
-| `GET /api/fz`, `POST /api/fz` | The FZ-1 box: state; `mode`, `speedZoom`, `speedFocus`, `smoothZoom`, `smoothFocus`, `accel`, `lang` |
+| `GET /api/fz`, `POST /api/fz` | The FZ-1 box: state; `mode`, `speedZoom`, `speedFocus`, `smoothZoom`, `smoothFocus`, `accel`, `reverseZoom`, `reverseFocus` (0 or 1), `lang` |
 | `GET /api/version` | Versions of the bridge and the FZ-1 box |
-| `GET /api/wifi`, `/scan`, `POST /save`, `/forget` | Wi-Fi networks |
-| `GET /api/diag` | Memory, running time, errors |
+| `GET /api/wifi`, `/scan`, `POST /save`, `/forget` | Wi-Fi networks; `roam` counts the moves to a stronger access point |
+| `GET /api/diag` | Memory, running time, errors, the camera link (`camera`), the reason of the last restart (`lastRestart`) |
 | `POST /update?key=…` | Bridge firmware; the key is the password of its own access point |
 | `POST /api/fz/update?key=…` | FZ-1 firmware (`.fz1`): stored, then sent over the radio |
+| `GET /api/ptz/air` | Radio check, stores nothing. `beacon=own` or `beacon=unit`, `pwr=0…4`, `ms=…`: signal strength of the bridge’s or the box’s module, dBm; `points=82.0.4.4;…` (channel, rate, bridge power, box power), `n=…`: how many attempts succeeded each way; without parameters, the result. `tools/radio-check.py` is easier |
 
 - The apps send head and ring movement over UDP 5006 without a break; if that does not get through, over HTTP.
 - Network name: `bmpcc.local`; mDNS: `_http._tcp`, `_bmpcc._tcp`; Bluetooth name: `ESP32 Bridge`.

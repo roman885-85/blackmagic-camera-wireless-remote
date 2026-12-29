@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Job
@@ -67,11 +69,14 @@ class FzCtl(private val st: AppState) {
         else -> null
     }
     val canSet: Boolean get() = present && fw >= 3 && !loader
+    /** Блок уміє реверс моторів (прошивка від 3.1.0, міст від 2.2.14). */
+    val canTurn: Boolean get() = info["reverse"].arr().isNotEmpty()
 
     // ---- зв’язок: новий міст розказує про блок коротко (/api/fz), старий — лише разом із головою (/api/ptz)
     private var told = -1                            // що вже сказали: −1 — ще не знаємо, 0 — немає, 1… — режим + 1
     private var goneAt = 0L
-    private var old: String? = null                  // міст, що /api/fz не знає
+    private var old: String? = null                  // міст, що /api/fz не знає (адреса й «котрий старт»: оновили — питаємо знову)
+    private val who get() = "${b.base}#${b.boots}"
     init { head.onFz = ::watch }
     /** Міст оновлено — питаємо його наново, що він уміє. */
     fun again() { old = null }
@@ -81,8 +86,8 @@ class FzCtl(private val st: AppState) {
             if (!b.online) { if (told != -1) { told = -1; head.noteFz(emptyMap()) }; continue }
             val gap = if (data["upd"].obj().str("phase") !in setOf("", "idle", "done", "fail")) 700 else if (st.lens.turning("zoom") || st.lens.turning("focus")) 450 else if (watching > 0) 900 else 2500
             if (System.currentTimeMillis() - head.fzAt < gap) continue
-            runCatching { if (old == b.base) { if (System.currentTimeMillis() - head.statusAt > 4000) head.poll() } else head.noteFz(b.fz()) }
-                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; if (it is BridgeError && it.code == "old_bridge") old = b.base; delay(1500) }
+            runCatching { if (old == who) { if (System.currentTimeMillis() - head.statusAt > 4000) head.poll() } else head.noteFz(b.fz()) }
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; if (it is BridgeError && it.code == "old_bridge") old = who; delay(1500) }
         }
     }
     /** Картка блока на екрані: стан свіжіший. */
@@ -111,11 +116,13 @@ class FzCtl(private val st: AppState) {
             "mode" -> info.num("mode"); "accel" -> info.num("accel"); "lang" -> info.num("lang")
             "smoothZoom" -> info["smooth"].arr().getOrNull(0) as? Double; "smoothFocus" -> info["smooth"].arr().getOrNull(1) as? Double
             "speedZoom" -> info["vmax"].arr().getOrNull(0) as? Double; "speedFocus" -> info["vmax"].arr().getOrNull(1) as? Double
+            "reverseZoom" -> turned(0); "reverseFocus" -> turned(1)
             else -> null
         }?.toInt()
         val w = want[key] ?: return real
         return if (w.v == real || w.sent && System.currentTimeMillis() - w.at > 6000) real else w.v
     }
+    private fun turned(ax: Int): Double? = (info["reverse"].arr().getOrNull(ax) as? Boolean)?.let { if (it) 1.0 else 0.0 }
     /** Повний хід осі між межами, кроків мотора (0 — межі не задані). */
     fun span(ax: Int): Int = (info["span"].arr().getOrNull(ax) as? Double)?.toInt() ?: 0
     /** Частка найбільшої швидкості, з якою кільце [ax] пройде [d] ходу (0…1) за [sec] секунд разом із плавним початком і кінцем;
@@ -187,7 +194,13 @@ internal fun FzSettings(st: AppState) {
         for ((ax, key) in listOf(0 to "Zoom", 1 to "Focus")) {
             if (mode == 1 && ax == 0 || mode == 2 && ax == 1) continue
             val v = f.value("speed$key"); val sm = f.value("smooth$key")
-            Text(s(if (ax == 0) "lens_zoom" else "lens_focus"), fontSize = 13.sp)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(s(if (ax == 0) "lens_zoom" else "lens_focus"), fontSize = 13.sp, modifier = Modifier.weight(1f))
+                if (f.canTurn) {                                                 // мотор поставили розвернутим — крутить навпаки
+                    Text(s("fz_rev"), color = Pal.dim, fontSize = 12.5.sp, maxLines = 1, modifier = Modifier.hint(s("fz_rev_h")))
+                    Switch(f.value("reverse$key") == 1, { on -> f.set("reverse$key", if (on) 1 else 0) }, Modifier.height(24.dp).scale(0.7f).hint(s("fz_rev_h"), touch = false), enabled = f.canSet)
+                }
+            }
             AxisSlider(s("fz_speed"), toBar(v ?: 500), 0f..1f, v?.let { n -> f.span(ax).takeIf { it > 0 }?.let { s("fz_travel", dec(it / n.toDouble())) } ?: s("fz_steps", n) } ?: "—", s("fz_speed_h"), f.canSet) { f.set("speed$key", fromBar(it)) }
             AxisSlider(s("fz_smooth"), (sm ?: 3).toFloat(), 0f..10f, sm?.let { if (it == 0) s("fz_smooth_off") else s("fz_ramp", SMOOTH_SECS[it].let { x -> dec(x, if (x == 0.65) 2 else 1) }) } ?: "—", s("fz_smooth_h"), f.canSet, steps = 9) { f.set("smooth$key", it.roundToInt()) }
         }

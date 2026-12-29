@@ -178,6 +178,18 @@ private fun unitPart(d: Desk) = with(d) {
     for (q in listOf("smoothZoom" to 7, "smoothFocus" to 0, "speedFocus" to 250, "accel" to 3000)) ui { st.fz.set(q.first, q.second) }
     check(part, "плавність, швидкість фокуса, прискорення — усе в блоці", until(4000) { get("/api/mockfz").let { "\"smooth\":[7,0]" in it && "\"vmax\":[1300,250]" in it && "\"accel\":3000" in it } }, get("/api/mockfz").substringAfter("smooth").take(60))
     check(part, "після підтвердження програма показує те саме, що блок", until(8000) { st.fz.value("smoothZoom") == 7 && st.fz.value("speedFocus") == 250 })
+    // реверс: кожен мотор окремо; кільце стоїть, відсотки дзеркальні; блок, що його не вміє, — перемикача немає
+    get("/api/mockfz?turn=1"); check(part, "блок уміє реверс — видно", until(5000) { st.fz.canTurn && st.fz.value("reverseZoom") == 0 && st.fz.value("reverseFocus") == 0 })
+    val z0 = Regex("\"zoom\":([\\d.]+)").find(get("/api/mockfz"))!!.groupValues[1].toDouble()
+    ui { st.fz.set("reverseZoom", 1) }; check(part, "реверс зуму: одразу на екрані", st.fz.value("reverseZoom") == 1 && st.fz.value("reverseFocus") == 0)
+    check(part, "реверс зуму — у блоці, фокус без змін", until(4000) { get("/api/mockfz").contains("\"reverse\":[true,false]") }, get("/api/mockfz").substringAfter("reverse").take(16))
+    check(part, "відсотки зуму — дзеркальні", Regex("\"zoom\":([\\d.]+)").find(get("/api/mockfz"))!!.groupValues[1].toDouble().let { kotlin.math.abs(it - (1 - z0)) < 0.002 })
+    ui { st.fz.set("reverseFocus", 1); st.fz.set("reverseZoom", 0) }
+    check(part, "фокус — увімкнено, зум — вимкнено", until(4000) { get("/api/mockfz").contains("\"reverse\":[false,true]") })
+    check(part, "після підтвердження — те саме, що в блоці", until(8000) { "reverse=[false, true]" in st.fz.data["info"].toString() && st.fz.value("reverseFocus") == 1 && st.fz.value("reverseZoom") == 0 })
+    get("/api/mockfz?turn=0"); check(part, "прошивка без реверсу — перемикача немає", until(5000) { !st.fz.canTurn })
+    said.clear(); ui { st.fz.set("reverseFocus", 1) }; check(part, "і команда не проходить мовчки", until(4000) { said.lastOrNull() == s("fze_old_fw") }, said.toString())
+    get("/api/mockfz?turn=1"); ui { st.fz.set("reverseFocus", 0) }; until(4000) { get("/api/mockfz").contains("\"reverse\":[false,false]") }
     // значення змінили на блоці — програма показує нове
     ui { st.fz.set("mode", 2) }; until(3000) { get("/api/mockfz").contains("\"axes\":[true,false]") }
     check(part, "лише зум: кільце фокуса — не наше", until(4000) { st.head.fzAxis("zoom") && !st.head.fzAxis("focus") })

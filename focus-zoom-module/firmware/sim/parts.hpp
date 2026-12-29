@@ -7,10 +7,11 @@ struct Oled {
   bool scl = true, sda = true, drive = false;      // drive — екран тягне SDA вниз
   int bit = -1; u8 sh = 0; int state = 0;          // 0 — чекає старту, 1 — адреса, 2 — керівний байт, 3 — команди, 4 — дані
   u8 need = 0; u64 last = 0, minHi = ~0ull, minLo = ~0ull; u64 bytes = 0, starts = 0;
+  u64 wake = 0, onAt = 0;                          // стільки після ввімкнення живлення екран ще не відповідає (коло скидання, запуск)
   Oled() { memset(ram, 0x5A, sizeof ram); }
-  void por() { memset(ram, 0x5A, sizeof ram); on = false; state = 0; drive = false; bit = -1; need = 0; }
+  void por(u64 t = 0) { onAt = t; memset(ram, 0x5A, sizeof ram); on = false; state = 0; drive = false; bit = -1; need = 0; }
   void line(bool nscl, bool nsda, u64 t) {          // nsda — рівень, який задає блок
-    if (!present) { scl = nscl; sda = nsda; return; }
+    if (!present || t < onAt + wake) { scl = nscl; sda = nsda; state = 0; drive = false; bit = -1; return; }
     const bool a = nsda && !drive, was = sda && !drive;
     if (nscl == scl && scl && a != was) {
       if (!a) { state = 1; bit = 0; sh = 0; starts++; need = 0; } else { state = 0; drive = false; bit = -1; }

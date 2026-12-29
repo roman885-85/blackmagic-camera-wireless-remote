@@ -65,6 +65,7 @@ the app is generated from it.
 - The camera does not report the focus position and the colour correction. The bridge and the app remember what they set.
 - The iris obeys only the normalised value (0 — open, 1 — closed) and does not move if the step is smaller than 0.06–0.08.
 - Bluetooth and Wi-Fi share one radio in the ESP32. A continuous search for the camera slows the network down, so the bridge searches in short intervals, and after pairing only for its own camera.
+- “Connected” does not yet mean that the camera talks. After 6 seconds of silence the bridge subscribes to its data again and asks for everything; if there is no answer, it drops the connection and connects anew. If several attempts do not help, it restarts once, but not while recording, moving the head or updating. The counters are in `/api/diag`, part `camera`, the reason of a restart is `lastRestart`.
 
 **Limits.** The bridge recognises the model and takes the allowed ISO, gain, white balance, shutter angles and frame rates from [`src/camera_models.cpp`](../src/camera_models.cpp), which follows the Blackmagic manuals. Every lens has its own
 iris limits: the bridge opens and closes the iris once, reads the f-number and remembers it by the name of the lens.
@@ -88,7 +89,7 @@ A packet is `'B' 'L' 1 <type>` and fields; numbers are little-endian.
 | `S` | bridge → app | u32 epoch, u32 seq, u8 part, u8 last, strings, state, records | the state and everything that has changed after since |
 | `A` | bridge → app | u32 number, i16 result | confirmation: greater than zero means done |
 
-`seq` grows with every change, `epoch` changes with every connection of the camera: so the app receives only what is new.
+`seq` grows with every change, `epoch` changes with every connection of the camera: so the app receives only what is new. After every start of the bridge both numbers begin at a new place, so answers from before and after a restart cannot be mixed up. A different `epoch` means: take everything again, `since=0`; a smaller `seq` in the same `epoch` is a late answer and is dropped.
 
 ## HTTP: commands for your own programs
 
@@ -206,11 +207,11 @@ FZ-1 is a separate box with the same radio module. It has a channel of its own: 
 | 5 — speed | zoom i16, focus i16 in 0.01 %, axis mask |
 | 2 — stop | axis mask |
 | 6 — to a position | axis (0 — zoom, 1 — focus), u16 0…10000, speed u16 in 0.01 %, smoothness 0…10 or 255 for its own |
-| 7 — a setting | which one, value u16 |
+| 7 — a setting | which one, value u16; 7 and 8 are the reverse of the zoom and focus motor, 0 or 1 |
 | 4 — ask for the state, 8 — ask for the settings | — |
 | 9 — go to the update | `FZU` |
 | Answer (in the acknowledgement) | `B4`, number, flags, zoom u16, focus u16, supply × 0.1 V, firmware, flags 2, XOR |
-| Settings | `B8`, 32 bytes: versions, mode, speeds, smoothness, acceleration, current, travel of the rings |
+| Settings | `B8`, 32 bytes: versions, mode, speeds, smoothness, acceleration, current, travel of the rings, reverse |
 
 The bridge finds the box by itself, within a second after it is switched on. While a lever is held, the speed is sent every 20 ms without a break. After 0.4 s of silence the box stops the motors smoothly by itself. Commands 1 and 3 (whole percent) remain for box firmware 1 and 2: the bridge finds such a box on the channel of the head. A simple packet for zoom only, `B2`, 1, speed, number, XOR, is there for home-made modules that cannot answer.
 

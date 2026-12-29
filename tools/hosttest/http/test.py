@@ -1,4 +1,4 @@
-import http.client, socket, sys
+import http.client, socket, sys, time
 P=8877; ok=bad=0
 def check(g,n,note=''):
     global ok,bad
@@ -23,7 +23,12 @@ c.request('GET','/len?n=5'); r=c.getresponse(); b=r.read(); check(r.status==200 
 c.request('GET','/boom'); r=c.getresponse(); b=r.read(); check(r.status==503 and b==b'busy' and r.getheader('Retry-After')=='1','забракло пам’яті до відповіді — «зайнято»')
 c.request('GET','/none'); r=c.getresponse(); b=r.read(); check(r.status==404 and b==b'Not found','обробник нічого не сказав — 404')
 c.request('GET','/nowhere'); r=c.getresponse(); b=r.read(); check(r.status==404,'невідомий шлях — 404')
-c.request('GET','/shot'); r=c.getresponse(); b=r.read(); check(r.status==200 and b==big(5000) and r.getheader('Transfer-Encoding')=='chunked','знімок екрана шматками')
+c.request('GET','/shot'); r=c.getresponse(); b=r.read(); check(r.status==200 and b==big(5000) and r.getheader('Content-Length')=='5000','знімок екрана частинами, довжина відома наперед')
+t0=time.time(); c.request('GET','/shotlow?back=300'); r=c.getresponse(); b=r.read(); check(b==big(5000) and .25<time.time()-t0<.9,'знімок: пам’яті забракло на 0,3 с — зачекав і дослав')
+t0=time.time(); c.request('GET','/shotlow?back=1500')
+try: r=c.getresponse(); b=r.read(); check(False,'знімок: пам’яті немає довше секунди — мав урватися',len(b))
+except Exception as e: check(.9<time.time()-t0<1.4,'знімок: пам’яті немає довше секунди — відповідь уривається, з’єднання закрите',type(e).__name__)
+c.close(); time.sleep(.7); c.request('GET','/len?n=6'); r=c.getresponse(); b=r.read(); check(b==big(6),'після урваного знімка міст відповідає')
 c.request('GET','/low'); r=c.getresponse(); b=r.read(); check(r.status==200,'перед нестачею пам’яті')
 c.request('GET','/len?n=1'); r=c.getresponse(); b=r.read(); check(r.status==503 and b==b'busy','мало пам’яті — «зайнято», з’єднання живе')
 c.request('GET','/len?n=7'); r=c.getresponse(); b=r.read(); check(r.status==200 and b==big(7),'пам’ять повернулась')

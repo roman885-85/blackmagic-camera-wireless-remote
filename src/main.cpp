@@ -6,6 +6,7 @@
 #include <Arduino.h>
 
 #include "camera_ble.h"
+#include "camera_store.h"
 #include "camera_state.h"
 #include "config.h"
 #include "display_ui.h"
@@ -90,6 +91,7 @@ void setup() {
   uint32_t m0 = dramFree();
   auto step = [&](const char* what) { const uint32_t m = dramFree(); Serial.printf("[MEM] %-6s -%5u  dram %u\n", what, (unsigned)(m0 - m), (unsigned)m); m0 = m; };
   Serial.printf("[MEM] start        dram %u\n", (unsigned)m0);
+  storeBegin();               // номери сесій: до вебу й Link, інакше перші відповіді після старту були б «сесія 1»
   uiBegin();      step("ui");
   wifiBegin();    step("wifi");
   webBegin();     step("web");

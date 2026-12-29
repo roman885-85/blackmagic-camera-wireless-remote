@@ -158,7 +158,7 @@ FZ_LANG=uk python3 focus-zoom-module/docs/sborka/build.py out/FZ-1.pdf      # а
 | Команда | Що перевіряє |
 |---|---|
 | `clients/build.sh test` | пакети камери, усі параметри й переклади, пам'ять значень, черга команд, діафрагма, рух голови |
-| `tools/hosttest/run.sh` | веб-сервер моста і канал програми, зібрані на комп'ютері |
+| `tools/hosttest/run.sh` | веб-сервер моста, канал програми й зв'язок із камерою по Bluetooth, зібрані на комп'ютері; камера — модель, яка замовкає, зникає й рве зв'язок (`ble`, навмання — `MANY=2000`) |
 | `focus-zoom-module/firmware/sim/boot_all.sh` | завантажувач FZ-1: оновлення по радіо і кабелем, обриви живлення, втрати пакетів |
 | `focus-zoom-module/firmware/sim/run_app.sh "<сценарій>" …` | програма FZ-1: рух, межі, плавність, меню, радіо разом із головою |
 | `tools/flash-wizard/test/all.sh <файл>` | майстер із імітаторами обох плат: запис, обриви, чужа плата |
@@ -191,7 +191,7 @@ node clients/tools/mock-bridge.mjs 8788
 | `./gradlew shot -Phost=127.0.0.1:8788 -Pout=<тека>` | знімки всіх екранів; `-Plang=en`, `-Ponly=shoot` |
 | `./gradlew window` | програма зі своїми, окремими налаштуваннями |
 | `./gradlew ptzSim` | команди PTZ-пульта: VISCA, ONVIF, Pelco-D, NDI; потрібен імітатор на порту 8799 |
-| `./gradlew updSim`, `lensSim`, `progSim`, `presetSim`, `paramSim` | оновлення моста й блока, зум і фокус разом із головою, програми голови, пресети, параметри камери; той самий імітатор, порт — `-Phost=` |
+| `./gradlew updSim`, `bootSim`, `lensSim`, `progSim`, `presetSim`, `paramSim` | оновлення моста й блока, перезапуск моста під час роботи програми, зум і фокус разом із головою, програми голови, пресети, параметри камери; той самий імітатор, порт — `-Phost=` |
 | `./gradlew afSim`, `afChain`, `roiSim` | автофокус за картинкою на модельному об'єктиві |
 | `./gradlew followSim`, `sightSim`, `followChain` | стеження головою |
 | `./gradlew helperSim` | помічник захоплення: NDI, шумозаглушення, RTSP |

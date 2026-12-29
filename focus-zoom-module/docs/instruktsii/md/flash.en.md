@@ -26,7 +26,7 @@ The bridge and the FZ-1 control box are updated from the BMPCC Control app witho
 
 The wizard is one page that opens in a browser on Windows, Mac and Linux. No internet and nothing to install: the firmware is already inside.
 
-⚠ The wizard was checked on a computer, with simulators of both boards. It has not been run on the real box and the real bridge yet. It sends the Nano the same commands that wrote firmware 1 on 8 Dec 2026.
+⚠ The wizard was checked on a computer, with simulators of both boards. It has not been run on the real box and the real bridge yet. It sends the Nano the same commands that wrote firmware 1 (8 Dec 2026) and 3.1.0 (29 Dec 2026) into real boards.
 
 ### What you need
 
@@ -39,11 +39,11 @@ The wizard is one page that opens in a browser on Windows, Mac and Linux. No int
 
 | Device | Board | File | What it is |
 |---|---|---|---|
-| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3-2026-12-28.hex` | firmware 3 for writing over USB: menu in Ukrainian and English, then updates over the radio |
-| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3-2026-12-28.fz1` | the same firmware 3 for updating over the radio, “From a file…” |
+| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3.1.2-2026-12-29.hex` | firmware 3.1.2 for writing over USB: menu in Ukrainian and English, motor reverse, then updates over the radio |
+| FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3.1.2-2026-12-29.fz1` | the same firmware 3.1.2 for updating over the radio, “From a file…” |
 | FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw2-2026-12-25.hex` | firmware 2, the previous one |
 | FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw1-2026-12-08.hex` | firmware 1: menu in Russian |
-| BMPCC bridge | ESP32-32E | `bmpcc-bridge-2.2.13.bin` | the latest; access point password `bmpcc-bridge` |
+| BMPCC bridge | ESP32-32E | `bmpcc-bridge-2.2.19.bin` | the latest; access point password `bmpcc-bridge` |
 
 Firmware 1 has been written into a real Nano. Firmware 2 and 3 and this build of the bridge firmware were only checked on a computer, on models of the boards.
 
@@ -73,7 +73,7 @@ If the Nano is still on its own, without the board, the radio module and the scr
 
 ## After flashing
 
-- When the box is switched on, it shows a splash screen with a gear ring and “V3.0.0”; menu → “INFO” shows the same version.
+- When the box is switched on, it shows a splash screen with a gear ring and “V3.1.2”; menu → “INFO” shows the same version.
 - At the bottom of the splash screen the box says what it has found: motors, radio, bridge. “BRIDGE OK” means there is a link; “RADIO OK” without the bridge means that the bridge is off or its firmware is older than 2.2.13.
 - Later updates come from the app, the cable is no longer needed.
 - Screen language: menu → **МОВА / LANGUAGE**, УКР or ENG.
@@ -142,7 +142,7 @@ There is a “Log” at the bottom of the page: every step is written there and 
 For the box on any system, with a command (avrdude comes with the Arduino IDE; `COM5` is your port; if it fails, the same at 115200):
 
 ```
-avrdude -C avrdude.conf -p m328p -c arduino -P COM5 -b 57600 -D -U flash:w:FZ1-fw3-2026-12-28.hex:i
+avrdude -C avrdude.conf -p m328p -c arduino -P COM5 -b 57600 -D -U flash:w:FZ1-fw3.1.2-2026-12-29.hex:i
 ```
 
 

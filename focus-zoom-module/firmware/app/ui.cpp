@@ -33,7 +33,7 @@ static const char MENU[] PROGMEM =                         // порядок —
   UE("МЕЖІ ФОКУСА", "FOCUS LIMITS") UE("МЕЖІ ЗУМУ", "ZOOM LIMITS") UE("РЕЖИМ", "MODE")
   UE("ФОКУС ШВИДКІСТЬ", "FOCUS SPEED") UE("ЗУМ ШВИДКІСТЬ", "ZOOM SPEED")
   UE("ФОКУС ПЛАВНІСТЬ", "FOCUS SMOOTHNESS") UE("ЗУМ ПЛАВНІСТЬ", "ZOOM SMOOTHNESS") UE("РОЗГІН", "ACCELERATION")
-  UE("ФОКУС НАПРЯМОК", "FOCUS DIRECTION") UE("ЗУМ НАПРЯМОК", "ZOOM DIRECTION")
+  UE("ФОКУС РЕВЕРС", "FOCUS REVERSE") UE("ЗУМ РЕВЕРС", "ZOOM REVERSE")
   UE("ФОКУС СТРУМ", "FOCUS CURRENT") UE("ЗУМ СТРУМ", "ZOOM CURRENT") UE("КРОК РУЧКИ", "KNOB STEP") UE("РУЧКА НАПРЯМОК", "KNOB DIRECTION")
   UE("РАДІО КАНАЛ", "RADIO CHANNEL") UE("РАДІО ШВИДКІСТЬ", "RADIO RATE") UE("ЯСКРАВІСТЬ", "BRIGHTNESS")
   UE("ЕКРАН ПОВОРОТ", "SCREEN ROTATION") UE("МОВА / LANGUAGE", "МОВА / LANGUAGE")   // однаково обома мовами — щоб знайшов кожен
@@ -209,6 +209,7 @@ void setVal(uint8_t it, int16_t v) {
   store(it, v);
   switch (it) {
     case I_MODE: motionStop(AX_Z); motionStop(AX_F); driversReset(); pickAxis(); break;
+    case I_INV_F: case I_INV_Z: motionStop(it == I_INV_F ? AX_F : AX_Z); break;   // стане — motionFlip
     case I_CS_F: case I_CS_Z: cfg.ax[it == I_CS_F ? AX_F : AX_Z].csh = (uint8_t)(v / 2); applyCurrents(); break;
     case I_CH: case I_RATE: radioBegin(); break;
     case I_CONTRAST: contrast(); break;
@@ -220,7 +221,8 @@ static void fmtVal(uint8_t it, int16_t v, char* b) {
   Txt p = nullptr;
   switch (it) {
     case I_MODE: p = nth(MODE, (uint8_t)v); break;
-    case I_INV_F: case I_INV_Z: case I_ENC: p = nth(PSTR(UE("ПРЯМ.", "FWD") UE("ЗВОР.", "REV")), (uint8_t)v); break;
+    case I_INV_F: case I_INV_Z: p = nth(PSTR(UE("НІ", "NO") UE("ТАК", "YES")), (uint8_t)v); break;
+    case I_ENC: p = nth(PSTR(UE("ПРЯМ.", "FWD") UE("ЗВОР.", "REV")), (uint8_t)v); break;
     case I_KNOB: p = nth(KNOB, (uint8_t)v); break;
     case I_RATE: p = nth(RATE, (uint8_t)v); break;
     case I_FLIP: p = nth(PSTR(UE("НІ", "NO") UE("180", "180")), (uint8_t)v); break;
@@ -395,6 +397,7 @@ static void scanButtons() {
 static uint8_t takeBtn(uint8_t i) { const uint8_t e = s_b[i].ev; s_b[i].ev = E_NONE; return e; }
 
 bool uiEditing() { return s_scr == S_EDIT || s_scr == S_LIMITS; }
+void uiFlip(uint8_t ax, int32_t sum) { if (ax == s_limAx) s_limP1 = sum - s_limP1; }   // перший край, якщо межі саме задають
 
 static void enterItem() {
   switch (s_item) {
@@ -434,7 +437,7 @@ static void jog(uint8_t ax, int8_t det, bool fast) {
   motionJog(ax, d);
 }
 
-static void splashOff() { s_scr = S_MAIN; forceRedraw(); }  // рядки, що не змінилися, теж затерти малюнок
+static void splashOff() { s_scr = S_MAIN; if (g_oled) screenOn(); }   // налаштувати екран удруге: щойно ввімкнений міг щось пропустити; усі рядки — наново
 
 static void onInput(int8_t det, uint8_t eE, uint8_t eO, uint8_t eB) {
   const bool yes = eO == E_SHORT || eE == E_SHORT, no = eB == E_SHORT;
@@ -495,7 +498,6 @@ void uiBegin(bool updated) {
   s_t0 = now16();
   frame(0);
   screenOn();
-  if (!g_oled) s_scr = S_MAIN;
 }
 
 void uiTick() {
@@ -507,8 +509,15 @@ void uiTick() {
   if (past(s_detAt, 1000)) s_detAt = now16() - 1000;      // щоб по колу не вийшло «щойно крутили»
   if (s_msg && past(s_msgAt, 1500)) { s_msg = nullptr; s_redraw = true; }
   if (s_scr == S_SPLASH && past(s_t0, s_fresh ? 3000 : 1800)) { splashOff(); s_redraw = true; }
-  if (!g_oled) {                                          // екрана немає — пробувати раз на 2 с
-    if (past(s_probeAt, 2000)) { s_probeAt = now16(); screenOn(); }
+  // Екран мовчить. Щойно ввімкнений він не відповідає ще до сотень мілісекунд — це не «екрана немає»: питати 10 разів на секунду
+  // і почати заставку, коли оживе. Потім — раз на 2 с.
+  if (!g_oled) {
+    const bool sp = s_scr == S_SPLASH;
+    if (past(s_probeAt, sp ? 100 : 2000)) {
+      s_probeAt = now16();
+      screenOn();
+      if (g_oled && sp) { s_t0 = now16(); frame(0); }
+    }
     return;
   }
   if (s_redraw || past(s_drawAt, 100)) { s_drawAt = now16(); s_redraw = false; draw(); }
