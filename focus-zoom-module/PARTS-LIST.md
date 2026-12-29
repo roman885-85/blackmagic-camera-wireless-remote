@@ -23,7 +23,7 @@ The kit holds **only what the assembly needs**. The number of copies is at the e
 | 3 | Encoder knob | `box-knob-nakatka_x1` or `box-knob-lyska_x1` | 1 of 2 | top down | black | 0.12–0.16 | 4 | 40 % |
 | 4 | Dial button | `box-dial-button_x2` | 2 | flat side | orange | 0.12 | 4 | 100 % |
 
-**Print one encoder knob (3) — the one that fits the encoder shaft of your OLED module.** `box-knob-nakatka_x1` is for a knurled shaft (small ridges all round), `box-knob-lyska_x1` for a flatted one (one flat side). In a photo of the same module the shaft looks knurled, but that is from a photo, not a measurement. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the dial (56): the knob is also pressed. The fit is not verified: if it is tight or loose, tell me and I will correct it.
+**Print one encoder knob (3) — the one that fits the encoder shaft of your OLED module.** `box-knob-nakatka_x1` is for a knurled shaft (small ridges all round), `box-knob-lyska_x1` for a flatted one (one flat side). In a photo of the same module the shaft looks knurled, but that is from a photo, not a measurement. Push the knob for the knurled shaft on by hand, without hitting it, and leave ≈ 1 mm to the dial (56): the knob is also pressed. The fit is not verified; if it is tight or loose, change the hole in `cad/control_box.scad`, module `knob`.
 
 ## 2-box-mount — mounting the control box: clamp or shoe
 
