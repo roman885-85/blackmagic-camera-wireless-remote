@@ -1,6 +1,6 @@
 # Wireless remote for Blackmagic cameras (BMPCC Control)
 
-**English** · [Українська](README.uk.md)
+**English** · [Українська](README.uk.md) · [☕ Buy me a coffee](https://ko-fi.com/romanbarakov)
 
 A home-made system that turns the **Blackmagic Pocket Cinema Camera 4K** into a remotely controlled camera. The camera stands wherever it has to; recording, exposure, focus, zoom and movement are
 run by a person at a desk, from a computer, a phone, a browser or an ordinary PTZ controller.
@@ -220,6 +220,10 @@ Everything you need for that, the simulators and the tests: [building](docs/buil
 | `tools/` | flashing wizard, files for Bambu Lab, simulators of the screen, the head and the web server, nRF24 radio analysis |
 
 Comments in the code are in Ukrainian and Russian.
+
+## Support the project
+
+The project is free. If it is useful to you, you can [buy me a coffee on Ko-fi](https://ko-fi.com/romanbarakov) ☕. It is voluntary and unlocks nothing: everything stays open to everyone.
 
 ## License
 
