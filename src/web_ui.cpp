@@ -601,7 +601,7 @@ void webBegin() {
     s += "}";
     // чому «рветься» чи «залипає»: черга камери й обриви Bluetooth, «стоп» голови, перепідключення Wi-Fi
     s += ",\"camera\":"; s += cameraDiagJson();
-    s += ",\"ptz\":"; s += ptzDiagJson();
+    s += ",\"ptz\":"; s += ptzDiagJson(http::arg("reset") == "1");
     snprintf(b, sizeof b, ",\"wifiReconnects\":%lu,\"memDrops\":%lu,\"lastRestart\":\"%s\"}", (unsigned long)netWatchKicks(),
              (unsigned long)netWatchMemDrops(), netWatchLastRestart());
     s += b;

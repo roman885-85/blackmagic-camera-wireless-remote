@@ -13,7 +13,7 @@ typedef void* httpd_handle_t; enum httpd_method_t { HTTP_GET = 1, HTTP_POST = 3,
 struct Sess { int fd; std::string in; };
 struct httpd_req_t { const char* uri; int method; size_t content_len; Sess* s; size_t left; std::map<std::string, std::string>* h; std::string status = "200 OK", type = "text/html"; std::vector<std::pair<std::string, std::string>> extra; bool chunkHead = false; };
 struct httpd_uri_t { const char* uri; httpd_method_t method; esp_err_t (*handler)(httpd_req_t*); void* user_ctx; };
-struct httpd_config_t { int server_port, max_open_sockets, max_uri_handlers, max_resp_headers; bool lru_purge_enable; int recv_wait_timeout, send_wait_timeout, stack_size, core_id; bool (*uri_match_fn)(const char*, const char*, size_t); esp_err_t (*open_fn)(httpd_handle_t, int); };
+struct httpd_config_t { int server_port, max_open_sockets, max_uri_handlers, max_resp_headers; bool lru_purge_enable; int recv_wait_timeout, send_wait_timeout, stack_size, core_id, task_priority; bool (*uri_match_fn)(const char*, const char*, size_t); esp_err_t (*open_fn)(httpd_handle_t, int); };
 #define HTTPD_DEFAULT_CONFIG() httpd_config_t{}
 inline bool httpd_uri_match_wildcard(const char*, const char*, size_t) { return true; }
 inline httpd_config_t g_cfg; inline std::map<int, esp_err_t (*)(httpd_req_t*)> g_h; inline std::vector<int> g_writes; inline long g_breakAfter = -1;     // g_breakAfter — «обірвати» після стількох байтів

@@ -26,6 +26,8 @@ static float g_loss = 0;
 static long g_packets = 0, g_breaks = 0;           // breaks — «стоп», після якого за < 60 мс знову рух (ривок посеред ходу)
 static uint64_t g_stopUs = 0;
 static bool g_wasMove = false;
+static uint32_t g_deafUs = 2600;                    // скільки триває пакет без відповіді (на мосту з повтором — 5000)
+static uint64_t g_sendAt = 0; static long g_gaps = 0, g_long = 0, g_gapMax = 0;     // паузи між початками пакетів руху: усього, довших за 8 мс, найбільша, мкс
 static bool g_unit = false;                         // блок FZ-1 на зв’язку
 static uint8_t g_lim = 0; static int g_go[2] = {0, 0}, g_quick = 0;    // межі задані; їде «у положення»; швидких «стоп»
 static int g_ring[2] = {0, 0}; static long g_ringN = 0, g_ringStops = 0; static uint64_t g_ringAt = 0, g_ringGap = 0;
@@ -49,7 +51,10 @@ bool present() { return g_module; }
 bool recheck() { return g_module; }
 void configure(const Radio&) {}
 Tx send(const uint8_t* d, uint8_t n) {
-  if (!g_headOn || uni(0, 1) < g_loss) { spend(2600); return Tx::NoAck; }
+  const bool run = n >= 5 && d[1] == 0x3F;
+  if (run && g_sendAt) { const long g = (long)(g_us - g_sendAt); g_gaps++; if (g > 8000) g_long++; if (g > g_gapMax) g_gapMax = g; }
+  g_sendAt = run ? g_us : 0;
+  if (!g_headOn || uni(0, 1) < g_loss) { spend(g_deafUs); return Tx::NoAck; }
   spend(1000 + rng() % 400);
   g_packets++; g_pktUs = g_us;
   int c[2] = {0, 0};
@@ -66,6 +71,7 @@ Tx send(const uint8_t* d, uint8_t n) {
 }
 Tx sendTo(const uint8_t*, const uint8_t*, uint8_t) { spend(2600); return Tx::NoAck; }
 // Блок FZ-1 (спрощений: приймає рух, відповідає станом; справжню прошивку блока ганяє окремий стенд). Без g_unit — мовчить.
+uint32_t again() { return 0; }
 Tx sendDpl(const uint8_t*, const uint8_t* d, uint8_t len, uint8_t* a, uint8_t& n, const Via& v, Seen& seen) {
   n = 0; seen = {1, true}; spend(v.rate == R250K ? 2100 : 1100);
   if (!g_unit || v.rate == R250K || uni(0, 1) < g_loss) return Tx::NoAck;
@@ -303,6 +309,15 @@ int main() {
       return ms < 7000; });
     check(err.empty() && !bad, "зум їде до свого «стоп» і до «Стоп» усьому (порушень %d%s)", bad, err.c_str());
     check(!foc && !g_quick, "фокус від руки не переривається (без руху %d мс), усі зупинки плавні (швидких %d)", foc, g_quick);
+  });
+  scene("17. Рука веде голову й фокус, кожен десятий пакет без відповіді: команди голові йдуть щільно (30.12.2026 — ривки)", [] {
+    boot(); g_unit = true; g_loss = .1f; g_deafUs = 5000; uint32_t last = 0, seq = 0;
+    play([&](uint32_t ms) {
+      if (ms > 1200 && ms - last >= 40) { last = ms; ptzMove(.5f, .3f, 0, ++seq, 800, 7, .3f); }
+      return ms < 21200; });
+    const float rate = g_gaps / 20.0f, share = g_gaps ? 100.0f * g_long / g_gaps : 100;
+    check(rate > 260, "%.0f пакетів голові за секунду", rate);
+    check(share < 1.5f && g_gapMax < 12500, "пауз довших за 8 мс %.1f %%, найдовша %.1f мс", share, g_gapMax / 1000.0f);
   });
   printf("\n%d сценаріїв, із них із помилками: %d\n", g_all, g_failed);
   return g_failed ? 1 : 0;

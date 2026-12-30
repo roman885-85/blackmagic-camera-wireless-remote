@@ -1,6 +1,6 @@
 # FZ-1 — device and firmware description
 
-A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 29 Dec 2026.
+A home-made focus and zoom drive for the BMPCC 4K: how it is built, how to control it, the menu, the radio, the firmware. As of 30 Dec 2026.
 
 The drive turns both rings of the lens, focus and zoom. You can control it by hand on the control box, from BMPCC Control (the app and the web page of the bridge, over the nRF24 radio) and from the Fomako KC608 Pro controller. All parts are freely available in Ukraine; the housings and the mechanics are 3D-printed, and the models are ready to print. The sizes of the cage, the cage handle, the lens rings and the stand leg are estimates from photos and descriptions: check them by measuring and with the test pieces before printing (the list is in “What to measure before printing”).
 
@@ -243,7 +243,7 @@ On a short lens there may be no room for the motor, so it is mounted turned arou
 - Address 42 5A 4F 4F 32, variable length, the box answers inside the ACK. Bridge → box: `[B3, number, command, arguments…, XOR]`: MOVE (1), STOP (2), GOTO (3), POLL (4); from firmware 3 also the fine MOVE16 (5) and GOTO16 (6: position ×10000, speed 0.01 %, smoothness), SET (7) for settings, INFO (8), UPDATE (9). Box → bridge: state `B4`, information about the box `B8`.
 - While a button or a rocker is held, the bridge sends a command every 20 ms; without commands for 400 ms the ring stops smoothly. The link is alive while the box answers; after 3 s of silence the bridge says that the box is gone.
 - The new bridge finds boxes with firmware 1 and 2 (channel 10, 250 kbit/s) by itself. Not the other way round: **a bridge with firmware older than 2.2.13 does not see a box with firmware 3**, so the bridge is updated first. If the bridge is still old, set channel 10 and 250K in the box’s menu.
-- To check the radio: `tools/radio-check.py BRIDGE-ADDRESS beacon` shows the signal strength of both modules in dBm, `points` shows how many attempts succeed each way. Closer than a metre the box should be heard at −30…−50 dBm. It needs bridge 2.2.19 and box firmware 3.1.2.
+- To check the radio: `tools/radio-check.py BRIDGE-ADDRESS beacon` shows the signal strength of both modules in dBm, `points` shows how many attempts succeed each way. Closer than a metre the box should be heard at −25…−50 dBm. It needs bridge 2.2.19 or newer and box firmware 3.1.2.
 - HTTP: `/api/fz` gives the state and settings of the box (reverse: `reverseFocus=0|1`, `reverseZoom=0|1`); `/api/ptz/move?…&zoom=&focus=&who=lens` moves while commands keep coming; `/api/ptz/lens?axis=zoom|focus&pos=0..1&speed=%&smooth=0..10` goes to a position, `…&stop=1` stops one ring smoothly, `/api/ptz/lens?stop=1` stops both.
 
 ## Decisions

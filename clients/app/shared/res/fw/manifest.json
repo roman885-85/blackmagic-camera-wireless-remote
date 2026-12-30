@@ -1,9 +1,9 @@
 {
  "bridge": {
-  "version": "2.2.19",
-  "file": "bmpcc-bridge-2.2.19.bin",
-  "size": 1653392,
-  "sha256": "b16c1a57adea9bfcaed9b10c9200df64ff697b3c415d4b10b907c19ee31e855a"
+  "version": "2.2.20",
+  "file": "bmpcc-bridge-2.2.20.bin",
+  "size": 1654528,
+  "sha256": "d6fffc13f4cf5010db338894b499d1814d6c3b1055e894d1513d7b54dc3d4120"
  },
  "fz1": {
   "version": "3.1.2",

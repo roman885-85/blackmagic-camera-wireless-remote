@@ -193,8 +193,9 @@ void linkBegin() {
   setsockopt(s_sock, IPPROTO_IP, IP_TOS, &tos, sizeof(tos));
   timeval tv = {1, 0};
   setsockopt(s_sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
-  // ядро 0 (там же Wi-Fi/lwIP), пріоритет 3 — вище за loop() і екран: відповідь не чекає, поки домалюється кадр
+  // пріоритет 3 — вище за loop() і екран: відповідь не чекає, поки домалюється кадр. Ядро 1, разом із головою (ptz.cpp): на ядрі 0
+  // Wi-Fi і Bluetooth перебивали цю задачу посеред ptzMove, а голова чекала на її блокування до 9 мс (30.12.2026)
   // стек: стан — 1,9 КБ із 3 (замір 25.12.2026); пуск програми ще читає банк із NVS — тому 4 КБ
-  xTaskCreatePinnedToCore(linkTask, "link", 4096, nullptr, 3, nullptr, 0);
+  xTaskCreatePinnedToCore(linkTask, "link", 4096, nullptr, 3, nullptr, 1);
   Serial.printf("[LINK] BMPCC Link on UDP %u\n", PORT);
 }

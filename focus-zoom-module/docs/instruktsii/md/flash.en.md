@@ -43,9 +43,9 @@ The wizard is one page that opens in a browser on Windows, Mac and Linux. No int
 | FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw3.1.2-2026-12-29.fz1` | the same firmware 3.1.2 for updating over the radio, “From a file…” |
 | FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw2-2026-12-25.hex` | firmware 2, the previous one |
 | FZ-1 control box | Nano {#nano} (LGT8F328P) | `FZ1-fw1-2026-12-08.hex` | firmware 1: menu in Russian |
-| BMPCC bridge | ESP32-32E | `bmpcc-bridge-2.2.19.bin` | the latest; access point password `bmpcc-bridge` |
+| BMPCC bridge | ESP32-32E | `bmpcc-bridge-2.2.20.bin` | the latest; access point password `bmpcc-bridge` |
 
-Firmware 1 has been written into a real Nano. Firmware 2 and 3 and this build of the bridge firmware were only checked on a computer, on models of the boards.
+Firmware 1 and 3.1.2 have run in a real Nano, firmware 2 was only checked on a computer. Bridge 2.2.20 runs in a real board, but with its own password: this very file, with the common password, has not been run on a board yet.
 
 ### Opening the wizard
 

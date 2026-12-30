@@ -59,14 +59,14 @@
    {
     "file": "../../.pio/build/esp32-32e/firmware.bin",
     "title": [
-     "2.2.19 — остання",
-     "2.2.19, the latest"
+     "2.2.20 — остання",
+     "2.2.20, the latest"
     ],
     "about": [
      "Пароль точки доступу BMPCC-Bridge і прошивання по Wi-Fi: bmpcc-bridge. Свій пароль задають у src/config.h перед збиранням.",
      "Password of the BMPCC-Bridge access point and of Wi-Fi flashing: bmpcc-bridge. Set your own in src/config.h before building."
     ],
-    "name": "bmpcc-bridge-2.2.19.bin"
+    "name": "bmpcc-bridge-2.2.20.bin"
    }
   ],
   "usb": [

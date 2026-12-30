@@ -29,7 +29,7 @@ void ptzFzJson(char* out, int cap);                   // стан FZ-1 (те с�
 bool ptzBusy();                                       // голова їде: рукою, програмою або ще зупиняється
 const char* ptzLensUpdate(bool start);                // передати блокові збережений образ (fz_store) / скасувати: "" / no_unit / old_fw / image / busy / moving
 bool ptzStop(uint32_t seq = 0, uint32_t src = 0, uint8_t what = PTZ_ALL);
-String ptzDiagJson();                                // лічильники: «мертва рука», непідтверджені «стоп», спізнілі команди, найдовша пауза між пакетами голови (мс)
+String ptzDiagJson(bool reset = false);              // reset — паузи рахувати наново. Лічильники: «мертва рука», непідтверджені «стоп», спізнілі команди, найдовша пауза між пакетами голови (мс)
 
 const char* ptzSendRaw(const uint8_t* data, uint8_t len);   // один пакет «як є»; результат: ok / noack / timeout / no_module
 void ptzListen(bool on);                                    // прийом на адресі з налаштувань (журнал — ptzRxJson)

@@ -22,8 +22,8 @@ android {
         applicationId = "ua.bmpcc.control"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.2.19"
+        versionCode = 22
+        versionName = "2.2.20"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

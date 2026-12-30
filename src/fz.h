@@ -60,7 +60,11 @@ void stop();                                   // «Стоп»: обидві о�
 void rest(int ax);                             // одна вісь: зі швидкістю чи «у положення» — плавно зупинитися
 const char* go(int ax, float pos, float speed, int smooth);    // "" / no_unit / no_limits / axis_off / axis
 const char* set(uint8_t key, uint16_t val);    // "" / no_unit / old_fw / key
-int json(char* out, int cap);                  // «fz» у /api/ptz
+// «fz» у /api/ptz: snap — під блокуванням (мить), json — уже без нього (одна-дві мілісекунди), щоб голова не чекала
+struct Live { State s; uint8_t ch, rate, ph; int pct; const char* err; char ver[13]; };
+void snap(Live& l);
+int json(const Live& l, char* out, int cap);
+int json(char* out, int cap);
 
 // ---- перевірка радіо: чий модуль слабкий і який канал кращий. Нічого не зберігається; рушила голова чи об’єктив — кінець.
 // Точка: міст і блок разом переходять на канал, швидкість і потужність, міст шле packets опитувань БЕЗ повторів і рахує:

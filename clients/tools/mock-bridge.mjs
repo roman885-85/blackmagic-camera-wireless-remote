@@ -171,7 +171,7 @@ const fzStatus = () => {                                 // ті самі пол
 //   /api/mockver?v=2.2.12&key=…&old=1&next=ok|silent|rollback — що «стоїть» у мості, його ключ і чим скінчиться наступне оновлення
 //   /api/mockfz?on=&fw=&ver=&turn=0|1&limits=0|1&loader=&vin=&drv=&locked=&trusted=&mode=&fail=radio|flash|no_start — стан блока й чим зіпсувати передачу
 const PUBLIC_KEY = 'bmpcc-bridge';
-const br = { ver: '2.2.19', boots: 1, key: PUBLIC_KEY, own: false, old: false, next: 'ok', at: Date.now() - 3600000, trialTo: 0, down: 0, flashed: 0, rec: false };
+const br = { ver: '2.2.20', boots: 1, key: PUBLIC_KEY, own: false, old: false, next: 'ok', at: Date.now() - 3600000, trialTo: 0, down: 0, flashed: 0, rec: false };
 const crc16 = (b) => { let c = 0xFFFF; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = c & 1 ? c >> 1 ^ 0x8408 : c >> 1; } return c; };
 const fzImage = (b) => (b && b.length > 256 && b.subarray(0, 4).toString('latin1') === 'FZ1A' && b.readUInt16LE(6) === b.length && crc16(b.subarray(6)) === b.readUInt16LE(4)
   ? { ver: b.subarray(12, 24).toString('latin1').replace(/\0.*/s, ''), bytes: b } : null);

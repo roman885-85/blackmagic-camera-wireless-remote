@@ -4,7 +4,7 @@
 STL, вихідні моделі OpenSCAD, картинки з підписами, інструкція 6 двома мовами, README; окремим архівом — 3D-моделі для перегляду. --folder — усе разом просто папкою."""
 import os, sys, zipfile, hashlib, shutil
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); import parts
-NAME, DATE = "Korpus-mosta-2026-12-29-v8.1", "29.12.2026"
+NAME, DATE = "Korpus-mosta-2026-12-30-v8.2", "30.12.2026"
 MAIN = ["bridge-swivel-operator", "bridge-swivel-front", "bridge-swivel-close", "bridge-swivel-parts", "bridge-swivel-angles", "bridge-case-parts", "bridge-case-front", "bridge-case-back", "bridge-case-open", "bridge-case-radio", "bridge-board-front", "bridge-board-back", "bridge-radio", "bridge-nrf-wiring", "bridge-fixed-parts", "bridge-fixed-front", "bridge-with-fz1-front", "bridge-with-fz1-operator", "bridge-swivel-printed-parts"]
 
 D3 = {"Міст на клітці камери": "bridge-on-cage", "Міст у корпусі, рознесений": "bridge-case-exploded", "Плата моста з радіомодулем nRF24": "bridge-board-nrf24"}          # 3d/*.usdz — render/usd.sh
@@ -26,9 +26,9 @@ def table(l):
 UK = """КОРПУС МОСТА BMPCC НА КЛІТКУ TILTA TA-T01-B
 Українською — тут, English — below.
 
-Випуск 8 від %s.
+Випуск 8.2 від %s.
 
-ЩО ЗМІНИЛОСЯ. У випуску 8 — лише інструкція 6: прошивка моста 2.2.13, оновлення з програми, рознімання радіомодуля. Деталі ті самі, що у випуску 7, передруковувати нічого не треба.
+ЩО ЗМІНИЛОСЯ. У випусках 8–8.2 — лише інструкція 6: прошивка моста 2.2.20, оновлення з програми, рознімання радіомодуля. Деталі ті самі, що у випуску 7, передруковувати нічого не треба.
 
 ЯКЩО КОРПУС НАДРУКОВАНО ДО 28.12.2026. Кожна деталь — одного кольору. Помаранчева рамка екрана й напис «BMPCC BRIDGE» — окрема суцільна деталь B20: її вставляють у чорний корпус B1 зсередини, клей не потрібен. Заново надрукувати B1 і B20, обидві з цієї теки або обидві з файлу …_v8.3mf для Bambu Lab: літери з файлу v7 сюди не підходять. Решта надрукованих раніше деталей придатна: звислі нитки на B2, B4 і B7 зрізати ножем.
 
@@ -52,9 +52,9 @@ OpenSCAD — вихідні моделі, щоб змінити розміри.
 """
 EN = """THE BMPCC BRIDGE CASE FOR THE TILTA TA-T01-B CAGE
 
-Issue 8 of 29 Dec 2026.
+Issue 8.2 of 30 Dec 2026.
 
-WHAT HAS CHANGED. In issue 8, only instruction 6: bridge firmware 2.2.13, updates from the app, the connectors of the radio module. The parts are the same as in issue 7, nothing has to be printed again.
+WHAT HAS CHANGED. In issues 8 to 8.2, only instruction 6: bridge firmware 2.2.20, updates from the app, the connectors of the radio module. The parts are the same as in issue 7, nothing has to be printed again.
 
 IF THE CASE WAS PRINTED BEFORE 28 DEC 2026. Every part is one colour. The orange screen frame and the lettering “BMPCC BRIDGE” are a separate solid part, B20: it goes into the black body B1 from the inside, no glue is needed. Print B1 and B20 again, both from this folder or both from the Bambu Lab file …_v8.3mf: the letters of the v7 file do not fit these. The other parts printed earlier will do: cut off hanging strings on B2, B4 and B7 with a knife.
 

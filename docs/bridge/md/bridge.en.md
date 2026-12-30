@@ -176,7 +176,7 @@ The head and FZ-1 need one radio module on the bridge: **nRF24L01+ mini** (Si24R
 
 ![The finished connection](case/bridge-nrf-wiring =158)
 
-⚠ **Do not glue the module onto the bridge board.** Its antenna is the zigzag at the edge of the module, and above copper it goes deaf. On a real bridge, a module glued between connectors P3 and P4 heard the FZ-1 box 20–35 dB worse than the bridge’s own antenna next to it (measured on 29 Dec 2026). Stand the module on its edge beside the board, as in the case from section 9. No case yet: let the antenna end stick out past the edge of the board by the full length of the zigzag, away from the screen, screws, wires and the cage.
+⚠ **Do not glue the module onto the bridge board.** Its antenna is the zigzag at the edge of the module, and above copper it goes deaf. On a real bridge with the module glued between connectors P3 and P4, only one attempt in three reached the FZ-1 box and came back at 2402 MHz, and none at the lowest power. With the antenna end moved past the edge of the board, all of them get through, and 97 % at the lowest power (measured on 29 and 30 Dec 2026). Stand the module on its edge beside the board, as in the case from section 9. No case yet: let the antenna end stick out past the edge of the board by the full length of the zigzag, away from the screen, screws, wires and the cage.
 
 ## Pan-tilt head
 
@@ -317,7 +317,7 @@ Assemble the case in the same way, but with the lid B7. Hold the spacer B3 again
 | Focus or iris does not react | The lens is manual, without electronics |
 | “Locked while recording” | The camera does not let you change this while recording: stop first |
 | “nRF24 not connected (P3/P4)” | Switch off the power, check the wires with the table in section 8 |
-| The head jerks or does not obey | Take its own remote away from the bridge; choose channel 6 or 11 in the router |
+| The head jerks or does not obey | Update the bridge: before version 2.2.20 the commands to the head came with pauses. Take its own remote away from the bridge; choose channel 6 or 11 in the router |
 | The bridge is frozen | Switch the power off and on: everything saved stays |
 | The screen is dark after flashing | Flash it again over a USB cable, section 7 |
 | “The bridge key is wrong” | Type the password of the bridge’s own access point: “MENU” → “Help”, part “Wi-Fi” |
@@ -340,7 +340,7 @@ The bridge answers over HTTP on port 80. The app and the page use the same.
 | `GET /api/fz`, `POST /api/fz` | The FZ-1 box: state; `mode`, `speedZoom`, `speedFocus`, `smoothZoom`, `smoothFocus`, `accel`, `reverseZoom`, `reverseFocus` (0 or 1), `lang` |
 | `GET /api/version` | Versions of the bridge and the FZ-1 box |
 | `GET /api/wifi`, `/scan`, `POST /save`, `/forget` | Wi-Fi networks; `roam` counts the moves to a stronger access point |
-| `GET /api/diag` | Memory, running time, errors, the camera link (`camera`), the reason of the last restart (`lastRestart`) |
+| `GET /api/diag` | Memory, running time, errors, the camera link (`camera`), the reason of the last restart (`lastRestart`); `ptz` is the pauses between commands to the head: how many, the longest, how many over 8 ms |
 | `POST /update?key=…` | Bridge firmware; the key is the password of its own access point |
 | `POST /api/fz/update?key=…` | FZ-1 firmware (`.fz1`): stored, then sent over the radio |
 | `GET /api/ptz/air` | Radio check, stores nothing. `beacon=own` or `beacon=unit`, `pwr=0…4`, `ms=…`: signal strength of the bridge’s or the box’s module, dBm; `points=82.0.4.4;…` (channel, rate, bridge power, box power), `n=…`: how many attempts succeeded each way; without parameters, the result. `tools/radio-check.py` is easier |

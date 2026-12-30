@@ -44,7 +44,7 @@ compose.desktop {
             modules("java.logging", "java.prefs", "jdk.unsupported")
             appResourcesRootDir.set(layout.buildDirectory.dir("native/resources"))   // помічник захоплення відео (Mac)
             packageName = "BMPCC Control"
-            packageVersion = "2.2.19"
+            packageVersion = "2.2.20"
             description = "Керування камерою Blackmagic через міст BMPCC Bridge"
             vendor = "BMPCC Bridge"
             macOS {
@@ -95,7 +95,7 @@ tasks.register("macDmg") {
     dependsOn("createDistributable")
     val app = layout.buildDirectory.dir("compose/binaries/main/app/BMPCC Control.app").get().asFile
     val stage = layout.buildDirectory.dir("dmg-stage").get().asFile
-    val dmg = layout.buildDirectory.file("compose/binaries/main/dmg/BMPCC Control-2.2.19.dmg").get().asFile
+    val dmg = layout.buildDirectory.file("compose/binaries/main/dmg/BMPCC Control-2.2.20.dmg").get().asFile
     doLast {
         fun sh(vararg c: String) { check(ProcessBuilder(*c).inheritIO().start().waitFor() == 0) { c.joinToString(" ") } }
         // Помічник захоплення (він же сплиттер NDI і джерело для PTZ-пульта) — окремий виконуваний файл у ресурсах. Підписуємо його

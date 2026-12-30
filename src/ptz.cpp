@@ -150,18 +150,26 @@ static void fzRadio() {
 }
 
 // Ритм пакетів голови під час руху — найдовша пауза й число довгих (/api/diag): видно, чи їй щось заважає.
-static uint32_t s_gapAt = 0, s_gapMax = 0, s_gapLong = 0;
+static uint32_t s_gapAt = 0, s_gapMax = 0, s_gapLong = 0, s_gapN = 0, s_waitMax = 0, s_gapHist[8] = {0};     // s_waitMax — скільки задача чекала блокування, мкс
 static bool s_gapRun = false;
+static void countGap(uint32_t us) {
+  static const uint16_t TO[7] = {4000, 5000, 6000, 8000, 12000, 20000, 30000};
+  int i = 0;
+  while (i < 7 && us > TO[i]) i++;
+  s_gapHist[i]++;
+}
 static nrf::Tx sendMove(float p, float t, float z) {
   uint8_t pkt[32];
   const uint8_t n = s_proto->encode(p, t, z, pkt, sizeof(pkt));
   if (!n) return nrf::Tx::NotPresent;
   const uint32_t us = micros();
-  if (s_gapRun) { const uint32_t g = us - s_gapAt; if (g > s_gapMax) s_gapMax = g; if (g > 8000) s_gapLong++; }
+  if (s_gapRun) { const uint32_t g = us - s_gapAt; s_gapN++; if (g > s_gapMax) s_gapMax = g; if (g > 8000) s_gapLong++; countGap(g); }
   s_gapAt = us; s_gapRun = s_moving;
+  // Крок — від початку пакета до початку наступного. До 2.2.20 лічили від кінця: виходило ~4 мс, а після повтору чи пакета без
+  // відповіді — понад 8. Тепер рівно repeatMs, а запізнілий пакет іде одразу.
+  s_lastSend = millis();
   const nrf::Tx r = nrf::send(pkt, n);
   countTx(r, pkt, n);
-  s_lastSend = millis();
   return r;
 }
 static void stopSend() {
@@ -288,11 +296,14 @@ static void progTick(uint32_t now) {
   if (s_moving && s_radio.ack && ago(now, s_lastAck) > 3000 && s_prog.sinceStart(now) > 3000) { drive(0, 0); progEnd("no_head"); }
 }
 
+
 // ---- задача: повтор команди під час руху, «стоп», автозупинка, прийом, підключення модуля «на ходу»
 static void ptzTask(void*) {
   for (;;) {
     {
+      const uint32_t asked = micros();
       Lock l;
+      if (s_moving) { const uint32_t w = micros() - asked; if (w > s_waitMax) s_waitMax = w; }
       const uint32_t now = millis();
       // оцінка положення: лише поки голова підтверджує пакети (якщо підтвердження ввімкнено) — вимкнена голова не «їде»
       if (s_lastInt) {
@@ -369,7 +380,7 @@ void ptzBegin() {
   s_lastProbe = millis();
   Serial.printf("[PTZ] nRF24 %s, protocol: %s\n", ok ? "found" : "not connected", s_proto ? s_proto->name : "not set yet");
   // Ядро 1, пріоритет 4: на ядрі 0 з пріоритетом 1 задачу перебивали Wi-Fi і Bluetooth — пакети йшли з паузами й голова
-  // смикалася. Вище за екран і loop() (1), нижче за веб-сервер (5); чекаючи підтвердження, задача спить (nrf::send).
+  // смикалася. Вище за екран і loop() (1), за веб-сервер і BMPCC Link (3); чекаючи підтвердження, задача спить (nrf::send).
   // стек: за заміром 02.12.2026 використано ~0,7 КБ із 4 (+ запис положення в NVS ~1–1,5 КБ) — 3 КБ
   xTaskCreatePinnedToCore(ptzTask, "ptz", 3072, nullptr, 4, nullptr, 1);
 }
@@ -457,7 +468,7 @@ const char* ptzLensRest(int axis) {
   return "";
 }
 const char* ptzLensSet(uint8_t key, uint16_t value) { Lock l; return nrf::present() ? fz::set(key, value) : "no_module"; }
-void ptzFzJson(char* out, int cap) { Lock l; fz::json(out, cap); }
+void ptzFzJson(char* out, int cap) { fz::Live v; { Lock l; fz::snap(v); } fz::json(v, out, cap); }
 const char* ptzAirPoints(const char* c, int packets) {
   fz::Point* p = (fz::Point*)calloc(fz::AIR_POINTS, sizeof(fz::Point));
   if (!p) return "busy";
@@ -486,10 +497,15 @@ const char* ptzLensUpdate(bool start) {
   return s_moving || s_runBank >= 0 ? "moving" : fz::updStart();
 }
 
-String ptzDiagJson() {
-  char b[140];
-  snprintf(b, sizeof b, "{\"deadman\":%lu,\"stopLost\":%lu,\"stale\":%lu,\"gapMax\":%.1f,\"gapLong\":%lu}", (unsigned long)s_nDeadman, (unsigned long)s_nStopLost,
-           (unsigned long)s_nStale, s_gapMax / 1000.0f, (unsigned long)s_gapLong);
+String ptzDiagJson(bool reset) {
+  char b[400];
+  int n = snprintf(b, sizeof b, "{\"deadman\":%lu,\"stopLost\":%lu,\"stale\":%lu,\"gaps\":%lu,\"gapMax\":%.1f,\"gapLong\":%lu,\"lockMax\":%.1f", (unsigned long)s_nDeadman, (unsigned long)s_nStopLost,
+           (unsigned long)s_nStale, (unsigned long)s_gapN, s_gapMax / 1000.0f, (unsigned long)s_gapLong, s_waitMax / 1000.0f);
+  // again — команди, що дійшли лише з повтору; hist — скільки пауз до 4, 5, 6, 8, 12, 20, 30 мс і довших
+  n += snprintf(b + n, sizeof b - n, ",\"again\":%lu,\"hist\":[", (unsigned long)nrf::again());
+  for (int i = 0; i < 8; i++) n += snprintf(b + n, sizeof b - n, i ? ",%lu" : "%lu", (unsigned long)s_gapHist[i]);
+  snprintf(b + n, sizeof b - n, "]}");
+  if (reset) { s_gapN = s_gapMax = s_gapLong = s_waitMax = 0; memset(s_gapHist, 0, sizeof s_gapHist); }
   return b;
 }
 
@@ -540,28 +556,45 @@ String ptzConfigure(const std::function<String(const char*)>& arg, const std::fu
   return "";
 }
 
+// Числа знімаємо під блокуванням (мить), текст складаємо вже без нього: він займає до десятка мілісекунд, а голові потрібен пакет кожні 3
+struct Look {
+  nrf::Radio radio; const PtzProtocol* proto; fz::Live fz; const char* err;
+  float pos[2], cal[2], creep[2], odo[2], speed[2][motion::STEPS], left;
+  uint32_t taught, seen, now; int bank, at, count, tries; uint8_t phase, bankN[PBANKS];
+};
+static void look(Look& v) {
+  v.radio = s_radio; v.proto = s_proto; fz::snap(v.fz); v.err = s_progErr; v.now = millis();
+  for (int a = 0; a < 2; a++) {
+    v.pos[a] = s_head.pos(a); v.cal[a] = s_head.maxSpeed(a); v.creep[a] = s_head.ax[a].creep; v.odo[a] = s_head.odo(a);
+    for (int i = 0; i < motion::STEPS; i++) v.speed[a][i] = (s_head.ax[a].v[0][i] + s_head.ax[a].v[1][i]) / 2;
+  }
+  v.taught = s_head.taught; v.seen = s_seenAt; v.bank = s_runBank;
+  v.at = s_prog.at(); v.count = s_prog.count(); v.tries = s_prog.tries(); v.phase = s_prog.phase(); v.left = s_runBank >= 0 ? s_prog.left(v.now) : 0;
+  memcpy(v.bankN, s_bankN, sizeof v.bankN);
+}
 String ptzStatusJson() {
-  Lock l;
+  Look v;
+  { Lock l; look(v); }
   static const char* RATES[] = {"1M", "2M", "250k"};
   String s;
   s.reserve(2300);
   s += "{\"present\":"; s += nrf::present() ? "true" : "false";
-  s += ",\"ready\":"; s += (nrf::present() && s_proto && s_proto->encode) ? "true" : "false";
+  s += ",\"ready\":"; s += (nrf::present() && v.proto && v.proto->encode) ? "true" : "false";
   s += ",\"protocol\":";
-  if (s_proto) { s += "{\"id\":"; jsonEscapeAppend(s, s_proto->id); s += ",\"name\":"; jsonEscapeAppend(s, s_proto->name); s += ",\"zoom\":"; s += (s_proto->hasZoom || s_zoomOn || fz::state().present) ? "true" : "false"; s += '}'; }
+  if (v.proto) { s += "{\"id\":"; jsonEscapeAppend(s, v.proto->id); s += ",\"name\":"; jsonEscapeAppend(s, v.proto->name); s += ",\"zoom\":"; s += (v.proto->hasZoom || s_zoomOn || v.fz.s.present) ? "true" : "false"; s += '}'; }
   else s += "null";
   int n = 0;
   const PtzProtocol* all = ptzProtocols(n);
   s += ",\"protocols\":[";
   for (int i = 0; i < n; i++) { if (i) s += ','; s += "{\"id\":"; jsonEscapeAppend(s, all[i].id); s += ",\"name\":"; jsonEscapeAppend(s, all[i].name); s += '}'; }
-  s += "],\"radio\":{\"ch\":"; s += s_radio.ch;
-  s += ",\"rate\":\""; s += RATES[s_radio.rate % 3]; s += '"';
-  s += ",\"pwr\":"; s += s_radio.power;
-  s += ",\"addr\":\""; hexAppend(s, s_radio.addr, s_radio.aw); s += '"';
-  s += ",\"payload\":"; s += s_radio.payload;
-  s += ",\"crc\":"; s += s_radio.crc;
-  s += ",\"ack\":"; s += s_radio.ack ? "true" : "false";
-  s += ",\"retries\":"; s += s_radio.retries;
+  s += "],\"radio\":{\"ch\":"; s += v.radio.ch;
+  s += ",\"rate\":\""; s += RATES[v.radio.rate % 3]; s += '"';
+  s += ",\"pwr\":"; s += v.radio.power;
+  s += ",\"addr\":\""; hexAppend(s, v.radio.addr, v.radio.aw); s += '"';
+  s += ",\"payload\":"; s += v.radio.payload;
+  s += ",\"crc\":"; s += v.radio.crc;
+  s += ",\"ack\":"; s += v.radio.ack ? "true" : "false";
+  s += ",\"retries\":"; s += v.radio.retries;
   s += "},\"move\":{\"pan\":"; s += String(s_pan, 2); s += ",\"tilt\":"; s += String(s_tilt, 2); s += ",\"zoom\":"; s += String(s_zoom, 2);
   s += ",\"active\":"; s += s_moving ? "true" : "false";
   s += "},\"tx\":{\"ok\":"; s += s_txOk; s += ",\"noack\":"; s += s_txNoAck; s += ",\"fail\":"; s += s_txFail;
@@ -574,27 +607,26 @@ String ptzStatusJson() {
   s += ",\"zoomDev\":{\"on\":"; s += s_zoomOn ? "true" : "false"; s += ",\"addr\":\""; hexAppend(s, s_zoomAddr, 5);
   s += "\",\"v\":"; s += String(s_zv, 2); s += ",\"ok\":"; s += s_zOk; s += ",\"noack\":"; s += s_zNoAck; s += '}';
   s += ",\"fz\":";
-  if (char* b = (char*)malloc(1400)) { fz::json(b, 1400); s += b; free(b); } else s += "null";
+  if (char* b = (char*)malloc(1400)) { fz::json(v.fz, b, 1400); s += b; free(b); } else s += "null";
   s += ",\"fzRadio\":{\"ch\":"; s += s_fzCh; s += ",\"rate\":\""; s += RATES[s_fzRate % 3]; s += "\",\"pwr\":"; s += s_fzPwr; s += "}";
   static const char* PHASES[] = {"idle", "move", "settle", "align", "hold"};
-  const bool run = s_runBank >= 0;
-  const uint32_t now = millis();
-  s += ",\"pos\":["; s += String(s_head.pos(0), 2); s += ','; s += String(s_head.pos(1), 2);
-  s += "],\"cal\":["; s += String(s_head.maxSpeed(0), 2); s += ','; s += String(s_head.maxSpeed(1), 2);
+  const bool run = v.bank >= 0;
+  s += ",\"pos\":["; s += String(v.pos[0], 2); s += ','; s += String(v.pos[1], 2);
+  s += "],\"cal\":["; s += String(v.cal[0], 2); s += ','; s += String(v.cal[1], 2);
   // motion — новий двигун (23.12.2026): за цим полем програми бачать, що міст розуміє see / pos / time / eye;
   // seen — скільки мс тому картинка востаннє уточнила положення (−1 — після запуску моста ще ні разу)
-  s += "],\"motion\":{\"v\":2,\"seen\":"; if (s_seenAt) s += now - s_seenAt; else s += "-1"; s += ",\"taught\":"; s += s_head.taught;
+  s += "],\"motion\":{\"v\":2,\"seen\":"; if (v.seen) s += v.now - v.seen; else s += "-1"; s += ",\"taught\":"; s += v.taught;
   s += ",\"idle\":"; s += ptzYtIdle() ? 1 : 0;
-  s += ",\"creep\":["; s += String(s_head.ax[0].creep, 2); s += ','; s += String(s_head.ax[1].creep, 2); s += ']';
-  s += ",\"odo\":["; s += String(s_head.odo(0), 2); s += ','; s += String(s_head.odo(1), 2); s += ']';
+  s += ",\"creep\":["; s += String(v.creep[0], 2); s += ','; s += String(v.creep[1], 2); s += ']';
+  s += ",\"odo\":["; s += String(v.odo[0], 2); s += ','; s += String(v.odo[1], 2); s += ']';
   s += ",\"speed\":[";
-  for (int a = 0; a < 2; a++) { if (a) s += ','; s += '['; for (int i = 0; i < motion::STEPS; i++) { if (i) s += ','; s += String((s_head.ax[a].v[0][i] + s_head.ax[a].v[1][i]) / 2, 2); } s += ']'; }
-  s += "]},\"prog\":{\"bank\":"; s += s_runBank; s += ",\"step\":"; s += run ? s_prog.at() : -1; s += ",\"n\":"; s += s_prog.count();
-  s += ",\"phase\":\""; s += PHASES[run ? s_prog.phase() : 0]; s += "\",\"left\":"; s += String(run ? s_prog.left(now) : 0.0f, 1);
+  for (int a = 0; a < 2; a++) { if (a) s += ','; s += '['; for (int i = 0; i < motion::STEPS; i++) { if (i) s += ','; s += String(v.speed[a][i], 2); } s += ']'; }
+  s += "]},\"prog\":{\"bank\":"; s += v.bank; s += ",\"step\":"; s += run ? v.at : -1; s += ",\"n\":"; s += v.count;
+  s += ",\"phase\":\""; s += PHASES[run ? v.phase : 0]; s += "\",\"left\":"; s += String(v.left, 1);
   // link — пуск і «стоп» можна й каналом Link ('K' 4 і 5, link.cpp): програма дізнається про це звідси
-  s += ",\"tries\":"; s += s_prog.tries(); s += ",\"eye\":"; s += run && s_eye ? "true" : "false"; s += ",\"err\":\""; s += s_progErr;
+  s += ",\"tries\":"; s += v.tries; s += ",\"eye\":"; s += run && s_eye ? "true" : "false"; s += ",\"err\":\""; s += v.err;
   s += "\",\"link\":1,\"loop\":"; s += s_loop ? "true" : "false"; s += ",\"banks\":[";
-  for (int b = 0; b < PBANKS; b++) { if (b) s += ','; s += s_bankN[b]; }
+  for (int b = 0; b < PBANKS; b++) { if (b) s += ','; s += v.bankN[b]; }
   s += "]}";
   s += '}';
   return s;

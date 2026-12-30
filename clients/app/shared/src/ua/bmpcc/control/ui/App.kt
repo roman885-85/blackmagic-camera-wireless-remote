@@ -62,7 +62,7 @@ import ua.bmpcc.control.core.Lang
 import ua.bmpcc.control.core.Prefs
 
 /** Версія програми — тримати нарівні з desktop/build.gradle.kts, android/app/build.gradle.kts і tools/win-package.ps1. */
-const val APP_VERSION = "2.2.19"
+const val APP_VERSION = "2.2.20"
 
 data class Mode(val id: String, val icon: String, val key: String)
 

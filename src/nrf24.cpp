@@ -16,6 +16,8 @@ enum : uint8_t { PRIM_RX = 0x01, PWR_UP = 0x02, CRCO = 0x04, EN_CRC = 0x08, MAX_
 
 static int s_sck = -1, s_mosi = -1, s_miso = -1, s_csn = -1, s_ce = -1, s_irq = -1;
 static bool s_present = false, s_listen = false, s_beacon = false;
+static uint32_t s_again = 0;
+uint32_t again() { return s_again; }
 static Radio s_r;
 
 static inline void pin(int p, int v) { gpio_set_level((gpio_num_t)p, v); }
@@ -182,7 +184,7 @@ Tx send(const uint8_t* data, uint8_t len) {
     if (st & MAX_RT) { res = Tx::NoAck; break; }
     if (micros() - t0 < 1500) delayMicroseconds(100); else vTaskDelay(1);
   }
-  if (res != Tx::Ok) cmd(FLUSH_TX);
+  if (res != Tx::Ok) cmd(FLUSH_TX); else if (s_r.ack && (reg(OBSERVE_TX) & 0x0F)) s_again++;
   wreg(STATUS, TX_DS | MAX_RT);
   if (back) mode(true);
   return res;

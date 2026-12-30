@@ -484,7 +484,13 @@ int airJson(char* o, int cap) {
   add("]}");
   return k < cap ? k : cap - 1;
 }
-int json(char* o, int cap) {
+void snap(Live& l) {
+  l.s = s; l.ch = s_via[s_good].ch; l.rate = s_via[s_good].rate; l.ph = u.ph; l.pct = updPct(); l.err = updErr();
+  memcpy(l.ver, u.img.ver, sizeof l.ver); l.ver[sizeof l.ver - 1] = 0;
+}
+int json(char* o, int cap) { Live l; snap(l); return json(l, o, cap); }
+int json(const Live& l, char* o, int cap) {
+  const State& s = l.s;
   int k = 0;
   Add add{o, cap, k};
   const uint32_t now = millis();
@@ -509,10 +515,10 @@ int json(char* o, int cap) {
     if (i.canInv) add(",\"reverse\":[%s,%s]", B[i.inv[0]], B[i.inv[1]]);
     add(",\"current\":[%d,%d],\"span\":[%d,%d],\"lang\":%d}", i.cs[0], i.cs[1], i.span[0], i.span[1], i.lang);
   }
-  if (s.present) add(",\"link\":{\"ch\":%d,\"rate\":\"%s\"}", s_via[s_good].ch, s_via[s_good].rate == nrf::R250K ? "250k" : s_via[s_good].rate == nrf::R2M ? "2M" : "1M");
+  if (s.present) add(",\"link\":{\"ch\":%d,\"rate\":\"%s\"}", l.ch, l.rate == nrf::R250K ? "250k" : l.rate == nrf::R2M ? "2M" : "1M");
   if (s.boot.on) add(",\"boot\":{\"state\":%d,\"why\":%d,\"res\":%d,\"hw\":%d}", s.boot.state, s.boot.why, s.boot.res, s.boot.hw);
   static const char* P[] = {"idle", "wait", "send", "send", "send", "start", "start", "done", "fail"};
-  add(",\"upd\":{\"phase\":\"%s\",\"pct\":%d,\"err\":\"%s\",\"ver\":\"%s\"}}", P[u.ph], updPct(), updErr(), u.img.ver);
+  add(",\"upd\":{\"phase\":\"%s\",\"pct\":%d,\"err\":\"%s\",\"ver\":\"%s\"}}", P[l.ph], l.pct, l.err, l.ver);
   return k < cap ? k : cap - 1;
 }
 
