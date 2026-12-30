@@ -133,7 +133,7 @@ the app show what they set last.
 
 - **Bridge 2.2.20 (30 Dec 2026) and FZ-1 3.1.2 (29 Dec 2026)** are the latest. Both run in real boards: the bridge with the camera, the head and the controller, the box with its screen and radio module. The motion of the FZ-1 motors was tested only with a simulator.
 - **Update in this order:** the app, the bridge, FZ-1. A bridge older than 2.2.13 does not see a box with firmware 3. Firmware 3 is written over USB the first time, then by radio.
-- Earlier versions are in the [older releases](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases). If new firmware fails, the bridge rejects it and goes back to the previous one by itself.
+- If new firmware fails, the bridge rejects it and goes back to the previous one by itself.
 
 ## How it works
 
