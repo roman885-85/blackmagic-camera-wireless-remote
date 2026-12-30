@@ -16,7 +16,7 @@ Two boards to choose from. Either one takes the place of the perfboard (19) in t
 
 ## Where to start
 
-Document no. 8: `8-FZ-1-factory-board-en.pdf` in the [FZ-1 release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-29), 27 sheets. It covers everything step by step: choosing the board, ordering, parts, soldering, wires, fitting into the box, first switch-on, faults.
+Document no. 8: `8-FZ-1-factory-board-en.pdf` in the [FZ-1 release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/fz1-2026-12-30-v8.2), 27 sheets. It covers everything step by step: choosing the board, ordering, parts, soldering, wires, fitting into the box, first switch-on, faults.
 
 ## How to order
 
@@ -33,7 +33,7 @@ The PCBWay and JLCPCB forms, field by field, are in document no. 8, sheets 11–
 | `fab/` | gerber archives with drill files, parts lists (BOM), SMD placement (CPL, Centroid), IPC-356 netlist (`.d356`) for the factory’s electrical test |
 | `drawings/` | PDF: A3 schematic, layout 2:1 and layers 1:1, fabrication drawing with the drill table, assembly drawings, 1:1 template for making PCB-1 at home |
 | `docs/` | the scripts and pictures document no. 8 is built from; the build puts it in `docs/uk` and `docs/en` |
-| `3d/` | GLB models of the empty boards; the STEP models and the boards with their parts are in the [release](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-29); `placement.json` gives the positions of parts, pads and links in the box coordinates |
+| `3d/` | GLB models of the empty boards; the STEP models and the boards with their parts are in the [release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/fz1-2026-12-30-v8.2); `placement.json` gives the positions of parts, pads and links in the box coordinates |
 | `kicad/` | KiCad 10 projects and the shared library `lib` |
 | `cad/` | OpenSCAD check: the board with its parts inside the box |
 | `tools/` | the scripts that build all of the above |

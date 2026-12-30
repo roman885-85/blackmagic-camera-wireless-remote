@@ -279,7 +279,7 @@ export function compareVersions(a, b) {
 
 // ---------------------------------------------------------------- оновлення
 const DEFAULT_KEY = 'bmpcc-bridge';      // у загальній прошивці; свій ключ міст пам’ятає сам
-const FILES = 'https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases';
+const FILES = 'https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases';
 /** Хід оновлення живе довше за картку: розділ можна змінити, передавання триває. */
 export class Updater {
   constructor(bridge, unit, changed) { this.b = bridge; this.unit = unit; this.changed = changed; this.ver = null; this.askKey = false; this.key = ''; try { this.key = sessionStorage.getItem('bmpcc.key') || ''; } catch { /* приватний режим */ } this.stage = null; this.result = null; }

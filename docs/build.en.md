@@ -2,7 +2,7 @@
 
 [Українська](build.uk.md) · **English**
 
-Everything is built on your own computer, without a cloud or accounts. Ready files are in the [releases](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases); you only need to build if you want to change something.
+Everything is built on your own computer, without a cloud or accounts. Ready files are in the [releases](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases); you only need to build if you want to change something.
 How everything is arranged is described in [“How it works”](how-it-works.en.md).
 
 | What | Where | Built with | Where it can be built |

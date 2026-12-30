@@ -101,7 +101,7 @@ class BridgeVersion(val version: String, val defaultKey: Boolean, val uptime: Lo
 object Flash {
     /** Ключ за замовчуванням у загальній прошивці: свій ставлять тут же — міст пам’ятає його сам. */
     const val DEFAULT_KEY = "bmpcc-bridge"
-    const val NEWS = "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/updates.json"
+    const val NEWS = "https://raw.githubusercontent.com/roman885-85/blackmagic-camera-wireless-remote/main/updates.json"
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 

@@ -1,7 +1,10 @@
 # Сторонній код і ліцензії · Third-party code and licenses
 
-Код, моделі, малюнки й тексти цього проєкту, крім переліченого нижче: © 2026 [roman885-85](https://github.com/roman885-85/).
-The code, models, drawings and texts of this project, except for what is listed below: © 2026 [roman885-85](https://github.com/roman885-85/).
+Код, моделі, малюнки й тексти цього проєкту, крім переліченого нижче: © 2026 Roman Barakov ([roman885-85](https://github.com/roman885-85/)). Ліцензії проєкту — [LICENSES](LICENSES/README.md): MIT, CERN-OHL-P-2.0, CC BY 4.0.
+The code, models, drawings and texts of this project, except for what is listed below: © 2026 Roman Barakov ([roman885-85](https://github.com/roman885-85/)). The licenses of the project are in [LICENSES](LICENSES/README.md): MIT, CERN-OHL-P-2.0, CC BY 4.0.
+
+Тексти LGPL-2.1, LGPL-3.0, GPL-3.0 і Apache-2.0 — у теці [LICENSES/third-party](LICENSES/third-party).
+The texts of LGPL-2.1, LGPL-3.0, GPL-3.0 and Apache-2.0 are in the folder [LICENSES/third-party](LICENSES/third-party).
 
 ## У репозиторії · In the repository
 
@@ -49,5 +52,5 @@ The ready Windows app contains FFmpeg as separate files in the folder `ffmpeg`, 
 
 ## Торгові марки · Trademarks
 
-Blackmagic Design, Pocket Cinema Camera, URSA, PYXIS і DeckLink, NDI® (Vizrt NDI AB), Zifon, Fomako, Tilta, Nikon, Lumix, Olympus, Wirecast, OBS і vMix — торгові марки відповідних компаній. Проєкт незалежний і не пов'язаний із цими компаніями.
-Blackmagic Design, Pocket Cinema Camera, URSA, PYXIS and DeckLink, NDI® (Vizrt NDI AB), Zifon, Fomako, Tilta, Nikon, Lumix, Olympus, Wirecast, OBS and vMix are trademarks of their owners. This is an independent project, not affiliated with these companies.
+Blackmagic Design, Pocket Cinema Camera, URSA, PYXIS і DeckLink, [NDI®](https://ndi.video) (Vizrt NDI AB), Zifon, Fomako, Tilta, Nikon, Lumix, Olympus, Wirecast, OBS і vMix — торгові марки відповідних компаній. Проєкт незалежний і не пов'язаний із цими компаніями.
+Blackmagic Design, Pocket Cinema Camera, URSA, PYXIS and DeckLink, [NDI®](https://ndi.video) (Vizrt NDI AB), Zifon, Fomako, Tilta, Nikon, Lumix, Olympus, Wirecast, OBS and vMix are trademarks of their owners. This is an independent project, not affiliated with these companies.

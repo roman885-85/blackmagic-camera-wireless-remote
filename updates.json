@@ -1,16 +1,16 @@
 {
  "app": {
   "version": "2.2.20",
-  "page": "https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.20"
+  "page": "https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/app-v2.2.20"
  },
  "bridge": {
   "version": "2.2.20",
-  "url": "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/clients/app/shared/res/fw/bmpcc-bridge-2.2.20.bin",
-  "sha256": "d6fffc13f4cf5010db338894b499d1814d6c3b1055e894d1513d7b54dc3d4120"
+  "url": "https://raw.githubusercontent.com/roman885-85/blackmagic-camera-wireless-remote/main/clients/app/shared/res/fw/bmpcc-bridge-2.2.20.bin",
+  "sha256": "3f6c2323fcf57a5095f6bc7a022cfd20ae9ec3b0d731fd397370161b6ef44dff"
  },
  "fz1": {
   "version": "3.1.2",
-  "url": "https://raw.githubusercontent.com/roman885-85/bmpcc-control-esp32-bridge/main/clients/app/shared/res/fw/FZ1-3.1.2.fz1",
+  "url": "https://raw.githubusercontent.com/roman885-85/blackmagic-camera-wireless-remote/main/clients/app/shared/res/fw/FZ1-3.1.2.fz1",
   "sha256": "fd00ba53f184ea04eafe623c0b46b671a7049798662ee52e0153632e57be22c3"
  }
 }

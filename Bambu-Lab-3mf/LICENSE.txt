@@ -1,0 +1,14 @@
+Print files for Bambu Lab: the models in the .3mf files, pictures and descriptions
+Copyright 2026 Roman Barakov (roman885-85)
+Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+You may use, change and sell this work, also commercially, if you name the author and link to the license.
+
+Файли для друку Bambu Lab: моделі у файлах .3mf, картинки й описи
+© 2026 Roman Barakov (roman885-85). Ліцензія Creative Commons «Із зазначенням авторства» 4.0 (CC BY 4.0).
+Можна користуватися, змінювати й продавати, також комерційно, якщо назвати автора й дати посилання на ліцензію.
+
+License text · текст ліцензії: https://creativecommons.org/licenses/by/4.0/legalcode
+Project · проєкт: https://github.com/roman885-85/blackmagic-camera-wireless-remote
+
+The print settings inside the .3mf files come from Bambu Studio profiles, AGPL-3.0.
+Налаштування друку у файлах .3mf — із профілів Bambu Studio, AGPL-3.0: https://github.com/bambulab/BambuStudio

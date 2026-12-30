@@ -1,225 +1,236 @@
-# BMPCC Control: керування камерою Blackmagic через міст на ESP32
+# Wireless remote for Blackmagic cameras (BMPCC Control)
 
-**Українська** · [English](README.en.md)
+**English** · [Українська](README.uk.md)
 
-> **Файли для друку у форматі Bambu Lab (`.3mf`), оновлено 29.12.2026: тека [`Bambu-Lab-3mf`](Bambu-Lab-3mf).** Усі деталі FZ-1, корпус моста, друковане кріплення, кейс для зберігання, пробні деталі; картинка кожного стола.
+A home-made system that turns the **Blackmagic Pocket Cinema Camera 4K** into a remotely controlled camera. The camera stands wherever it has to; recording, exposure, focus, zoom and movement are
+run by a person at a desk, from a computer, a phone, a browser or an ordinary PTZ controller.
+
+Next to the camera stands the **bridge**, a small ESP32 board with a touch screen. It talks to the camera over Bluetooth, to the network over Wi-Fi, and to a pan-tilt head and a lens drive over radio.
+
+![Everything on one camera: the bridge in its case on the right, FZ-1 turning the lens rings](bridge-case/pics/uk/bridge-with-fz1-front.jpg)
+
+*The picture is a 3D render.*
+
+> **Print files in the Bambu Lab format (`.3mf`), updated on 29 Dec 2026: the folder [`Bambu-Lab-3mf`](Bambu-Lab-3mf/README.en.md).** All FZ-1 parts, the bridge case, the printed fasteners, the storage case, the test pieces; a picture of every plate.
 >
-> Свій принтер: [X1C](Bambu-Lab-3mf/X1C) · [X1](Bambu-Lab-3mf/X1) · [X1E](Bambu-Lab-3mf/X1E) · [X2D](Bambu-Lab-3mf/X2D) · [P1S](Bambu-Lab-3mf/P1S) · [P1P](Bambu-Lab-3mf/P1P) · [P2S](Bambu-Lab-3mf/P2S) · [P3C](Bambu-Lab-3mf/P3C) · [A1](Bambu-Lab-3mf/A1) · [A1 mini](Bambu-Lab-3mf/A1-mini) · [A2L](Bambu-Lab-3mf/A2L). Або [одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28). [Опис кожної моделі, PDF](Bambu-Lab-3mf/models-description.uk.pdf).
+> Your printer: [X1C](Bambu-Lab-3mf/X1C) · [X1](Bambu-Lab-3mf/X1) · [X1E](Bambu-Lab-3mf/X1E) · [X2D](Bambu-Lab-3mf/X2D) · [P1S](Bambu-Lab-3mf/P1S) · [P1P](Bambu-Lab-3mf/P1P) · [P2S](Bambu-Lab-3mf/P2S) · [P3C](Bambu-Lab-3mf/P3C) · [A1](Bambu-Lab-3mf/A1) · [A1 mini](Bambu-Lab-3mf/A1-mini) · [A2L](Bambu-Lab-3mf/A2L). Or [as one archive](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/print-2026-12-28). [Description of every model, PDF](Bambu-Lab-3mf/models-description.en.pdf).
 >
-> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/uk/all-FZ-1.jpg" width="49%" alt="Усі деталі FZ-1 на 11 столах"></a> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/uk/all-Korpus-mosta.jpg" width="49%" alt="Усі деталі корпуса моста на 6 столах"></a>
+> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/en/all-FZ-1.jpg" width="49%" alt="All FZ-1 parts on 11 plates"></a> <a href="Bambu-Lab-3mf"><img src="docs/bambu/pics/en/all-Korpus-mosta.jpg" width="49%" alt="All parts of the bridge case on 6 plates"></a>
 
-Саморобна система, яка робить із кінокамери **Blackmagic Pocket Cinema Camera 4K** камеру з дистанційним керуванням. Камера стоїть де завгодно, а запис, експозицію, фокус, зум і повороти
-веде людина за столом: з комп'ютера, телефона, браузера або зі звичайного PTZ-пульта.
+![Who talks to whom](docs/bridge/pics-en/chain.png)
 
-Біля камери стоїть **міст** — невелика плата ESP32 із сенсорним екраном. З камерою він говорить по Bluetooth, з мережею — по Wi-Fi, з поворотною головою і приводом об'єктива — по радіо.
+## What it is for
 
-![Усе разом на камері: міст у корпусі праворуч, FZ-1 крутить кільця об'єктива](bridge-case/pics/uk/bridge-with-fz1-front.jpg)
+The camera can be controlled over Bluetooth, but that reaches a few metres, accepts one device at a time and lives in a phone that has to stay close. The bridge removes these limits: it stays next to
+the camera and opens it to the whole network.
 
-![Хто з ким говорить](docs/bridge/pics/chain.png)
-
-## Для чого
-
-У камери є керування по Bluetooth, але воно дістає на кілька метрів, приймає лише один пристрій і живе в телефоні, який треба тримати поруч. Міст знімає ці обмеження: він стоїть біля камери
-і відкриває її для всієї мережі.
-
-| Де застосовувати | Що це дає |
+| Where to use it | What you get |
 |---|---|
-| Трансляція зі сцени або зали | Камера — біля сцени чи на балконі, оператор — за режисерським столом. Картинка й усе керування в одному вікні |
-| Одна людина замість кількох | Голова сама веде людину в кадрі, програма тримає на ній фокус; повторювані рухи записано заздалегідь |
-| Кінокамера замість PTZ-камери | PTZ-пульт бачить її як звичайну камеру: ручка, зум, фокус, пресети |
-| Студія, інтерв'ю | Кілька сцен із налаштуваннями камери, плавний перехід фокуса між точками A, B, C |
-| Кран, висока точка, тісне місце | До камери не треба підходити: достатньо живлення моста й Wi-Fi |
+| Live production from a stage or a hall | The camera is by the stage or on a balcony, the operator is at the director's desk. The picture and all the controls are in one window |
+| One person instead of several | The head follows a person by itself, the app keeps them in focus; repeated moves are recorded in advance |
+| A cinema camera instead of a PTZ camera | A PTZ controller sees it as a regular camera: joystick, zoom, focus, presets |
+| Studio, interviews | Several scenes with camera settings, smooth focus pulls between points A, B and C |
+| A crane, a high or a tight place | Nobody has to walk up to the camera: power for the bridge and Wi-Fi are enough |
 
-## З чого складається
+## What it is made of
 
-| Частина | Що це | Вихідні файли | Готове |
+| Part | What it is | Sources | Ready to use |
 |---|---|---|---|
-| **Міст** | прошивка плати ESP32-32E з екраном 2,8″ | [`src/`](src) | [випуск моста](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.20) |
-| **Вебсторінка моста** | керування з браузера, без установлення | [`clients/web/`](clients/web) | уже в прошивці моста |
-| **BMPCC Control** | програма для Mac, Windows і Android: живе відео, фокус за картинкою, стеження, PTZ-пульт | [`clients/app/`](clients/app) | [випуск програми](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.20) |
-| **FZ-1** | привід кілець фокуса й зуму: деталі для друку, плата (макетна або заводська), прошивка | [`focus-zoom-module/`](focus-zoom-module) | [випуск FZ-1](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/fz1-2026-12-30-v8.2) |
-| **Корпус моста** | друкований корпус для плати моста й радіомодуля: на клітку камери, екран повертається | [`bridge-case/`](bridge-case) | у випуску моста |
-| **Кейс для зберігання** | друкований кейс на весь комплект: три лотки, засувки, кришка з ручкою | [`storage-case/`](storage-case) | у випуску FZ-1 |
-| **Файли для Bambu Lab** | готові проєкти для X1 Carbon, схожих принтерів і серії A: усі деталі FZ-1, корпуса моста й кейса та друковане кріплення, одна котушка на стіл, AMS не потрібна. PETG і ABS, для X1 Carbon — ще ASA і PLA | [`tools/bambu/`](tools/bambu) | [`Bambu-Lab-3mf/`](Bambu-Lab-3mf), [випуск із файлами для друку](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/print-2026-12-28) |
-| **Майстер прошивання** | одна сторінка для Chrome або Edge: пише прошивки на Windows, Mac і Linux | [`tools/flash-wizard/`](tools/flash-wizard) | у випусках моста й FZ-1 |
+| **Bridge** | firmware for the ESP32-32E board with a 2.8″ screen | [`src/`](src) | [bridge release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/bridge-v2.2.20) |
+| **Bridge web page** | control from a browser, nothing to install | [`clients/web/`](clients/web) | already inside the bridge firmware |
+| **BMPCC Control** | app for Mac, Windows and Android: live video, focus by the picture, tracking, PTZ controller | [`clients/app/`](clients/app) | [app release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/app-v2.2.20) |
+| **FZ-1** | motor drive for the focus and zoom rings: printed parts, board (perfboard or factory-made), firmware | [`focus-zoom-module/`](focus-zoom-module) | [FZ-1 release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/fz1-2026-12-30-v8.2) |
+| **Bridge case** | a printed case for the bridge board and the radio module: sits on the camera cage, the screen swivels | [`bridge-case/`](bridge-case) | in the bridge release |
+| **Storage case** | a printed case for the whole kit: three trays, latches, a lid with a handle | [`storage-case/`](storage-case) | in the FZ-1 release |
+| **Files for Bambu Lab** | ready projects for the X1 Carbon, printers like it and the A series: all parts of FZ-1, the bridge case and the storage case, and the printed fasteners, one spool per plate, no AMS needed. PETG and ABS, for the X1 Carbon also ASA and PLA | [`tools/bambu/`](tools/bambu) | [`Bambu-Lab-3mf/`](Bambu-Lab-3mf/README.en.md), [print files release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/print-2026-12-28) |
+| **Flashing wizard** | one page for Chrome or Edge that writes the firmware on Windows, Mac and Linux | [`tools/flash-wizard/`](tools/flash-wizard) | in the bridge and FZ-1 releases |
 
-Потрібен лише міст. Програма, корпус, голова, FZ-1 і пульт — за бажанням, у будь-якому поєднанні.
+Only the bridge is required. The app, the case, the head, FZ-1 and the controller are optional, in any combination.
 
-![BMPCC Control: картинка з камери і блоки керування поверх неї](docs/app/pics/uk/shoot.png)
+![BMPCC Control: the camera picture with the control blocks over it](docs/app/pics/en/shoot.png)
 
-## Швидкий старт
+## Quick start
 
-**1. Прошити міст.** Потрібна плата ESP32-32E 2,8″ (LCDwiki E32R28T) і кабель USB, який передає дані.
+**1. Flash the bridge.** You need an ESP32-32E 2.8″ board (LCDwiki E32R28T) and a USB cable that carries data.
 
-- Завантажте `flashing-wizard.html` з [випуску моста](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/bridge-v2.2.20) і відкрийте його в Chrome або Edge.
-- «Міст BMPCC» → «Кабелем USB» → «Вибрати порт» → «Записати». Подробиці: [прошивання](focus-zoom-module/ПРОШИВАННЯ.md).
+- Download `flashing-wizard.html` from the [bridge release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/bridge-v2.2.20) and open it in Chrome or Edge.
+- “BMPCC bridge” → “By USB cable” → “Choose the port” → “Write”. Details: [flashing](focus-zoom-module/FLASHING.md).
 
-**2. Під'єднати камеру.** На екрані моста: торкнутися чотирьох хрестиків, вибрати свою мережу Wi-Fi («МЕНЮ» → «Wi-Fi» → «Мережі»). У камері увімкнути Bluetooth і набрати на мосту 6 цифр,
-які покаже її екран. Подробиці: [інструкція моста](docs/bridge/bridge.uk.md).
+**2. Connect the camera.** On the bridge screen: touch the four crosses, choose your Wi-Fi network (“MENU” → “Wi-Fi” → “Networks”). Turn Bluetooth on in the camera and type on the bridge the 6 digits
+that the camera shows. Details: [bridge guide](docs/bridge/bridge.en.md).
 
-**3. Керувати.** Відкрийте `http://bmpcc.local` у браузері — усе вже працює.
+**3. Control it.** Open `http://bmpcc.local` in a browser: everything works already.
 
-**4. Поставити програму**, якщо потрібні живе відео, фокус за картинкою, стеження або PTZ-пульт: [випуск програми](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/tag/app-v2.2.20), далі
-[інструкція](docs/app/app.uk.md). Міст вона знаходить сама.
+**4. Install the app** if you need live video, focus by the picture, tracking or a PTZ controller: [app release](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/tag/app-v2.2.20), then the
+[user guide](docs/app/app.en.md). It finds the bridge by itself.
 
-**5. Додати голову або FZ-1.** До моста під'єднується радіомодуль nRF24L01+: [вісім проводів](docs/bridge/bridge.uk.md), розділ «Під'єднати радіомодуль». Один модуль керує і головою, і FZ-1 одночасно. Плату з модулем можна закрити [друкованим корпусом](bridge-case).
+**5. Add a head or FZ-1.** An nRF24L01+ radio module is connected to the bridge: [eight wires](docs/bridge/bridge.en.md), section “Connecting the radio module”. One module serves both the head and FZ-1 at the same time. The board and the module fit into a [printed case](bridge-case).
 
-**6. Далі оновлювати — з програми.** «Пристрій» → «Оновлення»: міст оновлюється по Wi-Fi, FZ-1 — по радіо через міст. Спершу міст, потім FZ-1; кнопка «Оновити все» робить це сама. Програма один раз спитає ключ моста — це пароль його точки доступу.
+**6. Later updates come from the app.** “Device” → “Updates”: the bridge is updated over Wi-Fi, FZ-1 by radio through the bridge. The bridge goes first, then FZ-1; “Update all” does it in this order. The app asks once for the bridge key, which is the password of its access point.
 
-## Що вміє
+## What it can do
 
-| Можливість | Подробиці |
+| Feature | Details |
 |---|---|
-| Камера | Запис, ISO, витримка або кут, баланс білого, діафрагма, фокус, ND, формат і кодек, кольорокорекція, звук, хлопавка — усі 88 параметрів протоколу Blackmagic |
-| Межі налаштувань | Міст знає модель камери (за посібниками Blackmagic) і сам визначає межі діафрагми об'єктива |
-| Живе відео | Карти Blackmagic DeckLink, USB-карти, вебкамери, джерела NDI; зебра, фокус-асист, псевдоколір, рівні звуку, шумозаглушення |
-| Фокус за картинкою | Довге натискання на точку, зону, предмет або обличчя; далі програма може тримати фокус сама (Mac і Windows) |
-| Точки фокуса і сцени | A, B, C із плавним переходом за 0,2–10 с; 10 наборів налаштувань камери |
-| Поворотна голова | Джойстик, стрілки, плавний розгін; 10 програм по 16 точок виконує сам міст, навіть якщо Wi-Fi зник |
-| Стеження | Голова веде вибрану людину або предмет, фокус лишається на цілі (Mac і Windows) |
-| PTZ-пульт | Програма видає себе за PTZ-камеру: VISCA по мережі, ONVIF, Pelco-D, NDI; картинка на екран пульта — RTSP |
-| Роздача картинки | Одну карту захвату бачать і програма, і Wirecast, OBS чи vMix: програма віддає її в мережу джерелом NDI (Mac і Windows, потрібні безкоштовні NDI Tools) |
-| FZ-1 | Мотори крутять кільця фокуса й зуму: ручкою на блоці, з програми, зі сторінки моста, з пульта. Швидкість, плавність і розгін змінюються для кожного кільця й зберігаються в блоці; голова, зум і фокус рухаються одночасно |
-| Оновлення | Міст і FZ-1 оновлює програма, без кабелів; міст можна оновити і з його вебсторінки. Невдалу прошивку міст відкидає сам, а перерване оновлення FZ-1 починається знову |
-| Без комп'ютера | Головні кнопки — на екрані моста |
-| Свої програми | HTTP і UDP: [опис команд](docs/how-it-works.uk.md) |
-| Мови | Програма й вебсторінка — українська, англійська, російська; екран моста і FZ-1 — українська, англійська |
+| Camera | Recording, ISO, shutter speed or angle, white balance, iris, focus, ND, format and codec, colour correction, sound, slate: all 88 parameters of the Blackmagic protocol |
+| Limits of the settings | The bridge knows the camera model (from the Blackmagic manuals) and measures the iris range of the lens by itself |
+| Live video | Blackmagic DeckLink cards, USB capture cards, webcams, NDI sources; zebra, focus assist, false colour, sound levels, noise reduction |
+| Focus by the picture | A long press on a point, a zone, an object or a face; after that the app can hold the focus by itself (Mac and Windows) |
+| Focus points and scenes | A, B, C with a smooth pull of 0.2–10 s; 10 sets of camera settings |
+| Pan-tilt head | Joystick, arrow keys, smooth start and stop; 10 programs of 16 points are run by the bridge itself, even if Wi-Fi is gone |
+| Tracking | The head follows the chosen person or object, the focus stays on the target (Mac and Windows) |
+| PTZ controller | The app presents itself as a PTZ camera: VISCA over the network, ONVIF, Pelco-D, NDI; the picture for the controller's screen goes by RTSP |
+| Sharing the picture | One capture card for the app and for Wirecast, OBS or vMix: the app gives the picture to the network as an NDI source (Mac and Windows, needs the free NDI Tools) |
+| FZ-1 | Motors turn the focus and zoom rings: from the knob on the box, from the app, from the bridge page, from the controller. Speed, smoothness and acceleration are set for each ring and stored in the box; the head, zoom and focus move at the same time |
+| Updates | The app updates the bridge and FZ-1 without cables; the bridge can also be updated from its web page. The bridge rejects firmware that does not start, and an interrupted FZ-1 update starts again |
+| Without a computer | The main buttons are on the bridge screen |
+| Your own programs | HTTP and UDP: [the commands](docs/how-it-works.en.md) |
+| Languages | App and web page: Ukrainian, English, Russian; bridge and FZ-1 screens: Ukrainian, English |
 
-## Сумісність
+## Compatibility
 
-✅ — перевірено на справжньому обладнанні · 🧪 — перевірено лише на імітаторі або тестовою програмою · ❔ — має працювати, не перевірено · ❌ — не працює
+✅ — tested on real hardware · 🧪 — tested only with a simulator or a test program · ❔ — should work, not tested · ❌ — does not work
 
-### Камери
+### Cameras
 
-| Камера | Стан | Примітка |
+| Camera | State | Note |
 |---|---|---|
-| Blackmagic Pocket Cinema Camera 4K | ✅ | уся розробка на ній |
-| Pocket 6K, 6K G2, 6K Pro; Cinema Camera 6K; PYXIS 6K, 12K | ❔ | за посібниками Blackmagic керуються так само; межі цих моделей уже в мосту |
-| URSA Mini Pro 4.6K G2, 12K; URSA Broadcast G2; URSA Cine | ❔ | так само |
-| Blackmagic Studio, Micro | ❌ | немає керування по Bluetooth |
-| Камери інших виробників | ❌ | інший протокол |
+| Blackmagic Pocket Cinema Camera 4K | ✅ | everything was developed on it |
+| Pocket 6K, 6K G2, 6K Pro; Cinema Camera 6K; PYXIS 6K, 12K | ❔ | controlled the same way according to the Blackmagic manuals; the limits of these models are already in the bridge |
+| URSA Mini Pro 4.6K G2, 12K; URSA Broadcast G2; URSA Cine | ❔ | the same |
+| Blackmagic Studio, Micro | ❌ | no Bluetooth control |
+| Cameras of other makers | ❌ | a different protocol |
 
-По Bluetooth камера не передає відео: для картинки у вікні програми потрібні кабель HDMI або SDI і карта захвату. Pocket 4K не повідомляє мосту положення фокуса й кольорокорекцію, тому міст і програма
-показують те, що самі задали останнім.
+The camera does not send video over Bluetooth: for a picture in the app you need an HDMI or SDI cable and a capture card. The Pocket 4K does not report its focus position and colour correction, so the bridge and
+the app show what they set last.
 
-### Обладнання
+### Hardware
 
-| Що | Стан | Примітка |
+| What | State | Note |
 |---|---|---|
-| Плата ESP32-32E 2,8″ (ILI9341V, сенсор XPT2046) | ✅ | інші плати ESP32 потребують змін у `src/config.h` і `platformio.ini` |
-| Радіомодуль nRF24L01+ mini (чип Si24R1) | ✅ | живлення 3,3 В, конденсатор 10–47 мкФ біля модуля; антена не над платою й не біля металу |
-| Поворотна голова Zifon YT1500Pro | ✅ | канал пульта 00 |
-| Інші поворотні голови | ❌ | протокол додається в `src/ptz_protocol.cpp` |
-| Пульт Fomako KC608 Pro | ✅ | VISCA по мережі й картинка RTSP; пошук через ONVIF — 🧪 |
-| Інші пульти VISCA, ONVIF, Pelco-D, NDI | 🧪 | перевірено тестовими командами |
-| FZ-1 | ❔ | ще не зібрано; моделі й кріплення перевірено лише на комп'ютері; прошивка 3.1.2 працює у платі Nano з екраном і радіомодулем, мотори ще не під'єднано |
-| Заводські плати FZ-1 | ❔ | схему, розведення й файли для фабрики перевірено в KiCad; жодної плати ще не виготовлено |
-| Корпус моста на клітку Tilta TA-T01-B | ❔ | на клітці ще не приміряли; отвори взято з фотографій, похибка до 0,5 мм |
-| Кейс для зберігання | ❔ | перевірено на моделі й у Bambu Studio; ще не надруковано |
+| ESP32-32E 2.8″ board (ILI9341V, XPT2046 touch) | ✅ | other ESP32 boards need changes in `src/config.h` and `platformio.ini` |
+| nRF24L01+ mini radio module (Si24R1 chip) | ✅ | 3.3 V supply, a 10–47 µF capacitor at the module; the antenna must not be above the board or near metal |
+| Zifon YT1500Pro pan-tilt head | ✅ | remote control channel 00 |
+| Other pan-tilt heads | ❌ | a protocol can be added in `src/ptz_protocol.cpp` |
+| Fomako KC608 Pro controller | ✅ | VISCA over the network and the RTSP picture; ONVIF search is 🧪 |
+| Other VISCA, ONVIF, Pelco-D, NDI controllers | 🧪 | tested with test commands |
+| FZ-1 | ❔ | not assembled yet; the models and the joints are checked on a computer only; firmware 3.1.2 runs on a Nano board with the screen and the radio module, the motors are not connected yet |
+| FZ-1 factory boards | ❔ | the schematic, the layout and the factory files are checked in KiCad; no board has been made yet |
+| Bridge case for the Tilta TA-T01-B cage | ❔ | not tried on the cage yet; the cage holes come from photographs, with an error of up to 0.5 mm |
+| Storage case | ❔ | checked on a model and in Bambu Studio; not printed yet |
 
-### Де працює програма
+### Where the app runs
 
-| Система | Стан | Примітка |
+| System | State | Note |
 |---|---|---|
-| macOS 11+, Intel | ✅ | DeckLink, USB-карта, NDI у Wirecast; працює збірка 2.2.15; у 2.2.20 змінено лише прошивки всередині |
-| macOS 11+, Apple Silicon | ❔ | універсальну збірку складено, на такому Mac вона не запускалась |
-| Windows 10, 11 (64 біти) | ❔ | пакет зібрано, цю версію у Windows ще не запускали; першою запустіть `Перевірка відео — Video check.bat` |
-| Android 8+ | ❔ | рання версія 2.0 працювала в емуляторі зі справжнім мостом; 2.2.20 лише зібрано |
-| Вебсторінка моста, Chrome | ✅ | інші браузери — ❔ |
+| macOS 11+, Intel | ✅ | DeckLink, a USB card, NDI into Wirecast; build 2.2.15 is in use; 2.2.20 differs only in the firmware inside |
+| macOS 11+, Apple Silicon | ❔ | the universal build is ready, it has never been started on such a Mac |
+| Windows 10, 11 (64-bit) | ❔ | the package is ready, this version has not been started on Windows yet; run `Перевірка відео — Video check.bat` first |
+| Android 8+ | ❔ | the early version 2.0 worked in an emulator with the real bridge; 2.2.20 has only been built |
+| Bridge web page, Chrome | ✅ | other browsers are ❔ |
 
-### Готові прошивки
+### Ready firmware
 
-- **Міст 2.2.20 (30.12.2026) і FZ-1 3.1.2 (29.12.2026)** — останні. Обидві працюють у справжніх платах: міст — із камерою, головою й пультом, блок — з екраном і радіомодулем. Рух моторів FZ-1 перевірено лише на імітаторі.
-- **Оновлювати в такому порядку:** програма, міст, FZ-1. Міст, старіший за 2.2.13, не бачить блока з прошивкою 3. Уперше прошивку 3 записують кабелем USB, далі — по радіо.
-- Попередні версії — у [старіших випусках](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases). Невдалу прошивку міст відкидає сам і повертається до попередньої.
+- **Bridge 2.2.20 (30 Dec 2026) and FZ-1 3.1.2 (29 Dec 2026)** are the latest. Both run in real boards: the bridge with the camera, the head and the controller, the box with its screen and radio module. The motion of the FZ-1 motors was tested only with a simulator.
+- **Update in this order:** the app, the bridge, FZ-1. A bridge older than 2.2.13 does not see a box with firmware 3. Firmware 3 is written over USB the first time, then by radio.
+- Earlier versions are in the [older releases](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases). If new firmware fails, the bridge rejects it and goes back to the previous one by itself.
 
-## Як це працює
+## How it works
 
-1. Міст знаходить камеру по Bluetooth, один раз питає PIN і далі під'єднується сам. Кожне налаштування — пакет протоколу Blackmagic; усі відповіді камери міст запам'ятовує.
-2. Програма говорить із мостом власним каналом UDP: 10 разів на секунду отримує зміни, а рухи голови шле кожні 40 мс. Загублений пакет нічого не ламає. Вебсторінка працює по HTTP.
-3. Відео через міст не йде. Програма бере його з карти захвату або з NDI на своєму комп'ютері, за ним наводить фокус і веде голову.
-4. Голова й FZ-1 слухають міст по радіо nRF24 (2,4 ГГц). Зник зв'язок — рух зупиняється сам: за 0,3–1 с.
-5. Програми голови зберігає і виконує міст, тож вони не залежать від мережі.
+1. The bridge finds the camera over Bluetooth, asks for the PIN once and then connects by itself. Every setting is a packet of the Blackmagic protocol; the bridge remembers everything the camera reports.
+2. The app talks to the bridge through its own UDP channel: it gets the changes 10 times a second and sends head movements every 40 ms. A lost packet breaks nothing. The web page works over HTTP.
+3. Video does not go through the bridge. The app takes it from a capture card or NDI on its own computer, and uses it to focus and to steer the head.
+4. The head and FZ-1 listen to the bridge over nRF24 radio (2.4 GHz). If the link is lost, the movement stops by itself within 0.3–1 s.
+5. Head programs are stored and run by the bridge, so they do not depend on the network.
 
-Докладно, з описом усіх команд і пакетів: [як це працює](docs/how-it-works.uk.md).
+In detail, with all commands and packets: [how it works](docs/how-it-works.en.md).
 
-## Інструкції
+## Instructions
 
-| № | Інструкція | У репозиторії | PDF |
+| No. | Instruction | In the repository | PDF |
 |---|---|---|---|
-| 1 | FZ-1 — складальне креслення та документація, 47 аркушів | [вихідні файли](focus-zoom-module/docs/sborka) | у випуску FZ-1 |
-| 2 | FZ-1 — список деталей комплекту | [СПИСОК-ДЕТАЛЕЙ.md](focus-zoom-module/СПИСОК-ДЕТАЛЕЙ.md) | у випуску FZ-1 |
-| 3 | FZ-1 — друк деталей | [ДРУК.md](focus-zoom-module/ДРУК.md) | у випуску FZ-1 |
-| 4 | FZ-1 — опис пристрою та прошивки | [ЧИТАЙ.md](focus-zoom-module/ЧИТАЙ.md) | у випуску FZ-1 |
-| 5 | FZ-1 і міст — прошивання | [ПРОШИВАННЯ.md](focus-zoom-module/ПРОШИВАННЯ.md) | у випусках FZ-1 і моста |
-| 6 | Міст BMPCC — інструкція, разом із корпусом | [bridge.uk.md](docs/bridge/bridge.uk.md) | у випуску моста |
-| 7 | BMPCC Control — інструкція | [app.uk.md](docs/app/app.uk.md) | у випуску програми |
-| 8 | FZ-1 — заводська плата, 27 аркушів | [вихідні файли](focus-zoom-module/pcb) | у випуску FZ-1 |
-| 9 | Друк на Bambu Lab | [bambu.uk.md](docs/bambu/bambu.uk.md) | у випуску FZ-1 |
-| 10 | FZ-1 — друковане кріплення, 4 аркуші | [вихідні файли](focus-zoom-module/docs/sborka/a9_abs.py) | у випуску FZ-1 |
-| 11 | Кейс для зберігання | [keis.uk.md](docs/keis/keis.uk.md) | у випуску FZ-1 |
+| 1 | FZ-1 — assembly drawings and documentation, 47 sheets | [sources](focus-zoom-module/docs/sborka) | in the FZ-1 release |
+| 2 | FZ-1 — kit parts list | [PARTS-LIST.md](focus-zoom-module/PARTS-LIST.md) | in the FZ-1 release |
+| 3 | FZ-1 — printing the parts | [PRINTING.md](focus-zoom-module/PRINTING.md) | in the FZ-1 release |
+| 4 | FZ-1 — device and firmware description | [README.md](focus-zoom-module/README.md) | in the FZ-1 release |
+| 5 | FZ-1 and the bridge — flashing | [FLASHING.md](focus-zoom-module/FLASHING.md) | in the FZ-1 and bridge releases |
+| 6 | BMPCC bridge — user guide, with the case | [bridge.en.md](docs/bridge/bridge.en.md) | in the bridge release |
+| 7 | BMPCC Control — user guide | [app.en.md](docs/app/app.en.md) | in the app release |
+| 8 | FZ-1 — factory board, 27 sheets | [sources](focus-zoom-module/pcb) | in the FZ-1 release |
+| 9 | Printing on Bambu Lab | [bambu.en.md](docs/bambu/bambu.en.md) | in the FZ-1 release |
+| 10 | FZ-1 — printed fasteners, 4 sheets | [sources](focus-zoom-module/docs/sborka/a9_abs.py) | in the FZ-1 release |
+| 11 | Storage case | [keis.en.md](docs/keis/keis.en.md) | in the FZ-1 release |
 
-Усі — українською та англійською. Для розробників: [як це працює](docs/how-it-works.uk.md), [збірка й перевірки](docs/build.uk.md).
+All of them are in Ukrainian and English. For developers: [how it works](docs/how-it-works.en.md), [building and tests](docs/build.en.md).
 
-## Привід FZ-1
+## The FZ-1 drive
 
-![FZ-1 на камері: два мотори на кільцях об'єктива](focus-zoom-module/docs/sborka/snimki/overview-front.jpg)
+![FZ-1 on the camera: two motors on the lens rings](focus-zoom-module/docs/sborka/snimki/overview-front.jpg)
 
-FZ-1 потрібен, коли камера не може сама крутити зум або фокус вашого об'єктива. Два мотори 28BYJ-48 стоять під об'єктивом, блок керування з екраном і диском — на ніжці стійки.
-Корпуси, планка, кронштейни й шестерні друкуються на 3D-принтері, решта — звичайні деталі з магазину. Кожна деталь — одного кольору: помаранчеві літери й лінії — окремі деталі, їх вставляють у чорні. Моделі розраховано на клітку Tilta TA-T01-B і три об'єктиви: Nikon 16-85, Lumix 35-100 і
-Olympus 14-45. Для інших є універсальна зубчаста стрічка. Планка з кронштейнами є у двох варіантах: новому і [старому](focus-zoom-module/cad/old-rail).
+FZ-1 is for lenses whose zoom or focus the camera cannot turn by itself. Two 28BYJ-48 motors sit under the lens, the control box with a screen and a dial sits on a stand leg. Every part is one colour: the orange letters and lines are separate parts that go into the black ones. The housings, the rail, the brackets and the
+gears are 3D-printed, the rest are ordinary parts from a shop. The models fit the Tilta TA-T01-B cage and three lenses: Nikon 16-85, Lumix 35-100 and Olympus 14-45. For others there is a universal toothed band. The rail with its brackets comes in two versions: the new one and the [old one](focus-zoom-module/cad/old-rail).
 
-Немає під рукою сталевих гвинтів і гайок — більшу частину можна надрукувати з ABS: шпильки й гайки кронштейнів, гвинти 1/4″, гайку блока, болти й гайки хомута. Гвинти M3, вставки M3 і гвинти M4 × 10 планки лишаються сталевими. Сталеве кріплення міцніше; що чим замінити й як затягувати — інструкція 10.
+No steel screws and nuts at hand? Most of them can be printed from ABS: the studs and nuts of the brackets, the 1/4″ screws, the box nut, the bolts and nuts of the clamp. The M3 screws, the M3 inserts and the M4 × 10 screws of the rail stay steel. Steel fasteners are stronger; what replaces what and how to tighten it is in instruction 10.
 
-Плату для блока керування паяють самі на макетній платі 73 × 34 мм або замовляють на фабриці: є [двостороння й одностороння](focus-zoom-module/pcb), з файлами gerber, списками деталей, схемою та інструкцією.
+The board of the control box is either soldered by hand on a 73 × 34 mm perfboard or ordered from a factory: there is a [two-layer and a single-sided one](focus-zoom-module/pcb), with gerber files, parts lists, a schematic and a guide.
 
-## Корпус моста
+## Bridge case
 
-![Міст у корпусі на клітці камери, екран до оператора](bridge-case/pics/uk/bridge-swivel-operator.jpg)
+![The bridge in its case on the camera cage, screen facing the operator](bridge-case/pics/uk/bridge-swivel-operator.jpg)
 
-Корпус закриває плату й радіомодуль; помаранчева рамка екрана — окрема деталь. Він тримає міст на правій стійці клітки Tilta TA-T01-B. Екран повертається від «праворуч» до «назад, до оператора» і нахиляється. Файли й порядок роботи — у [`bridge-case/`](bridge-case).
+The case covers the board and the radio module; the orange frame of the screen is a separate part. It holds the bridge on the right-hand bar of the Tilta TA-T01-B cage. The screen swivels from “to the right” to “back, to the operator” and tilts. The files and the steps are in [`bridge-case/`](bridge-case).
 
-## Кейс для зберігання
+## Storage case
 
-<img src="storage-case/pics/keis.jpg" width="60%" alt="Кейс для FZ-1 і моста, ручку піднято">
+<img src="storage-case/pics/keis.jpg" width="60%" alt="The case for FZ-1 and the bridge, handle up">
 
-Увесь комплект — планка з моторами, блок керування, міст, кільця, кабелі, ключі й блоки живлення — лежить у друкованому кейсі 162 × 163 × 211 мм. Три лотки тримаються один одного засувками, на коротку зйомку можна взяти лише потрібні. Файли й порядок роботи — у [`storage-case/`](storage-case).
+The whole kit lies in a printed case of 162 × 163 × 211 mm: the rail with the motors, the control box, the bridge, rings, cables, keys and power supplies. Latches hold the three trays together, and for a short shoot you can take only the trays you need. Files and instructions are in [`storage-case/`](storage-case).
 
-## Безпека
+## Safety
 
-- **Змініть пароль точки доступу.** Готова прошивка має пароль `bmpcc-bridge`, однаковий для всіх. Він же — ключ, із яким у міст записують нову прошивку. Змінити його можна в програмі або на сторінці моста; після оновлень він лишається.
-- **Не відкривайте міст і програму в інтернет.** Вони працюють по HTTP і UDP без шифрування і без входу: хто є у вашій мережі, той може керувати камерою. Для доступу ззовні — VPN.
-- Поки ввімкнено «PTZ-пульт», програма приймає команди VISCA, ONVIF і Pelco-D від будь-кого в мережі.
-- Нічого в інтернет ні міст, ні програма не надсилають.
-- Прошивати — лише без ефіру й запису: міст перезавантажується, близько хвилини керування немає.
+- **Change the password of the access point.** The ready firmware has the password `bmpcc-bridge`, the same for everybody. It is also the key for writing new firmware into the bridge. You can change it in the app or on the bridge page; it stays after updates.
+- **Do not open the bridge or the app to the internet.** They work over HTTP and UDP without encryption and without a login: whoever is in your network can control the camera. For access from outside use a VPN.
+- While “PTZ controller” is on, the app accepts VISCA, ONVIF and Pelco-D commands from anybody in the network.
+- Neither the bridge nor the app sends anything to the internet.
+- Flash only when you are not live and not recording: the bridge restarts, and there is no control for about a minute.
 
-## Збірка
+## Building
 
 ```
-(cd tools/web-bundle && npm install)           # один раз: вебсторінка моста одним файлом
-pio run                                        # прошивка моста (PlatformIO)
-clients/build.sh test                          # перевірки протоколу і вебсторінки (Node.js 18+)
-clients/build.sh mac                           # програма для Mac; також windows, android, all
-focus-zoom-module/firmware/build.sh            # прошивка FZ-1 (avr-gcc з Arduino IDE)
+(cd tools/web-bundle && npm install)           # once: the web page of the bridge as a single file
+pio run                                        # bridge firmware (PlatformIO)
+clients/build.sh test                          # tests of the protocol and the web page (Node.js 18+)
+clients/build.sh mac                           # the app for Mac; also windows, android, all
+focus-zoom-module/firmware/build.sh            # FZ-1 firmware (avr-gcc from the Arduino IDE)
 python3 tools/flash-wizard/src/build.py tools/flash-wizard/wizard.json flashing-wizard.html
 ```
 
-Усе, що для цього потрібно, імітатори й перевірки: [збірка](docs/build.uk.md).
+Everything you need for that, the simulators and the tests: [building](docs/build.en.md).
 
-| Тека | Що там |
+| Folder | What is in it |
 |---|---|
-| `src/`, `platformio.ini` | прошивка моста: Bluetooth камери, Wi-Fi, екран, веб-сервер, голова й FZ-1 |
-| `clients/web/` | вебсторінка моста, таблиця параметрів і кодек протоколу |
-| `clients/app/` | програма на Kotlin і Compose: спільна частина, Mac і Windows, Android |
-| `clients/tools/` | імітатор моста, малюнки камер, ключ випуску для Android |
-| `focus-zoom-module/` | FZ-1: моделі OpenSCAD, STL, прошивка, заводські плати (`pcb/`), інструкції 1–5, 8 і 10 |
-| `bridge-case/` | корпус моста: модель OpenSCAD, STL, знімки |
-| `storage-case/` | кейс для зберігання: модель OpenSCAD, STL, знімки |
-| `docs/` | інструкції моста, програми, друку на Bambu Lab і кейса, як це працює, збірка |
-| `tools/` | майстер прошивання, файли для Bambu Lab, імітатори екрана, голови й веб-сервера, розбір радіо nRF24 |
+| `src/`, `platformio.ini` | bridge firmware: camera Bluetooth, Wi-Fi, screen, web server, head and FZ-1 |
+| `clients/web/` | the bridge web page, the parameter table and the protocol codec |
+| `clients/app/` | the app in Kotlin and Compose: shared part, Mac and Windows, Android |
+| `clients/tools/` | bridge simulator, camera drawings, release key for Android |
+| `focus-zoom-module/` | FZ-1: OpenSCAD models, STL files, firmware, factory boards (`pcb/`), instructions 1–5, 8 and 10 |
+| `bridge-case/` | the bridge case: OpenSCAD model, STL files, pictures |
+| `storage-case/` | the storage case: OpenSCAD model, STL, pictures |
+| `docs/` | guides of the bridge, the app and printing on Bambu Lab, how it works, building |
+| `tools/` | flashing wizard, files for Bambu Lab, simulators of the screen, the head and the web server, nRF24 radio analysis |
 
-## Ліцензія
+Comments in the code are in Ukrainian and Russian.
 
-Ліцензію на власний код і моделі ще не обрано; доки її немає, усі права належать автору. Сторонній код і його ліцензії — у [NOTICE.md](NOTICE.md), зміни за версіями — у [CHANGELOG.md](CHANGELOG.md).
+## License
 
-Проєкт не пов'язаний із Blackmagic Design, Zifon, Fomako, Tilta та іншими виробниками; назви їхніх виробів — торговельні марки цих компаній і вжиті лише щоб пояснити сумісність.
+© 2026 Roman Barakov ([roman885-85](https://github.com/roman885-85/)). Free to use, change, build and sell, also commercially; keep the author's name and the license text.
+
+| Part | License |
+|---|---|
+| Programs and firmware | [MIT](LICENSE) |
+| Factory boards of FZ-1 | [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt) |
+| 3D models, print files, guides, pictures | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) |
+
+Which file has which license and how to name the author: [LICENSES](LICENSES/README.md). Third-party code and its licenses: [NOTICE.md](NOTICE.md). Changes by version: [CHANGELOG.md](CHANGELOG.md) (in Ukrainian).
+
+The project is not affiliated with Blackmagic Design, Zifon, Fomako, Tilta or other makers; the names of their products are trademarks of their owners and are used only to describe compatibility.

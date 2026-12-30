@@ -1,0 +1,11 @@
+FZ-1 focus and zoom drive: 3D models and pictures
+Copyright 2026 Roman Barakov (roman885-85)
+Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+You may use, change and sell this work, also commercially, if you name the author and link to the license.
+
+FZ-1, привід фокуса й зуму: 3D-моделі та знімки
+© 2026 Roman Barakov (roman885-85). Ліцензія Creative Commons «Із зазначенням авторства» 4.0 (CC BY 4.0).
+Можна користуватися, змінювати й продавати, також комерційно, якщо назвати автора й дати посилання на ліцензію.
+
+License text · текст ліцензії: https://creativecommons.org/licenses/by/4.0/legalcode
+Project · проєкт: https://github.com/roman885-85/blackmagic-camera-wireless-remote

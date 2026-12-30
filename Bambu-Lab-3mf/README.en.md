@@ -22,23 +22,23 @@ Open the folder, click a file, then press **Download raw file** (the down arrow 
 
 | Printer | ABS | PETG | ASA | PLA | All files in one archive |
 |---|---|---|---|---|---|
-| **X1 Carbon (X1C)** | [X1C, ABS](X1C/ABS) | [X1C, PETG](X1C/PETG) | [X1C, ASA](X1C/ASA) | [X1C, PLA](X1C/PLA) | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1C-3mf.zip), 85 MB |
-| **X1** | [X1, ABS](X1/ABS) | [X1, PETG](X1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1-3mf.zip), 45 MB |
-| **X1E** | [X1E, ABS](X1E/ABS) | [X1E, PETG](X1E/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1E-3mf.zip), 45 MB |
-| **X2D** | [X2D, ABS](X2D/ABS) | [X2D, PETG](X2D/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X2D-3mf.zip), 45 MB |
-| **P1S** | [P1S, ABS](P1S/ABS) | [P1S, PETG](P1S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1S-3mf.zip), 45 MB |
-| **P1P** | — | [P1P, PETG](P1P/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1P-3mf.zip), 22 MB |
-| **P2S** | [P2S, ABS](P2S/ABS) | [P2S, PETG](P2S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P2S-3mf.zip), 45 MB |
-| **P3C** | [P3C, ABS](P3C/ABS) | [P3C, PETG](P3C/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P3C-3mf.zip), 45 MB |
-| **A1** | — | [A1, PETG](A1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-3mf.zip), 22 MB |
-| **A1 mini** | — | [A1 mini, PETG](A1-mini/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-mini-3mf.zip), 22 MB |
-| **A2L** | — | [A2L, PETG](A2L/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A2L-3mf.zip), 22 MB |
+| **X1 Carbon (X1C)** | [X1C, ABS](X1C/ABS) | [X1C, PETG](X1C/PETG) | [X1C, ASA](X1C/ASA) | [X1C, PLA](X1C/PLA) | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X1C-3mf.zip), 85 MB |
+| **X1** | [X1, ABS](X1/ABS) | [X1, PETG](X1/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X1-3mf.zip), 45 MB |
+| **X1E** | [X1E, ABS](X1E/ABS) | [X1E, PETG](X1E/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X1E-3mf.zip), 45 MB |
+| **X2D** | [X2D, ABS](X2D/ABS) | [X2D, PETG](X2D/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X2D-3mf.zip), 45 MB |
+| **P1S** | [P1S, ABS](P1S/ABS) | [P1S, PETG](P1S/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P1S-3mf.zip), 45 MB |
+| **P1P** | — | [P1P, PETG](P1P/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P1P-3mf.zip), 22 MB |
+| **P2S** | [P2S, ABS](P2S/ABS) | [P2S, PETG](P2S/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P2S-3mf.zip), 45 MB |
+| **P3C** | [P3C, ABS](P3C/ABS) | [P3C, PETG](P3C/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P3C-3mf.zip), 45 MB |
+| **A1** | — | [A1, PETG](A1/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-A1-3mf.zip), 22 MB |
+| **A1 mini** | — | [A1 mini, PETG](A1-mini/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-A1-mini-3mf.zip), 22 MB |
+| **A2L** | — | [A2L, PETG](A2L/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-A2L-3mf.zip), 22 MB |
 
-[All 11 printers in one archive](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-all-printers-3mf.tar.xz), 26 MB (older Windows needs 7-Zip). A printer of another make: [STL in one archive](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/STL-for-other-printers.zip) or one by one with a preview in the browser: [FZ-1](../focus-zoom-module/cad/stl), [bridge case](../bridge-case/cad/stl), [storage case](../storage-case/cad/stl).
+[All 11 printers in one archive](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-all-printers-3mf.tar.xz), 26 MB (older Windows needs 7-Zip). A printer of another make: [STL in one archive](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/STL-for-other-printers.zip) or one by one with a preview in the browser: [FZ-1](../focus-zoom-module/cad/stl), [bridge case](../bridge-case/cad/stl), [storage case](../storage-case/cad/stl).
 
 A1, A1 mini, A2L and P1P are open printers: ABS cracks on them, so they get PETG only. Printed fasteners made of PETG are good only for trying the fit.
 
-**Descriptions:** [every model, PDF](models-description.en.pdf) · [how to print](../docs/bambu/bambu.en.md) · [printed fasteners, PDF](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/10-FZ-1-printed-fasteners-en.pdf) · [storage case](../docs/keis/keis.en.md)
+**Descriptions:** [every model, PDF](models-description.en.pdf) · [how to print](../docs/bambu/bambu.en.md) · [printed fasteners, PDF](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/10-FZ-1-printed-fasteners-en.pdf) · [storage case](../docs/keis/keis.en.md)
 
 ## What is on the plates
 

@@ -22,23 +22,23 @@
 
 | Принтер | ABS | PETG | ASA | PLA | Усі файли одним архівом |
 |---|---|---|---|---|---|
-| **X1 Carbon (X1C)** | [X1C, ABS](X1C/ABS) | [X1C, PETG](X1C/PETG) | [X1C, ASA](X1C/ASA) | [X1C, PLA](X1C/PLA) | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1C-3mf.zip), 85 МБ |
-| **X1** | [X1, ABS](X1/ABS) | [X1, PETG](X1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1-3mf.zip), 45 МБ |
-| **X1E** | [X1E, ABS](X1E/ABS) | [X1E, PETG](X1E/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X1E-3mf.zip), 45 МБ |
-| **X2D** | [X2D, ABS](X2D/ABS) | [X2D, PETG](X2D/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-X2D-3mf.zip), 45 МБ |
-| **P1S** | [P1S, ABS](P1S/ABS) | [P1S, PETG](P1S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1S-3mf.zip), 45 МБ |
-| **P1P** | — | [P1P, PETG](P1P/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P1P-3mf.zip), 22 МБ |
-| **P2S** | [P2S, ABS](P2S/ABS) | [P2S, PETG](P2S/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P2S-3mf.zip), 45 МБ |
-| **P3C** | [P3C, ABS](P3C/ABS) | [P3C, PETG](P3C/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-P3C-3mf.zip), 45 МБ |
-| **A1** | — | [A1, PETG](A1/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-3mf.zip), 22 МБ |
-| **A1 mini** | — | [A1 mini, PETG](A1-mini/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A1-mini-3mf.zip), 22 МБ |
-| **A2L** | — | [A2L, PETG](A2L/PETG) | — | — | [zip](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-A2L-3mf.zip), 22 МБ |
+| **X1 Carbon (X1C)** | [X1C, ABS](X1C/ABS) | [X1C, PETG](X1C/PETG) | [X1C, ASA](X1C/ASA) | [X1C, PLA](X1C/PLA) | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X1C-3mf.zip), 85 МБ |
+| **X1** | [X1, ABS](X1/ABS) | [X1, PETG](X1/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X1-3mf.zip), 45 МБ |
+| **X1E** | [X1E, ABS](X1E/ABS) | [X1E, PETG](X1E/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X1E-3mf.zip), 45 МБ |
+| **X2D** | [X2D, ABS](X2D/ABS) | [X2D, PETG](X2D/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-X2D-3mf.zip), 45 МБ |
+| **P1S** | [P1S, ABS](P1S/ABS) | [P1S, PETG](P1S/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P1S-3mf.zip), 45 МБ |
+| **P1P** | — | [P1P, PETG](P1P/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P1P-3mf.zip), 22 МБ |
+| **P2S** | [P2S, ABS](P2S/ABS) | [P2S, PETG](P2S/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P2S-3mf.zip), 45 МБ |
+| **P3C** | [P3C, ABS](P3C/ABS) | [P3C, PETG](P3C/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-P3C-3mf.zip), 45 МБ |
+| **A1** | — | [A1, PETG](A1/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-A1-3mf.zip), 22 МБ |
+| **A1 mini** | — | [A1 mini, PETG](A1-mini/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-A1-mini-3mf.zip), 22 МБ |
+| **A2L** | — | [A2L, PETG](A2L/PETG) | — | — | [zip](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-A2L-3mf.zip), 22 МБ |
 
-[Усі 11 принтерів одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/Bambu-Lab-all-printers-3mf.tar.xz), 26 МБ (на старіших Windows відкриває 7-Zip). Принтер іншої марки: [STL одним архівом](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/STL-for-other-printers.zip) або окремо, з переглядом у браузері: [FZ-1](../focus-zoom-module/cad/stl), [корпус моста](../bridge-case/cad/stl), [кейс](../storage-case/cad/stl).
+[Усі 11 принтерів одним архівом](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/Bambu-Lab-all-printers-3mf.tar.xz), 26 МБ (на старіших Windows відкриває 7-Zip). Принтер іншої марки: [STL одним архівом](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/STL-for-other-printers.zip) або окремо, з переглядом у браузері: [FZ-1](../focus-zoom-module/cad/stl), [корпус моста](../bridge-case/cad/stl), [кейс](../storage-case/cad/stl).
 
 A1, A1 mini, A2L і P1P — відкриті принтери: ABS на них тріскається, тому для них лише PETG. Друковане кріплення з PETG годиться тільки для примірки.
 
-**Описи:** [кожна модель окремо, PDF](models-description.uk.pdf) · [як друкувати](../docs/bambu/bambu.uk.md) · [друковане кріплення, PDF](https://github.com/roman885-85/bmpcc-control-esp32-bridge/releases/download/print-2026-12-28/10-FZ-1-printed-fasteners-uk.pdf) · [кейс](../docs/keis/keis.uk.md)
+**Описи:** [кожна модель окремо, PDF](models-description.uk.pdf) · [як друкувати](../docs/bambu/bambu.uk.md) · [друковане кріплення, PDF](https://github.com/roman885-85/blackmagic-camera-wireless-remote/releases/download/print-2026-12-28/10-FZ-1-printed-fasteners-uk.pdf) · [кейс](../docs/keis/keis.uk.md)
 
 ## Що на столах
 
